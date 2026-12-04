@@ -586,21 +586,10 @@
             subscribeProgress,
             getGuestSampleForModule
         } from './js/progress.js';
-        import { usaaao_2018 } from './js/data/usaaao_2018.js';
-        import { usaaao_2026 } from './js/data/usaaao_2026.js';
-        import { usaaao_2025 } from './js/data/usaaao_2025.js';
-        import { usaaao_2024 } from './js/data/usaaao_2024.js';
-        import { usaaao_2023 } from './js/data/usaaao_2023.js';
-        import { usaaao_2022 } from './js/data/usaaao_2022.js';
+        // Unified registry: module & bank totals are computed dynamically.
+        import { USAAAO_PROBLEMS } from './js/data/usaaao_index.js';
 
-        const allProblems = [
-            ...usaaao_2018,
-            ...usaaao_2026,
-            ...usaaao_2025,
-            ...usaaao_2024,
-            ...usaaao_2023,
-            ...usaaao_2022
-        ];
+        const allProblems = USAAAO_PROBLEMS;
 
         function ensureGuestSlot() {
             const main = document.querySelector('.dashboard-main');

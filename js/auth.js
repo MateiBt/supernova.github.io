@@ -1455,15 +1455,33 @@ export function closeModal() {
     if (authSuccess) authSuccess.style.display = 'none';
 }
 
-export function triggerGuestLimitModal({ context = 'locked_problem', mode = 'signup' } = {}) {
+// Problem-bank total for guest copy. Read lazily from the unified registry
+// (js/data/usaaao_index.js) so auth.js does not eagerly load the problem bank on
+// every page; on problem pages the registry is already in the module cache.
+let bankTotalCache = null;
+function ensureBankTotal(timeoutMs = 400) {
+    if (bankTotalCache !== null) return Promise.resolve(bankTotalCache);
+    const load = import('./data/usaaao_index.js')
+        .then((m) => { bankTotalCache = m.TOTAL_PROBLEMS; return bankTotalCache; })
+        .catch(() => null);
+    const timeout = new Promise((resolve) => setTimeout(() => resolve(null), timeoutMs));
+    return Promise.race([load, timeout]);
+}
+
+export function triggerGuestLimitModal(options = {}) {
+    ensureBankTotal().then((total) => openGuestLimitModal(options, total));
+}
+
+function openGuestLimitModal({ context = 'locked_problem', mode = 'signup' } = {}, bankTotal = null) {
     const count = getGuestSampleCount();
     const limitHit = hasReachedGuestProblemLimit();
+    const bankLabel = Number.isFinite(bankTotal) && bankTotal > 0 ? `all ${bankTotal}` : 'all indexed';
 
     const copyByContext = {
         solution: {
             title: 'Unlock Full LaTeX Solutions',
             reason: limitHit
-                ? `You've used all ${GUEST_SAMPLE_LIMIT}/${GUEST_SAMPLE_LIMIT} Guest Preview samples. Sign in or create a free account to unlock full solutions, all 139+ Olympiad problems, and cross-device cloud sync.`
+                ? `You've used all ${GUEST_SAMPLE_LIMIT}/${GUEST_SAMPLE_LIMIT} Guest Preview samples. Sign in or create a free account to unlock full solutions, ${bankLabel} Olympiad problems, and cross-device cloud sync.`
                 : `Full worked LaTeX solutions require a free Supernova account. Sign in to unlock solutions and keep browsing right on this page.`
         },
         progress: {
@@ -1494,7 +1512,7 @@ export function triggerGuestLimitModal({ context = 'locked_problem', mode = 'sig
             title: limitHit ? `Guest Preview Limit Reached (${count}/${GUEST_SAMPLE_LIMIT})` : 'Unlock Full Problem Archive',
             reason: limitHit
                 ? `You've explored all ${GUEST_SAMPLE_LIMIT}/${GUEST_SAMPLE_LIMIT} Guest Preview sample problems (Theory, Data/Astro, Observational). Sign in or create a free account to unlock every problem and solution.`
-                : `Guest Preview unlocks 3 curated sample problems (${count}/${GUEST_SAMPLE_LIMIT} viewed). Sign in or create a free account to unlock all 139+ problems and solutions.`
+                : `Guest Preview unlocks 3 curated sample problems (${count}/${GUEST_SAMPLE_LIMIT} viewed). Sign in or create a free account to unlock ${bankLabel} problems and solutions.`
         }
     };
 
