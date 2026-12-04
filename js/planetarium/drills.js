@@ -2,7 +2,7 @@
 // Exam-grade Blind-Map Drills, Isolated Constellation Practice (all 88 IAU constellations),
 // and 1v1 Ranked ELO Arena (Online RTDB rooms, Practice Bot, Local 1v1) over the live 3D sky.
 
-import { State, db, getDisplayName } from './state.js';
+import { State, db, getDisplayName, getOnlinePlayerId } from './state.js';
 import {
     ref,
     set,
@@ -10,7 +10,8 @@ import {
     update,
     onValue,
     onDisconnect,
-    remove
+    remove,
+    serverTimestamp
 } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js';
 import {
     getLevenshteinDistance,
@@ -34,6 +35,32 @@ import {
     savePracticeScore,
     recordRankedEloResult
 } from './leaderboards.js';
+
+const ROOM_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const ROOM_CODE_REGEX = /^[A-Z0-9]{6,8}$/;
+
+function escapeHtml(str) {
+    return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function generateRoomCode(length = 6) {
+    const bytes = new Uint8Array(length);
+    if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(bytes);
+    } else {
+        for (let i = 0; i < length; i++) bytes[i] = Math.floor(Math.random() * 256);
+    }
+    let out = '';
+    for (let i = 0; i < length; i++) {
+        out += ROOM_CODE_ALPHABET[bytes[i] % ROOM_CODE_ALPHABET.length];
+    }
+    return out;
+}
 
 export class DrillController {
     constructor(callbacks = {}) {
@@ -354,40 +381,48 @@ export class DrillController {
     }
 
     /**
-     * Host an Online Ranked 1v1 Room under lobbies/${roomCode} (preserving exact Firebase RTDB schema).
+     * Host an Online Ranked 1v1 Room under lobbies/${roomCode} bound to auth.uid.
      */
     hostOnlineRoom() {
+        const uid = getOnlinePlayerId();
+        if (!uid) {
+            this._toast('Sign in via Supernova Guide to host a Ranked 1v1 lobby.', 'warn');
+            return null;
+        }
         this._detachOnlineListeners();
-        const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+        const code = generateRoomCode(6);
+        State.myClientId = uid;
         State.arenaIsOnline = true;
         State.arenaRole = 'host';
         State.arenaRoomCode = code;
         State.arenaConfig.opponentType = 'online-ranked';
 
         const myName = getDisplayName();
-        const myElo = State.myElo[State.arenaConfig.skillMode] || 1200;
+        const myElo = Math.max(100, Math.min(3500, Math.round(State.myElo[State.arenaConfig.skillMode] || 1200)));
 
         const roomRef = ref(db, `lobbies/${code}`);
         set(roomRef, {
+            hostUid: uid,
             status: 'waiting',
             mode: State.arenaConfig.skillMode,
+            createdAt: serverTimestamp(),
             players: {
-                [State.myClientId]: {
+                [uid]: {
                     name: myName,
                     score: 0,
                     timeMs: 0,
                     elo: myElo,
-                    streak: 0,
-                    history: []
+                    streak: 0
                 }
             }
+        }).then(() => {
+            onDisconnect(roomRef).remove();
         }).catch(() => {
-            this._toast('Could not connect to Firebase lobby. Check sign-in or network.', 'error');
+            this._toast('Could not create Firebase lobby. Check sign-in or network.', 'error');
         });
-        onDisconnect(roomRef).remove();
 
         if (this.els.roomCodeDisplay) this.els.roomCodeDisplay.textContent = code;
-        if (this.els.roomStatusEl) this.els.roomStatusEl.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Waiting for opponent to join room <strong>${code}</strong>...`;
+        if (this.els.roomStatusEl) this.els.roomStatusEl.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Waiting for opponent to join room <strong>${escapeHtml(code)}</strong>...`;
         if (this.els.btnLaunchArena) {
             this.els.btnLaunchArena.disabled = true;
             this.els.btnLaunchArena.textContent = 'Waiting for Opponent...';
@@ -401,8 +436,9 @@ export class DrillController {
             if (count >= 2 && data.status === 'waiting') {
                 const opp = Object.entries(State.arenaPlayers).find(([id]) => id !== State.myClientId);
                 const oppName = opp ? opp[1].name : 'Challenger';
+                const oppElo = opp?.[1]?.elo || 1200;
                 if (this.els.roomStatusEl) {
-                    this.els.roomStatusEl.innerHTML = `<i class="fa-solid fa-circle-check" style="color:var(--accent-green);"></i> <strong>${oppName}</strong> joined (${opp?.[1]?.elo || 1200} ELO). Ready to launch!`;
+                    this.els.roomStatusEl.innerHTML = `<i class="fa-solid fa-circle-check" style="color:var(--accent-green);"></i> <strong>${escapeHtml(oppName)}</strong> joined (${escapeHtml(oppElo)} ELO). Ready to launch!`;
                 }
                 if (this.els.btnLaunchArena) {
                     this.els.btnLaunchArena.disabled = false;
@@ -418,11 +454,16 @@ export class DrillController {
     }
 
     /**
-     * Join an existing Online Ranked 1v1 Room by 6-character code.
+     * Join an existing Online Ranked 1v1 Room by 6-character code (auth.uid bound).
      */
     async joinOnlineRoom(rawCode) {
+        const uid = getOnlinePlayerId();
+        if (!uid) {
+            this._toast('Sign in via Supernova Guide to join a Ranked 1v1 lobby.', 'warn');
+            return false;
+        }
         const code = (rawCode || '').trim().toUpperCase();
-        if (code.length < 4) {
+        if (!ROOM_CODE_REGEX.test(code)) {
             this._toast('Enter a valid 6-character room code.', 'warn');
             return false;
         }
@@ -436,11 +477,16 @@ export class DrillController {
                 return false;
             }
             const data = snap.val();
-            if (data.status !== 'waiting') {
-                this._toast(`Room ${code} is already in progress.`, 'warn');
+            if (data.status !== 'waiting' || data.guestUid) {
+                this._toast(`Room ${code} is full or already in progress.`, 'warn');
+                return false;
+            }
+            if (data.hostUid === uid) {
+                this._toast('You cannot join your own room from the same account.', 'warn');
                 return false;
             }
 
+            State.myClientId = uid;
             State.arenaIsOnline = true;
             State.arenaRole = 'guest';
             State.arenaRoomCode = code;
@@ -448,19 +494,20 @@ export class DrillController {
             if (data.mode) State.arenaConfig.skillMode = data.mode;
 
             const myName = getDisplayName();
-            const myElo = State.myElo[State.arenaConfig.skillMode] || 1200;
+            const myElo = Math.max(100, Math.min(3500, Math.round(State.myElo[State.arenaConfig.skillMode] || 1200)));
 
-            await update(ref(db, `lobbies/${code}/players/${State.myClientId}`), {
+            // Claim the single guest slot first, then write self-owned player record.
+            await set(ref(db, `lobbies/${code}/guestUid`), uid);
+            await set(ref(db, `lobbies/${code}/players/${uid}`), {
                 name: myName,
                 score: 0,
                 timeMs: 0,
                 elo: myElo,
-                streak: 0,
-                history: []
+                streak: 0
             });
 
             if (this.els.roomStatusEl) {
-                this.els.roomStatusEl.innerHTML = `<i class="fa-solid fa-circle-check" style="color:var(--accent-green);"></i> Connected to <strong>${code}</strong>. Waiting for host to start...`;
+                this.els.roomStatusEl.innerHTML = `<i class="fa-solid fa-circle-check" style="color:var(--accent-green);"></i> Connected to <strong>${escapeHtml(code)}</strong>. Waiting for host to start...`;
             }
             if (this.els.btnLaunchArena) {
                 this.els.btnLaunchArena.disabled = true;
@@ -483,18 +530,22 @@ export class DrillController {
             });
             return true;
         } catch {
-            this._toast('Unable to join room. Check connection.', 'error');
+            State.arenaIsOnline = false;
+            State.arenaRole = null;
+            State.arenaRoomCode = null;
+            this._toast('Room is unavailable, full, or already in progress.', 'error');
             return false;
         }
     }
 
     launchHostedOnlineMatch() {
         if (!State.arenaIsOnline || State.arenaRole !== 'host' || !State.arenaRoomCode) return;
-        const order = Object.keys(State.arenaPlayers);
-        if (order.length < 2) {
+        const guestId = Object.keys(State.arenaPlayers).find(id => id !== State.myClientId);
+        if (!guestId) {
             this._toast('Wait for an opponent to join before launching.', 'warn');
             return;
         }
+        const order = [State.myClientId, guestId];
         const firstTarget = this._pickRandomTarget();
         update(ref(db, `lobbies/${State.arenaRoomCode}`), {
             status: 'playing',
@@ -538,13 +589,13 @@ export class DrillController {
             const action = snap.val();
             if (!action) return;
             State.isTimerPaused = true;
-            const pName = State.arenaPlayers[action.playerId]?.name || 'Player';
+            const pName = escapeHtml(State.arenaPlayers[action.playerId]?.name || 'Player');
             if (action.correct) {
                 this._showFeedback(`${pName} acquired target (+${formatPoints(action.points)} pts)`, 'correct');
                 if (State.engine) State.engine.setPrimaryHighlight(State.currentTarget, 0x2be38a);
             } else {
                 const prefix = action.timeout ? 'Time expired · ' : 'Missed · ';
-                this._showFeedback(`${prefix}${pName} — Answer: ${action.answerLabel || 'N/A'}`, 'wrong');
+                this._showFeedback(`${prefix}${pName} — Answer: ${escapeHtml(action.answerLabel || 'N/A')}`, 'wrong');
                 if (State.engine) State.engine.setPrimaryHighlight(State.currentTarget, 0xff5c7a);
             }
             if (this.els.submitBtn) this.els.submitBtn.style.display = 'none';
@@ -599,7 +650,7 @@ export class DrillController {
             this._setPrompt(`<span class="accent-cyan">YOUR TURN</span> · ${this._buildPromptText(State.arenaConfig.skillMode, State.currentTarget)}`);
             this._setInputEnabled(true);
         } else {
-            this._setPrompt(`<span class="accent-gold">${activePlayer.name}</span> is answering...`);
+            this._setPrompt(`<span class="accent-gold">${escapeHtml(activePlayer.name)}</span> is answering...`);
             this._setInputEnabled(false);
         }
 
@@ -703,7 +754,7 @@ export class DrillController {
         update(ref(db, `lobbies/${State.arenaRoomCode}/players/${activeId}`), {
             streak: 0,
             history,
-            timeMs: (activePlayer.timeMs || 0) + 15000
+            timeMs: Math.min(600000, Math.max(0, Math.round((activePlayer.timeMs || 0) + 15000)))
         }).catch(() => {});
 
         update(ref(db, `lobbies/${State.arenaRoomCode}/lastAction`), {
@@ -711,7 +762,7 @@ export class DrillController {
             correct: false,
             points: 0,
             time: 15000,
-            answerLabel: this._buildAnswerLabel(State.currentTarget, State.arenaConfig.skillMode),
+            answerLabel: String(this._buildAnswerLabel(State.currentTarget, State.arenaConfig.skillMode)).slice(0, 120),
             timeout: true,
             timestamp: Date.now()
         }).catch(() => {});
@@ -874,7 +925,7 @@ export class DrillController {
             this._startTurnShotClock(false);
 
             if (activePlayer.isBot) {
-                this._setPrompt(`<span class="accent-gold">${activePlayer.name}</span> is analyzing the starfield...`);
+                this._setPrompt(`<span class="accent-gold">${escapeHtml(activePlayer.name)}</span> is analyzing the starfield...`);
                 this._setInputEnabled(false);
                 const delay = 1800 + Math.random() * 2400;
                 this._scheduleTimeout(() => {
@@ -884,7 +935,7 @@ export class DrillController {
                 }, delay);
             } else {
                 const badgeClass = activeId === 'p1' ? 'accent-cyan' : 'accent-gold';
-                this._setPrompt(`<span class="${badgeClass}">${activePlayer.name}'s Turn</span> · ${this._buildPromptText(skill, State.currentTarget)}`);
+                this._setPrompt(`<span class="${badgeClass}">${escapeHtml(activePlayer.name)}'s Turn</span> · ${this._buildPromptText(skill, State.currentTarget)}`);
                 this._setInputEnabled(true);
                 this._focusActiveInput(skill);
             }
@@ -1025,29 +1076,32 @@ export class DrillController {
         }
         if (this.els.submitBtn) this.els.submitBtn.style.display = 'none';
 
-        const elapsedMs = performance.now() - State.targetStartMs;
+        const elapsedMs = Math.max(0, Math.min(120000, Math.round(performance.now() - State.targetStartMs)));
         const skill = this._getActiveSkillMode();
-        const answerLabel = this._buildAnswerLabel(State.currentTarget, skill);
+        const answerLabel = String(this._buildAnswerLabel(State.currentTarget, skill)).slice(0, 120);
 
         // 1v1 Arena branch
         if (State.sessionKind === 'arena') {
             if (State.arenaIsOnline) {
-                const me = State.arenaPlayers[State.myClientId] || { name: getDisplayName(), score: 0, timeMs: 0, streak: 0, history: [] };
+                const defaultElo = Math.max(100, Math.min(3500, Math.round(State.myElo[State.arenaConfig.skillMode] || 1200)));
+                const me = State.arenaPlayers[State.myClientId] || { name: getDisplayName(), score: 0, timeMs: 0, elo: defaultElo, streak: 0, history: [] };
                 const history = (me.history || []).slice();
                 history.push({ correct: isCorrect, time: elapsedMs });
                 if (history.length > 20) history.shift();
+                const safePoints = Math.max(0, Math.min(5, isCorrect ? earnedPoints : 0));
                 const updated = {
-                    ...me,
-                    score: (me.score || 0) + (isCorrect ? earnedPoints : 0),
-                    streak: isCorrect ? (me.streak || 0) + 1 : 0,
-                    timeMs: (me.timeMs || 0) + elapsedMs,
+                    name: String(me.name || getDisplayName()).trim().slice(0, 64) || 'Observer',
+                    elo: Math.max(100, Math.min(3500, Math.round(me.elo || defaultElo))),
+                    score: Math.min(100, Math.max(0, (me.score || 0) + safePoints)),
+                    streak: Math.min(100, isCorrect ? (me.streak || 0) + 1 : 0),
+                    timeMs: Math.min(600000, Math.max(0, Math.round((me.timeMs || 0) + elapsedMs))),
                     history
                 };
                 update(ref(db, `lobbies/${State.arenaRoomCode}/players/${State.myClientId}`), updated).catch(() => {});
                 update(ref(db, `lobbies/${State.arenaRoomCode}/lastAction`), {
                     playerId: State.myClientId,
                     correct: isCorrect,
-                    points: isCorrect ? earnedPoints : 0,
+                    points: safePoints,
                     time: elapsedMs,
                     answerLabel,
                     timeout: isTimeout,
@@ -1071,11 +1125,11 @@ export class DrillController {
 
             this._renderArenaStrip();
             if (isCorrect) {
-                this._showFeedback(`${player.name} acquired target (+${formatPoints(earnedPoints)} pts)`, 'correct');
+                this._showFeedback(`${escapeHtml(player.name)} acquired target (+${formatPoints(earnedPoints)} pts)`, 'correct');
                 if (State.engine) State.engine.setPrimaryHighlight(State.currentTarget, 0x2be38a);
             } else {
                 const prefix = isTimeout ? 'Shot clock expired · ' : 'Missed · ';
-                this._showFeedback(`${prefix}Correct: <strong>${answerLabel}</strong>`, 'wrong');
+                this._showFeedback(`${prefix}Correct: <strong>${escapeHtml(answerLabel)}</strong>`, 'wrong');
                 if (State.engine) {
                     State.engine.setPrimaryHighlight(State.currentTarget, 0xff5c7a);
                     if (skill === 'position') State.engine.slewToRaDec(State.currentTarget.ra, State.currentTarget.dec, 42);
@@ -1116,7 +1170,7 @@ export class DrillController {
         } else {
             State.mistakes++;
             State.streak = 0;
-            this._showFeedback(`Incorrect · Answer: <strong>${answerLabel}</strong>`, 'wrong');
+            this._showFeedback(`Incorrect · Answer: <strong>${escapeHtml(answerLabel)}</strong>`, 'wrong');
             if (State.engine) {
                 State.engine.setPrimaryHighlight(starRef || State.currentTarget, 0xff5c7a);
                 if (skill === 'position') {
@@ -1161,7 +1215,7 @@ export class DrillController {
             const accent = idx === 0 ? 'cyan' : 'gold';
             return `
                 <div class="arena-pill ${isActive ? 'active' : ''} ${accent}">
-                    <span class="arena-pill-name">${p.name}</span>
+                    <span class="arena-pill-name">${escapeHtml(p.name)}</span>
                     <span class="arena-pill-score">${formatPoints(p.score || 0)}</span>
                 </div>
             `;
@@ -1293,8 +1347,8 @@ export class DrillController {
         if (this.els.summaryStats) {
             this.els.summaryStats.innerHTML = data.stats.map(s => `
                 <div class="summary-stat">
-                    <span class="summary-stat-label">${s.label}</span>
-                    <span class="summary-stat-val">${s.value}</span>
+                    <span class="summary-stat-label">${escapeHtml(s.label)}</span>
+                    <span class="summary-stat-val">${escapeHtml(s.value)}</span>
                 </div>
             `).join('');
         }

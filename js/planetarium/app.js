@@ -952,12 +952,16 @@ async function bootstrapPlanetarium() {
     // Bind Firebase Auth state from js/auth.js
     onAuthStateChanged(auth, async (user) => {
         State.currentUser = user || null;
+        State.myClientId = user ? user.uid : ('obs_' + Math.random().toString(36).slice(2, 11));
         const userChip = document.getElementById('hud-user-name');
         if (userChip) {
             userChip.textContent = user ? getDisplayName() : 'Guest';
         }
         await syncUserElo();
         updateOperatorEloBadges();
+        if (document.getElementById('drawer-panel-records')?.classList.contains('active')) {
+            refreshAllLeaderboards();
+        }
     });
 }
 
