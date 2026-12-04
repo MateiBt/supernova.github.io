@@ -1,4 +1,6 @@
 // js/data/rotations_data.js
+// Date-indexed rotation catalog for POTD (YYYY-MM-DD), POTW (ISO week + start/end range),
+// and POTM (YYYY-MM + start/end range), aligned to EPOCH_UTC with backwards-compatible exports.
 
 // Cycle Start: 00:00:00 UT on 19 October 2026 (JS months are 0-indexed: 9 = October)
 export const EPOCH_UTC = Date.UTC(2026, 9, 19, 0, 0, 0);
@@ -10,14 +12,21 @@ export const CYCLE_MS = {
 };
 
 // ============================================================================
-// 1. PROBLEM OF THE DAY (POTD) — 1-DAY CYCLE (10.0 POINTS EACH)
+// 1. PROBLEM OF THE DAY (POTD) — DATE-INDEXED BY YYYY-MM-DD (10.0 POINTS EACH)
 // ============================================================================
-export const potdProblems = [
-    // Day 01 — 19.10.2026
-    {
+export const potdByDate = {
+    // Day 01 — 19.10.2026 (2026-W43)
+    "2026-10-19": {
+        type: "potd",
+        date: "2026-10-19",
+        startDate: "2026-10-19",
+        endDate: "2026-10-19",
+        isoWeek: "2026-W43",
+        monthKey: "2026-10",
         uniqueId: "potd_2026_10_19",
         dayNumber: 1,
         scheduledDate: "19.10.2026",
+        points: 10.0,
         title: "The Night of Two Stars",
         author: "Albert",
         module: "T1 · Positional Astronomy & Refraction",
@@ -66,11 +75,18 @@ Even though \\(\\zeta\\) Lyrae culminates \\(3^{\\text{h}}20^{\\text{m}}57^{\\te
 Both stars set around local sidereal time \\(s_{\\text{set}} \\approx 4^{\\text{h}}08^{\\text{m}}\\text{--}4^{\\text{h}}11^{\\text{m}}\\), roughly \\(12\\text{ hours}\\) after Sadalmelik rises at \\(t = 23^{\\text{h}}22^{\\text{m}}27^{\\text{s}}\\) (i.e., at \\(t_{\\text{set}} \\approx 11^{\\text{h}}24^{\\text{m}}\\text{--}11^{\\text{h}}28^{\\text{m}}\\) the following morning). Since the Sun's right ascension on June 2nd is \\(\\alpha_\\odot \\approx 4^{\\text{h}}42^{\\text{m}}\\text{--}5^{\\text{h}}02^{\\text{m}}\\), the Sun is within an hour of upper culmination (local noon) at \\(h_\\odot \\approx +65^\\circ \\gg -18^\\circ\\). Therefore, <strong>neither setting event occurs during astronomical night</strong> (both occur in broad daylight).</p>`
     },
 
-    // Day 02 — 20.10.2026
-    {
+    // Day 02 — 20.10.2026 (2026-W43)
+    "2026-10-20": {
+        type: "potd",
+        date: "2026-10-20",
+        startDate: "2026-10-20",
+        endDate: "2026-10-20",
+        isoWeek: "2026-W43",
+        monthKey: "2026-10",
         uniqueId: "potd_2026_10_20",
         dayNumber: 2,
         scheduledDate: "20.10.2026",
+        points: 10.0,
         title: "A Morning Comet",
         author: "Mihai",
         module: "T1 · Positional & Celestial Mechanics",
@@ -105,11 +121,18 @@ By Kepler's Third Law, the comet's orbital period is \\(P = a^{3/2} = 35^{1.5} \
 <p>Adding \\(19\\text{--}20\\text{ days}\\) to the spring equinox (March 20 / March 21) yields a perihelion date of <strong>April 8 – April 9</strong>.</p>`
     },
 
-    // Day 03 — 21.10.2026
-    {
+    // Day 03 — 21.10.2026 (2026-W43)
+    "2026-10-21": {
+        type: "potd",
+        date: "2026-10-21",
+        startDate: "2026-10-21",
+        endDate: "2026-10-21",
+        isoWeek: "2026-W43",
+        monthKey: "2026-10",
         uniqueId: "potd_2026_10_21",
         dayNumber: 3,
         scheduledDate: "21.10.2026",
+        points: 10.0,
         title: "The Eccentric Binary",
         author: "Albert",
         module: "T4 · Stellar Parameters & Binaries",
@@ -154,11 +177,18 @@ Assuming \\(e = 0\\) and \\(i = 90^\\circ\\) omits the factor \\(\\frac{(1 - e^2
 <p>$$ \\text{Percentage Error} = \\frac{M_{\\text{student}} - M_{\\text{tot}}}{M_{\\text{tot}}} \\times 100\\% = (0.74823 - 1)\\times 100\\% \\approx \\mathbf{-25.2\\%} $$</p>`
     },
 
-    // Day 04 — 22.10.2026
-    {
+    // Day 04 — 22.10.2026 (2026-W43)
+    "2026-10-22": {
+        type: "potd",
+        date: "2026-10-22",
+        startDate: "2026-10-22",
+        endDate: "2026-10-22",
+        isoWeek: "2026-W43",
+        monthKey: "2026-10",
         uniqueId: "potd_2026_10_22",
         dayNumber: 4,
         scheduledDate: "22.10.2026",
+        points: 10.0,
         title: "Exposure Time (Comet 3I/ATLAS)",
         author: "Mihai",
         module: "T3 · Astronomical Instrumentation",
@@ -213,11 +243,18 @@ If the displayed image is measured at screen width \\(W_{\\text{disp}}\\) and an
 <p>Measuring the asteroid streak lengths on the \\(4455 \\times 3277\\) frame (\\(L_{\\text{px},1} \\approx 35\\text{--}36\\text{ px}\\) for 1737 Severny and \\(L_{\\text{px},2} \\approx 38\\text{--}39\\text{ px}\\) for 3906 Chao) yields a total exposure time of \\(t_{\\text{exp}} \\approx \\mathbf{1800\\text{ s}} = \\mathbf{30\\text{ minutes}}\\) (accepting \\(28\\text{--}32\\text{ min}\\) within measurement tolerance).</p>`
     },
 
-    // Day 05 — 23.10.2026
-    {
+    // Day 05 — 23.10.2026 (2026-W43)
+    "2026-10-23": {
+        type: "potd",
+        date: "2026-10-23",
+        startDate: "2026-10-23",
+        endDate: "2026-10-23",
+        isoWeek: "2026-W43",
+        monthKey: "2026-10",
         uniqueId: "potd_2026_10_23",
         dayNumber: 5,
         scheduledDate: "23.10.2026",
+        points: 10.0,
         title: "Starlight Behind Dust",
         author: "Albert",
         module: "T6 · Interstellar Medium & Extinction",
@@ -248,11 +285,18 @@ Setting \\(A_V = 0\\) gives an apparent distance modulus of \\(m_V - M_V = 12.40
 <p>$$ m_V(100\\text{ pc}) = M_V + 5\\log_{10}\\!\\left(\\frac{100\\text{ pc}}{10\\text{ pc}}\\right) + A_V = 2.10 + 5.00 + 1.085 = \\mathbf{8.185\\text{ mag}} \\approx \\mathbf{8.19\\text{ mag}} $$</p>`
     },
 
-    // Day 06 — 24.10.2026
-    {
+    // Day 06 — 24.10.2026 (2026-W43)
+    "2026-10-24": {
+        type: "potd",
+        date: "2026-10-24",
+        startDate: "2026-10-24",
+        endDate: "2026-10-24",
+        isoWeek: "2026-W43",
+        monthKey: "2026-10",
         uniqueId: "potd_2026_10_24",
         dayNumber: 6,
         scheduledDate: "24.10.2026",
+        points: 10.0,
         title: "The Fuel Gauge of a Massive Star",
         author: "Albert",
         module: "T7 · Stellar Evolution",
@@ -281,11 +325,18 @@ Relative to the true lifetime \\(\\tau_\\star = 750\\text{ Myr}\\) (or relative 
 <p>$$ \\frac{|\\tau_\\star - \\tau_{10\\%}|}{\\tau_\\star} \\times 100\\% = \\frac{750 - 625}{750} \\times 100\\% \\approx \\mathbf{16.7\\%} \\qquad \\left(\\text{or } \\frac{750 - 625}{625} \\times 100\\% = \\mathbf{20.0\\%}\\text{ relative to }\\tau_{10\\%}\\right) $$</p>`
     },
 
-    // Day 07 — 25.10.2026
-    {
+    // Day 07 — 25.10.2026 (2026-W43)
+    "2026-10-25": {
+        type: "potd",
+        date: "2026-10-25",
+        startDate: "2026-10-25",
+        endDate: "2026-10-25",
+        isoWeek: "2026-W43",
+        monthKey: "2026-10",
         uniqueId: "potd_2026_10_25",
         dayNumber: 7,
         scheduledDate: "25.10.2026",
+        points: 10.0,
         title: "The Aberrated Star",
         author: "Albert",
         module: "T1 · Positional Astronomy",
@@ -317,11 +368,18 @@ A star at ecliptic latitude \\(\\beta = 30^\\circ\\) traces an annual aberration
 </ul>`
     },
 
-    // Day 08 — 26.10.2026
-    {
+    // Day 08 — 26.10.2026 (2026-W44)
+    "2026-10-26": {
+        type: "potd",
+        date: "2026-10-26",
+        startDate: "2026-10-26",
+        endDate: "2026-10-26",
+        isoWeek: "2026-W44",
+        monthKey: "2026-10",
         uniqueId: "potd_2026_10_26",
         dayNumber: 8,
         scheduledDate: "26.10.2026",
+        points: 10.0,
         title: "The Unequal Solar Days",
         author: "Albert",
         module: "T1 · Positional Astronomy & Timekeeping",
@@ -364,11 +422,18 @@ If the Earth rotated in the opposite (retrograde) sense, the solar and sidereal 
 <p>$$ T_{\\mathrm{retro}} = \\frac{T_{\\mathrm{rot}}}{1 + T_{\\mathrm{rot}}/P_{\\mathrm{orb}}} = 86,164.09\\text{ s} \\times \\frac{365.256}{367.256} \\approx \\mathbf{85,928.82\\text{ s}} = \\mathbf{23\\text{ h } 52\\text{ min } 08.82\\text{ s}} $$</p>`
     },
 
-    // Day 09 — 27.10.2026
-    {
+    // Day 09 — 27.10.2026 (2026-W44)
+    "2026-10-27": {
+        type: "potd",
+        date: "2026-10-27",
+        startDate: "2026-10-27",
+        endDate: "2026-10-27",
+        isoWeek: "2026-W44",
+        monthKey: "2026-10",
         uniqueId: "potd_2026_10_27",
         dayNumber: 9,
         scheduledDate: "27.10.2026",
+        points: 10.0,
         title: "The Planet's Retrograde Wander",
         author: "Albert",
         module: "T1 · Celestial Mechanics",
@@ -410,11 +475,18 @@ For a circular orbit of radius \\(a = 2.20\\text{ AU}\\), the orbital speed is \
 <p>Because the eccentric planet at \\(f = 60^\\circ\\) is closer to perihelion and moving faster tangentially (\\(24.21\\ \\mathrm{km\\,s^{-1}}\\) vs. \\(20.08\\ \\mathrm{km\\,s^{-1}}\\)), its retrograde angular speed (\\(0.249^\\circ\\text{ day}^{-1}\\)) is <strong>slower</strong> than in the circular approximation (\\(0.268^\\circ\\text{ day}^{-1}\\)).</p>`
     },
 
-    // Day 10 — 28.10.2026
-    {
+    // Day 10 — 28.10.2026 (2026-W44)
+    "2026-10-28": {
+        type: "potd",
+        date: "2026-10-28",
+        startDate: "2026-10-28",
+        endDate: "2026-10-28",
+        isoWeek: "2026-W44",
+        monthKey: "2026-10",
         uniqueId: "potd_2026_10_28",
         dayNumber: 10,
         scheduledDate: "28.10.2026",
+        points: 10.0,
         title: "Colour, Luminosity, and Angular Size",
         author: "Albert",
         module: "T2 · Radiation Physics & Stellar Parameters",
@@ -449,11 +521,18 @@ Bolometric surface flux is \\(F_{\\mathrm{surf}} = \\sigma_{\\mathrm{SB}} T^4\\)
 <p>$$ \\frac{F_{\\mathrm{surf},A}}{F_{\\mathrm{surf},B}} = \\left(\\frac{T_A}{T_B}\\right)^4 = 2.00^4 = \\mathbf{16.0} $$</p>`
     },
 
-    // Day 11 — 29.10.2026
-    {
+    // Day 11 — 29.10.2026 (2026-W44)
+    "2026-10-29": {
+        type: "potd",
+        date: "2026-10-29",
+        startDate: "2026-10-29",
+        endDate: "2026-10-29",
+        isoWeek: "2026-W44",
+        monthKey: "2026-10",
         uniqueId: "potd_2026_10_29",
         dayNumber: 11,
         scheduledDate: "29.10.2026",
+        points: 10.0,
         title: "The Perfect Einstein Ring",
         author: "Albert",
         module: "T8 · General Relativity & Gravitational Lensing",
@@ -484,11 +563,18 @@ For a source aligned on the optical axis behind the lens, the small-angle lens g
 Because \\(\\theta_E \\propto \\sqrt{M}\\), quadrupling the cluster mass increases the angular radius by a factor of \\(\\sqrt{4} = \\mathbf{2}\\) (doubling \\(\\theta_E\\) to \\(\\mathbf{90.2''}\\)).</p>`
     },
 
-    // Day 12 — 30.10.2026
-    {
+    // Day 12 — 30.10.2026 (2026-W44)
+    "2026-10-30": {
+        type: "potd",
+        date: "2026-10-30",
+        startDate: "2026-10-30",
+        endDate: "2026-10-30",
+        isoWeek: "2026-W44",
+        monthKey: "2026-10",
         uniqueId: "potd_2026_10_30",
         dayNumber: 12,
         scheduledDate: "30.10.2026",
+        points: 10.0,
         title: "Recovering an Asteroid's Orbit",
         author: "Albert",
         module: "T1 · Celestial Mechanics",
@@ -532,11 +618,18 @@ From the conic equation \\(r = \\frac{p}{1 + e\\cos f}\\):</p>
 <p>Because \\(v_r = +5.0\\ \\mathrm{km\\,s^{-1}} > 0\\) (\\(0^\\circ < f < 180^\\circ\\)), the asteroid is moving <strong>away from perihelion</strong> (toward aphelion).</p>`
     },
 
-    // Day 13 — 31.10.2026
-    {
+    // Day 13 — 31.10.2026 (2026-W44)
+    "2026-10-31": {
+        type: "potd",
+        date: "2026-10-31",
+        startDate: "2026-10-31",
+        endDate: "2026-10-31",
+        isoWeek: "2026-W44",
+        monthKey: "2026-10",
         uniqueId: "potd_2026_10_31",
         dayNumber: 13,
         scheduledDate: "31.10.2026",
+        points: 10.0,
         title: "The Radius and Mass of a Transiting Giant",
         author: "Albert",
         module: "T9 · Planetary Systems & Exoplanets",
@@ -578,11 +671,18 @@ For a circular orbit with \\(M_p \\ll M_\\star\\), \\(M_p = \\frac{K M_\\star^{2
 <p>$$ \\frac{g_p}{g_J} = \\left(\\frac{M_p}{M_J}\\right)\\left(\\frac{R_p}{R_J}\\right)^{-2} = \\frac{0.453}{(0.876)^2} \\approx \\mathbf{0.590} \\quad (\\text{or } 0.564\\text{ using } R_{J,\\mathrm{vol}}) $$</p>`
     },
 
-    // Day 14 — 01.11.2026
-    {
+    // Day 14 — 01.11.2026 (2026-W44)
+    "2026-11-01": {
+        type: "potd",
+        date: "2026-11-01",
+        startDate: "2026-11-01",
+        endDate: "2026-11-01",
+        isoWeek: "2026-W44",
+        monthKey: "2026-11",
         uniqueId: "potd_2026_11_01",
         dayNumber: 14,
         scheduledDate: "01.11.2026",
+        points: 10.0,
         title: "The Fate of MiAstroONF27: Escape or Collapse?",
         author: "Alex Barbu",
         module: "T12 · Cosmology & Friedmann Expansion",
@@ -619,11 +719,18 @@ From Newton's second law \\(m\\ddot{R} = -\\frac{GMm}{R^2}\\) with \\(M = \\frac
 <p>$$ q = \\mathbf{\\frac{1}{2} = 0.50} $$</p>`
     },
 
-    // Day 15 — 02.11.2026
-    {
+    // Day 15 — 02.11.2026 (2026-W45)
+    "2026-11-02": {
+        type: "potd",
+        date: "2026-11-02",
+        startDate: "2026-11-02",
+        endDate: "2026-11-02",
+        isoWeek: "2026-W45",
+        monthKey: "2026-11",
         uniqueId: "potd_2026_11_02",
         dayNumber: 15,
         scheduledDate: "02.11.2026",
+        points: 10.0,
         title: "Hydrostatic Balance and Virial Temperature of a Uniform Star",
         author: "Matei",
         module: "T5 · Stellar Structure & Hydrostatic Equilibrium",
@@ -666,11 +773,18 @@ With radiation constant \\(a = \\frac{4\\sigma_{\\mathrm{SB}}}{c} = 7.5657 \\tim
 <p>Because radiation pressure contributes less than \\(0.5\\%\\) of the total central pressure, neglecting it in the hydrostatic gas model is <strong>well justified</strong>.</p>`
     },
 
-    // Day 16 — 03.11.2026
-    {
+    // Day 16 — 03.11.2026 (2026-W45)
+    "2026-11-03": {
+        type: "potd",
+        date: "2026-11-03",
+        startDate: "2026-11-03",
+        endDate: "2026-11-03",
+        isoWeek: "2026-W45",
+        monthKey: "2026-11",
         uniqueId: "potd_2026_11_03",
         dayNumber: 16,
         scheduledDate: "03.11.2026",
+        points: 10.0,
         title: "Flat Rotation Curve and the Dark Matter Halo",
         author: "Matei",
         module: "T10 · Galactic Structure & Dark Matter",
@@ -712,11 +826,18 @@ If \\(M(r) = M(8.0\\text{ kpc}) = \\text{const.}\\) for \\(r \\ge 8.0\\text{ kpc
 <p>$$ v_{\\mathrm{Kep}}(25.0\\text{ kpc}) = v_c\\sqrt{\\frac{8.0\\text{ kpc}}{25.0\\text{ kpc}}} = 220\\ \\mathrm{km\\,s^{-1}} \\times \\sqrt{0.32} \\approx \\mathbf{124.5\\ \\mathrm{km\\,s^{-1}}} $$</p>`
     },
 
-    // Day 17 — 04.11.2026
-    {
+    // Day 17 — 04.11.2026 (2026-W45)
+    "2026-11-04": {
+        type: "potd",
+        date: "2026-11-04",
+        startDate: "2026-11-04",
+        endDate: "2026-11-04",
+        isoWeek: "2026-W45",
+        monthKey: "2026-11",
         uniqueId: "potd_2026_11_04",
         dayNumber: 17,
         scheduledDate: "04.11.2026",
+        points: 10.0,
         title: "Hohmann Transfer to a Ringed Giant and the Roche Limit",
         author: "Matei",
         module: "T1 · Celestial Mechanics & Tidal Dynamics",
@@ -759,11 +880,18 @@ At \\(d_{\\mathrm{fluid}} = 1.2752 \\times 10^8\\text{ m}\\), Kepler's Third Law
 <p>$$ P_{\\mathrm{Roche}} = 2\\pi\\sqrt{\\frac{d_{\\mathrm{fluid}}^3}{G M_p}} = 2\\pi\\sqrt{\\frac{(1.2752 \\times 10^8)^3}{(6.674 \\times 10^{-11})(5.68 \\times 10^{26})}} \\approx 4.648 \\times 10^4\\text{ s} \\approx \\mathbf{12.91\\text{ hours}} $$</p>`
     },
 
-    // Day 18 — 05.11.2026
-    {
+    // Day 18 — 05.11.2026 (2026-W45)
+    "2026-11-05": {
+        type: "potd",
+        date: "2026-11-05",
+        startDate: "2026-11-05",
+        endDate: "2026-11-05",
+        isoWeek: "2026-W45",
+        monthKey: "2026-11",
         uniqueId: "potd_2026_11_05",
         dayNumber: 18,
         scheduledDate: "05.11.2026",
+        points: 10.0,
         title: "Feeding a Quasar: Eddington Limit and Accretion Efficiency",
         author: "Matei",
         module: "T11 · Active Galaxies & Supermassive Black Holes",
@@ -802,11 +930,18 @@ At the Eddington limit, \\(L_{\\mathrm{Edd}} = \\eta \\dot{M}_{\\mathrm{Edd}} c^
 <p>$$ \\tau_{\\mathrm{Sal}} = \\frac{M_{\\mathrm{BH}}}{\\dot{M}_{\\mathrm{BH}}} = \\left(\\frac{\\eta}{1 - \\eta}\\right)\\frac{\\sigma_T c}{4\\pi G m_p} \\approx \\mathbf{50.0\\text{ Myr}} \\quad (\\text{or } \\mathbf{45.0\\text{ Myr}}\\text{ without the }(1-\\eta)\\text{ factor}) $$</p>`
     },
 
-    // Day 19 — 06.11.2026
-    {
+    // Day 19 — 06.11.2026 (2026-W45)
+    "2026-11-06": {
+        type: "potd",
+        date: "2026-11-06",
+        startDate: "2026-11-06",
+        endDate: "2026-11-06",
+        isoWeek: "2026-W45",
+        monthKey: "2026-11",
         uniqueId: "potd_2026_11_06",
         dayNumber: 19,
         scheduledDate: "06.11.2026",
+        points: 10.0,
         title: "The Strömgren Sphere and Jeans Collapse of an H II Region",
         author: "Matei",
         module: "T6 · Interstellar Medium & Star Formation",
@@ -850,11 +985,18 @@ Because each ionized hydrogen atom yields two free particles (\\(e^- + p^+\\)), 
 </ul>`
     },
 
-    // Day 20 — 07.11.2026
-    {
+    // Day 20 — 07.11.2026 (2026-W45)
+    "2026-11-07": {
+        type: "potd",
+        date: "2026-11-07",
+        startDate: "2026-11-07",
+        endDate: "2026-11-07",
+        isoWeek: "2026-W45",
+        monthKey: "2026-11",
         uniqueId: "potd_2026_11_07",
         dayNumber: 20,
         scheduledDate: "07.11.2026",
+        points: 10.0,
         title: "Designing a Cassegrain Observatory: Plate Scale, Resolution, and SNR",
         author: "Matei",
         module: "T3 · Astronomical Instrumentation & Photometry",
@@ -896,11 +1038,18 @@ In exposure time \\(t = 300\\text{ s}\\), the total stellar signal is \\(S = \\d
 <p>$$ \\mathrm{SNR} = \\frac{5400}{\\sqrt{5400 + 25(3600 + 15 + 25)}} = \\frac{5400}{\\sqrt{5400 + 91,000}} = \\frac{5400}{\\sqrt{96,400}} \\approx \\frac{5400}{310.48} \\approx \\mathbf{17.4} $$</p>`
     },
 
-    // Day 21 — 08.11.2026
-    {
+    // Day 21 — 08.11.2026 (2026-W45)
+    "2026-11-08": {
+        type: "potd",
+        date: "2026-11-08",
+        startDate: "2026-11-08",
+        endDate: "2026-11-08",
+        isoWeek: "2026-W45",
+        monthKey: "2026-11",
         uniqueId: "potd_2026_11_08",
         dayNumber: 21,
         scheduledDate: "08.11.2026",
+        points: 10.0,
         title: "The MACHO Microlensing Event",
         author: "Xavier",
         module: "T8 · Stellar Remnants & Gravitational Lensing",
@@ -948,11 +1097,18 @@ Setting \\(A(u) = 2.0\\) and squaring both sides:</p>
 <p>$$ \\Delta t = 2|t| = 2(0.5190)\\,t_E = 1.038\\,t_E \\approx 1.038 \\times 32.95\\text{ days} \\approx \\mathbf{34.2\\text{ days}} $$</p>`
     },
 
-    // Day 22 — 09.11.2026
-    {
+    // Day 22 — 09.11.2026 (2026-W46)
+    "2026-11-09": {
+        type: "potd",
+        date: "2026-11-09",
+        startDate: "2026-11-09",
+        endDate: "2026-11-09",
+        isoWeek: "2026-W46",
+        monthKey: "2026-11",
         uniqueId: "potd_2026_11_09",
         dayNumber: 22,
         scheduledDate: "09.11.2026",
+        points: 10.0,
         title: "The Braking of the Crab Pulsar: Magnetic Dipoles and Nebular Power",
         author: "Matei",
         module: "T8 · Neutron Stars & Pulsar Electrodynamics",
@@ -999,11 +1155,18 @@ Since \\(\\Omega = 2\\pi / P\\) and \\(\\dot{\\Omega} = -\\frac{2\\pi \\dot{P}}{
 <p>$$ P_0 = P\\sqrt{1 - \\frac{t}{\\tau_c}} = 33.1\\text{ ms} \\times \\sqrt{1 - \\frac{972}{1245.7}} = 33.1\\text{ ms} \\times \\sqrt{0.2197} \\approx \\mathbf{15.5\\text{ ms}} $$</p>`
     },
 
-    // Day 23 — 10.11.2026
-    {
+    // Day 23 — 10.11.2026 (2026-W46)
+    "2026-11-10": {
+        type: "potd",
+        date: "2026-11-10",
+        startDate: "2026-11-10",
+        endDate: "2026-11-10",
+        isoWeek: "2026-W46",
+        monthKey: "2026-11",
         uniqueId: "potd_2026_11_10",
         dayNumber: 23,
         scheduledDate: "10.11.2026",
+        points: 10.0,
         title: "The Illusion of Superluminal Quasar Jets",
         author: "Matei",
         module: "T2 & T11 · Special Relativity & Active Galactic Nuclei",
@@ -1048,11 +1211,18 @@ At \\(\\theta_1 = 2.896^\\circ\\), \\(\\beta\\cos\\theta_1 = 0.994987\\cos(2.896
 <p>This extreme relativistic beaming explains why relativistic quasar jets almost always appear one-sided on VLBI maps.</p>`
     },
 
-    // Day 24 — 11.11.2026
-    {
+    // Day 24 — 11.11.2026 (2026-W46)
+    "2026-11-11": {
+        type: "potd",
+        date: "2026-11-11",
+        startDate: "2026-11-11",
+        endDate: "2026-11-11",
+        isoWeek: "2026-W46",
+        monthKey: "2026-11",
         uniqueId: "potd_2026_11_11",
         dayNumber: 24,
         scheduledDate: "11.11.2026",
+        points: 10.0,
         title: "Poynting–Robertson Drag and Radiation Blowout of Zodiacal Dust",
         author: "Matei",
         module: "T9 & T2 · Solar System Dynamics & Radiation Forces",
@@ -1095,11 +1265,18 @@ Balancing absorbed solar flux \\(\\pi s^2 \\frac{L_\\star}{4\\pi r_{\\mathrm{sub
 <p>$$ N_{\\mathrm{rev}} = \\int_{r_{\\mathrm{sub}}}^{r_0} \\frac{\\Omega}{2\\pi}\\frac{c r}{2 G M_\\star \\beta}\\,dr = \\frac{c}{4\\pi \\beta \\sqrt{G M_\\star}}\\int_{r_{\\mathrm{sub}}}^{r_0} r^{-1/2}\\,dr = \\frac{c\\left(\\sqrt{r_0} - \\sqrt{r_{\\mathrm{sub}}}\\right)}{2\\pi \\beta \\sqrt{G M_\\star}} \\approx \\mathbf{2.84 \\times 10^5\\text{ revolutions}} $$</p>`
     },
 
-    // Day 25 — 12.11.2026
-    {
+    // Day 25 — 12.11.2026 (2026-W46)
+    "2026-11-12": {
+        type: "potd",
+        date: "2026-11-12",
+        startDate: "2026-11-12",
+        endDate: "2026-11-12",
+        isoWeek: "2026-W46",
+        monthKey: "2026-11",
         uniqueId: "potd_2026_11_12",
         dayNumber: 25,
         scheduledDate: "12.11.2026",
+        points: 10.0,
         title: "Algol's Paradox: Conservative Mass Transfer in a Semidetached Binary",
         author: "Matei",
         module: "T4 & T7 · Interacting Binaries & Stellar Evolution",
@@ -1117,7 +1294,7 @@ Balancing absorbed solar flux \\(\\pi s^2 \\frac{L_\\star}{4\\pi r_{\\mathrm{sub
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Conservative Roche-lobe overflow, orbital angular momentum evolution, O–C eclipse timing parabolas, and minimum orbital separation at mass-ratio inversion.</p>
 
 <p><strong>(a) Current Orbital Separation \\(a_0\\) &amp; Donor Radius \\(R_1\\) (2.0 points):</strong><br>
-With total mass \\(M_{\\mathrm{tot}} = M_1 + M_2 = 4.00\\,M_\\odot\\) and \\(P_0 = \frac{2.50}{365.25}\\text{ yr} = 6.8446 \\times 10^{-3}\\text{ yr}\\), Kepler's Third Law yields:</p>
+With total mass \\(M_{\\mathrm{tot}} = M_1 + M_2 = 4.00\\,M_\\odot\\) and \\(P_0 = rac{2.50}{365.25}\\text{ yr} = 6.8446 \\times 10^{-3}\\text{ yr}\\), Kepler's Third Law yields:</p>
 <p>$$ a_0 = \\left(M_{\\mathrm{tot}} P_0^2\\right)^{1/3} = \\left[4.00 \\times (6.8446 \\times 10^{-3})^2\\right]^{1/3}\\text{ AU} \\approx \\mathbf{0.0572\\text{ AU}} \\approx \\mathbf{12.31\\,R_\\odot} $$</p>
 <p>Since the subgiant fills its Roche lobe (\\(R_1 = R_{L,1}\\)), Paczyński's approximation gives:</p>
 <p>$$ R_1 = 0.462\\,a_0\\left(\\frac{0.80}{4.00}\\right)^{1/3} = 0.462(12.31\\,R_\\odot)(0.20)^{1/3} \\approx \\mathbf{3.33\\,R_\\odot} $$</p>
@@ -1145,11 +1322,18 @@ Since \\(J = \\text{const.}\\) implies \\(a \\propto (M_1 M_2)^{-2}\\) and \\(P 
 <p>$$ P_{\\min} = P_0\\left(\\frac{M_1 M_2}{M_{1,\\mathrm{eq}} M_{2,\\mathrm{eq}}}\\right)^3 = 2.50\\text{ d} \\times (0.64)^3 = 2.50\\text{ d} \\times 0.262144 \\approx \\mathbf{0.655\\text{ days}} \\ (15.73\\text{ hours}) $$</p>`
     },
 
-    // Day 26 — 13.11.2026
-    {
+    // Day 26 — 13.11.2026 (2026-W46)
+    "2026-11-13": {
+        type: "potd",
+        date: "2026-11-13",
+        startDate: "2026-11-13",
+        endDate: "2026-11-13",
+        isoWeek: "2026-W46",
+        monthKey: "2026-11",
         uniqueId: "potd_2026_11_13",
         dayNumber: 26,
         scheduledDate: "13.11.2026",
+        points: 10.0,
         title: "Sunyaev–Zel'dovich Shadow and X-Ray Hydrostatic Mass of a Galaxy Cluster",
         author: "Matei",
         module: "T11 & T12 · Extragalactic Astrophysics & Galaxy Clusters",
@@ -1192,11 +1376,18 @@ At \\(R = 5r_c\\), \\(\\frac{R^3}{r_c^2 + R^2} = \\frac{125}{26}r_c \\approx 4.8
 <p>$$ f_{\\mathrm{gas}}(5r_c) = \\frac{M_{\\mathrm{gas}}(5r_c)}{M_{\\mathrm{tot}}(5r_c)} = \\frac{1.34 \\times 10^{14}\\,M_\\odot}{1.10 \\times 10^{15}\\,M_\\odot} \\approx \\mathbf{0.122} \\ (\\mathbf{12.2\\%}) $$</p>`
     },
 
-    // Day 27 — 14.11.2026
-    {
+    // Day 27 — 14.11.2026 (2026-W46)
+    "2026-11-14": {
+        type: "potd",
+        date: "2026-11-14",
+        startDate: "2026-11-14",
+        endDate: "2026-11-14",
+        isoWeek: "2026-W46",
+        monthKey: "2026-11",
         uniqueId: "potd_2026_11_14",
         dayNumber: 27,
         scheduledDate: "14.11.2026",
+        points: 10.0,
         title: "Gravitational-Wave Siren: Inspiral and Merger of a Binary Neutron Star",
         author: "Matei",
         module: "T8 & T12 · Gravitational Waves & Standard Sirens",
@@ -1238,11 +1429,18 @@ With \\(\\frac{G\\mathcal{M}_c}{c^2} = 1800\\text{ m}\\), the numerator factor a
 <p>$$ H_0 = \\frac{v_{\\mathrm{rec}}}{D_L} = \\frac{3010\\ \\mathrm{km\\,s^{-1}}}{42.2\\text{ Mpc}} \\approx \\mathbf{71.3\\ \\mathrm{km\\,s^{-1}\\,Mpc^{-1}}} $$</p>`
     },
 
-    // Day 28 — 15.11.2026
-    {
+    // Day 28 — 15.11.2026 (2026-W46)
+    "2026-11-15": {
+        type: "potd",
+        date: "2026-11-15",
+        startDate: "2026-11-15",
+        endDate: "2026-11-15",
+        isoWeek: "2026-W46",
+        monthKey: "2026-11",
         uniqueId: "potd_2026_11_15",
         dayNumber: 28,
         scheduledDate: "15.11.2026",
+        points: 10.0,
         title: "The Eddington–Barbier Limb Darkening Law and Solar Rosseland Photosphere",
         author: "Matei",
         module: "T2 & T5 · Radiative Transfer & Stellar Atmospheres",
@@ -1285,11 +1483,18 @@ For an isothermal ideal gas at \\(T_0 = 4854\\text{ K}\\) with \\(\\mu_m = 1.26\
 <p>$$ H_\\tau = \\frac{H_P}{1 + \\alpha} = \\frac{116.0\\text{ km}}{1.50} \\approx \\mathbf{77.3\\text{ km}} \\quad \\left(\\theta_{\\mathrm{limb}} = \\frac{77.3\\text{ km}}{1.496 \\times 10^8\\text{ km}} \\times 206,265'' \\approx \\mathbf{0.107''}\\right) $$</p>`
     },
 
-    // Day 29 — 16.11.2026
-    {
+    // Day 29 — 16.11.2026 (2026-W47)
+    "2026-11-16": {
+        type: "potd",
+        date: "2026-11-16",
+        startDate: "2026-11-16",
+        endDate: "2026-11-16",
+        isoWeek: "2026-W47",
+        monthKey: "2026-11",
         uniqueId: "potd_2026_11_16",
         dayNumber: 29,
         scheduledDate: "16.11.2026",
+        points: 10.0,
         title: "Saha Ionization and the Balmer Peak in Stellar Photospheres",
         author: "Matei",
         module: "T4 & T5 · Stellar Spectra & Statistical Mechanics",
@@ -1343,11 +1548,18 @@ Evaluating \\(f_{n=2}(T) = (1 - x)\\frac{N_2 / N_1}{1 + N_2 / N_1}\\):</p>
 <p>In cool stars (\\(T \\sim 5800\\text{ K}\\)), virtually all hydrogen is neutral, but thermal collisions are too weak to populate the \\(n = 2\\) level (\\(10.2\\text{ eV}\\) above ground). In hot stars (\\(T \\gtrsim 20,000\\text{ K}\\)), excitation is efficient, but nearly all neutral hydrogen is destroyed by thermal ionization. The product \\((1 - x)\\times (N_2/N_1)\\) therefore peaks sharply around \\(T \\approx 9600\\text{ K}\\) in A0 stars.</p>`
     },
 
-    // Day 30 — 17.11.2026
-    {
+    // Day 30 — 17.11.2026 (2026-W47)
+    "2026-11-17": {
+        type: "potd",
+        date: "2026-11-17",
+        startDate: "2026-11-17",
+        endDate: "2026-11-17",
+        isoWeek: "2026-W47",
+        monthKey: "2026-11",
         uniqueId: "potd_2026_11_17",
         dayNumber: 30,
         scheduledDate: "17.11.2026",
+        points: 10.0,
         title: "Dispersion Delay and Faraday Rotation of a Fast Radio Burst",
         author: "Matei",
         module: "T6 & T12 · Plasma Astrophysics & Intergalactic Medium",
@@ -1387,11 +1599,18 @@ The wavelengths at \\(400.0\\text{ MHz}\\) and \\(800.0\\text{ MHz}\\) are \\(\\
 <p>$$ \\langle B_\\parallel \\rangle = \\frac{\\mathrm{RM}}{0.812\\,\\mathrm{DM}_{\\mathrm{host}}} = \\frac{106.8}{0.812 \\times 65.0} \\approx \\mathbf{2.02\\ \\mu\\mathrm{G}} $$</p>`
     },
 
-    // Day 31 — 18.11.2026
-    {
+    // Day 31 — 18.11.2026 (2026-W47)
+    "2026-11-18": {
+        type: "potd",
+        date: "2026-11-18",
+        startDate: "2026-11-18",
+        endDate: "2026-11-18",
+        isoWeek: "2026-W47",
+        monthKey: "2026-11",
         uniqueId: "potd_2026_11_18",
         dayNumber: 31,
         scheduledDate: "18.11.2026",
+        points: 10.0,
         title: "Synchrotron Cooling and the Spectral Aging Break of a Radio Galaxy Lobe",
         author: "Matei",
         module: "T2 & T11 · Relativistic Radiation & High-Energy Astrophysics",
@@ -1434,11 +1653,18 @@ Below \\(\\nu_{\\mathrm{br}}\\), the electron energy distribution retains the in
 <p>$$ \\alpha_{\\mathrm{cool}} = \\frac{(p + 1) - 1}{2} = \\alpha_{\\mathrm{inj}} + 0.50 = \\mathbf{1.20} $$</p>`
     },
 
-    // Day 32 — 19.11.2026
-    {
+    // Day 32 — 19.11.2026 (2026-W47)
+    "2026-11-19": {
+        type: "potd",
+        date: "2026-11-19",
+        startDate: "2026-11-19",
+        endDate: "2026-11-19",
+        isoWeek: "2026-W47",
+        monthKey: "2026-11",
         uniqueId: "potd_2026_11_19",
         dayNumber: 32,
         scheduledDate: "19.11.2026",
+        points: 10.0,
         title: "Chandrasekhar's White Dwarf: Fermi Degeneracy and the Mass–Radius Law",
         author: "Matei",
         module: "T5 & T8 · Degenerate Matter & Compact Remnants",
@@ -1481,11 +1707,18 @@ Both sides scale as \\(R^{-4}\\), so \\(R\\) cancels identically! Solving for \\
 <p>$$ M_{\\mathrm{Ch}} = \\frac{3\\sqrt{\\pi}}{2}\\left(\\frac{\\hbar c}{G}\\right)^{3/2}\\frac{1}{(\\mu_e m_u)^2} \\approx 2.866 \\times 10^{30}\\text{ kg} \\approx \\mathbf{1.44\\,M_\\odot} $$</p>`
     },
 
-    // Day 33 — 20.11.2026
-    {
+    // Day 33 — 20.11.2026 (2026-W47)
+    "2026-11-20": {
+        type: "potd",
+        date: "2026-11-20",
+        startDate: "2026-11-20",
+        endDate: "2026-11-20",
+        isoWeek: "2026-W47",
+        monthKey: "2026-11",
         uniqueId: "potd_2026_11_20",
         dayNumber: 33,
         scheduledDate: "20.11.2026",
+        points: 10.0,
         title: "Solar Neutrino Flux, Matter-Enhanced Oscillations, and the Borexino Detector",
         author: "Matei",
         module: "T5 & T7 · Nuclear Astrophysics & Solar Interior",
@@ -1528,11 +1761,18 @@ Since \\(\\Phi_\\nu(r) \\propto r^{-2}\\) with \\(r_{\\min} = d_0(1 - e)\\) and 
 <p>$$ \\frac{\\Phi_{\\nu,\\max} - \\Phi_{\\nu,\\min}}{\\Phi_\\nu(d_0)} \\times 100\\% = \\left[\\frac{1}{(1 - e)^2} - \\frac{1}{(1 + e)^2}\\right]\\times 100\\% \\simeq 4e \\times 100\\% \\approx \\mathbf{6.68\\%} $$</p>`
     },
 
-    // Day 34 — 21.11.2026
-    {
+    // Day 34 — 21.11.2026 (2026-W47)
+    "2026-11-21": {
+        type: "potd",
+        date: "2026-11-21",
+        startDate: "2026-11-21",
+        endDate: "2026-11-21",
+        isoWeek: "2026-W47",
+        monthKey: "2026-11",
         uniqueId: "potd_2026_11_21",
         dayNumber: 34,
         scheduledDate: "21.11.2026",
+        points: 10.0,
         title: "Tidal Disruption of a Solar-Type Star by a Supermassive Black Hole",
         author: "Matei",
         module: "T8 & T11 · Black Hole Tidal Dynamics & Transients",
@@ -1578,11 +1818,18 @@ Differentiating \\(|\\epsilon|(t) = \\Delta\\epsilon\\left(\\frac{t}{t_{\\min}}\
 <p>$$ \\dot{M}_{\\mathrm{peak}} = \\frac{M_\\star}{3 t_{\\min}} = \\frac{1.00\\,M_\\odot}{3(0.11226\\text{ yr})} \\approx \\mathbf{2.97\\,M_\\odot\\,\\mathrm{yr^{-1}}} $$</p>`
     },
 
-    // Day 35 — 22.11.2026
-    {
+    // Day 35 — 22.11.2026 (2026-W47)
+    "2026-11-22": {
+        type: "potd",
+        date: "2026-11-22",
+        startDate: "2026-11-22",
+        endDate: "2026-11-22",
+        isoWeek: "2026-W47",
+        monthKey: "2026-11",
         uniqueId: "potd_2026_11_22",
         dayNumber: 35,
         scheduledDate: "22.11.2026",
+        points: 10.0,
         title: "Acoustic Horizons and Transonic Parker Wind of the Solar Corona",
         author: "Matei",
         module: "T5 · Solar Physics & Magnetohydrodynamic Winds",
@@ -1629,11 +1876,18 @@ At \\(1.00\\text{ AU}\\), \\(\\rho_\\oplus = n_p m_H = (6.00 \\times 10^6\\ \\ma
 <p>$$ R_{\\mathrm{TS}} = 1.00\\text{ AU}\\times\\sqrt{\\frac{P_{\\mathrm{ram}}(1\\text{ AU})}{P_{\\mathrm{ISM}}}} = \\sqrt{\\frac{3.96 \\times 10^{-9}\\text{ Pa}}{1.20 \\times 10^{-13}\\text{ Pa}}}\\text{ AU} \\approx \\mathbf{182\\text{ AU}} $$</p>`
     },
 
-    // Day 36 — 23.11.2026
-    {
+    // Day 36 — 23.11.2026 (2026-W48)
+    "2026-11-23": {
+        type: "potd",
+        date: "2026-11-23",
+        startDate: "2026-11-23",
+        endDate: "2026-11-23",
+        isoWeek: "2026-W48",
+        monthKey: "2026-11",
         uniqueId: "potd_2026_11_23",
         dayNumber: 36,
         scheduledDate: "23.11.2026",
+        points: 10.0,
         title: "Oort's Differential Rotation and the Local Milky Way Mass Profile",
         author: "Matei",
         module: "T10 · Galactic Structure & Differential Rotation",
@@ -1680,11 +1934,18 @@ Equating centripetal and gravitational acceleration gives $M(R) = \\frac{R V^2(R
 <p>$$ \\frac{M(R_0)}{M(R_{\\min})} = \\frac{R_0}{R_{\\min}}\\left(\\frac{V_0}{V(R_{\\min})}\\right)^2 = 2.00\\left(\\frac{223.04}{215.21}\\right)^2 \\approx \\mathbf{2.15} $$</p>`
     },
 
-    // Day 37 — 24.11.2026
-    {
+    // Day 37 — 24.11.2026 (2026-W48)
+    "2026-11-24": {
+        type: "potd",
+        date: "2026-11-24",
+        startDate: "2026-11-24",
+        endDate: "2026-11-24",
+        isoWeek: "2026-W48",
+        monthKey: "2026-11",
         uniqueId: "potd_2026_11_24",
         dayNumber: 37,
         scheduledDate: "24.11.2026",
+        points: 10.0,
         title: "Weighted Least-Squares Calibration of the Cepheid Period–Luminosity Law",
         author: "Matei",
         module: "D1 · Data Analysis: Methods & Plotting",
@@ -1748,11 +2009,18 @@ Uncorrected extinction makes every Cepheid appear fainter by $\\Delta m_I = +A_I
 <p>$$ \\frac{\\Delta D}{D} = 10^{A_I / 5} - 1 = 10^{0.12 / 5} - 1 = 10^{0.024} - 1 \\approx \\mathbf{+5.68\\%} \\quad \\left(\\text{linear approx: } \\frac{\\ln 10}{5}A_I \\approx +5.53\\%\\right) $$</p>`
     },
 
-    // Day 38 — 25.11.2026
-    {
+    // Day 38 — 25.11.2026 (2026-W48)
+    "2026-11-25": {
+        type: "potd",
+        date: "2026-11-25",
+        startDate: "2026-11-25",
+        endDate: "2026-11-25",
+        isoWeek: "2026-W48",
+        monthKey: "2026-11",
         uniqueId: "potd_2026_11_25",
         dayNumber: 38,
         scheduledDate: "25.11.2026",
+        points: 10.0,
         title: "Zenith Stars, Meridian Transit Timing, and Star-Hopping Across the Summer Triangle",
         author: "Matei",
         module: "O1 · Observational: Blind Map & Sky Coordinates",
@@ -1816,11 +2084,18 @@ At $\\mathrm{LST}_0 = 19^{\\text{h}}20^{\\text{m}}00^{\\text{s}}$, Altair's hour
 <p>A star is circumpolar in the Northern Hemisphere when $\\delta > 90^\\circ - \\phi = +45^\\circ 00'$. Since Deneb has $\\delta_2 = +45^\\circ 17' > +45^\\circ 00'$, its lower-culmination geometric altitude is $h_{\\min} = \\delta_2 + \\phi - 90^\\circ = +0^\\circ 17' > 0^\\circ$, so <strong>yes, Deneb is circumpolar</strong> from $\\phi = +45^\\circ 00'$.</p>`
     },
 
-    // Day 39 — 26.11.2026
-    {
+    // Day 39 — 26.11.2026 (2026-W48)
+    "2026-11-26": {
+        type: "potd",
+        date: "2026-11-26",
+        startDate: "2026-11-26",
+        endDate: "2026-11-26",
+        isoWeek: "2026-W48",
+        monthKey: "2026-11",
         uniqueId: "potd_2026_11_26",
         dayNumber: 39,
         scheduledDate: "26.11.2026",
+        points: 10.0,
         title: "Transmission Spectroscopy, Scale Height, and Direct-Imaging Contrast of a Hot Jupiter",
         author: "Matei",
         module: "T3 & T9 · Instrumentation & Exoplanet Characterization",
@@ -1863,11 +2138,18 @@ At $d = 40.0\\text{ pc}$, the angular separation at quadrature is:</p>
 <p>Because resolving $1.25\\text{ mas}$ at $1.65\\ \\mu\\mathrm{m}$ requires a $332\\text{ m}$ single-dish aperture (or optical/IR interferometry), hot Jupiters are far more accessible via transmission spectroscopy than direct imaging.</p>`
     },
 
-    // Day 40 — 27.11.2026
-    {
+    // Day 40 — 27.11.2026 (2026-W48)
+    "2026-11-27": {
+        type: "potd",
+        date: "2026-11-27",
+        startDate: "2026-11-27",
+        endDate: "2026-11-27",
+        isoWeek: "2026-W48",
+        monthKey: "2026-11",
         uniqueId: "potd_2026_11_27",
         dayNumber: 40,
         scheduledDate: "27.11.2026",
+        points: 10.0,
         title: "Drift Timing, Eyepiece Field of View, and Polar Alignment Calibration",
         author: "Matei",
         module: "O2 · Observational: Practical Telescope Operations",
@@ -1906,11 +2188,18 @@ With the $f_e = 6.0\\text{ mm}$ eyepiece:</p>
 <p>Because both the Dawes limit ($0.58''$) and Rayleigh limit ($0.69''$) are more than three times smaller than $\\rho = 2.30''$, and $M_2 = 267\\times$ remains well within the $400\\times$ useful limit, <strong>$\\epsilon^1$ Lyrae is cleanly resolved</strong>.</p>`
     },
 
-    // Day 41 — 28.11.2026
-    {
+    // Day 41 — 28.11.2026 (2026-W48)
+    "2026-11-28": {
+        type: "potd",
+        date: "2026-11-28",
+        startDate: "2026-11-28",
+        endDate: "2026-11-28",
+        isoWeek: "2026-W48",
+        monthKey: "2026-11",
         uniqueId: "potd_2026_11_28",
         dayNumber: 41,
         scheduledDate: "28.11.2026",
+        points: 10.0,
         title: "Detached Eclipsing Double-Lined Binary: Extracting Masses, Radii, and Distance",
         author: "Matei",
         module: "D2 · Data Analysis: Full Data Sets",
@@ -1996,11 +2285,18 @@ By the Stefan–Boltzmann law for star $A$ ($R_A = 1.806\\,R_\\odot = 1.2565 \\t
 <p>$$ d_{\\mathrm{sys}} = 10^{(\\mu + 5)/5}\\text{ pc} = 10^{2.1136}\\text{ pc} \\approx \\mathbf{130\\text{ pc}} \\quad (129.9\\text{ pc}) $$</p>`
     },
 
-    // Day 42 — 29.11.2026
-    {
+    // Day 42 — 29.11.2026 (2026-W48)
+    "2026-11-29": {
+        type: "potd",
+        date: "2026-11-29",
+        startDate: "2026-11-29",
+        endDate: "2026-11-29",
+        isoWeek: "2026-W48",
+        monthKey: "2026-11",
         uniqueId: "potd_2026_11_29",
         dayNumber: 42,
         scheduledDate: "29.11.2026",
+        points: 10.0,
         title: "Flat ΛCDM Cosmology: Acceleration Epoch, Lookback Time, and High-Redshift Supernova Dimming",
         author: "Matei",
         module: "T12 & T7 · Cosmology & Type Ia Supernovae",
@@ -2052,11 +2348,18 @@ The Hubble distance is $d_H = c/H_0 = 2.998 \\times 10^5 / 70.0 = 4282.9\\text{ 
 <p>Thus, dark-energy-driven acceleration makes a $z = 1.00$ Type Ia supernova appear $0.60\\text{ mag}$ fainter (a factor of $1.73$ dimmer, or $42\\%$ lower in observed flux) than in a decelerating matter-only Einstein–de Sitter cosmology.</p>`
     },
 
-    // Day 43 — 30.11.2026
-    {
+    // Day 43 — 30.11.2026 (2026-W49)
+    "2026-11-30": {
+        type: "potd",
+        date: "2026-11-30",
+        startDate: "2026-11-30",
+        endDate: "2026-11-30",
+        isoWeek: "2026-W49",
+        monthKey: "2026-11",
         uniqueId: "potd_2026_11_30",
         dayNumber: 43,
         scheduledDate: "30.11.2026",
+        points: 10.0,
         title: "Star Formation and IMF Evolution in a Galaxy",
         author: "Kerem Karagöl",
         module: "T6 & T11 · Star Formation, IMF & Galactic Evolution",
@@ -2116,11 +2419,18 @@ The energy of one H$\\alpha$ photon at $\\lambda_{\\mathrm{H}\\alpha} = 656.3 \\
 <p><strong>Physical Interpretation:</strong> H$\\alpha$ emission is powered by recombinations following UV photoionization from short-lived massive O/B stars ($\\tau \\lesssim 10\\text{ Myr}$), so it traces only very recent star formation rather than the galaxy's long-term integrated history. In a continuously star-forming galaxy, newly born massive stars continually replenish those leaving the main sequence, maintaining a roughly steady $Q$ and $L_{\\mathrm{H}\\alpha}$; once star formation is quenched, massive stars die off rapidly and H$\\alpha$ emission plummets by over two orders of magnitude within just $5\\text{ Myr}$.</p>`
     },
 
-    // Day 44 — 01.12.2026
-    {
+    // Day 44 — 01.12.2026 (2026-W49)
+    "2026-12-01": {
+        type: "potd",
+        date: "2026-12-01",
+        startDate: "2026-12-01",
+        endDate: "2026-12-01",
+        isoWeek: "2026-W49",
+        monthKey: "2026-12",
         uniqueId: "potd_2026_12_01",
         dayNumber: 44,
         scheduledDate: "01.12.2026",
+        points: 10.0,
         title: "Thermal Glow of an Exoplanet and Its Host Star",
         author: "Matei",
         module: "T2 · Radiation Physics & Blackbody Spectra",
@@ -2157,11 +2467,18 @@ With $R_p = 1.50(6.371 \\times 10^6\\text{ m}) = 9.557 \\times 10^6\\text{ m}$, 
 <p>$$ \\frac{L_p}{L_\\star} = (1 - A_B)\\left(\\frac{R_p}{2a}\\right)^2 = 0.80\\left(\\frac{9.557 \\times 10^6}{2 \\times 3.740 \\times 10^{10}}\\right)^2 = \\mathbf{1.31 \\times 10^{-8}} $$</p>`
     },
 
-    // Day 45 — 02.12.2026
-    {
+    // Day 45 — 02.12.2026 (2026-W49)
+    "2026-12-02": {
+        type: "potd",
+        date: "2026-12-02",
+        startDate: "2026-12-02",
+        endDate: "2026-12-02",
+        isoWeek: "2026-W49",
+        monthKey: "2026-12",
         uniqueId: "potd_2026_12_02",
         dayNumber: 45,
         scheduledDate: "02.12.2026",
+        points: 10.0,
         title: "Circumpolar Skies, Midnight Sun, and Seasonal Noon Altitudes",
         author: "Matei",
         module: "O1 · Observational: Blind Map & Sky Coordinates",
@@ -2205,11 +2522,18 @@ The Sun is continuously above the horizon whenever $\\delta_\\odot \\ge +22.0^\\
 <p>$$ \\Delta t = \\frac{39.31^\\circ}{0.9856^\\circ\\,\\mathrm{day^{-1}}} \\approx \\mathbf{39.9\\text{ days}} \\quad (\\approx 40\\text{ days}) $$</p>`
     },
 
-    // Day 46 — 03.12.2026
-    {
+    // Day 46 — 03.12.2026 (2026-W49)
+    "2026-12-03": {
+        type: "potd",
+        date: "2026-12-03",
+        startDate: "2026-12-03",
+        endDate: "2026-12-03",
+        isoWeek: "2026-W49",
+        monthKey: "2026-12",
         uniqueId: "potd_2026_12_03",
         dayNumber: 46,
         scheduledDate: "03.12.2026",
+        points: 10.0,
         title: "Measuring Hubble's Constant from Galaxy Redshifts and Supernova Distances",
         author: "Matei",
         module: "D1 · Data Analysis: Methods & Plotting",
@@ -2268,11 +2592,18 @@ Converting $H_0^{-1}$ into gigayears and propagating $\\sigma_{t_H} = t_H (\\sig
 <p>$$ \\sigma_{t_H} = 13.94\\text{ Gyr} \\times \\frac{0.36}{70.14} = \\mathbf{0.07\\text{ Gyr}} \\implies t_H = \\mathbf{13.94 \\pm 0.07\\text{ Gyr}} $$</p>`
     },
 
-    // Day 47 — 04.12.2026
-    {
+    // Day 47 — 04.12.2026 (2026-W49)
+    "2026-12-04": {
+        type: "potd",
+        date: "2026-12-04",
+        startDate: "2026-12-04",
+        endDate: "2026-12-04",
+        isoWeek: "2026-W49",
+        monthKey: "2026-12",
         uniqueId: "potd_2026_12_04",
         dayNumber: 47,
         scheduledDate: "04.12.2026",
+        points: 10.0,
         title: "Galilean Moons: Kepler's Third Law, Orbital Resonance, and Jupiter's Mass",
         author: "Matei",
         module: "T1 & T9 · Celestial Mechanics & Planetary Moons",
@@ -2309,11 +2640,18 @@ At geocentric distance $d = 4.20(1.496 \\times 10^8\\text{ km}) = 6.283 \\times 
 <p>$$ \\theta_{\\max} = \\frac{a_3}{d} = \\frac{1.071 \\times 10^6\\text{ km}}{6.283 \\times 10^8\\text{ km}} = 1.704 \\times 10^{-3}\\text{ rad} = 1.704 \\times 10^{-3} \\times \\frac{180 \\times 60}{\\pi}' = \\mathbf{5.86'} $$</p>`
     },
 
-    // Day 48 — 05.12.2026
-    {
+    // Day 48 — 05.12.2026 (2026-W49)
+    "2026-12-05": {
+        type: "potd",
+        date: "2026-12-05",
+        startDate: "2026-12-05",
+        endDate: "2026-12-05",
+        isoWeek: "2026-W49",
+        monthKey: "2026-12",
         uniqueId: "potd_2026_12_05",
         dayNumber: 48,
         scheduledDate: "05.12.2026",
+        points: 10.0,
         title: "CCD Imaging Basics: Plate Scale, Limiting Magnitude, and Exposure Planning",
         author: "Matei",
         module: "O2 · Observational: Practical Telescope Operations",
@@ -2351,11 +2689,18 @@ Because $\\mathrm{SNR} \\propto \\sqrt{t_{\\mathrm{exp}}}$, we have $t_{\\mathrm
 <p>$$ t_{\\mathrm{exp}} = (60\\text{ s})\\left(\\frac{25}{10}\\right)^2 = 60 \\times 6.25 = \\mathbf{375\\text{ s}} = \\mathbf{6.25\\text{ min}} $$</p>`
     },
 
-    // Day 49 — 06.12.2026
-    {
+    // Day 49 — 06.12.2026 (2026-W49)
+    "2026-12-06": {
+        type: "potd",
+        date: "2026-12-06",
+        startDate: "2026-12-06",
+        endDate: "2026-12-06",
+        isoWeek: "2026-W49",
+        monthKey: "2026-12",
         uniqueId: "potd_2026_12_06",
         dayNumber: 49,
         scheduledDate: "06.12.2026",
+        points: 10.0,
         title: "Analyzing an Open Cluster Color–Magnitude Table: Turnoff Age and Distance",
         author: "Matei",
         module: "D2 · Data Analysis: Full Data Sets",
@@ -2419,17 +2764,23 @@ Inverting $L_{\\mathrm{TO}}/L_\\odot = (M_{\\mathrm{TO}}/M_\\odot)^{3.5}$:</p>
 <p>The cluster age equals the main-sequence lifetime of stars currently leaving the main sequence at the turnoff:</p>
 <p>$$ t_{\\mathrm{cluster}} = \\tau_{\\mathrm{MS}}(M_{\\mathrm{TO}}) = 10\\text{ Gyr} \\times \\frac{2.06}{12.59} \\approx \\mathbf{1.64\\text{ Gyr}} $$</p>`
     }
-];
+};
 
 // ============================================================================
-// 2. PROBLEM OF THE WEEK (POTW) — 7-DAY CYCLE (10.0 POINTS EACH)
+// 2. PROBLEM OF THE WEEK (POTW) — ISO WEEK INDEXED (10.0 POINTS EACH)
 // ============================================================================
-export const potwProblems = [
-    // Week 01 — 19.10.2026 – 25.10.2026
-    {
+export const potwByWeek = {
+    // Week 01 — 2026-W43 (19.10.2026 – 25.10.2026)
+    "2026-W43": {
+        type: "potw",
+        isoWeek: "2026-W43",
+        startDate: "2026-10-19",
+        endDate: "2026-10-25",
+        monthKey: "2026-10",
         uniqueId: "potw_2026_w1",
         weekNumber: 1,
         scheduledDate: "19.10.2026 – 25.10.2026",
+        points: 10.0,
         title: "Planets and Coordinates",
         author: "Mihai",
         module: "T1 · Positional Astronomy & Orbital Elements",
@@ -2542,11 +2893,17 @@ Using the spherical law of cosines \\(\\cos\\theta_{jk} = \\hat{\\mathbf{u}}_j \
 </ul>`
     },
 
-    // Week 02 — 25.10.2026 – 01.11.2026
-    {
+    // Week 02 — 2026-W44 (26.10.2026 – 01.11.2026)
+    "2026-W44": {
+        type: "potw",
+        isoWeek: "2026-W44",
+        startDate: "2026-10-26",
+        endDate: "2026-11-01",
+        monthKey: "2026-10",
         uniqueId: "potw_2026_w2",
         weekNumber: 2,
-        scheduledDate: "25.10.2026 – 01.11.2026",
+        scheduledDate: "26.10.2026 – 01.11.2026",
+        points: 10.0,
         title: "The Solar Sail Telescope — A Non-Collinear Radiative Equilibrium",
         author: "Albert",
         module: "T1 · Non-Keplerian Three-Body & Radiation Mechanics",
@@ -2673,11 +3030,17 @@ Active attitude/propulsion control is required to maintain position.</p>
 </ul>`
     },
 
-    // Week 03 — 02.11.2026 – 08.11.2026
-    {
+    // Week 03 — 2026-W45 (02.11.2026 – 08.11.2026)
+    "2026-W45": {
+        type: "potw",
+        isoWeek: "2026-W45",
+        startDate: "2026-11-02",
+        endDate: "2026-11-08",
+        monthKey: "2026-11",
         uniqueId: "potw_2026_w3",
         weekNumber: 3,
         scheduledDate: "02.11.2026 – 08.11.2026",
+        points: 10.0,
         title: "The Invisible Planet and the Dance of the Stars",
         author: "Albert",
         module: "T1 · Celestial Mechanics & Perturbation Theory",
@@ -2837,11 +3200,17 @@ From the measured orbital radius \\(R\\) and apsidal advance \\(\\Delta\\varpi\\
 If the astronomer applies Kepler's Third Law naively (\\(M_{\\mathrm{naive}} = \\frac{4\\pi^2 R^3}{G P^2}\\)), the quadrupole attraction that speeds up the planet's orbital motion (\\(\\Omega > n\\), shortening \\(P\\)) is misattributed entirely to a larger central mass. Consequently, ignoring the binary quadrupole systematically <strong>overestimates</strong> the total mass of the binary by a relative fraction of \\(\\frac{3}{4}(a/R)^2 = \\frac{\\Delta\\varpi}{2\\pi}\\) (about \\(+0.29\\%\\) for the system in Part D).</p>`
     },
 
-    // Week 04 — 09.11.2026 – 15.11.2026
-    {
+    // Week 04 — 2026-W46 (09.11.2026 – 15.11.2026)
+    "2026-W46": {
+        type: "potw",
+        isoWeek: "2026-W46",
+        startDate: "2026-11-09",
+        endDate: "2026-11-15",
+        monthKey: "2026-11",
         uniqueId: "potw_2026_w4",
         weekNumber: 4,
         scheduledDate: "09.11.2026 – 15.11.2026",
+        points: 10.0,
         title: "Saturn's Hexagon",
         author: "Mihai",
         module: "T9 · Planetary Atmospheres & Rossby Wave Dynamics",
@@ -2934,11 +3303,17 @@ For the parabolic velocity profile \\(U(y) = U_{\\max} - c y^2\\), the second de
 *(Accepting \\(m \\in [5.5, 6.5]\\) depending on the exact points sampled along the red curve).* This confirms that the sharp meridional curvature of Saturn's polar jet acts as a waveguide that locks the standing Rossby wave into a 6-sided polygon.</p>`
     },
 
-    // Week 05 — 16.11.2026 – 22.11.2026
-    {
+    // Week 05 — 2026-W47 (16.11.2026 – 22.11.2026)
+    "2026-W47": {
+        type: "potw",
+        isoWeek: "2026-W47",
+        startDate: "2026-11-16",
+        endDate: "2026-11-22",
+        monthKey: "2026-11",
         uniqueId: "potw_2026_w5",
         weekNumber: 5,
         scheduledDate: "16.11.2026 – 22.11.2026",
+        points: 10.0,
         title: "The Yarkovsky Effect and the Age of Asteroid Families",
         author: "Mihai",
         module: "T1 & T9 · Non-Gravitational Orbital Mechanics & Asteroid Families",
@@ -3110,16 +3485,24 @@ Since the V-shape boundary satisfies \\(\\frac{1}{D} = m|a - a_c| = \\frac{|a - 
     <li><strong>Non-zero orbital eccentricity (\\(e = 0.21\\)) and seasonal Yarkovsky component:</strong> Eccentricity increases the orbit-averaged solar flux by \\((1 - e^2)^{-1/2}\\) and planetary secular/mean-motion resonances can scatter fragments out of the V-shape wings.</li>
 </ul>`
     }
-];
+};
 
 // ============================================================================
-// 3. PROBLEM OF THE MONTH (POTM) — 28-DAY CYCLE (10.0 POINTS: 3 + 3 + 4)
+// 3. PROBLEM OF THE MONTH (POTM) — MONTH-INDEXED BY YYYY-MM (10.0 POINTS: 3 + 3 + 4)
 // ============================================================================
-export const potmProblems = [
-    {
+export const potmByMonth = {
+    // Month 01 — 2026-10 (19.10.2026 – 15.11.2026)
+    "2026-10": {
+        type: "potm",
+        monthKey: "2026-10",
+        coversMonths: ["2026-10","2026-11"],
+        startDate: "2026-10-19",
+        endDate: "2026-11-15",
         uniqueId: "potm_2026_m1",
         monthNumber: 1,
         scheduledDate: "19.10.2026 – 15.11.2026",
+        points: 10.0,
+        pointsRubric: "3.0 + 3.0 + 4.0",
         title: "The Chimera Flash: Non-Linear Gravothermal Catastrophe, Subcritical Canards & Symbolic Chaos in AGB Helium Shells",
         author: "Matei",
         module: "T5 & T7 · Theoretical & Computational Astrophysics",
@@ -3372,4 +3755,143 @@ export const potmProblems = [
     $$ \\mathbf{V} = (\\mathbf{3.8319,\\; 0.95797,\\; 0.15445}) $$</li>
 </ol>`
     }
-];
+};
+
+// ============================================================================
+// 4. UNIFIED CALENDAR SCHEMA, BACKWARDS-COMPATIBLE ARRAYS & DATE HELPERS
+// ============================================================================
+export const rotationsCalendar = {
+    potd: potdByDate,
+    potw: potwByWeek,
+    potm: potmByMonth
+};
+
+// Derived ordered arrays preserved for downstream modules (dashboard.html, js/quick_search.js)
+export const potdProblems = Object.values(potdByDate).sort((a, b) => a.dayNumber - b.dayNumber);
+export const potwProblems = Object.values(potwByWeek).sort((a, b) => a.weekNumber - b.weekNumber);
+export const potmProblems = Object.values(potmByMonth).sort((a, b) => a.monthNumber - b.monthNumber);
+
+const UTC_DAY_MS = 24 * 60 * 60 * 1000;
+
+export function parseUtcDate(dateKey) {
+    if (typeof dateKey !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return NaN;
+    const [y, m, d] = dateKey.split('-').map(Number);
+    return Date.UTC(y, m - 1, d, 0, 0, 0);
+}
+
+export function formatUtcDateKey(msOrDate) {
+    const d = msOrDate instanceof Date ? msOrDate : new Date(msOrDate);
+    if (Number.isNaN(d.getTime())) return '';
+    const y = d.getUTCFullYear();
+    const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(d.getUTCDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+}
+
+export function getIsoWeekKey(dateKeyOrMs) {
+    const ms = typeof dateKeyOrMs === 'string' ? parseUtcDate(dateKeyOrMs) : Number(dateKeyOrMs);
+    if (!Number.isFinite(ms)) return '';
+    const d = new Date(ms);
+    const utcDate = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+    const dayNum = utcDate.getUTCDay() || 7; // Mon=1 .. Sun=7
+    utcDate.setUTCDate(utcDate.getUTCDate() + 4 - dayNum);
+    const yearStart = new Date(Date.UTC(utcDate.getUTCFullYear(), 0, 1));
+    const weekNo = Math.ceil((((utcDate - yearStart) / UTC_DAY_MS) + 1) / 7);
+    return `${utcDate.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+}
+
+export function getRotationWindow(entry) {
+    if (!entry) return { startMs: NaN, endMs: NaN };
+    const startMs = parseUtcDate(entry.startDate || entry.date);
+    const endInclusiveMs = parseUtcDate(entry.endDate || entry.startDate || entry.date);
+    return {
+        startMs,
+        endMs: Number.isFinite(endInclusiveMs) ? endInclusiveMs + UTC_DAY_MS : NaN
+    };
+}
+
+/**
+ * Deterministic UTC lifecycle status for any rotation entry:
+ *   - 'archived': nowMs >= endMs (window closed; collapsible solution unlocks for signed-in users)
+ *   - 'active':   startMs <= nowMs < endMs (live window; solution hidden)
+ *   - 'upcoming': nowMs < startMs (future scheduled date)
+ */
+export function getRotationStatus(entry, nowMs = Date.now()) {
+    const { startMs, endMs } = getRotationWindow(entry);
+    if (!Number.isFinite(startMs) || !Number.isFinite(endMs)) return 'upcoming';
+    if (nowMs >= endMs) return 'archived';
+    if (nowMs >= startMs) return 'active';
+    return 'upcoming';
+}
+
+export function getPotdByDate(dateKey) {
+    return potdByDate[dateKey] || null;
+}
+
+export function getPotwByIsoWeek(isoWeek) {
+    return potwByWeek[isoWeek] || null;
+}
+
+export function getPotwForDate(dateKey) {
+    const weekKey = getIsoWeekKey(dateKey);
+    return weekKey ? (potwByWeek[weekKey] || null) : null;
+}
+
+export function getPotmForMonth(yearMonth) {
+    if (!yearMonth) return null;
+    if (potmByMonth[yearMonth]) return potmByMonth[yearMonth];
+    for (const entry of potmProblems) {
+        if (Array.isArray(entry.coversMonths) && entry.coversMonths.includes(yearMonth)) {
+            return entry;
+        }
+        if (entry.startDate && entry.endDate) {
+            const startYM = entry.startDate.slice(0, 7);
+            const endYM = entry.endDate.slice(0, 7);
+            if (yearMonth >= startYM && yearMonth <= endYM) return entry;
+        }
+    }
+    return null;
+}
+
+export function getAvailableMonths() {
+    const set = new Set();
+    for (const p of potdProblems) {
+        if (p.monthKey) set.add(p.monthKey);
+    }
+    for (const p of potwProblems) {
+        if (p.startDate) set.add(p.startDate.slice(0, 7));
+        if (p.endDate) set.add(p.endDate.slice(0, 7));
+    }
+    for (const p of potmProblems) {
+        if (Array.isArray(p.coversMonths)) p.coversMonths.forEach((m) => set.add(m));
+        else if (p.monthKey) set.add(p.monthKey);
+    }
+    return Array.from(set).sort();
+}
+
+export function findRotationById(uniqueId) {
+    if (!uniqueId) return null;
+    return potdProblems.find((p) => p.uniqueId === uniqueId)
+        || potwProblems.find((p) => p.uniqueId === uniqueId)
+        || potmProblems.find((p) => p.uniqueId === uniqueId)
+        || null;
+}
+
+export function getActiveOrLatestRotation(type = 'potd', nowMs = Date.now()) {
+    const list = type === 'potw' ? potwProblems : type === 'potm' ? potmProblems : potdProblems;
+    if (!list.length) return null;
+    const active = list.find((p) => getRotationStatus(p, nowMs) === 'active');
+    if (active) return active;
+    const archived = list.filter((p) => getRotationStatus(p, nowMs) === 'archived');
+    if (archived.length) return archived[archived.length - 1];
+    return list[0];
+}
+
+export function getNextRotationCountdownMs(type = 'potd', nowMs = Date.now()) {
+    const interval = CYCLE_MS[type] || CYCLE_MS.potd;
+    if (nowMs < EPOCH_UTC) {
+        return EPOCH_UTC - nowMs;
+    }
+    const elapsed = nowMs - EPOCH_UTC;
+    return interval - (elapsed % interval);
+}

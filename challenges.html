@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>POTD · POTW · POTM | Supernova Guide</title>
+    <title>Rotations Calendar · POTD · POTW · POTM | Supernova Guide</title>
+    <meta name="description" content="Interactive Rotations Calendar Explorer for Supernova Guide daily (POTD), weekly (POTW), and monthly (POTM) astronomy Olympiad problems with worked LaTeX solutions.">
 
     <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -31,20 +32,26 @@
             --bg-sidebar: #101115;
             --bg-card: #15161A;
             --bg-card-hover: #1C1D22;
+            --bg-cell: #111318;
+            --bg-cell-empty: rgba(16, 17, 21, 0.48);
+
             --accent-green: #2BE38A;
             --accent-blue: #35E6FF;
-            --accent-purple: #B39CD0;
             --accent-rose: #FFC1CC;
             --accent-gold: #FFCF5C;
             --discord-color: #5865F2;
+
             --text-pure: #FFFFFF;
             --text-main: #EDEDED;
             --text-muted: #8A94A6;
+            --text-dim: #5E6778;
+
             --border-subtle: rgba(255, 255, 255, 0.08);
             --border-light: rgba(255, 255, 255, 0.15);
             --radius-lg: 16px;
             --radius-md: 12px;
             --radius-sm: 8px;
+
             --font-display: 'Bricolage Grotesque', -apple-system, sans-serif;
             --font-body: 'Inter', sans-serif;
             --font-mono: 'Space Mono', monospace;
@@ -52,7 +59,7 @@
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
         html { scroll-behavior: smooth; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
         body {
             background-color: var(--bg-base);
@@ -62,7 +69,7 @@
             height: 100vh;
             overflow: hidden;
             -webkit-font-smoothing: antialiased;
-            animation: fadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
 
         .sky-background {
@@ -78,86 +85,790 @@
             content: ''; position: absolute; top: -2px; right: 0; width: 6px; height: 6px;
             background: #FFFFFF; border-radius: 50%; box-shadow: 0 0 14px 4px rgba(53, 230, 255, 0.6);
         }
-        @keyframes shooting { 0% { transform: rotate(145deg) translateX(-200px); opacity: 0; } 10% { opacity: 1; } 100% { transform: rotate(145deg) translateX(2500px); opacity: 0; } }
-
+        @keyframes shooting {
+            0% { transform: rotate(145deg) translateX(-200px); opacity: 0; }
+            10% { opacity: 0.7; }
+            100% { transform: rotate(145deg) translateX(2500px); opacity: 0; }
+        }
 
         /* --- MAIN WORKSPACE --- */
         .dashboard-main {
-            flex: 1; overflow-y: auto; padding: 28px 44px 70px;
-            display: flex; flex-direction: column; gap: 22px;
+            flex: 1;
+            min-width: 0;
+            overflow-y: auto;
+            padding: 28px 40px 72px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
         }
 
         .top-header {
-            display: flex; justify-content: space-between; align-items: center;
-            flex-wrap: wrap; gap: 16px;
-        }
-        .header-title h1 { font-family: var(--font-display); font-size: 1.85rem; font-weight: 700; color: var(--text-pure); margin-bottom: 2px; }
-        .header-title p { color: var(--text-muted); font-size: 0.9rem; }
-
-        .header-actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-        .timer-pill {
-            display: inline-flex; align-items: center; gap: 10px;
-            background: var(--bg-card); border: 1px solid var(--border-light);
-            padding: 8px 16px; border-radius: 99px;
-            font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-pure);
-        }
-        .timer-pill span.lbl { color: var(--accent-blue); font-weight: 700; text-transform: uppercase; }
-
-        .user-profile { display: flex; align-items: center; gap: 12px; padding-left: 16px; border-left: 1px solid var(--border-subtle); text-decoration: none; }
-        .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--border-light); object-fit: cover; }
-        .user-info h4 { font-size: 0.9rem; font-weight: 600; color: var(--text-pure); }
-        .user-info p { font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono); }
-
-        /* Mode Switcher Bar (4 Tabs: POTD, POTW, POTM, Archive) */
-        .mode-tabs {
-            display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
-        }
-        .tab-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-md);
-            padding: 15px 18px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            text-align: left;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
         }
-        .tab-card:hover { background: var(--bg-card-hover); border-color: var(--border-light); }
-        .tab-card.active {
-            border-color: var(--accent-blue);
-            background: rgba(53, 230, 255, 0.07);
-        }
-        .tab-card h3 {
-            font-family: var(--font-display); font-size: 1.05rem; color: var(--text-pure);
-        }
-        .tab-card .tab-tag {
-            font-family: var(--font-mono); font-size: 0.68rem;
-            text-transform: uppercase; color: var(--accent-blue);
+        .header-title { min-width: 0; }
+        .header-title h1 {
+            font-family: var(--font-display);
+            font-size: 1.85rem;
             font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text-pure);
+            margin-bottom: 3px;
+        }
+        .header-title p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.45;
         }
 
-        /* Archive Filter Pills */
-        .archive-filter-bar {
-            display: flex; align-items: center; justify-content: space-between;
-            flex-wrap: wrap; gap: 12px;
-            background: var(--bg-card); border: 1px solid var(--border-subtle);
-            padding: 14px 20px; border-radius: var(--radius-md);
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
         }
-        .archive-filter-btns { display: flex; gap: 8px; flex-wrap: wrap; }
-        .archive-filter-btn {
-            background: var(--bg-sidebar); color: var(--text-muted);
-            border: 1px solid var(--border-subtle);
-            padding: 7px 14px; border-radius: var(--radius-sm);
-            font-family: var(--font-mono); font-size: 0.76rem; font-weight: 700;
-            cursor: pointer; transition: all 0.2s;
+        .timer-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            padding: 8px 14px;
+            border-radius: 99px;
+            font-family: var(--font-mono);
+            font-size: 0.76rem;
+            color: var(--text-pure);
+            white-space: nowrap;
         }
-        .archive-filter-btn:hover { color: var(--text-pure); border-color: var(--border-light); }
-        .archive-filter-btn.active {
-            background: rgba(53, 230, 255, 0.12);
+        .timer-pill span.lbl {
             color: var(--accent-blue);
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-left: 14px;
+            border-left: 1px solid var(--border-subtle);
+            text-decoration: none;
+        }
+        .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--border-light);
+            object-fit: cover;
+        }
+        .user-info h4 { font-size: 0.88rem; font-weight: 600; color: var(--text-pure); }
+        .user-info p { font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-mono); }
+
+        /* --- CALENDAR EXPLORER SHELL --- */
+        .calendar-shell {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 20px 22px 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .cal-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px 16px;
+        }
+
+        .cal-nav-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .cal-nav-arrows {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg-sidebar);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 4px;
+        }
+
+        .cal-icon-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 7px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-main);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+        .cal-icon-btn:hover,
+        .cal-icon-btn:focus-visible {
+            background: var(--bg-card-hover);
+            color: var(--accent-blue);
+            border-color: var(--border-light);
+            outline: none;
+        }
+
+        .cal-month-title {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-pure);
+            min-width: 158px;
+            text-align: center;
+            letter-spacing: -0.01em;
+        }
+
+        .cal-month-pills {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .cal-month-pill {
+            background: var(--bg-sidebar);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 6px 11px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .cal-month-pill:hover,
+        .cal-month-pill:focus-visible {
+            color: var(--text-pure);
+            border-color: var(--border-light);
+            outline: none;
+        }
+        .cal-month-pill.active {
+            background: rgba(53, 230, 255, 0.1);
+            border-color: rgba(53, 230, 255, 0.42);
+            color: var(--accent-blue);
+        }
+
+        .cal-nav-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .cal-progress-pill {
+            font-family: var(--font-mono);
+            font-size: 0.73rem;
+            color: var(--text-muted);
+            background: var(--bg-sidebar);
+            border: 1px solid var(--border-subtle);
+            padding: 6px 12px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .cal-progress-pill strong { color: var(--accent-green); }
+
+        .btn-jump-active {
+            background: rgba(53, 230, 255, 0.1);
+            color: var(--accent-blue);
+            border: 1px solid rgba(53, 230, 255, 0.35);
+            padding: 7px 13px;
+            border-radius: 8px;
+            font-family: var(--font-mono);
+            font-size: 0.73rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+        .btn-jump-active:hover,
+        .btn-jump-active:focus-visible {
+            background: var(--accent-blue);
+            color: #0A0A0C;
+            outline: none;
+        }
+
+        /* Legend Strip */
+        .cal-legend-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px 18px;
+            padding: 10px 14px;
+            background: var(--bg-sidebar);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+        .cal-legend-group {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px 16px;
+        }
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+        .legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+        .legend-dot.active { background: var(--accent-blue); }
+        .legend-dot.archived { background: var(--text-muted); }
+        .legend-dot.easy { background: var(--accent-green); }
+        .legend-dot.medium { background: var(--accent-gold); }
+        .legend-dot.hard { background: var(--accent-rose); }
+
+        /* --- MONTHLY POTM BANNER --- */
+        .potm-banner {
+            width: 100%;
+            text-align: left;
+            background: linear-gradient(135deg, rgba(255, 207, 92, 0.07) 0%, rgba(21, 22, 26, 0.96) 52%, rgba(53, 230, 255, 0.05) 100%);
+            border: 1px solid rgba(255, 207, 92, 0.24);
+            border-radius: var(--radius-md);
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            cursor: pointer;
+            transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+            color: var(--text-main);
+            font-family: var(--font-body);
+        }
+        .potm-banner:hover,
+        .potm-banner:focus-visible {
+            border-color: var(--accent-gold);
+            transform: translateY(-1px);
+            outline: none;
+        }
+        .potm-banner.is-selected {
             border-color: var(--accent-blue);
+            box-shadow: inset 0 0 0 1px rgba(53, 230, 255, 0.35);
+        }
+        .potm-banner.is-solved {
+            border-left: 3px solid var(--accent-green);
+        }
+        .potm-banner-main {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 0;
+            flex: 1;
+        }
+        .potm-banner-meta {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .potm-eyebrow {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 3px 9px;
+            border-radius: 6px;
+            background: rgba(255, 207, 92, 0.14);
+            color: var(--accent-gold);
+            border: 1px solid rgba(255, 207, 92, 0.3);
+        }
+        .potm-date-tag {
+            font-family: var(--font-mono);
+            font-size: 0.71rem;
+            color: var(--text-muted);
+        }
+        .potm-title {
+            font-family: var(--font-display);
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: var(--text-pure);
+            line-height: 1.3;
+        }
+        .potm-sub {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        .potm-banner-right {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .potm-cta-cue {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .potm-empty-banner {
+            width: 100%;
+            background: var(--bg-sidebar);
+            border: 1px dashed var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 12px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px 16px;
+            font-size: 0.84rem;
+            color: var(--text-muted);
+        }
+        .potm-empty-banner strong { color: var(--text-main); font-weight: 600; }
+
+        /* --- CALENDAR MATRIX (7 POTD COLS + 1 ALIGNED POTW COL) --- */
+        .cal-matrix {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .cal-weekdays-header {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr)) minmax(195px, 1.35fr);
+            gap: 6px;
+            padding: 0 2px 4px;
+        }
+        .cal-weekday-label {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            padding: 0 6px;
+        }
+        .cal-weekday-label.potw-col-label {
+            color: var(--accent-blue);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .cal-week-row {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr)) minmax(195px, 1.35fr);
+            gap: 6px;
+            align-items: stretch;
+        }
+
+        /* Daily POTD Cell */
+        .cal-day-cell {
+            min-width: 0;
+            min-height: 98px;
+            border-radius: 10px;
+            padding: 8px 8px 7px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 6px;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+            font-family: var(--font-body);
+            transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+        }
+
+        .cal-day-cell.is-empty {
+            background: var(--bg-cell-empty);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            color: var(--text-dim);
+        }
+        .cal-day-cell.is-outside-month {
+            opacity: 0.46;
+        }
+        .cal-day-cell.has-potd.is-outside-month {
+            opacity: 0.7;
+        }
+        .cal-day-cell.has-potd.is-outside-month:hover {
+            opacity: 1;
+        }
+
+        button.cal-day-cell.has-potd {
+            background: var(--bg-cell);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-main);
+            cursor: pointer;
+        }
+        button.cal-day-cell.has-potd:hover,
+        button.cal-day-cell.has-potd:focus-visible {
+            background: var(--bg-card-hover);
+            border-color: var(--border-light);
+            transform: translateY(-1px);
+            outline: none;
+        }
+
+        /* Status accents on POTD cells */
+        button.cal-day-cell.status-active {
+            background: rgba(53, 230, 255, 0.08);
+            border-color: rgba(53, 230, 255, 0.45);
+        }
+        button.cal-day-cell.status-upcoming {
+            background: rgba(16, 17, 21, 0.72);
+            border-style: dashed;
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+        button.cal-day-cell.is-solved {
+            border-top: 2px solid var(--accent-green);
+        }
+        button.cal-day-cell.is-selected {
+            border-color: var(--accent-blue);
+            box-shadow: inset 0 0 0 1px rgba(53, 230, 255, 0.55);
+            background: rgba(53, 230, 255, 0.11);
+        }
+
+        .day-cell-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 3px;
+            min-width: 0;
+        }
+        .day-num {
+            font-family: var(--font-mono);
+            font-size: 0.73rem;
+            font-weight: 700;
+            color: var(--text-pure);
+            line-height: 1;
+            white-space: nowrap;
+            min-width: 0;
+        }
+        .day-month-prefix {
+            font-size: 0.63rem;
+            font-weight: 400;
+            color: var(--text-muted);
+            margin-right: 2px;
+        }
+        .cal-day-cell.is-empty .day-num {
+            color: var(--text-dim);
+            font-weight: 400;
+        }
+        .cal-day-cell.is-today-utc .day-num {
+            color: var(--accent-blue);
+        }
+
+        .day-indicators {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            flex-shrink: 0;
+        }
+
+        .status-chip {
+            font-family: var(--font-mono);
+            font-size: 0.57rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            padding: 2px 4px;
+            border-radius: 4px;
+            line-height: 1.05;
+            white-space: nowrap;
+        }
+        .status-chip.active {
+            background: rgba(53, 230, 255, 0.18);
+            color: var(--accent-blue);
+        }
+        .status-chip.archived {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+        }
+        .status-chip.upcoming {
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-dim);
+        }
+
+        .mobile-active-dot {
+            display: none;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent-blue);
+            box-shadow: 0 0 6px rgba(53, 230, 255, 0.7);
+            flex-shrink: 0;
+        }
+
+        .solved-check-icon {
+            color: var(--accent-green);
+            font-size: 0.74rem;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+
+        .day-title {
+            font-size: 0.74rem;
+            font-weight: 500;
+            color: var(--text-main);
+            line-height: 1.3;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .cal-day-cell.status-upcoming .day-title {
+            color: var(--text-muted);
+        }
+
+        .day-cell-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 3px;
+            margin-top: auto;
+            min-width: 0;
+        }
+
+        .diff-pill {
+            font-family: var(--font-mono);
+            font-size: 0.59rem;
+            font-weight: 700;
+            padding: 2px 5px;
+            border-radius: 4px;
+            line-height: 1.15;
+            white-space: nowrap;
+            letter-spacing: -0.02em;
+        }
+        .diff-pill.easy {
+            background: rgba(43, 227, 138, 0.12);
+            color: var(--accent-green);
+        }
+        .diff-pill.medium {
+            background: rgba(255, 207, 92, 0.12);
+            color: var(--accent-gold);
+        }
+        .diff-pill.hard {
+            background: rgba(255, 193, 204, 0.13);
+            color: var(--accent-rose);
+        }
+
+        .day-seq-tag {
+            font-family: var(--font-mono);
+            font-size: 0.58rem;
+            color: var(--text-dim);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        /* Mobile-only compact indicator bar inside day cell (hidden on desktop) */
+        .day-mobile-meta {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 2px;
+            margin-top: auto;
+        }
+        .day-mobile-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .day-mobile-dot.easy { background: var(--accent-green); }
+        .day-mobile-dot.medium { background: var(--accent-gold); }
+        .day-mobile-dot.hard { background: var(--accent-rose); }
+        .day-mobile-score {
+            font-family: var(--font-mono);
+            font-size: 0.58rem;
+            color: var(--text-muted);
+        }
+
+        /* Weekly POTW Row Card (8th column on desktop, full-width beneath row on mobile) */
+        .potw-row-card {
+            min-width: 0;
+            border-radius: 10px;
+            padding: 9px 11px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 6px;
+            text-align: left;
+            overflow: hidden;
+            font-family: var(--font-body);
+            transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+        }
+        .potw-row-card.is-empty {
+            background: var(--bg-cell-empty);
+            border: 1px dashed rgba(255, 255, 255, 0.06);
+            justify-content: center;
+            align-items: center;
+            font-family: var(--font-mono);
+            font-size: 0.69rem;
+            color: var(--text-dim);
+            text-align: center;
+        }
+        button.potw-row-card {
+            background: #131720;
+            border: 1px solid rgba(53, 230, 255, 0.18);
+            color: var(--text-main);
+            cursor: pointer;
+        }
+        button.potw-row-card:hover,
+        button.potw-row-card:focus-visible {
+            background: #191E2A;
+            border-color: rgba(53, 230, 255, 0.45);
+            transform: translateY(-1px);
+            outline: none;
+        }
+        button.potw-row-card.status-active {
+            background: rgba(53, 230, 255, 0.09);
+            border-color: rgba(53, 230, 255, 0.5);
+        }
+        button.potw-row-card.is-solved {
+            border-left: 3px solid var(--accent-green);
+        }
+        button.potw-row-card.is-selected {
+            border-color: var(--accent-blue);
+            box-shadow: inset 0 0 0 1px rgba(53, 230, 255, 0.55);
+            background: rgba(53, 230, 255, 0.12);
+        }
+
+        .potw-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+        }
+        .potw-label-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+        }
+        .potw-tag {
+            font-family: var(--font-mono);
+            font-size: 0.67rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+            white-space: nowrap;
+        }
+        .potw-week-code {
+            font-family: var(--font-mono);
+            font-size: 0.63rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+        .potw-title {
+            font-family: var(--font-display);
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--text-pure);
+            line-height: 1.3;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .potw-card-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            margin-top: auto;
+        }
+        .potw-range-txt {
+            font-family: var(--font-mono);
+            font-size: 0.64rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        /* --- PROBLEM READER SECTION --- */
+        .reader-section {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .reader-nav-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px 14px;
+            padding: 10px 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+        }
+        .reader-context {
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .reader-context strong { color: var(--text-pure); }
+
+        .reader-nav-btns {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-reader-nav {
+            background: var(--bg-sidebar);
+            color: var(--text-main);
+            border: 1px solid var(--border-light);
+            padding: 6px 12px;
+            border-radius: 7px;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+        }
+        .btn-reader-nav:hover:not(:disabled),
+        .btn-reader-nav:focus-visible:not(:disabled) {
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+            outline: none;
+        }
+        .btn-reader-nav:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
         }
 
         /* Problem Card */
@@ -165,57 +876,122 @@
             background: var(--bg-card);
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-lg);
-            padding: 32px 36px;
+            padding: 30px 34px;
             display: flex;
             flex-direction: column;
         }
+
         .card-header-badges {
-            display: flex; justify-content: space-between; align-items: center;
-            flex-wrap: wrap; gap: 12px;
-            margin-bottom: 20px; padding-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+            padding-bottom: 16px;
             border-bottom: 1px solid var(--border-subtle);
         }
-        .badge-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .badge-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
 
         .source-badge {
-            font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700;
-            padding: 5px 12px; border-radius: 6px;
-            background: rgba(53, 230, 255, 0.1); color: var(--accent-blue);
+            font-family: var(--font-mono);
+            font-size: 0.73rem;
+            font-weight: 700;
+            padding: 5px 11px;
+            border-radius: 6px;
+            background: rgba(53, 230, 255, 0.1);
+            color: var(--accent-blue);
             border: 1px solid rgba(53, 230, 255, 0.25);
         }
-        /* Clean neutral author badge — no purple */
+        .lifecycle-badge {
+            font-family: var(--font-mono);
+            font-size: 0.71rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 5px 10px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .lifecycle-badge.active {
+            background: rgba(53, 230, 255, 0.15);
+            color: var(--accent-blue);
+            border: 1px solid rgba(53, 230, 255, 0.35);
+        }
+        .lifecycle-badge.archived {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-main);
+            border: 1px solid var(--border-light);
+        }
+        .lifecycle-badge.upcoming {
+            background: rgba(255, 193, 204, 0.1);
+            color: var(--accent-rose);
+            border: 1px solid rgba(255, 193, 204, 0.28);
+        }
         .author-badge {
-            font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700;
-            padding: 5px 12px; border-radius: 6px;
-            background: rgba(255, 255, 255, 0.05); color: var(--text-pure);
+            font-family: var(--font-mono);
+            font-size: 0.73rem;
+            font-weight: 700;
+            padding: 5px 11px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-pure);
             border: 1px solid var(--border-light);
         }
         .points-badge {
-            font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700;
-            padding: 5px 12px; border-radius: 6px;
-            background: rgba(43, 227, 138, 0.12); color: var(--accent-green);
+            font-family: var(--font-mono);
+            font-size: 0.73rem;
+            font-weight: 700;
+            padding: 5px 11px;
+            border-radius: 6px;
+            background: rgba(43, 227, 138, 0.12);
+            color: var(--accent-green);
             border: 1px solid rgba(43, 227, 138, 0.28);
         }
         .diff-badge {
-            font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700;
-            padding: 5px 12px; border-radius: 6px;
-            background: rgba(255, 207, 92, 0.12); color: var(--accent-gold);
+            font-family: var(--font-mono);
+            font-size: 0.73rem;
+            font-weight: 700;
+            padding: 5px 11px;
+            border-radius: 6px;
+            background: rgba(255, 207, 92, 0.12);
+            color: var(--accent-gold);
             border: 1px solid rgba(255, 207, 92, 0.3);
         }
 
         .problem-title {
-            font-family: var(--font-display); font-size: 1.7rem;
-            color: var(--text-pure); margin-bottom: 16px; line-height: 1.25;
+            font-family: var(--font-display);
+            font-size: 1.65rem;
+            color: var(--text-pure);
+            margin-bottom: 16px;
+            line-height: 1.25;
         }
         .problem-body {
-            font-size: 0.97rem; line-height: 1.78; color: var(--text-main);
+            font-size: 0.96rem;
+            line-height: 1.78;
+            color: var(--text-main);
             margin-bottom: 20px;
+            overflow-x: auto;
         }
         .problem-body p { margin-bottom: 14px; }
         .problem-body h3 {
-            font-family: var(--font-display); font-size: 1.25rem;
-            color: var(--accent-blue); margin: 26px 0 12px;
-            padding-bottom: 6px; border-bottom: 1px solid var(--border-subtle);
+            font-family: var(--font-display);
+            font-size: 1.22rem;
+            color: var(--accent-blue);
+            margin: 24px 0 12px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .problem-body table {
+            display: block;
+            overflow-x: auto;
+            max-width: 100%;
         }
 
         .user-diagram {
@@ -233,23 +1009,33 @@
             border: 1px solid var(--border-subtle);
             border-left: 3px solid var(--accent-blue);
             border-radius: var(--radius-md);
-            padding: 18px 22px;
+            padding: 18px 20px;
             margin-bottom: 16px;
         }
         .task-box-header {
-            display: flex; justify-content: space-between; align-items: center;
-            font-family: var(--font-display); font-weight: 700; font-size: 1.05rem;
-            color: var(--text-pure); margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 1.04rem;
+            color: var(--text-pure);
+            margin-bottom: 10px;
         }
         .task-pts {
-            font-family: var(--font-mono); font-size: 0.74rem;
-            color: var(--accent-gold); background: rgba(255, 207, 92, 0.12);
-            padding: 3px 9px; border-radius: 6px;
+            font-family: var(--font-mono);
+            font-size: 0.73rem;
+            color: var(--accent-gold);
+            background: rgba(255, 207, 92, 0.12);
+            padding: 3px 9px;
+            border-radius: 6px;
         }
 
-        /* --- SOLUTION DROPDOWN --- */
+        /* --- SOLUTION DROPDOWN & LOCK BANNERS --- */
         .rotation-solution-details {
-            margin-top: 18px;
+            margin-top: 16px;
             background: var(--bg-sidebar);
             border: 1px solid var(--border-light);
             border-radius: var(--radius-md);
@@ -261,7 +1047,7 @@
         .rotation-solution-details summary {
             padding: 13px 18px;
             font-family: var(--font-mono);
-            font-size: 0.82rem;
+            font-size: 0.81rem;
             font-weight: 700;
             color: var(--accent-blue);
             cursor: pointer;
@@ -269,15 +1055,15 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 12px;
             background: rgba(53, 230, 255, 0.05);
             user-select: none;
         }
-        .rotation-solution-details summary::-webkit-details-marker {
-            display: none;
-        }
+        .rotation-solution-details summary::-webkit-details-marker { display: none; }
         .rotation-solution-details summary::after {
             content: "Show Solution ▼";
             font-size: 0.74rem;
+            flex-shrink: 0;
         }
         .rotation-solution-details[open] summary::after {
             content: "Hide Solution ▲";
@@ -293,43 +1079,63 @@
         .rotation-solution-box p { margin-bottom: 12px; }
         .rotation-solution-box h4 {
             font-family: var(--font-display);
-            font-size: 1.15rem;
+            font-size: 1.14rem;
             color: var(--accent-blue);
             margin: 18px 0 10px;
         }
 
         .solution-locked-banner {
             margin-top: 16px;
-            padding: 12px 16px;
+            padding: 14px 18px;
             border-radius: var(--radius-sm);
-            background: rgba(255, 255, 255, 0.025);
-            border: 1px dashed var(--border-light);
+            background: rgba(53, 230, 255, 0.04);
+            border: 1px dashed rgba(53, 230, 255, 0.28);
             font-family: var(--font-mono);
             font-size: 0.78rem;
             color: var(--text-muted);
             display: flex;
             align-items: center;
             gap: 10px;
+            line-height: 1.5;
         }
+        .solution-locked-banner i { color: var(--accent-blue); flex-shrink: 0; }
 
-        /* Discord Submission Footer Bar */
+        .upcoming-locked-box {
+            background: var(--bg-sidebar);
+            border: 1px dashed var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 22px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.55;
+        }
+        .upcoming-locked-box i {
+            color: var(--accent-gold);
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+        .upcoming-locked-box strong { color: var(--text-pure); }
+
+        /* Submission & Action Buttons */
         .submission-bar {
-            margin-top: auto;
-            padding-top: 20px;
+            margin-top: 22px;
+            padding-top: 18px;
             border-top: 1px solid var(--border-subtle);
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            gap: 16px;
+            gap: 14px;
         }
         .submission-note {
-            font-size: 0.88rem;
+            font-size: 0.87rem;
             color: var(--text-muted);
+            line-height: 1.5;
         }
-        .submission-note strong {
-            color: var(--text-pure);
-        }
+        .submission-note strong { color: var(--text-pure); }
         .btn-discord-submit {
             background: var(--discord-color);
             color: var(--text-pure);
@@ -337,12 +1143,12 @@
             padding: 10px 18px;
             border-radius: var(--radius-sm);
             font-family: var(--font-mono);
-            font-size: 0.8rem;
+            font-size: 0.79rem;
             font-weight: 700;
             display: inline-flex;
             align-items: center;
-            gap: 10px;
-            transition: all 0.2s;
+            gap: 9px;
+            transition: background 0.16s ease, transform 0.16s ease;
             cursor: pointer;
             border: none;
         }
@@ -351,37 +1157,20 @@
             transform: translateY(-1px);
         }
 
-        .btn-past-action {
-            background: var(--bg-sidebar);
-            color: var(--text-pure);
-            border: 1px solid var(--border-light);
-            padding: 7px 13px;
-            border-radius: 6px;
-            font-family: var(--font-mono);
-            font-size: 0.75rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        .btn-past-action:hover {
-            border-color: var(--accent-blue);
-            color: var(--accent-blue);
-        }
-
         .solve-btn {
             background: var(--bg-sidebar);
             color: var(--text-pure);
             border: 1px solid var(--border-light);
-            padding: 8px 15px;
+            padding: 8px 14px;
             border-radius: var(--radius-sm);
             font-family: var(--font-mono);
-            font-size: 0.76rem;
+            font-size: 0.75rem;
             font-weight: 700;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            transition: all 0.2s;
+            transition: all 0.16s ease;
         }
         .solve-btn:hover {
             border-color: var(--accent-green);
@@ -403,9 +1192,14 @@
             padding: 22px;
         }
         .sim-header {
-            display: flex; justify-content: space-between; align-items: center;
-            flex-wrap: wrap; gap: 12px;
-            border-bottom: 1px solid #23314f; padding-bottom: 14px; margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            border-bottom: 1px solid #23314f;
+            padding-bottom: 14px;
+            margin-bottom: 16px;
         }
         .sim-badge {
             background: rgba(56, 189, 248, 0.12);
@@ -418,38 +1212,68 @@
             font-weight: 700;
         }
         .sim-grid-top {
-            display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
         }
         .sim-card {
-            background: #131b2e; border: 1px solid #23314f;
-            border-radius: 10px; padding: 14px;
-            display: flex; flex-direction: column; gap: 10px;
+            background: #131b2e;
+            border: 1px solid #23314f;
+            border-radius: 10px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
         }
         .sim-card-header {
-            display: flex; justify-content: space-between; align-items: center;
-            font-size: 0.78rem; font-weight: 700; color: #8ea0c0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #8ea0c0;
             font-family: var(--font-mono);
         }
         .sim-canvas {
-            width: 100%; height: 340px; background: #070b12;
-            border-radius: 6px; border: 1px solid #1c2842; display: block;
+            width: 100%;
+            height: 340px;
+            background: #070b12;
+            border-radius: 6px;
+            border: 1px solid #1c2842;
+            display: block;
         }
         .sim-controls-grid {
-            display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px;
+            display: grid;
+            grid-template-columns: 1.25fr 1fr;
+            gap: 16px;
         }
         .sim-slider-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 8px; }
-        .sim-slider-label { display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem; }
+        .sim-slider-label { display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem; gap: 8px; }
         .sim-slider-val { font-family: var(--font-mono); color: #38bdf8; font-weight: 700; }
         .sim-num-input {
-            background: #080d16; border: 1px solid #314674; color: #38bdf8;
-            font-family: var(--font-mono); font-size: 0.82rem; font-weight: 700;
-            padding: 3px 8px; border-radius: 4px; width: 110px; text-align: right;
+            background: #080d16;
+            border: 1px solid #314674;
+            color: #38bdf8;
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 4px;
+            width: 110px;
+            text-align: right;
         }
         .sim-btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
         .sim-btn {
-            background: #1d2a47; color: #e6edf7; border: 1px solid #314674;
-            border-radius: 6px; padding: 7px 12px; font-size: 0.78rem;
-            font-weight: 600; cursor: pointer; transition: 0.15s ease;
+            background: #1d2a47;
+            color: #e6edf7;
+            border: 1px solid #314674;
+            border-radius: 6px;
+            padding: 7px 12px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.15s ease;
         }
         .sim-btn:hover { background: #293c66; border-color: #38bdf8; }
         .sim-telemetry-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -457,33 +1281,215 @@
         .sim-stat-label { font-size: 0.68rem; color: #8ea0c0; font-family: var(--font-mono); }
         .sim-stat-num { font-family: var(--font-mono); font-size: 0.94rem; font-weight: 700; color: #fff; margin-top: 2px; }
         .sim-tape-box {
-            background: #090e18; border: 1px solid #1d2942; border-radius: 6px;
-            padding: 10px; font-family: var(--font-mono); font-size: 0.84rem;
-            overflow-x: auto; white-space: nowrap;
+            background: #090e18;
+            border: 1px solid #1d2942;
+            border-radius: 6px;
+            padding: 10px;
+            font-family: var(--font-mono);
+            font-size: 0.84rem;
+            overflow-x: auto;
+            white-space: nowrap;
         }
         .sym-0 { color: #38bdf8; font-weight: bold; }
         .sym-1 { color: #f59e0b; font-weight: bold; }
         .sym-2 { color: #f43f5e; font-weight: bold; }
 
         #imageModal {
-            display: none; position: fixed; inset: 0;
-            background: rgba(0,0,0,0.88); z-index: 3000;
-            align-items: center; justify-content: center; padding: 24px;
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.88);
+            z-index: 3000;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
         }
         #imageModal img {
-            max-width: 90vw; max-height: 88vh; object-fit: contain;
-            border-radius: var(--radius-md); border: 1px solid var(--border-light);
+            max-width: 90vw;
+            max-height: 88vh;
+            object-fit: contain;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-light);
         }
 
-        @media (max-width: 1100px) {
-            .mode-tabs { grid-template-columns: repeat(2, 1fr); }
+        /* --- RESPONSIVE BREAKPOINTS --- */
+        @media (max-width: 1380px) {
+            .dashboard-main { padding: 24px 26px 68px; }
+            .calendar-shell { padding: 18px 18px 20px; }
+            .cal-weekdays-header,
+            .cal-week-row {
+                grid-template-columns: repeat(7, minmax(0, 1fr)) 192px;
+                gap: 6px;
+            }
+        }
+
+        @media (max-width: 1180px) {
+            .dashboard-main { padding: 22px 20px 64px; }
+            .cal-weekdays-header,
+            .cal-week-row {
+                grid-template-columns: repeat(7, minmax(0, 1fr)) 176px;
+                gap: 5px;
+            }
+            .day-seq-tag { display: none; }
             .sim-grid-top, .sim-controls-grid { grid-template-columns: 1fr; }
         }
-        @media (max-width: 900px) {
-.mode-tabs { grid-template-columns: 1fr; }
-            .dashboard-main { padding: 20px; }
+
+        @media (max-width: 960px) {
+            .cal-weekdays-header {
+                grid-template-columns: repeat(7, minmax(0, 1fr));
+            }
+            .cal-weekday-label.potw-col-label {
+                display: none;
+            }
+            .cal-week-row {
+                grid-template-columns: repeat(7, minmax(0, 1fr));
+            }
+            .potw-row-card {
+                grid-column: 1 / -1;
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+                padding: 10px 14px;
+                gap: 12px;
+            }
+            .potw-row-card.is-empty {
+                display: none;
+            }
+            .potw-card-mobile-body {
+                display: flex;
+                flex-direction: column;
+                gap: 3px;
+                min-width: 0;
+                flex: 1;
+            }
+            .potw-card-bottom {
+                margin-top: 0;
+                flex-direction: column;
+                align-items: flex-end;
+                gap: 4px;
+                flex-shrink: 0;
+            }
         }
 
+        @media (max-width: 800px) {
+            .dashboard-main {
+                padding: 16px 14px 56px;
+                gap: 14px;
+            }
+            .header-title h1 { font-size: 1.48rem; }
+            .header-title p { font-size: 0.83rem; }
+            .header-actions { width: 100%; justify-content: space-between; }
+            .user-profile { padding-left: 0; border-left: none; }
+            .timer-pill { font-size: 0.71rem; padding: 7px 11px; }
+
+            .calendar-shell {
+                padding: 14px 10px 16px;
+                gap: 12px;
+                border-radius: 14px;
+            }
+            .cal-toolbar { gap: 10px; }
+            .cal-nav-left,
+            .cal-nav-right {
+                width: 100%;
+                justify-content: space-between;
+            }
+            .cal-nav-arrows {
+                width: 100%;
+                justify-content: space-between;
+            }
+            .cal-month-title {
+                font-size: 1.08rem;
+                min-width: 132px;
+            }
+            .cal-month-pills {
+                width: 100%;
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .cal-month-pill { text-align: center; padding: 6px 8px; }
+            .cal-progress-pill { font-size: 0.67rem; padding: 6px 9px; }
+            .btn-jump-active { font-size: 0.68rem; padding: 6px 10px; }
+
+            .cal-legend-row {
+                padding: 9px 10px;
+                font-size: 0.65rem;
+                gap: 8px 12px;
+            }
+            .cal-legend-group { gap: 8px 11px; }
+
+            .potm-banner {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 14px;
+                gap: 10px;
+            }
+            .potm-title { font-size: 0.96rem; }
+            .potm-banner-right {
+                width: 100%;
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .cal-weekdays-header,
+            .cal-week-row {
+                gap: 4px;
+            }
+            .cal-weekday-label {
+                font-size: 0.64rem;
+                text-align: center;
+                padding: 0;
+            }
+            .cal-day-cell {
+                min-height: 54px;
+                padding: 6px 4px 5px;
+                border-radius: 8px;
+                gap: 4px;
+            }
+            .day-num { font-size: 0.74rem; }
+            .day-month-prefix,
+            .day-title,
+            .day-cell-bottom,
+            .day-indicators .status-chip {
+                display: none;
+            }
+            .mobile-active-dot {
+                display: inline-block;
+            }
+            .day-mobile-meta {
+                display: flex;
+            }
+            .solved-check-icon { font-size: 0.68rem; }
+
+            .potw-row-card {
+                padding: 9px 11px;
+                margin-bottom: 4px;
+            }
+            .potw-title {
+                font-size: 0.82rem;
+                -webkit-line-clamp: 1;
+            }
+
+            .reader-nav-bar {
+                padding: 10px 12px;
+            }
+            .reader-nav-btns {
+                width: 100%;
+                justify-content: space-between;
+            }
+            .problem-card {
+                padding: 20px 16px;
+            }
+            .problem-title {
+                font-size: 1.32rem;
+            }
+            .rotation-solution-box {
+                padding: 16px 14px;
+            }
+            .sim-telemetry-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
     </style>
     <link rel="stylesheet" href="css/layout.css">
 </head>
@@ -500,12 +1506,12 @@
     <main class="dashboard-main">
         <header class="top-header">
             <div class="header-title">
-                <h1>POTD · POTW · POTM</h1>
-                <p>Daily, weekly, and monthly 10-point problems by Albert, Mihai, and Matei. Submit your solutions on Discord.</p>
+                <h1>Rotations Calendar</h1>
+                <p>Explore daily (POTD), weekly (POTW), and monthly (POTM) 10-point Olympiad problems. Solutions unlock once archived.</p>
             </div>
             <div class="header-actions">
-                <div class="timer-pill">
-                    <span class="lbl" id="next-timer-label">Next POTD In:</span>
+                <div class="timer-pill" id="next-timer-pill">
+                    <span class="lbl" id="next-timer-label">Next POTD:</span>
                     <span id="next-timer-val">00d 00h 00m 00s</span>
                 </div>
                 <a href="profile.html" class="user-profile">
@@ -518,51 +1524,95 @@
             </div>
         </header>
 
-        <!-- MODE SWITCHER (POTD, POTW, POTM, AND PROBLEM ARCHIVE TAB) -->
-        <div class="mode-tabs">
-            <button class="tab-card active" id="tab-potd" onclick="window.switchChallengeTab('potd')">
-                <div>
-                    <span class="tab-tag">Daily · 10.0 Pts</span>
-                    <h3>Problem of the Day</h3>
+        <!-- CALENDAR EXPLORER -->
+        <section class="calendar-shell" id="rotations-calendar-shell" aria-label="Rotations Calendar Explorer">
+            <div class="cal-toolbar">
+                <div class="cal-nav-left">
+                    <div class="cal-nav-arrows" role="group" aria-label="Month navigation">
+                        <button type="button" class="cal-icon-btn" id="btn-prev-month" aria-label="Previous month" title="Previous month">
+                            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                        </button>
+                        <h2 class="cal-month-title" id="cal-month-title">December 2026</h2>
+                        <button type="button" class="cal-icon-btn" id="btn-next-month" aria-label="Next month" title="Next month">
+                            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <div class="cal-month-pills" id="cal-month-pills" role="tablist" aria-label="Scheduled months"></div>
                 </div>
-                <i class="fa-solid fa-sun" style="color:var(--accent-blue); font-size:1.2rem;"></i>
-            </button>
-            <button class="tab-card" id="tab-potw" onclick="window.switchChallengeTab('potw')">
-                <div>
-                    <span class="tab-tag" style="color:var(--accent-purple);">Weekly · 10.0 Pts</span>
-                    <h3>Problem of the Week</h3>
-                </div>
-                <i class="fa-solid fa-calendar-week" style="color:var(--accent-purple); font-size:1.2rem;"></i>
-            </button>
-            <button class="tab-card" id="tab-potm" onclick="window.switchChallengeTab('potm')">
-                <div>
-                    <span class="tab-tag" style="color:var(--accent-green);">Monthly · 10.0 Pts</span>
-                    <h3>Problem of the Month</h3>
-                </div>
-                <i class="fa-solid fa-award" style="color:var(--accent-green); font-size:1.2rem;"></i>
-            </button>
-            <button class="tab-card" id="tab-archive" onclick="window.switchChallengeTab('archive')">
-                <div>
-                    <span class="tab-tag" style="color:var(--accent-gold);">Past Problems &amp; Solutions</span>
-                    <h3>Problem Archive</h3>
-                </div>
-                <i class="fa-solid fa-box-archive" style="color:var(--accent-gold); font-size:1.2rem;"></i>
-            </button>
-        </div>
 
-        <!-- MAIN WORKSPACE -->
-        <div id="active-problem-workspace"></div>
+                <div class="cal-nav-right">
+                    <div class="cal-progress-pill" id="cal-month-progress"></div>
+                    <button type="button" class="btn-jump-active" id="btn-jump-active">
+                        <i class="fa-solid fa-crosshairs" aria-hidden="true"></i> Active Today
+                    </button>
+                </div>
+            </div>
+
+            <div class="cal-legend-row" aria-label="Calendar Legend">
+                <div class="cal-legend-group">
+                    <span class="legend-item"><span class="legend-dot active"></span> Active</span>
+                    <span class="legend-item"><span class="legend-dot archived"></span> Archived (Solution Unlocked)</span>
+                    <span class="legend-item"><i class="fa-solid fa-lock" style="font-size:0.65rem; color:var(--text-dim);"></i> Upcoming</span>
+                    <span class="legend-item"><i class="fa-solid fa-circle-check" style="color:var(--accent-green);"></i> Solved</span>
+                </div>
+                <div class="cal-legend-group">
+                    <span class="legend-item"><span class="legend-dot easy"></span> Easy</span>
+                    <span class="legend-item"><span class="legend-dot medium"></span> Medium</span>
+                    <span class="legend-item"><span class="legend-dot hard"></span> Hard</span>
+                    <span class="legend-item" style="color:var(--text-dim);">UTC Midnight Cutoff</span>
+                </div>
+            </div>
+
+            <!-- MONTHLY POTM BANNER -->
+            <div id="cal-potm-banner-slot"></div>
+
+            <!-- MONTH MATRIX (MON–SUN + ALIGNED POTW COLUMN) -->
+            <div class="cal-matrix" id="cal-matrix" role="grid" aria-label="Monthly POTD and POTW Schedule">
+                <div class="cal-weekdays-header" role="row">
+                    <div class="cal-weekday-label" role="columnheader">Mon</div>
+                    <div class="cal-weekday-label" role="columnheader">Tue</div>
+                    <div class="cal-weekday-label" role="columnheader">Wed</div>
+                    <div class="cal-weekday-label" role="columnheader">Thu</div>
+                    <div class="cal-weekday-label" role="columnheader">Fri</div>
+                    <div class="cal-weekday-label" role="columnheader">Sat</div>
+                    <div class="cal-weekday-label" role="columnheader">Sun</div>
+                    <div class="cal-weekday-label potw-col-label" role="columnheader">
+                        <i class="fa-solid fa-calendar-week" aria-hidden="true"></i> Weekly POTW
+                    </div>
+                </div>
+                <div id="cal-weeks-body" style="display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+        </section>
+
+        <!-- SELECTED PROBLEM READER WORKSPACE -->
+        <section class="reader-section" id="problem-reader-workspace" aria-label="Selected Rotation Problem" aria-live="polite"></section>
     </main>
 
     <!-- IMAGE MODAL -->
-    <div id="imageModal" onclick="this.style.display='none'">
+    <div id="imageModal" role="dialog" aria-modal="true" aria-label="Enlarged Diagram" onclick="window.closeImageModal()">
         <img id="img01" src="" alt="Enlarged Diagram">
     </div>
 
     <script type="module" src="js/layout.js"></script>
     <script type="module" src="js/auth.js"></script>
     <script type="module">
-        import { EPOCH_UTC, CYCLE_MS, potdProblems, potwProblems, potmProblems } from './js/data/rotations_data.js';
+        import {
+            potdProblems,
+            potwProblems,
+            potmProblems,
+            parseUtcDate,
+            formatUtcDateKey,
+            getIsoWeekKey,
+            getRotationWindow,
+            getRotationStatus,
+            getPotdByDate,
+            getPotwByIsoWeek,
+            getPotmForMonth,
+            getAvailableMonths,
+            findRotationById,
+            getActiveOrLatestRotation,
+            getNextRotationCountdownMs
+        } from './js/data/rotations_data.js';
         import {
             isAuthenticated,
             isProblemSolved,
@@ -576,16 +1626,24 @@
             showToast
         } from './js/auth.js';
 
-        const isAdminPreview = new URLSearchParams(window.location.search).get('preview') === 'true';
-        let currentMode = 'potd';       // 'potd' | 'potw' | 'potm' | 'archive'
-        let archiveFilter = 'potd';     // which dataset is selected inside the Problem Archive tab
-        let viewingPastIdx = null;
+        const UTC_DAY_MS = 24 * 60 * 60 * 1000;
+        const MONTH_NAMES = [
+            'January', 'February', 'March', 'April', 'May', 'June',
+            'July', 'August', 'September', 'October', 'November', 'December'
+        ];
+        const SHORT_MONTH_NAMES = [
+            'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+            'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+        ];
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const isAdminPreview = urlParams.get('preview') === 'true';
+        const availableMonths = getAvailableMonths();
+
+        let selectedMonth = '';        // "YYYY-MM"
+        let selectedEntry = null;      // active problem object from rotations_data.js
         let simAnimationId = null;
         let lastRenderedAuthed = null;
-
-        if (window.location.hash === '#potw') currentMode = 'potw';
-        if (window.location.hash === '#potm') currentMode = 'potm';
-        if (window.location.hash === '#archive') currentMode = 'archive';
 
         function ensureGuestSlot() {
             const main = document.querySelector('.dashboard-main');
@@ -604,235 +1662,568 @@
             return slot;
         }
 
-        function getDataset(mode) {
-            if (mode === 'potw') return potwProblems;
-            if (mode === 'potm') return potmProblems;
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatMonthTitle(yearMonth) {
+            const [y, m] = yearMonth.split('-').map(Number);
+            return `${MONTH_NAMES[m - 1] || ''} ${y}`;
+        }
+
+        function formatShortMonth(yearMonth) {
+            const [y, m] = yearMonth.split('-').map(Number);
+            return `${SHORT_MONTH_NAMES[m - 1] || ''} ${y}`;
+        }
+
+        function shiftMonth(yearMonth, delta) {
+            const [y, m] = yearMonth.split('-').map(Number);
+            const d = new Date(Date.UTC(y, m - 1 + delta, 1));
+            return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+        }
+
+        function formatCompactRange(startDate, endDate) {
+            const [, sm, sd] = startDate.split('-').map(Number);
+            const [, em, ed] = endDate.split('-').map(Number);
+            if (sm === em) {
+                return `${sd}–${ed} ${SHORT_MONTH_NAMES[sm - 1]}`;
+            }
+            return `${sd} ${SHORT_MONTH_NAMES[sm - 1]} – ${ed} ${SHORT_MONTH_NAMES[em - 1]}`;
+        }
+
+        function formatUtcUnlockDate(ms) {
+            const d = new Date(ms);
+            const day = String(d.getUTCDate()).padStart(2, '0');
+            const mon = SHORT_MONTH_NAMES[d.getUTCMonth()];
+            const yr = d.getUTCFullYear();
+            return `${day} ${mon} ${yr} 00:00 UT`;
+        }
+
+        function shortDifficultyScore(difficultyText) {
+            const match = String(difficultyText || '').match(/[\d.]+/);
+            return match ? match[0] : '';
+        }
+
+        function difficultyLabel(diffClass) {
+            if (diffClass === 'hard') return 'Hard';
+            if (diffClass === 'medium') return 'Med';
+            return 'Easy';
+        }
+
+        function getEntryListForType(type) {
+            if (type === 'potw') return potwProblems;
+            if (type === 'potm') return potmProblems;
             return potdProblems;
         }
 
-        function getLiveIndex(mode) {
-            const list = getDataset(mode);
-            const now = Date.now();
-            if (now < EPOCH_UTC) return 0;
-            const elapsedIdx = Math.floor((now - EPOCH_UTC) / CYCLE_MS[mode]);
-            return Math.min(Math.max(0, elapsedIdx), list.length - 1);
+        function getEntryNumberLabel(entry) {
+            if (entry.type === 'potw') return `POTW #${entry.weekNumber}`;
+            if (entry.type === 'potm') return `POTM #${entry.monthNumber}`;
+            return `POTD #${entry.dayNumber}`;
         }
 
-        function renderGuestLockedCardHtml(prob, mode, idx, isPast) {
-            // Anti-abuse: do NOT inject full problem description or solutionHtml into DOM for guests.
+        function getEntrySequenceLabel(entry) {
+            if (entry.type === 'potw') return `${getEntryNumberLabel(entry)} · ${entry.isoWeek} · ${entry.scheduledDate}`;
+            if (entry.type === 'potm') return `${getEntryNumberLabel(entry)} · ${entry.scheduledDate}`;
+            return `${getEntryNumberLabel(entry)} · ${entry.scheduledDate}`;
+        }
+
+        function buildCalendarWeeks(yearMonth) {
+            const [y, m] = yearMonth.split('-').map(Number);
+            const firstOfMonth = new Date(Date.UTC(y, m - 1, 1));
+            const lastOfMonth = new Date(Date.UTC(y, m, 0));
+
+            const startDow = (firstOfMonth.getUTCDay() + 6) % 7; // Mon=0 .. Sun=6
+            const gridStartMs = firstOfMonth.getTime() - startDow * UTC_DAY_MS;
+
+            const endDow = (lastOfMonth.getUTCDay() + 6) % 7;
+            const gridEndMs = lastOfMonth.getTime() + (6 - endDow) * UTC_DAY_MS;
+
+            const weeks = [];
+            for (let weekStart = gridStartMs; weekStart <= gridEndMs; weekStart += 7 * UTC_DAY_MS) {
+                const days = [];
+                for (let d = 0; d < 7; d++) {
+                    const ms = weekStart + d * UTC_DAY_MS;
+                    const dateKey = formatUtcDateKey(ms);
+                    days.push({
+                        ms,
+                        dateKey,
+                        dayNum: new Date(ms).getUTCDate(),
+                        monthKey: dateKey.slice(0, 7),
+                        isCurrentMonth: dateKey.slice(0, 7) === yearMonth
+                    });
+                }
+                const isoWeek = getIsoWeekKey(weekStart);
+                weeks.push({
+                    isoWeek,
+                    weekShort: isoWeek.split('-')[1] || isoWeek,
+                    days,
+                    potw: getPotwByIsoWeek(isoWeek)
+                });
+            }
+            return weeks;
+        }
+
+        function resolveInitialSelection() {
+            const nowMs = Date.now();
+            const queryId = urlParams.get('id');
+            const rawHash = (window.location.hash || '').replace(/^#/, '').trim();
+
+            if (queryId) {
+                const byQuery = findRotationById(queryId);
+                if (byQuery) {
+                    selectedEntry = byQuery;
+                    selectedMonth = byQuery.monthKey || byQuery.startDate.slice(0, 7);
+                    return;
+                }
+            }
+
+            if (rawHash) {
+                if (rawHash === 'potw') {
+                    selectedEntry = getActiveOrLatestRotation('potw', nowMs);
+                } else if (rawHash === 'potm') {
+                    selectedEntry = getActiveOrLatestRotation('potm', nowMs);
+                } else if (rawHash === 'archive') {
+                    const archivedPotds = potdProblems.filter((p) => getRotationStatus(p, nowMs) === 'archived');
+                    selectedEntry = archivedPotds.length ? archivedPotds[archivedPotds.length - 1] : potdProblems[0];
+                } else {
+                    const byHash = findRotationById(rawHash);
+                    if (byHash) selectedEntry = byHash;
+                }
+            }
+
+            if (!selectedEntry) {
+                selectedEntry = getActiveOrLatestRotation('potd', nowMs) || potdProblems[0];
+            }
+
+            selectedMonth = selectedEntry?.monthKey
+                || selectedEntry?.startDate?.slice(0, 7)
+                || availableMonths[availableMonths.length - 1]
+                || formatUtcDateKey(nowMs).slice(0, 7);
+        }
+
+        function computeMonthStats(yearMonth) {
+            const monthPotds = potdProblems.filter((p) => p.monthKey === yearMonth);
+            const weeks = buildCalendarWeeks(yearMonth);
+            const seenIds = new Set();
+            const allEntries = [];
+
+            monthPotds.forEach((p) => {
+                if (!seenIds.has(p.uniqueId)) {
+                    seenIds.add(p.uniqueId);
+                    allEntries.push(p);
+                }
+            });
+            weeks.forEach((w) => {
+                if (w.potw && !seenIds.has(w.potw.uniqueId)) {
+                    seenIds.add(w.potw.uniqueId);
+                    allEntries.push(w.potw);
+                }
+            });
+            const potm = getPotmForMonth(yearMonth);
+            if (potm && !seenIds.has(potm.uniqueId)) {
+                seenIds.add(potm.uniqueId);
+                allEntries.push(potm);
+            }
+
+            const solvedCount = isAuthenticated()
+                ? allEntries.filter((e) => isProblemSolved(e.uniqueId)).length
+                : 0;
+
+            return { total: allEntries.length, solved: solvedCount, potdCount: monthPotds.length };
+        }
+
+        function renderMonthProgressPill() {
+            const el = document.getElementById('cal-month-progress');
+            if (!el) return;
+            const stats = computeMonthStats(selectedMonth);
+            if (stats.total === 0) {
+                el.innerHTML = `<i class="fa-regular fa-calendar" aria-hidden="true"></i> No rotations scheduled`;
+                return;
+            }
+            if (isAuthenticated()) {
+                el.innerHTML = `<i class="fa-solid fa-circle-check" style="color:var(--accent-green);" aria-hidden="true"></i> <strong>${stats.solved} / ${stats.total}</strong> solved in ${formatShortMonth(selectedMonth)}`;
+            } else {
+                el.innerHTML = `<i class="fa-regular fa-calendar-check" style="color:var(--accent-blue);" aria-hidden="true"></i> ${stats.total} rotations in ${formatShortMonth(selectedMonth)}`;
+            }
+        }
+
+        function renderPotmBanner(nowMs) {
+            const slot = document.getElementById('cal-potm-banner-slot');
+            if (!slot) return;
+
+            const potm = getPotmForMonth(selectedMonth);
+            if (!potm) {
+                const latestPotm = getActiveOrLatestRotation('potm', nowMs);
+                slot.innerHTML = `
+                    <div class="potm-empty-banner">
+                        <span><i class="fa-solid fa-award" style="color:var(--accent-gold); margin-right:6px;" aria-hidden="true"></i>No Problem of the Month scheduled for <strong>${escapeHtml(formatMonthTitle(selectedMonth))}</strong>.</span>
+                        ${latestPotm ? `
+                            <button type="button" class="btn-reader-nav" id="btn-open-latest-potm" onclick="window.selectRotationById('${latestPotm.uniqueId}', true)">
+                                Open Latest POTM (${escapeHtml(latestPotm.scheduledDate)}) &rarr;
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+                return;
+            }
+
+            const status = getRotationStatus(potm, nowMs);
+            const authed = isAuthenticated();
+            const solved = authed && isProblemSolved(potm.uniqueId);
+            const isSelected = selectedEntry?.uniqueId === potm.uniqueId;
+            const statusText = status === 'active' ? 'Active' : status === 'archived' ? 'Archived' : 'Upcoming';
+
+            slot.innerHTML = `
+                <button type="button"
+                    id="potm-banner-${potm.uniqueId}"
+                    class="potm-banner status-${status}${isSelected ? ' is-selected' : ''}${solved ? ' is-solved' : ''}"
+                    data-rotation-card="${potm.uniqueId}"
+                    aria-pressed="${isSelected}"
+                    onclick="window.selectRotationById('${potm.uniqueId}', true)">
+                    <div class="potm-banner-main">
+                        <div class="potm-banner-meta">
+                            <span class="potm-eyebrow"><i class="fa-solid fa-award" aria-hidden="true"></i> POTM #${potm.monthNumber}</span>
+                            <span class="potm-date-tag">${escapeHtml(potm.scheduledDate)}</span>
+                            <span class="status-chip ${status}">${statusText}</span>
+                            ${potm.hasChimeraSimulator ? `<span class="status-chip active"><i class="fa-solid fa-wave-square" aria-hidden="true"></i> Interactive Simulator</span>` : ''}
+                            <span class="potm-solved-indicator" data-solved-badge="${potm.uniqueId}" style="${solved ? '' : 'display:none;'}">
+                                <i class="fa-solid fa-circle-check solved-check-icon" aria-hidden="true"></i>
+                            </span>
+                        </div>
+                        <div class="potm-title">${escapeHtml(potm.title)}</div>
+                        <div class="potm-sub">${escapeHtml(potm.author)} · ${escapeHtml(potm.module)} · ${potm.points.toFixed(1)} pts${potm.pointsRubric ? ` (${escapeHtml(potm.pointsRubric)})` : ''}</div>
+                    </div>
+                    <div class="potm-banner-right">
+                        <span class="diff-pill ${potm.difficultyClass}">${difficultyLabel(potm.difficultyClass)} · ${escapeHtml(potm.difficultyText)}</span>
+                        <span class="potm-cta-cue">${isSelected ? 'Currently Open' : 'Open POTM'} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                    </div>
+                </button>
+            `;
+        }
+
+        function renderCalendar() {
+            const nowMs = Date.now();
+            const todayUtcKey = formatUtcDateKey(nowMs);
+            const authed = isAuthenticated();
+
+            const titleEl = document.getElementById('cal-month-title');
+            if (titleEl) titleEl.textContent = formatMonthTitle(selectedMonth);
+
+            // Scheduled month quick-jump pills
+            const pillsEl = document.getElementById('cal-month-pills');
+            if (pillsEl) {
+                pillsEl.innerHTML = availableMonths.map((ym) => `
+                    <button type="button"
+                        class="cal-month-pill${ym === selectedMonth ? ' active' : ''}"
+                        id="month-pill-${ym}"
+                        role="tab"
+                        aria-selected="${ym === selectedMonth}"
+                        onclick="window.setCalendarMonth('${ym}')">
+                        ${escapeHtml(formatShortMonth(ym))}
+                    </button>
+                `).join('');
+            }
+
+            renderMonthProgressPill();
+            renderPotmBanner(nowMs);
+
+            const weeksBody = document.getElementById('cal-weeks-body');
+            if (!weeksBody) return;
+
+            const weeks = buildCalendarWeeks(selectedMonth);
+            weeksBody.innerHTML = weeks.map((week) => {
+                const daysHtml = week.days.map((day) => {
+                    const potd = getPotdByDate(day.dateKey);
+                    const isTodayUtc = day.dateKey === todayUtcKey;
+                    const outsideCls = day.isCurrentMonth ? '' : ' is-outside-month';
+                    const todayCls = isTodayUtc ? ' is-today-utc' : '';
+                    const dayLabel = day.isCurrentMonth
+                        ? String(day.dayNum)
+                        : `<span class="day-month-prefix">${SHORT_MONTH_NAMES[Number(day.dateKey.slice(5, 7)) - 1]}</span>${day.dayNum}`;
+
+                    if (!potd) {
+                        return `
+                            <div class="cal-day-cell is-empty${outsideCls}${todayCls}" role="gridcell" aria-label="${day.dateKey} (no POTD)">
+                                <div class="day-cell-top">
+                                    <span class="day-num">${dayLabel}</span>
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    const status = getRotationStatus(potd, nowMs);
+                    const solved = authed && isProblemSolved(potd.uniqueId);
+                    const isSelected = selectedEntry?.uniqueId === potd.uniqueId;
+                    const score = shortDifficultyScore(potd.difficultyText);
+                    const statusBadgeHtml = status === 'active'
+                        ? `<span class="status-chip active">Live</span><span class="mobile-active-dot" aria-hidden="true"></span>`
+                        : status === 'archived'
+                            ? `<span class="status-chip archived">Arc</span>`
+                            : `<span class="status-chip upcoming" title="Upcoming"><i class="fa-solid fa-lock" aria-hidden="true"></i></span>`;
+
+                    return `
+                        <button type="button"
+                            id="cal-cell-${day.dateKey}"
+                            class="cal-day-cell has-potd status-${status} diff-${potd.difficultyClass}${outsideCls}${todayCls}${isSelected ? ' is-selected' : ''}${solved ? ' is-solved' : ''}"
+                            role="gridcell"
+                            data-rotation-card="${potd.uniqueId}"
+                            data-date="${day.dateKey}"
+                            aria-pressed="${isSelected}"
+                            aria-label="${escapeHtml(`${getEntryNumberLabel(potd)} on ${day.dateKey}: ${potd.title} (${status}, ${potd.difficultyText}${solved ? ', solved' : ''})`)}"
+                            onclick="window.selectRotationById('${potd.uniqueId}', true)">
+                            <div class="day-cell-top">
+                                <span class="day-num">${dayLabel}</span>
+                                <span class="day-indicators">
+                                    ${statusBadgeHtml}
+                                    <i class="fa-solid fa-circle-check solved-check-icon" data-solved-badge="${potd.uniqueId}" style="${solved ? '' : 'display:none;'}" aria-hidden="true"></i>
+                                </span>
+                            </div>
+                            <div class="day-title">${escapeHtml(potd.title)}</div>
+                            <div class="day-cell-bottom">
+                                <span class="diff-pill ${potd.difficultyClass}">${difficultyLabel(potd.difficultyClass)} ${escapeHtml(score)}</span>
+                                <span class="day-seq-tag">#${potd.dayNumber}</span>
+                            </div>
+                            <div class="day-mobile-meta">
+                                <span class="day-mobile-dot ${potd.difficultyClass}"></span>
+                                <span class="day-mobile-score">${status === 'upcoming' ? '<i class="fa-solid fa-lock" aria-hidden="true"></i>' : escapeHtml(score)}</span>
+                            </div>
+                        </button>
+                    `;
+                }).join('');
+
+                let potwHtml;
+                if (week.potw) {
+                    const potw = week.potw;
+                    const status = getRotationStatus(potw, nowMs);
+                    const solved = authed && isProblemSolved(potw.uniqueId);
+                    const isSelected = selectedEntry?.uniqueId === potw.uniqueId;
+                    const score = shortDifficultyScore(potw.difficultyText);
+                    const statusText = status === 'active' ? 'Active' : status === 'archived' ? 'Archived' : 'Upcoming';
+                    const compactRange = formatCompactRange(potw.startDate, potw.endDate);
+
+                    potwHtml = `
+                        <button type="button"
+                            id="cal-potw-${potw.isoWeek}"
+                            class="potw-row-card status-${status} diff-${potw.difficultyClass}${isSelected ? ' is-selected' : ''}${solved ? ' is-solved' : ''}"
+                            role="gridcell"
+                            data-rotation-card="${potw.uniqueId}"
+                            data-iso-week="${potw.isoWeek}"
+                            aria-pressed="${isSelected}"
+                            aria-label="${escapeHtml(`POTW #${potw.weekNumber} (${potw.isoWeek}): ${potw.title} (${status}, ${potw.difficultyText}${solved ? ', solved' : ''})`)}"
+                            onclick="window.selectRotationById('${potw.uniqueId}', true)">
+                            <div class="potw-card-mobile-body">
+                                <div class="potw-card-top">
+                                    <span class="potw-label-group">
+                                        <span class="potw-tag">POTW #${potw.weekNumber}</span>
+                                        <span class="potw-week-code">${escapeHtml(week.weekShort)}</span>
+                                    </span>
+                                    <span class="day-indicators">
+                                        <span class="status-chip ${status}">${statusText}</span>
+                                        <i class="fa-solid fa-circle-check solved-check-icon" data-solved-badge="${potw.uniqueId}" style="${solved ? '' : 'display:none;'}" aria-hidden="true"></i>
+                                    </span>
+                                </div>
+                                <div class="potw-title">${escapeHtml(potw.title)}</div>
+                            </div>
+                            <div class="potw-card-bottom">
+                                <span class="diff-pill ${potw.difficultyClass}">${difficultyLabel(potw.difficultyClass)} · ${escapeHtml(score)}</span>
+                                <span class="potw-range-txt">${escapeHtml(compactRange)}</span>
+                            </div>
+                        </button>
+                    `;
+                } else {
+                    potwHtml = `
+                        <div class="potw-row-card is-empty" role="gridcell" aria-label="${escapeHtml(week.isoWeek)} (no POTW)">
+                            <span>${escapeHtml(week.weekShort)} · No POTW</span>
+                        </div>
+                    `;
+                }
+
+                return `<div class="cal-week-row" role="row">${daysHtml}${potwHtml}</div>`;
+            }).join('');
+        }
+
+        function renderGuestLockedCardHtml(prob, status) {
+            // Anti-abuse Wave 2 lock: do NOT inject prob.description, prob.solutionHtml,
+            // or interactive simulator markup into the DOM for unauthenticated guests.
+            const isArchived = status === 'archived';
+            const statusText = status === 'active' ? 'Active' : isArchived ? 'Archived' : 'Upcoming';
+            const statusIcon = status === 'active' ? 'fa-bolt' : isArchived ? 'fa-box-archive' : 'fa-clock';
+            const lockHeadline = isArchived
+                ? 'Archived Problem &amp; Full LaTeX Solution Locked'
+                : status === 'active'
+                    ? 'Active Rotation Problem Locked in Guest Preview'
+                    : 'Scheduled Rotation Locked in Guest Preview';
+            const lockContext = isArchived ? 'archive' : 'locked_problem';
+
             return `
-                <article class="problem-card sn-problem-locked" style="margin-bottom: 20px;">
+                <article class="problem-card sn-problem-locked" data-locked-problem="${prob.uniqueId}">
                     <div class="card-header-badges">
                         <div class="badge-group">
-                            <span class="source-badge">${mode.toUpperCase()} #${idx + 1} · ${prob.scheduledDate}</span>
-                            <span class="author-badge">${prob.author}</span>
-                            <span class="points-badge">10.0 Points</span>
-                            <span class="diff-badge">${prob.module} · ${prob.difficultyText}</span>
-                            <span class="sn-locked-badge"><i class="fa-solid fa-lock"></i> Sign In Required</span>
+                            <span class="source-badge">${escapeHtml(getEntrySequenceLabel(prob))}</span>
+                            <span class="lifecycle-badge ${status}"><i class="fa-solid ${statusIcon}" aria-hidden="true"></i> ${statusText}</span>
+                            <span class="author-badge">${escapeHtml(prob.author)}</span>
+                            <span class="points-badge">${prob.points.toFixed(1)} Points</span>
+                            <span class="diff-badge">${escapeHtml(prob.module)} · ${escapeHtml(prob.difficultyText)}</span>
+                            <span class="sn-locked-badge"><i class="fa-solid fa-lock" aria-hidden="true"></i> Sign In Required</span>
                         </div>
                     </div>
 
-                    <h2 class="problem-title">${prob.title}</h2>
+                    <h2 class="problem-title">${escapeHtml(prob.title)}</h2>
                     <div class="sn-guest-card-lock">
                         <div class="sn-guest-lock-text">
-                            <strong><i class="fa-solid fa-lock"></i> ${isPast ? 'Archived Problem &amp; Full Solution Locked' : 'Active Rotation Problem Locked in Guest Preview'}</strong>
-                            <span>Sign in or create a free Supernova account to read ${mode.toUpperCase()} problems, unlock worked LaTeX solutions, and track solved streaks across devices.</span>
+                            <strong><i class="fa-solid fa-lock" aria-hidden="true"></i> ${lockHeadline}</strong>
+                            <span>Sign in or create a free Supernova account to read ${prob.type.toUpperCase()} problems, unlock archived MathJax derivations, and sync solved progress across devices.</span>
                         </div>
-                        <button type="button" class="sn-guest-lock-btn" onclick="window.promptChallengeSignIn('${isPast ? 'archive' : 'locked_problem'}')">
-                            <i class="fa-solid fa-right-to-bracket"></i> Sign In to Unlock
+                        <button type="button" class="sn-guest-lock-btn" id="btn-guest-unlock-rotation" onclick="window.promptChallengeSignIn('${lockContext}')">
+                            <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> Sign In to Unlock
                         </button>
                     </div>
                 </article>
             `;
         }
 
-        function renderProblemCardHtml(prob, mode, idx, isPast, openSolutionByDefault = false) {
-            if (!isAuthenticated()) {
-                return renderGuestLockedCardHtml(prob, mode, idx, isPast);
-            }
-
-            const solved = isProblemSolved(prob.uniqueId);
-            const solveBtnHtml = prob.uniqueId
-                ? `<button type="button" id="btn-${prob.uniqueId}" data-challenge-solve="${prob.uniqueId}" class="solve-btn${solved ? ' solved' : ''}" onclick="window.handleChallengeSolved('${prob.uniqueId}')">
-                       <i class="${solved ? 'fas fa-check-circle' : 'far fa-circle'}"></i> ${solved ? 'Solved' : 'Mark as Solved'}
-                   </button>`
-                : '';
-
-            const solutionHtmlBlock = isPast
-                ? (prob.solutionHtml
-                    ? `<details class="rotation-solution-details" ${openSolutionByDefault ? 'open' : ''}>
-                           <summary><span>Solution — ${prob.title}</span></summary>
-                           <div class="rotation-solution-box">
-                               ${prob.solutionHtml}
-                           </div>
-                       </details>`
-                    : '')
-                : `<div class="solution-locked-banner">
-                       <i class="fa-solid fa-lock"></i>
-                       <span>Solution will show once the next problem is shown.</span>
-                   </div>`;
-
-            return `
-                <article class="problem-card" style="margin-bottom: 20px;">
-                    <div class="card-header-badges">
-                        <div class="badge-group">
-                            <span class="source-badge">${mode.toUpperCase()} #${idx + 1} · ${prob.scheduledDate}</span>
-                            <span class="author-badge">${prob.author}</span>
-                            <span class="points-badge">10.0 Points</span>
-                            <span class="diff-badge">${prob.module} · ${prob.difficultyText}</span>
-                        </div>
-                        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                            ${solveBtnHtml}
-                            ${viewingPastIdx !== null && currentMode !== 'archive' ? `
-                                <button class="btn-past-action" onclick="window.returnToLiveProblem()">
-                                    Back to Current Problem
-                                </button>
-                            ` : ''}
-                        </div>
-                    </div>
-
-                    <h2 class="problem-title">${prob.title}</h2>
-                    <div class="problem-body">${prob.description}</div>
-
-                    ${prob.hasChimeraSimulator ? getChimeraSimulatorHtml() : ''}
-
-                    ${solutionHtmlBlock}
-
-                    ${!isPast ? `
-                        <div class="submission-bar" style="margin-top:24px;">
-                            <div class="submission-note">
-                                <strong>Submit on Discord:</strong> Send your solution (PDF, LaTeX, or clear photos) on our Discord server before the timer ends.
-                            </div>
-                            <a href="https://discord.gg/KJATXYfan4" target="_blank" rel="noopener" class="btn-discord-submit">
-                                <i class="fab fa-discord"></i> Submit on Discord
-                            </a>
-                        </div>
-                    ` : ''}
-                </article>
-            `;
-        }
-
-        function syncSolvedButtonsInPlace() {
-            document.querySelectorAll('[data-challenge-solve]').forEach((btn) => {
-                const uid = btn.getAttribute('data-challenge-solve');
-                const solved = isProblemSolved(uid);
-                btn.classList.toggle('solved', solved);
-                btn.innerHTML = `<i class="${solved ? 'fas fa-check-circle' : 'far fa-circle'}"></i> ${solved ? 'Solved' : 'Mark as Solved'}`;
-            });
-        }
-
-        function renderWorkspace() {
-            renderGuestPreviewBar(ensureGuestSlot(), { contextLabel: 'POTD · POTW · POTM Rotations' });
-            const authed = isAuthenticated();
-            lastRenderedAuthed = authed;
+        function renderProblemReader() {
+            const workspace = document.getElementById('problem-reader-workspace');
+            if (!workspace || !selectedEntry) return;
 
             if (simAnimationId) {
                 cancelAnimationFrame(simAnimationId);
                 simAnimationId = null;
             }
 
-            document.querySelectorAll('.tab-card').forEach(el => el.classList.remove('active'));
-            document.getElementById(`tab-${currentMode}`)?.classList.add('active');
+            const prob = selectedEntry;
+            const nowMs = Date.now();
+            const status = getRotationStatus(prob, nowMs);
+            const { startMs, endMs } = getRotationWindow(prob);
+            const authed = isAuthenticated();
 
-            const workspace = document.getElementById('active-problem-workspace');
+            // Previous / Next navigation within same rotation type
+            const sameTypeList = getEntryListForType(prob.type);
+            const currentIdx = sameTypeList.findIndex((p) => p.uniqueId === prob.uniqueId);
+            const prevEntry = currentIdx > 0 ? sameTypeList[currentIdx - 1] : null;
+            const nextEntry = currentIdx >= 0 && currentIdx < sameTypeList.length - 1 ? sameTypeList[currentIdx + 1] : null;
 
-            // 1. DEDICATED PROBLEM ARCHIVE TAB (shows past problems from liveIdx - 1 downwards to #1)
-            if (currentMode === 'archive') {
-                const list = getDataset(archiveFilter);
-                const liveIdx = getLiveIndex(archiveFilter);
-                const maxPastIdx = isAdminPreview ? list.length - 1 : liveIdx - 1;
-
-                if (!authed) {
-                    workspace.innerHTML = `
-                        <div class="archive-filter-bar">
-                            <div>
-                                <h2 style="font-family:var(--font-display); font-size:1.25rem; color:var(--text-pure);">Past Problems Archive</h2>
-                                <p style="font-size:0.84rem; color:var(--text-muted);">Sign in to browse ${potdProblems.length} POTDs, ${potwProblems.length} POTWs, and ${potmProblems.length} POTM with full worked solutions.</p>
-                            </div>
-                        </div>
-                        <div class="problem-card sn-problem-locked" style="margin-top:16px;">
-                            <div class="sn-guest-card-lock" style="margin-top:0;">
-                                <div class="sn-guest-lock-text">
-                                    <strong><i class="fa-solid fa-box-archive"></i> Past Rotations Archive &amp; Solutions Locked</strong>
-                                    <span>Create a free Supernova account or sign in to unlock every past POTD, POTW, and POTM problem, full LaTeX solutions, and cross-device solved tracking.</span>
-                                </div>
-                                <button type="button" class="sn-guest-lock-btn" onclick="window.promptChallengeSignIn('archive')">
-                                    <i class="fa-solid fa-right-to-bracket"></i> Sign In to Unlock Archive
-                                </button>
-                            </div>
-                        </div>
-                    `;
-                    return;
-                }
-
-                const pastCards = [];
-                for (let i = maxPastIdx; i >= 0; i--) {
-                    pastCards.push(renderProblemCardHtml(list[i], archiveFilter, i, true, false));
-                }
-
-                workspace.innerHTML = `
-                    <div class="archive-filter-bar">
-                        <div>
-                            <h2 style="font-family:var(--font-display); font-size:1.25rem; color:var(--text-pure);">Past Problems Archive</h2>
-                            <p style="font-size:0.84rem; color:var(--text-muted);">Ordered from the last problem before the current one downwards.</p>
-                        </div>
-                        <div class="archive-filter-btns">
-                            <button class="archive-filter-btn ${archiveFilter === 'potd' ? 'active' : ''}" onclick="window.setArchiveFilter('potd')">Past POTD</button>
-                            <button class="archive-filter-btn ${archiveFilter === 'potw' ? 'active' : ''}" onclick="window.setArchiveFilter('potw')">Past POTW</button>
-                            <button class="archive-filter-btn ${archiveFilter === 'potm' ? 'active' : ''}" onclick="window.setArchiveFilter('potm')">Past POTM</button>
-                        </div>
+            const navBarHtml = `
+                <div class="reader-nav-bar">
+                    <div class="reader-context">
+                        <i class="fa-regular fa-compass" style="color:var(--accent-blue);" aria-hidden="true"></i>
+                        <span>Viewing <strong>${escapeHtml(getEntryNumberLabel(prob))}</strong> · ${escapeHtml(prob.scheduledDate)}</span>
                     </div>
+                    <div class="reader-nav-btns">
+                        <button type="button" class="btn-reader-nav" id="btn-reader-prev" ${prevEntry ? `onclick="window.selectRotationById('${prevEntry.uniqueId}', false)"` : 'disabled'}>
+                            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Prev ${prob.type.toUpperCase()}
+                        </button>
+                        <button type="button" class="btn-reader-nav" id="btn-reader-next" ${nextEntry ? `onclick="window.selectRotationById('${nextEntry.uniqueId}', false)"` : 'disabled'}>
+                            Next ${prob.type.toUpperCase()} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" class="btn-reader-nav" id="btn-scroll-calendar" onclick="window.scrollToCalendar()">
+                            <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Calendar
+                        </button>
+                    </div>
+                </div>
+            `;
 
-                    ${pastCards.length > 0
-                        ? pastCards.join('')
-                        : `<div class="problem-card" style="padding:28px; color:var(--text-muted); font-size:0.92rem;">
-                               No past ${archiveFilter.toUpperCase()} problems yet. Once the current problem finishes, it will appear here with its solution.
-                           </div>`
-                    }
-                `;
-
-                if (archiveFilter === 'potm' && pastCards.length > 0) {
-                    initChimeraSimulator();
-                }
-
-                if (window.MathJax && window.MathJax.typesetPromise) {
-                    window.MathJax.typesetPromise([workspace]).catch(() => {});
-                }
+            // Wave 2 Guest Preview anti-abuse lock: never inject descriptions or archived solutions for guests
+            if (!authed) {
+                workspace.innerHTML = navBarHtml + renderGuestLockedCardHtml(prob, status);
                 return;
             }
 
-            // 2. ACTIVE POTD / POTW / POTM TABS
-            const list = getDataset(currentMode);
-            const liveIdx = getLiveIndex(currentMode);
-            const displayIdx = viewingPastIdx !== null ? viewingPastIdx : liveIdx;
-            const prob = list[displayIdx];
-            const isPastProblem = (displayIdx < liveIdx) || isAdminPreview;
+            const statusText = status === 'active' ? 'Active' : status === 'archived' ? 'Archived' : 'Upcoming';
+            const statusIcon = status === 'active' ? 'fa-bolt' : status === 'archived' ? 'fa-box-archive' : 'fa-clock';
+            const canViewBody = status !== 'upcoming' || isAdminPreview;
+            const canRevealSolution = status === 'archived' || isAdminPreview;
+            const solved = isProblemSolved(prob.uniqueId);
 
-            let html = renderProblemCardHtml(prob, currentMode, displayIdx, isPastProblem, viewingPastIdx !== null);
+            const solveBtnHtml = canViewBody && prob.uniqueId
+                ? `<button type="button" id="btn-${prob.uniqueId}" data-challenge-solve="${prob.uniqueId}" class="solve-btn${solved ? ' solved' : ''}" onclick="window.handleChallengeSolved('${prob.uniqueId}')">
+                       <i class="${solved ? 'fas fa-check-circle' : 'far fa-circle'}" aria-hidden="true"></i> ${solved ? 'Solved' : 'Mark as Solved'}
+                   </button>`
+                : '';
 
-            // Show the immediate previous problem (liveIdx - 1) right below the current problem
-            const prevIdx = liveIdx - 1;
-            if (viewingPastIdx === null && prevIdx >= 0) {
-                const prevProb = list[prevIdx];
-                html += `
-                    <div style="margin-top: 8px;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; padding:0 4px;">
-                            <span style="font-family:var(--font-mono); font-size:0.78rem; color:var(--text-muted); text-transform:uppercase;">
-                                Previous ${currentMode.toUpperCase()} (#${prevIdx + 1} · ${prevProb.scheduledDate})
-                            </span>
-                            <button class="btn-past-action" onclick="window.openArchiveForMode('${currentMode}')">
-                                Open Full ${currentMode.toUpperCase()} Archive &rarr;
-                            </button>
+            let contentHtml = '';
+            if (!canViewBody) {
+                contentHtml = `
+                    <div class="upcoming-locked-box">
+                        <i class="fa-solid fa-clock" aria-hidden="true"></i>
+                        <div>
+                            <strong>Scheduled for release on ${escapeHtml(formatUtcUnlockDate(startMs))}</strong><br>
+                            This ${prob.type.toUpperCase()} problem will open automatically when its UTC window begins.
                         </div>
-                        ${renderProblemCardHtml(prevProb, currentMode, prevIdx, true, false)}
                     </div>
+                `;
+            } else {
+                const solutionBlockHtml = canRevealSolution
+                    ? (prob.solutionHtml
+                        ? `<details class="rotation-solution-details" id="solution-details-${prob.uniqueId}">
+                               <summary><span>Official Solution &amp; Derivation — ${escapeHtml(prob.title)}</span></summary>
+                               <div class="rotation-solution-box">
+                                   ${prob.solutionHtml}
+                               </div>
+                           </details>`
+                        : '')
+                    : `<div class="solution-locked-banner" id="active-solution-locked">
+                           <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                           <span>Solution is hidden while this ${prob.type.toUpperCase()} is active. The full MathJax derivation unlocks automatically once archived on <strong>${escapeHtml(formatUtcUnlockDate(endMs))}</strong>.</span>
+                       </div>`;
+
+                const discordFooterHtml = status === 'active'
+                    ? `<div class="submission-bar">
+                           <div class="submission-note">
+                               <strong>Submit on Discord:</strong> Send your solution (PDF, LaTeX, or clear photos) on our Discord server before the active window closes.
+                           </div>
+                           <a href="https://discord.gg/KJATXYfan4" target="_blank" rel="noopener" class="btn-discord-submit">
+                               <i class="fab fa-discord" aria-hidden="true"></i> Submit on Discord
+                           </a>
+                       </div>`
+                    : '';
+
+                contentHtml = `
+                    <div class="problem-body">${prob.description}</div>
+                    ${prob.hasChimeraSimulator ? getChimeraSimulatorHtml() : ''}
+                    ${solutionBlockHtml}
+                    ${discordFooterHtml}
                 `;
             }
 
-            workspace.innerHTML = html;
+            workspace.innerHTML = `
+                ${navBarHtml}
+                <article class="problem-card" id="reader-card-${prob.uniqueId}">
+                    <div class="card-header-badges">
+                        <div class="badge-group">
+                            <span class="source-badge">${escapeHtml(getEntrySequenceLabel(prob))}</span>
+                            <span class="lifecycle-badge ${status}"><i class="fa-solid ${statusIcon}" aria-hidden="true"></i> ${statusText}</span>
+                            <span class="author-badge">${escapeHtml(prob.author)}</span>
+                            <span class="points-badge">${prob.points.toFixed(1)} Points</span>
+                            <span class="diff-badge">${escapeHtml(prob.module)} · ${escapeHtml(prob.difficultyText)}</span>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                            ${solveBtnHtml}
+                        </div>
+                    </div>
 
-            if (authed && prob.hasChimeraSimulator) {
+                    <h2 class="problem-title">${escapeHtml(prob.title)}</h2>
+                    ${contentHtml}
+                </article>
+            `;
+
+            if (canViewBody && prob.hasChimeraSimulator) {
                 initChimeraSimulator();
+            }
+
+            const detailsEl = document.getElementById(`solution-details-${prob.uniqueId}`);
+            if (detailsEl) {
+                detailsEl.addEventListener('toggle', () => {
+                    if (detailsEl.open && window.MathJax && window.MathJax.typesetPromise) {
+                        window.MathJax.typesetPromise([detailsEl]).catch(() => {});
+                    }
+                });
             }
 
             if (window.MathJax && window.MathJax.typesetPromise) {
@@ -840,6 +2231,169 @@
             }
         }
 
+        function syncSolvedStatesInPlace() {
+            const authed = isAuthenticated();
+
+            // 1. Sync reader solve button
+            document.querySelectorAll('[data-challenge-solve]').forEach((btn) => {
+                const uid = btn.getAttribute('data-challenge-solve');
+                const solved = authed && isProblemSolved(uid);
+                btn.classList.toggle('solved', solved);
+                btn.innerHTML = `<i class="${solved ? 'fas fa-check-circle' : 'far fa-circle'}" aria-hidden="true"></i> ${solved ? 'Solved' : 'Mark as Solved'}`;
+            });
+
+            // 2. Sync calendar POTD cells, POTW row cards, and POTM banner
+            document.querySelectorAll('[data-rotation-card]').forEach((card) => {
+                const uid = card.getAttribute('data-rotation-card');
+                const solved = authed && isProblemSolved(uid);
+                card.classList.toggle('is-solved', solved);
+            });
+            document.querySelectorAll('[data-solved-badge]').forEach((badge) => {
+                const uid = badge.getAttribute('data-solved-badge');
+                const solved = authed && isProblemSolved(uid);
+                badge.style.display = solved ? '' : 'none';
+            });
+
+            // 3. Sync month solved counter
+            renderMonthProgressPill();
+        }
+
+        function renderAll() {
+            renderGuestPreviewBar(ensureGuestSlot(), { contextLabel: 'POTD · POTW · POTM Rotations Calendar' });
+            lastRenderedAuthed = isAuthenticated();
+            renderCalendar();
+            renderProblemReader();
+            updateTimer();
+        }
+
+        // --- INTERACTION HANDLERS ---
+        window.setCalendarMonth = function(yearMonth) {
+            if (!/^\d{4}-\d{2}$/.test(yearMonth)) return;
+            selectedMonth = yearMonth;
+            renderCalendar();
+        };
+
+        window.selectRotationById = function(uniqueId, shouldScroll = false) {
+            const entry = findRotationById(uniqueId);
+            if (!entry) return;
+            selectedEntry = entry;
+
+            // Keep calendar on selectedMonth if entry already appears in this month (e.g. POTM covering Oct & Nov, or edge week POTW)
+            const monthHasPotm = entry.type === 'potm' && getPotmForMonth(selectedMonth)?.uniqueId === entry.uniqueId;
+            const monthHasPotw = entry.type === 'potw' && buildCalendarWeeks(selectedMonth).some((w) => w.potw?.uniqueId === entry.uniqueId);
+            const monthHasPotd = entry.type === 'potd' && entry.monthKey === selectedMonth;
+            if (!monthHasPotm && !monthHasPotw && !monthHasPotd) {
+                selectedMonth = entry.monthKey || entry.startDate.slice(0, 7);
+            }
+
+            renderCalendar();
+            renderProblemReader();
+            updateTimer();
+
+            if (shouldScroll) {
+                const reader = document.getElementById('problem-reader-workspace');
+                if (reader) {
+                    reader.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }
+        };
+
+        window.scrollToCalendar = function() {
+            document.getElementById('rotations-calendar-shell')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+
+        window.handleChallengeSolved = async function(uniqueId) {
+            if (!isAuthenticated()) {
+                triggerGuestLimitModal({ context: 'progress', mode: 'signup' });
+                return;
+            }
+            const res = await toggleProblemSolved(uniqueId);
+            if (!res.ok) {
+                if (res.reason === 'auth_required') {
+                    triggerGuestLimitModal({ context: 'progress', mode: 'signup' });
+                }
+                return;
+            }
+            syncSolvedStatesInPlace();
+            if (res.solved) {
+                triggerConfetti();
+                showToast('Rotation problem solved! Synced to cloud.');
+            } else {
+                showToast('Problem unmarked.');
+            }
+        };
+
+        window.promptChallengeSignIn = function(context = 'archive') {
+            triggerGuestLimitModal({ context, mode: 'signup' });
+        };
+
+        window.openImageModal = function(el) {
+            const modal = document.getElementById('imageModal');
+            const img = document.getElementById('img01');
+            if (modal && img && el) {
+                img.src = el.src;
+                modal.style.display = 'flex';
+            }
+        };
+
+        window.closeImageModal = function() {
+            const modal = document.getElementById('imageModal');
+            if (modal) modal.style.display = 'none';
+        };
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                window.closeImageModal();
+            }
+        });
+
+        document.getElementById('btn-prev-month')?.addEventListener('click', () => {
+            selectedMonth = shiftMonth(selectedMonth, -1);
+            renderCalendar();
+        });
+
+        document.getElementById('btn-next-month')?.addEventListener('click', () => {
+            selectedMonth = shiftMonth(selectedMonth, 1);
+            renderCalendar();
+        });
+
+        document.getElementById('btn-jump-active')?.addEventListener('click', () => {
+            const activePotd = getActiveOrLatestRotation('potd', Date.now()) || potdProblems[0];
+            if (activePotd) {
+                selectedMonth = activePotd.monthKey;
+                selectedEntry = activePotd;
+                renderCalendar();
+                renderProblemReader();
+                updateTimer();
+            }
+        });
+
+        window.addEventListener('hashchange', () => {
+            resolveInitialSelection();
+            renderCalendar();
+            renderProblemReader();
+            updateTimer();
+        });
+
+        function updateTimer() {
+            const nowMs = Date.now();
+            const timerMode = selectedEntry?.type || 'potd';
+            const labelEl = document.getElementById('next-timer-label');
+            const timerEl = document.getElementById('next-timer-val');
+            if (labelEl) labelEl.textContent = `Next ${timerMode.toUpperCase()}:`;
+
+            const targetMs = getNextRotationCountdownMs(timerMode, nowMs);
+            const d = Math.floor(targetMs / (1000 * 60 * 60 * 24));
+            const h = Math.floor((targetMs / (1000 * 60 * 60)) % 24);
+            const m = Math.floor((targetMs / (1000 * 60)) % 60);
+            const s = Math.floor((targetMs / 1000) % 60);
+
+            if (timerEl) {
+                timerEl.textContent = `${String(d).padStart(2, '0')}d ${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s`;
+            }
+        }
+
+        // --- CHIMERA FLASH SIMULATOR (POTM #1) ---
         function getChimeraSimulatorHtml() {
             return `
                 <div class="sim-wrapper" id="chimera-sim-container">
@@ -910,13 +2464,13 @@
                             </div>
 
                             <div class="sim-btn-row">
-                                <button class="sim-btn" id="btnStepDownCoarse">-0.0001 &Lambda;<sub>ov</sub></button>
-                                <button class="sim-btn" id="btnStepDown">-0.00001 &Lambda;<sub>ov</sub></button>
-                                <button class="sim-btn" id="btnStepUp">+0.00001 &Lambda;<sub>ov</sub></button>
-                                <button class="sim-btn" id="btnStepUpCoarse">+0.0001 &Lambda;<sub>ov</sub></button>
-                                <button class="sim-btn" id="btnGhost">Preset: 3.82810</button>
-                                <button class="sim-btn" id="btnBautin">Preset: &mu; = -0.015</button>
-                                <button class="sim-btn" id="btnReset">Reset Orbit</button>
+                                <button type="button" class="sim-btn" id="btnStepDownCoarse">-0.0001 &Lambda;<sub>ov</sub></button>
+                                <button type="button" class="sim-btn" id="btnStepDown">-0.00001 &Lambda;<sub>ov</sub></button>
+                                <button type="button" class="sim-btn" id="btnStepUp">+0.00001 &Lambda;<sub>ov</sub></button>
+                                <button type="button" class="sim-btn" id="btnStepUpCoarse">+0.0001 &Lambda;<sub>ov</sub></button>
+                                <button type="button" class="sim-btn" id="btnGhost">Preset: 3.82810</button>
+                                <button type="button" class="sim-btn" id="btnBautin">Preset: &mu; = -0.015</button>
+                                <button type="button" class="sim-btn" id="btnReset">Reset Orbit</button>
                             </div>
                         </div>
 
@@ -1239,110 +2793,20 @@
             animate();
         }
 
-        window.switchChallengeTab = function(mode) {
-            if (mode === 'archive' && currentMode !== 'archive') {
-                archiveFilter = currentMode;
-            }
-            currentMode = mode;
-            viewingPastIdx = null;
-            renderWorkspace();
-            updateTimer();
-        };
-
-        window.setArchiveFilter = function(filterMode) {
-            archiveFilter = filterMode;
-            renderWorkspace();
-            updateTimer();
-        };
-
-        window.openArchiveForMode = function(filterMode) {
-            archiveFilter = filterMode;
-            currentMode = 'archive';
-            viewingPastIdx = null;
-            renderWorkspace();
-            updateTimer();
-            document.querySelector('.dashboard-main')?.scrollTo({ top: 0, behavior: 'smooth' });
-        };
-
-        window.returnToLiveProblem = function() {
-            viewingPastIdx = null;
-            renderWorkspace();
-        };
-
-        window.openImageModal = function(el) {
-            const modal = document.getElementById('imageModal');
-            const img = document.getElementById('img01');
-            if (modal && img && el) {
-                img.src = el.src;
-                modal.style.display = 'flex';
-            }
-        };
-
-        function updateTimer() {
-            const now = Date.now();
-            const timerMode = currentMode === 'archive' ? archiveFilter : currentMode;
-            const labelEl = document.getElementById('next-timer-label');
-            const timerEl = document.getElementById('next-timer-val');
-            if (labelEl) labelEl.textContent = `Next ${timerMode.toUpperCase()} In:`;
-
-            const interval = CYCLE_MS[timerMode];
-            let targetMs;
-            if (now < EPOCH_UTC) {
-                targetMs = (EPOCH_UTC + interval) - now;
-            } else {
-                const elapsed = now - EPOCH_UTC;
-                targetMs = interval - (elapsed % interval);
-            }
-
-            const d = Math.floor(targetMs / (1000 * 60 * 60 * 24));
-            const h = Math.floor((targetMs / (1000 * 60 * 60)) % 24);
-            const m = Math.floor((targetMs / (1000 * 60)) % 60);
-            const s = Math.floor((targetMs / 1000) % 60);
-
-            if (timerEl) {
-                timerEl.textContent = `${String(d).padStart(2, '0')}d ${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s`;
-            }
-        }
-
-        window.handleChallengeSolved = async function(uniqueId) {
-            if (!isAuthenticated()) {
-                triggerGuestLimitModal({ context: 'progress', mode: 'signup' });
-                return;
-            }
-            const res = await toggleProblemSolved(uniqueId);
-            if (!res.ok) {
-                if (res.reason === 'auth_required') {
-                    triggerGuestLimitModal({ context: 'progress', mode: 'signup' });
-                }
-                return;
-            }
-            syncSolvedButtonsInPlace();
-            if (res.solved) {
-                triggerConfetti();
-                showToast('Rotation problem solved! Synced to cloud.');
-            } else {
-                showToast('Problem unmarked.');
-            }
-        };
-
-        window.promptChallengeSignIn = function(context = 'archive') {
-            triggerGuestLimitModal({ context, mode: 'signup' });
-        };
-
         subscribeProgress(() => {
             const authed = isAuthenticated();
             if (authed !== lastRenderedAuthed) {
-                renderWorkspace();
+                renderAll();
             } else if (authed) {
-                syncSolvedButtonsInPlace();
+                syncSolvedStatesInPlace();
             } else {
-                renderGuestPreviewBar(ensureGuestSlot(), { contextLabel: 'POTD · POTW · POTM Rotations' });
+                renderGuestPreviewBar(ensureGuestSlot(), { contextLabel: 'POTD · POTW · POTM Rotations Calendar' });
             }
         });
 
+        resolveInitialSelection();
+        renderAll();
         setInterval(updateTimer, 1000);
-        updateTimer();
-        renderWorkspace();
     </script>
 </body>
 </html>
