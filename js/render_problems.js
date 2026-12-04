@@ -1,13 +1,5 @@
 // js/render_problems.js
-import { usaaao_2018 } from './data/usaaao_2018.js';
-import { usaaao_2019 } from './data/usaaao_2019.js';
-import { usaaao_2020 } from './data/usaaao_2020.js';
-import { usaaao_2021 } from './data/usaaao_2021.js';
-import { usaaao_2022 } from './data/usaaao_2022.js';
-import { usaaao_2023 } from './data/usaaao_2023.js';
-import { usaaao_2024 } from './data/usaaao_2024.js';
-import { usaaao_2025 } from './data/usaaao_2025.js';
-import { usaaao_2026 } from './data/usaaao_2026.js';
+import { USAAAO_PROBLEMS, TOTAL_PROBLEMS } from './data/usaaao_index.js';
 import {
     isAuthenticated,
     isAuthReady,
@@ -50,17 +42,9 @@ const FILE_TO_MODULE = {
 const currentFileKey = window.location.pathname.split('/').pop().replace('.html', '');
 const activeModuleCode = FILE_TO_MODULE[currentFileKey] || null;
 
-const rawProblems = [
-    ...usaaao_2018,
-    ...usaaao_2019,
-    ...usaaao_2020,
-    ...usaaao_2021,
-    ...usaaao_2022,
-    ...usaaao_2023,
-    ...usaaao_2024,
-    ...usaaao_2025,
-    ...usaaao_2026
-];
+// Unified registry (js/data/usaaao_index.js). Keep the historical oldest-year-first
+// display order on module pages; Array#sort is stable so paper order is preserved.
+const rawProblems = [...USAAAO_PROBLEMS].sort((a, b) => a.year - b.year);
 
 // Filter problems for the current module page (defaults untagged legacy problems to T1)
 const allProblems = activeModuleCode
@@ -231,7 +215,7 @@ function buildGuestLockedProblemCard(problem) {
     const count = getGuestSampleCount();
     const limitReached = hasReachedGuestProblemLimit();
     const lockMsg = limitReached
-        ? `Guest Preview limit reached (${count}/${GUEST_SAMPLE_LIMIT}). Sign in to unlock all 139+ problems and full LaTeX solutions.`
+        ? `Guest Preview limit reached (${count}/${GUEST_SAMPLE_LIMIT}). Sign in to unlock all ${TOTAL_PROBLEMS} problems and full LaTeX solutions.`
         : `This problem is locked in Guest Preview (${count}/${GUEST_SAMPLE_LIMIT} samples viewed). Sign in for instant access to the full problem bank.`;
 
     card.innerHTML = `

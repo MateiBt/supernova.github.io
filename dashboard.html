@@ -258,7 +258,7 @@
                     <i class="fa-solid fa-check-double" style="color: var(--accent-green);"></i>
                 </div>
                 <div class="kpi-value" id="problems-solved-display">0</div>
-                <div class="kpi-trend" id="dash-total-bank-label">Out of 127 problems</div>
+                <div class="kpi-trend" id="dash-total-bank-label">Loading problem bank…</div>
             </div>
 
             <!-- KPI 3: Active Streak -->
@@ -382,12 +382,8 @@
             subscribeProgress
         } from './js/progress.js';
         import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-        import { usaaao_2018 } from './js/data/usaaao_2018.js';
-        import { usaaao_2026 } from './js/data/usaaao_2026.js';
-        import { usaaao_2025 } from './js/data/usaaao_2025.js';
-        import { usaaao_2024 } from './js/data/usaaao_2024.js';
-        import { usaaao_2023 } from './js/data/usaaao_2023.js';
-        import { usaaao_2022 } from './js/data/usaaao_2022.js';
+        // Unified registry: module & bank totals are computed dynamically.
+        import { USAAAO_PROBLEMS } from './js/data/usaaao_index.js';
         import { EPOCH_UTC, CYCLE_MS, potdProblems, potwProblems, potmProblems } from './js/data/rotations_data.js';
 
         const MODULE_TO_FILE = {
@@ -409,14 +405,7 @@
             'O2': 'practice/obs_telescope.html'
         };
 
-        const allProblems = [
-            ...usaaao_2018,
-            ...usaaao_2026,
-            ...usaaao_2025,
-            ...usaaao_2024,
-            ...usaaao_2023,
-            ...usaaao_2022
-        ];
+        const allProblems = USAAAO_PROBLEMS;
 
         onAuthStateChanged(auth, (user) => {
             if (!user) {
