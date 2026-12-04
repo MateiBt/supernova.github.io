@@ -69,6 +69,8 @@ export const State = {
     // Active Drill / Practice / 1v1 Arena Session
     sessionKind: 'roam', // 'roam' | 'drill' | 'practice' | 'arena'
     isSessionActive: false,
+    isGuestDrill: false,
+    guestDrillTargetsDone: 0,
 
     // Drill configuration (Singleplayer Blind-Map)
     drillConfig: {

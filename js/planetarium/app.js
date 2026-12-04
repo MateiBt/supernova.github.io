@@ -1,7 +1,13 @@
 // js/planetarium/app.js
 // Main entry point for the Supernova Guide 3D Observatory & Interactive Planetarium.
 
-import { auth } from '../auth.js';
+import { auth, openAuthModal, triggerGuestLimitModal } from '../auth.js';
+import {
+    hasUsedGuestPlanetariumDrill,
+    GUEST_PLANETARIUM_DRILL_SECONDS,
+    GUEST_PLANETARIUM_DRILL_MAX_TARGETS,
+    subscribeProgress
+} from '../progress.js';
 import { onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
 import { State, saveObserverSite, getDisplayName } from './state.js';
 import { loadCatalog, searchCatalog } from './catalog.js';
@@ -85,13 +91,18 @@ function initSidebarRail() {
         }
     });
 
-    const logoutBtn = document.getElementById('btn-logout');
-    if (logoutBtn) {
-        logoutBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            signOut(auth).then(() => {
-                window.location.href = 'index.html';
-            }).catch(() => {});
+    const operatorPill = document.getElementById('hud-operator-pill');
+    if (operatorPill) {
+        operatorPill.addEventListener('click', () => {
+            if (!State.currentUser) {
+                openAuthModal({
+                    mode: 'login',
+                    title: 'Sign In to Supernova Planetarium',
+                    reason: 'Free Roam and 1 short guest drill are unlocked without an account. Sign in for unlimited Blind-Map Drills, 88 constellations, 1v1 ELO Arena, and Global Leaderboards.'
+                });
+            } else {
+                openObservatoryDrawer('records');
+            }
         });
     }
 }
@@ -678,6 +689,8 @@ function renderConstellationDirectory(filterStr = '') {
         return;
     }
 
+    const guestDrillLocked = !State.currentUser && hasUsedGuestPlanetariumDrill();
+
     grid.innerHTML = list.map(c => {
         const best = bestMap[c.abbr];
         const pbBadge = best
@@ -694,8 +707,8 @@ function renderConstellationDirectory(filterStr = '') {
                     <button type="button" class="con-act-btn slew" data-action="slew" data-abbr="${c.abbr}" title="Slew observatory to ${escapeHtml(c.name)}">
                         <i class="fa-solid fa-crosshairs"></i> Slew
                     </button>
-                    <button type="button" class="con-act-btn drill" data-action="drill" data-abbr="${c.abbr}" title="Start isolated star drill for ${escapeHtml(c.name)}">
-                        <i class="fa-solid fa-play"></i> Drill
+                    <button type="button" class="con-act-btn drill" data-action="drill" data-abbr="${c.abbr}" title="${guestDrillLocked ? 'Sign in to unlock constellation drills' : 'Start isolated star drill for ' + escapeHtml(c.name)}">
+                        <i class="fa-solid fa-${guestDrillLocked ? 'lock' : 'play'}"></i> ${guestDrillLocked ? 'Unlock' : 'Drill'}
                     </button>
                 </div>
             </div>
@@ -716,6 +729,11 @@ function renderConstellationDirectory(filterStr = '') {
                 closeObservatoryDrawer();
                 showToast(`Slewing to ${con.name} (${con.abbr})`, 'info');
             } else if (action === 'drill') {
+                if (!State.currentUser && hasUsedGuestPlanetariumDrill()) {
+                    closeObservatoryDrawer();
+                    triggerGuestLimitModal({ context: 'planetarium_drill', mode: 'signup' });
+                    return;
+                }
                 closeObservatoryDrawer();
                 drills?.startConstellationPractice(abbr);
             }
@@ -743,13 +761,86 @@ function refreshAllLeaderboards() {
     );
 }
 
-function updateOperatorEloBadges() {
-    const mode = State.arenaConfig.skillMode || 'name';
-    const currentElo = State.myElo[mode] || 1200;
-    const badge = document.getElementById('hud-elo-val');
-    if (badge) badge.textContent = String(currentElo);
+function syncPlanetariumGuestUI() {
+    const drillBanner = document.getElementById('guest-drill-banner');
+    const arenaBanner = document.getElementById('guest-arena-banner');
+    const btnStartDrill = document.getElementById('btn-start-drill');
+    const btnLaunchArena = document.getElementById('btn-launch-arena');
+    const eloTag = document.getElementById('hud-elo-tag');
     const arenaElo = document.getElementById('arena-my-elo');
-    if (arenaElo) arenaElo.textContent = `${currentElo} ELO`;
+
+    if (State.currentUser) {
+        if (drillBanner) drillBanner.style.display = 'none';
+        if (arenaBanner) arenaBanner.style.display = 'none';
+        if (btnStartDrill) {
+            btnStartDrill.innerHTML = '<i class="fa-solid fa-play"></i> Launch Blind-Map Drill';
+        }
+        const mode = State.arenaConfig.skillMode || 'name';
+        const currentElo = State.myElo[mode] || 1200;
+        if (eloTag) {
+            eloTag.innerHTML = `<i class="fa-solid fa-star"></i> <span id="hud-elo-val">${currentElo}</span>`;
+        }
+        if (arenaElo) arenaElo.textContent = `${currentElo} ELO`;
+        return;
+    }
+
+    // Guest mode: Free Roam + 1 short unranked drill, NO ELO / leaderboard / saved stats
+    const drillUsed = hasUsedGuestPlanetariumDrill();
+
+    if (eloTag) {
+        eloTag.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> <span id="hud-elo-val">Sign In</span>';
+    }
+    if (arenaElo) {
+        arenaElo.textContent = 'Sign in for ELO';
+    }
+
+    if (drillBanner) {
+        drillBanner.style.display = 'block';
+        if (drillUsed) {
+            drillBanner.style.background = 'rgba(255, 207, 92, 0.08)';
+            drillBanner.style.borderColor = 'rgba(255, 207, 92, 0.32)';
+            drillBanner.innerHTML = `
+                <strong style="color:#FFCF5C; font-family:var(--font-mono); font-size:0.74rem; display:block; margin-bottom:4px;">
+                    <i class="fa-solid fa-lock"></i> GUEST DRILL USED (1/1)
+                </strong>
+                You've finished your 1 short guest drill. Free Roam stays open — sign in for unlimited timed drills, 88 constellations &amp; global leaderboards.
+            `;
+        } else {
+            drillBanner.style.background = 'rgba(53, 230, 255, 0.08)';
+            drillBanner.style.borderColor = 'rgba(53, 230, 255, 0.28)';
+            drillBanner.innerHTML = `
+                <strong style="color:#35E6FF; font-family:var(--font-mono); font-size:0.74rem; display:block; margin-bottom:4px;">
+                    <i class="fa-solid fa-eye"></i> GUEST TRIAL (0/1 DRILL USED)
+                </strong>
+                Includes full <strong>Free Roam</strong> plus <strong>1 short guest drill</strong> (${GUEST_PLANETARIUM_DRILL_SECONDS}s / ${GUEST_PLANETARIUM_DRILL_MAX_TARGETS} targets · unranked, no ELO or saved stats).
+            `;
+        }
+    }
+
+    if (btnStartDrill) {
+        btnStartDrill.innerHTML = drillUsed
+            ? '<i class="fa-solid fa-lock"></i> Sign In to Unlock Unlimited Drills'
+            : `<i class="fa-solid fa-play"></i> Start Short Guest Drill (${GUEST_PLANETARIUM_DRILL_SECONDS}s / ${GUEST_PLANETARIUM_DRILL_MAX_TARGETS} Targets)`;
+    }
+
+    if (arenaBanner) {
+        arenaBanner.style.display = 'block';
+        arenaBanner.innerHTML = `
+            <strong style="color:#FFC1CC; font-family:var(--font-mono); font-size:0.74rem; display:block; margin-bottom:4px;">
+                <i class="fa-solid fa-lock"></i> ACCOUNT REQUIRED FOR 1V1 ARENA &amp; ELO
+            </strong>
+            Sign in or create a free account to play 1v1 Arena matches, track ELO ratings, and climb ranked leaderboards.
+        `;
+    }
+
+    if (btnLaunchArena && State.arenaConfig.opponentType !== 'online-ranked') {
+        btnLaunchArena.disabled = false;
+        btnLaunchArena.innerHTML = '<i class="fa-solid fa-lock"></i> Sign In for 1v1 Arena';
+    }
+}
+
+function updateOperatorEloBadges() {
+    syncPlanetariumGuestUI();
 }
 
 function initDrawerForms() {
@@ -786,7 +877,10 @@ function initDrawerForms() {
         if (onlinePanel) onlinePanel.style.display = opp === 'online-ranked' ? 'block' : 'none';
 
         if (btnLaunch) {
-            if (opp === 'online-ranked') {
+            if (!State.currentUser) {
+                btnLaunch.disabled = false;
+                btnLaunch.innerHTML = '<i class="fa-solid fa-lock"></i> Sign In for 1v1 Arena';
+            } else if (opp === 'online-ranked') {
                 btnLaunch.disabled = true;
                 btnLaunch.textContent = 'Host or Join a Room Above';
             } else {
@@ -816,12 +910,22 @@ function initDrawerForms() {
 
     if (btnHostRoom) {
         btnHostRoom.addEventListener('click', () => {
+            if (!State.currentUser) {
+                closeObservatoryDrawer();
+                triggerGuestLimitModal({ context: 'planetarium_arena', mode: 'signup' });
+                return;
+            }
             const code = drills?.hostOnlineRoom();
             if (code) showToast(`Room ${code} created. Share the code with your opponent.`, 'info');
         });
     }
     if (btnJoinRoom) {
         btnJoinRoom.addEventListener('click', () => {
+            if (!State.currentUser) {
+                closeObservatoryDrawer();
+                triggerGuestLimitModal({ context: 'planetarium_arena', mode: 'signup' });
+                return;
+            }
             const code = document.getElementById('arena-join-code')?.value || '';
             drills?.joinOnlineRoom(code);
         });
@@ -836,6 +940,11 @@ function initDrawerForms() {
     }
     if (btnLaunchArena) {
         btnLaunchArena.addEventListener('click', () => {
+            if (!State.currentUser) {
+                closeObservatoryDrawer();
+                triggerGuestLimitModal({ context: 'planetarium_arena', mode: 'signup' });
+                return;
+            }
             if (State.arenaConfig.opponentType === 'online-ranked') {
                 closeObservatoryDrawer();
                 drills?.launchHostedOnlineMatch();
@@ -872,6 +981,8 @@ function initDrawerForms() {
             .join('');
         conSelect.addEventListener('change', refreshAllLeaderboards);
     }
+
+    return { syncArenaSubpanels };
 }
 
 /* =========================================================
@@ -883,7 +994,7 @@ async function bootstrapPlanetarium() {
     initTelemetryCardActions();
     initGoToSearch();
     initControlDock();
-    initDrawerForms();
+    const { syncArenaSubpanels } = initDrawerForms();
 
     const stage = document.getElementById('sky-canvas-stage');
     const overlayCanvas = document.getElementById('sky-overlay-2d');
@@ -906,6 +1017,7 @@ async function bootstrapPlanetarium() {
             if (topHud) topHud.classList.toggle('hidden-for-drill', isActive);
             if (controlDock) controlDock.classList.toggle('hidden-for-drill', isActive);
             renderTelemetryCard();
+            syncPlanetariumGuestUI();
         },
         onRecordsRefresh: () => {
             updateOperatorEloBadges();
@@ -949,6 +1061,13 @@ async function bootstrapPlanetarium() {
         console.error('[Planetarium] Catalog load error:', err);
     }
 
+    syncPlanetariumGuestUI();
+
+    subscribeProgress(() => {
+        syncPlanetariumGuestUI();
+        renderConstellationDirectory(document.getElementById('constellation-filter-input')?.value || '');
+    });
+
     // Bind Firebase Auth state from js/auth.js
     onAuthStateChanged(auth, async (user) => {
         State.currentUser = user || null;
@@ -958,7 +1077,9 @@ async function bootstrapPlanetarium() {
             userChip.textContent = user ? getDisplayName() : 'Guest';
         }
         await syncUserElo();
+        syncArenaSubpanels();
         updateOperatorEloBadges();
+        renderConstellationDirectory(document.getElementById('constellation-filter-input')?.value || '');
         if (document.getElementById('drawer-panel-records')?.classList.contains('active')) {
             refreshAllLeaderboards();
         }

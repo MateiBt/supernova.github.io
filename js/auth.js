@@ -1,7 +1,31 @@
 // js/auth.js
 import "./mobile_nav.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+import {
+    getAuth,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    sendPasswordResetEmail,
+    onAuthStateChanged,
+    signOut,
+    updateProfile
+} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+import {
+    configureProgressApp,
+    initUserProgressSync,
+    clearSessionProgress,
+    subscribeProgress,
+    getSolvedEntries,
+    getTotalSolvedCount,
+    getStreakData,
+    markProblemSolved,
+    isAuthenticated,
+    GUEST_SAMPLE_PROBLEMS,
+    GUEST_SAMPLE_LIMIT,
+    getViewedGuestSamples,
+    getGuestSampleCount,
+    hasReachedGuestProblemLimit
+} from "./progress.js";
 
 const firebaseConfig = {
     apiKey: "AIzaSyBZT_CK1nA24qYSzkQ2iNCwCDPiouR-uv8",
@@ -14,6 +38,7 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
+configureProgressApp(app);
 export const auth = getAuth(app);
 export { app };
 
@@ -287,21 +312,7 @@ export function getRankForCount(count) {
     return currentRank.name;
 }
 
-function clearActiveSessionSolvedKeys() {
-    localStorage.removeItem('solvedProblems');
-    try {
-        for (let i = localStorage.length - 1; i >= 0; i--) {
-            const key = localStorage.key(i);
-            if (key && key.startsWith('solved_')) {
-                localStorage.removeItem(key);
-            }
-        }
-    } catch {
-        // Ignore storage restrictions
-    }
-}
-
-onAuthStateChanged(auth, (user) => {
+function syncAuthHeaderAndProfile() {
     const loginBtn = document.getElementById('loginBtn');
     const logoutBtn = document.getElementById('logoutBtn');
     const sidebarLogout = document.getElementById('btn-logout');
@@ -313,30 +324,57 @@ onAuthStateChanged(auth, (user) => {
 
     if (profileLink) profileLink.style.display = 'flex';
 
-    if (user) {
-        const prevUid = localStorage.getItem('supernova_last_uid');
-        if (prevUid && prevUid !== user.uid) {
-            clearActiveSessionSolvedKeys();
-        }
-        currentUser = user;
-        localStorage.setItem('supernova_last_uid', user.uid);
+    userProgress = getSolvedEntries();
 
+    if (currentUser) {
         if (loginBtn) loginBtn.style.display = 'none';
         if (logoutBtn) logoutBtn.style.display = 'inline-flex';
 
-        loadUserProgress(user.uid);
-
-        const displayName = user.displayName || user.email.split('@')[0];
-        const avatarUrl = getUserAvatarUrl(user);
-        const rankTitle = getRankForCount(userProgress.length);
+        const displayName = currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'Student');
+        const avatarUrl = getUserAvatarUrl(currentUser);
+        const rankTitle = getRankForCount(getTotalSolvedCount());
 
         if (headerName) headerName.innerText = displayName;
         if (headerRole) headerRole.innerText = rankTitle;
         if (headerAvatar) headerAvatar.src = avatarUrl;
 
-        updateProfileUI(user);
+        updateProfileUI(currentUser);
         updateProblemButtons();
-        updateCooldownBadges(user.uid);
+        updateCooldownBadges(currentUser.uid);
+
+        if (document.getElementById('activityChart')) {
+            const activeBtn = document.querySelector('.filter-btn.active');
+            const currentMode = activeBtn ? activeBtn.id.replace('btn-', '') : 'week';
+            updateChart(currentMode);
+            renderActivityLog();
+        }
+
+        if (sidebarLogout) {
+            const labelSpan = sidebarLogout.querySelector('.nav-label');
+            const iconEl = sidebarLogout.querySelector('i');
+            if (iconEl) iconEl.className = 'fa-solid fa-arrow-right-from-bracket';
+            if (labelSpan) {
+                labelSpan.textContent = 'Logout';
+            } else {
+                sidebarLogout.innerHTML = '<i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Logout';
+            }
+            sidebarLogout.title = 'Logout';
+            sidebarLogout.onclick = (e) => {
+                e.preventDefault();
+                const inSubfolder = /\/(practice|handouts)\//i.test(window.location.pathname);
+                signOut(auth).then(() => {
+                    window.location.href = inSubfolder ? '../index.html' : 'index.html';
+                });
+            };
+        }
+    } else {
+        if (loginBtn) loginBtn.style.display = 'inline-flex';
+        if (logoutBtn) logoutBtn.style.display = 'none';
+
+        const sampleCount = getGuestSampleCount();
+        if (headerName) headerName.innerText = "Guest";
+        if (headerRole) headerRole.innerText = `Guest Preview (${sampleCount}/${GUEST_SAMPLE_LIMIT})`;
+        if (headerAvatar) headerAvatar.src = getUserAvatarUrl(null);
 
         if (document.getElementById('activityChart')) {
             updateChart('week');
@@ -344,94 +382,59 @@ onAuthStateChanged(auth, (user) => {
         }
 
         if (sidebarLogout) {
+            const labelSpan = sidebarLogout.querySelector('.nav-label');
+            const iconEl = sidebarLogout.querySelector('i');
+            if (iconEl) iconEl.className = 'fa-solid fa-right-to-bracket';
+            if (labelSpan) {
+                labelSpan.textContent = 'Sign In';
+            } else {
+                sidebarLogout.innerHTML = '<i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> Sign In';
+            }
+            sidebarLogout.title = 'Sign In or Create Account';
             sidebarLogout.onclick = (e) => {
                 e.preventDefault();
-                const inSubfolder = /\/(practice|handouts)\//i.test(window.location.pathname);
-                signOut(auth).then(() => window.location.href = inSubfolder ? '../index.html' : 'index.html');
+                openAuthModal({
+                    mode: 'login',
+                    title: 'Sign In to Supernova Guide',
+                    reason: 'Sign in to sync your solved problems, streaks, and Mistake Notebook across laptop and phone.'
+                });
             };
         }
-    } else {
-        const wasSignedIn = currentUser !== null;
-        currentUser = null;
-        userProgress = [];
-        if (wasSignedIn) {
-            clearActiveSessionSolvedKeys();
-            localStorage.removeItem('supernova_last_uid');
-        } else {
-            localStorage.removeItem('solvedProblems');
-        }
-        window.dispatchEvent(new Event('userDataLoaded'));
-
-        if (loginBtn) loginBtn.style.display = 'inline-flex';
-        if (logoutBtn) logoutBtn.style.display = 'none';
-
-        if (headerName) headerName.innerText = "Guest";
-        if (headerRole) headerRole.innerText = "Not Logged In";
-        if (headerAvatar) headerAvatar.src = getUserAvatarUrl(null);
-
-        if (document.getElementById('activityChart')) {
-            updateChart('week');
-            renderActivityLog();
-        }
     }
+}
+
+subscribeProgress(() => {
+    syncAuthHeaderAndProfile();
 });
 
-function loadUserProgress(uid) {
-    const saved = localStorage.getItem(`supernova_progress_${uid}`);
-    if (saved) {
-        let parsed = JSON.parse(saved);
-        userProgress = parsed.map(item => {
-            if (typeof item === 'string') return { id: item, date: new Date().toISOString() };
-            if (item.id === 'q1_mech') item.id = 'q1_usaaao_2025';
-            if (item.id === 'q11-12_usaaao_2025') item.id = 'q11_12_usaaao_2025';
-            return item;
-        });
-        localStorage.setItem(`supernova_progress_${uid}`, JSON.stringify(userProgress));
-        const solvedIds = userProgress.map(p => p.id);
-        solvedIds.forEach(id => localStorage.setItem(`solved_${id}`, 'true'));
-        localStorage.setItem('solvedProblems', JSON.stringify(solvedIds));
+onAuthStateChanged(auth, (user) => {
+    if (user) {
+        currentUser = user;
+        initUserProgressSync(user);
     } else {
-        userProgress = [];
-        localStorage.setItem('solvedProblems', JSON.stringify([]));
+        currentUser = null;
+        clearSessionProgress();
     }
-    window.dispatchEvent(new Event('userDataLoaded'));
-}
+    syncAuthHeaderAndProfile();
+});
 
-function saveUserProgress() {
-    if (!currentUser) return;
-    localStorage.setItem(`supernova_progress_${currentUser.uid}`, JSON.stringify(userProgress));
-    const solvedIds = userProgress.map(p => p.id);
-    solvedIds.forEach(id => localStorage.setItem(`solved_${id}`, 'true'));
-    localStorage.setItem('solvedProblems', JSON.stringify(solvedIds));
-    window.dispatchEvent(new Event('userDataLoaded'));
-
-    updateProfileUI(currentUser);
-
-    if (document.getElementById('activityChart')) {
-        const activeBtn = document.querySelector('.filter-btn.active');
-        const currentMode = activeBtn ? activeBtn.id.replace('btn-', '') : 'week';
-        updateChart(currentMode);
-        renderActivityLog();
+window.toggleProblemSolved = async function(problemId) {
+    if (!currentUser) {
+        triggerGuestLimitModal({ context: 'progress' });
+        return;
     }
-}
-
-window.toggleProblemSolved = function(problemId) {
-    if (!currentUser) { window.openAuthModal(); return; }
     const btn = document.getElementById(`btn-${problemId}`);
-    const exists = userProgress.find(p => p.id === problemId);
+    const res = await markProblemSolved(problemId);
 
-    if (exists) {
+    if (res.alreadySolved) {
         showToast("Problem already marked as solved.");
-    } else {
-        userProgress.push({ id: problemId, date: new Date().toISOString() });
-        localStorage.setItem(`solved_${problemId}`, 'true');
-        saveUserProgress();
+    } else if (res.ok) {
         if (btn) {
             btn.innerHTML = '<i class="fas fa-check-circle"></i> Solved!';
             btn.classList.add('solved');
         }
         triggerConfetti();
-        showToast("Problem solved! Telemetry updated.");
+        showToast("Problem solved! Synced to cloud.");
     }
 };
 
@@ -575,43 +578,17 @@ function updateProfileUI(user) {
     const progressPercent = document.getElementById('progressPercent');
     const statsStreak = document.getElementById('statsStreak');
 
-    if (nameDisplay) nameDisplay.innerText = user.displayName || user.email.split('@')[0];
-    if (emailDisplay) emailDisplay.innerText = user.email;
+    if (nameDisplay) nameDisplay.innerText = user.displayName || (user.email ? user.email.split('@')[0] : 'Student');
+    if (emailDisplay) emailDisplay.innerText = user.email || '';
     if (profileAvatarImg) profileAvatarImg.src = getUserAvatarUrl(user);
 
     if (statsStreak) {
-        if (!userProgress || userProgress.length === 0) {
-            statsStreak.innerText = "0";
-        } else {
-            const activeDates = [...new Set(userProgress.map(item => {
-                const d = new Date(item.date);
-                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-            }))].sort((a, b) => new Date(b) - new Date(a));
-
-            let streak = 0;
-            let currentDate = new Date();
-            currentDate.setHours(0, 0, 0, 0);
-            let lastActiveDate = new Date(activeDates[0]);
-            lastActiveDate.setHours(0, 0, 0, 0);
-
-            let diffDays = Math.round((currentDate - lastActiveDate) / (1000 * 60 * 60 * 24));
-            if (diffDays <= 1) {
-                streak = 1;
-                for (let i = 0; i < activeDates.length - 1; i++) {
-                    let d1 = new Date(activeDates[i]);
-                    let d2 = new Date(activeDates[i + 1]);
-                    d1.setHours(0, 0, 0, 0);
-                    d2.setHours(0, 0, 0, 0);
-                    if (Math.round((d1 - d2) / (1000 * 60 * 60 * 24)) === 1) streak++;
-                    else break;
-                }
-            }
-            statsStreak.innerText = streak;
-        }
+        const streakData = getStreakData();
+        statsStreak.innerText = String(streakData.current || 0);
     }
 
     if (statsCount) {
-        const count = userProgress.length;
+        const count = getTotalSolvedCount();
         statsCount.innerText = count;
 
         let currentRank = RANKS[0];
@@ -732,7 +709,7 @@ function renderActivityLog() {
     const sorted = [...userProgress].sort((a, b) => new Date(b.date) - new Date(a.date));
 
     if (sorted.length === 0) {
-        listContainer.innerHTML = '<div style="color:var(--text-muted); font-style:italic; text-align:center; padding:20px;">No problems solved yet. Visit Study & Practice to begin!</div>';
+        listContainer.innerHTML = '<div style="color:var(--text-muted); font-style:italic; text-align:center; padding:20px;">No problems solved yet. Visit Study &amp; Practice to begin!</div>';
         return;
     }
 
@@ -754,42 +731,841 @@ function renderActivityLog() {
     });
 }
 
-const authModal = document.getElementById('authModal');
-const authForm = document.getElementById('authForm');
-const modalTitle = document.getElementById('modalTitle');
-const authError = document.getElementById('authError');
-const usernameInput = document.getElementById('usernameInput');
+// --- UNIVERSAL AUTH MODAL & SHARED GUEST PREVIEW UI ---
 let isLoginMode = true;
+let authModalWired = false;
 
-if (authForm) {
-    authForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const email = document.getElementById('emailInput').value.trim();
-        const password = document.getElementById('passwordInput').value;
-        const username = usernameInput && usernameInput.value.trim() ? usernameInput.value.trim() : email.split('@')[0];
+function ensureSharedAuthAndGuestStyles() {
+    if (document.getElementById('sn-auth-guest-styles')) return;
+    const style = document.createElement('style');
+    style.id = 'sn-auth-guest-styles';
+    style.textContent = `
+        /* Universal Sign-In / Sign-Up Modal */
+        .sn-auth-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9800;
+            background: rgba(5, 6, 10, 0.84);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+        }
+        .sn-auth-modal.open {
+            display: flex;
+        }
+        .sn-auth-dialog {
+            background: #15161A;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 410px;
+            padding: 28px 26px 24px;
+            position: relative;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+            color: #EDEDED;
+            font-family: 'Inter', -apple-system, sans-serif;
+            text-align: left;
+        }
+        .sn-auth-close {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: #101115;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #8A94A6;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.15s, border-color 0.15s;
+        }
+        .sn-auth-close:hover {
+            color: #FFFFFF;
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+        .sn-auth-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #35E6FF;
+            background: rgba(53, 230, 255, 0.1);
+            border: 1px solid rgba(53, 230, 255, 0.25);
+            padding: 4px 10px;
+            border-radius: 99px;
+            margin-bottom: 12px;
+        }
+        .sn-auth-title {
+            font-family: 'Bricolage Grotesque', -apple-system, sans-serif;
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: #FFFFFF;
+            margin: 0 0 6px;
+            padding-right: 28px;
+        }
+        .sn-auth-reason {
+            font-size: 0.85rem;
+            line-height: 1.55;
+            color: #B4BDCE;
+            background: #101115;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-left: 3px solid #35E6FF;
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin: 0 0 16px;
+        }
+        .sn-auth-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            background: #101115;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 4px;
+            margin-bottom: 16px;
+        }
+        .sn-auth-tab {
+            background: transparent;
+            border: none;
+            color: #8A94A6;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 600;
+            padding: 8px 10px;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s;
+        }
+        .sn-auth-tab.active {
+            background: #1C1D22;
+            color: #FFFFFF;
+            box-shadow: inset 0 0 0 1px rgba(53, 230, 255, 0.25);
+        }
+        .sn-auth-field {
+            margin-bottom: 12px;
+        }
+        .sn-auth-label {
+            display: block;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #8A94A6;
+            margin-bottom: 6px;
+        }
+        .sn-auth-input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .sn-auth-input {
+            width: 100%;
+            background: #101115;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #FFFFFF;
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.88rem;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+        .sn-auth-input:focus {
+            border-color: #35E6FF;
+        }
+        .sn-auth-eye {
+            position: absolute;
+            right: 8px;
+            background: none;
+            border: none;
+            color: #8A94A6;
+            cursor: pointer;
+            padding: 6px;
+            font-size: 0.85rem;
+        }
+        .sn-auth-eye:hover {
+            color: #35E6FF;
+        }
+        .sn-auth-forgot-row {
+            display: flex;
+            justify-content: flex-end;
+            margin: -4px 0 14px;
+        }
+        .sn-auth-link-btn {
+            background: none;
+            border: none;
+            color: #8A94A6;
+            font-size: 0.78rem;
+            cursor: pointer;
+            padding: 0;
+            text-decoration: underline;
+        }
+        .sn-auth-link-btn:hover {
+            color: #35E6FF;
+        }
+        .sn-auth-submit {
+            width: 100%;
+            background: #35E6FF;
+            color: #0A0A0C;
+            border: none;
+            border-radius: 8px;
+            padding: 11px 16px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.15s, transform 0.15s;
+        }
+        .sn-auth-submit:hover {
+            opacity: 0.92;
+        }
+        .sn-auth-submit:disabled {
+            opacity: 0.55;
+            cursor: wait;
+        }
+        .sn-auth-error {
+            color: #FFC1CC;
+            font-size: 0.8rem;
+            margin: 10px 0 0;
+            min-height: 0;
+        }
+        .sn-auth-success {
+            color: #2BE38A;
+            font-size: 0.8rem;
+            margin: 10px 0 0;
+        }
+        .sn-auth-footnote {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            font-family: 'Space Mono', monospace;
+            font-size: 0.68rem;
+            color: #8A94A6;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .sn-auth-footnote i {
+            color: #2BE38A;
+        }
 
-        if (isLoginMode) {
-            signInWithEmailAndPassword(auth, email, password)
-                .then(() => {
-                    window.closeModal();
-                    if (window.location.pathname.endsWith('index.html') || window.location.pathname.endsWith('/')) {
-                        window.location.href = 'dashboard.html';
-                    }
-                })
-                .catch(err => { if (authError) authError.innerText = err.message.replace('Firebase: ', ''); });
-        } else {
-            createUserWithEmailAndPassword(auth, email, password)
-                .then((cred) => updateProfile(cred.user, { displayName: username }))
-                .then(() => {
-                    if (window.location.pathname.endsWith('index.html') || window.location.pathname.endsWith('/')) {
-                        window.location.href = 'dashboard.html';
-                    } else {
-                        window.location.reload();
-                    }
-                })
-                .catch(err => { if (authError) authError.innerText = err.message.replace('Firebase: ', ''); });
+        /* Guest Preview Banner & Anti-Abuse Lock Cards */
+        .sn-guest-bar {
+            background: #15161A;
+            border: 1px solid rgba(53, 230, 255, 0.24);
+            border-left: 3px solid #35E6FF;
+            border-radius: 14px;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            width: 100%;
+        }
+        .sn-guest-bar.limit-reached {
+            border-color: rgba(255, 207, 92, 0.35);
+            border-left-color: #FFCF5C;
+        }
+        .sn-guest-left {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px 14px;
+            min-width: 0;
+        }
+        .sn-guest-counter {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: #0A0A0C;
+            background: #35E6FF;
+            padding: 5px 11px;
+            border-radius: 99px;
+            white-space: nowrap;
+        }
+        .sn-guest-bar.limit-reached .sn-guest-counter {
+            background: #FFCF5C;
+        }
+        .sn-guest-copy {
+            font-size: 0.84rem;
+            color: #EDEDED;
+            line-height: 1.45;
+        }
+        .sn-guest-copy span {
+            color: #8A94A6;
+        }
+        .sn-guest-samples {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .sn-guest-sample-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: 8px;
+            background: #101115;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #EDEDED;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.71rem;
+            text-decoration: none;
+            transition: border-color 0.15s, color 0.15s;
+        }
+        .sn-guest-sample-chip:hover {
+            border-color: #35E6FF;
+            color: #35E6FF;
+        }
+        .sn-guest-sample-chip.viewed {
+            border-color: rgba(43, 227, 138, 0.35);
+            color: #2BE38A;
+        }
+        .sn-guest-sample-chip.current {
+            border-color: #35E6FF;
+            background: rgba(53, 230, 255, 0.1);
+            color: #FFFFFF;
+        }
+        .sn-guest-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #35E6FF;
+            color: #0A0A0C;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: opacity 0.15s;
+        }
+        .sn-guest-cta:hover {
+            opacity: 0.9;
+        }
+        .sn-guest-badge {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 6px;
+            background: rgba(43, 227, 138, 0.12);
+            color: #2BE38A;
+            border: 1px solid rgba(43, 227, 138, 0.3);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .sn-locked-badge {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 6px;
+            background: rgba(255, 193, 204, 0.1);
+            color: #FFC1CC;
+            border: 1px solid rgba(255, 193, 204, 0.25);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .sn-guest-solution-lock,
+        .sn-guest-card-lock {
+            background: #101115;
+            border: 1px dashed rgba(255, 255, 255, 0.16);
+            border-radius: 12px;
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 12px;
+        }
+        .sn-guest-lock-text {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 200px;
+            flex: 1;
+        }
+        .sn-guest-lock-text strong {
+            font-family: 'Bricolage Grotesque', -apple-system, sans-serif;
+            font-size: 0.96rem;
+            color: #FFFFFF;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .sn-guest-lock-text strong i {
+            color: #35E6FF;
+        }
+        .sn-guest-lock-text span {
+            font-size: 0.82rem;
+            color: #8A94A6;
+            line-height: 1.45;
+        }
+        .sn-guest-lock-btn {
+            background: rgba(53, 230, 255, 0.12);
+            color: #35E6FF;
+            border: 1px solid rgba(53, 230, 255, 0.35);
+            border-radius: 8px;
+            padding: 9px 15px;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: background 0.15s, color 0.15s;
+        }
+        .sn-guest-lock-btn:hover {
+            background: #35E6FF;
+            color: #0A0A0C;
+        }
+        .problem-card.sn-problem-locked {
+            border-color: rgba(255, 255, 255, 0.06);
+            background: rgba(21, 22, 26, 0.72);
+        }
+        @media (max-width: 800px) {
+            .sn-guest-bar {
+                padding: 12px 14px;
+            }
+            .sn-guest-cta,
+            .sn-guest-lock-btn {
+                width: 100%;
+                justify-content: center;
+            }
+            .sn-auth-dialog {
+                padding: 22px 18px 18px;
+            }
+        }
+    `;
+    document.head.appendChild(style);
+}
+
+function getInjectedOrExistingModal() {
+    ensureSharedAuthAndGuestStyles();
+
+    // If on index.html which ships #login-modal, don't duplicate
+    if (document.getElementById('login-modal')) {
+        return null;
+    }
+
+    let modal = document.getElementById('authModal');
+    if (!modal && document.body) {
+        modal = document.createElement('div');
+        modal.id = 'authModal';
+        modal.className = 'sn-auth-modal';
+        modal.setAttribute('role', 'dialog');
+        modal.setAttribute('aria-modal', 'true');
+        modal.setAttribute('aria-labelledby', 'modalTitle');
+        modal.innerHTML = `
+            <div class="sn-auth-dialog">
+                <button type="button" id="snAuthCloseBtn" class="sn-auth-close" aria-label="Close sign-in dialog">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                <div class="sn-auth-eyebrow">
+                    <i class="fa-solid fa-satellite-dish"></i> Supernova Account
+                </div>
+                <h3 id="modalTitle" class="sn-auth-title">Sign In to Supernova Guide</h3>
+                <p id="authReasonBanner" class="sn-auth-reason" style="display:none;"></p>
+                <div class="sn-auth-tabs" role="tablist">
+                    <button type="button" id="snTabLogin" class="sn-auth-tab active" role="tab">Sign In</button>
+                    <button type="button" id="snTabSignup" class="sn-auth-tab" role="tab">Create Account</button>
+                </div>
+                <form id="authForm">
+                    <div id="snUsernameWrap" class="sn-auth-field" style="display:none;">
+                        <label class="sn-auth-label" for="usernameInput">Callsign / Name</label>
+                        <input type="text" id="usernameInput" class="sn-auth-input" placeholder="e.g. AstroExplorer" autocomplete="nickname">
+                    </div>
+                    <div class="sn-auth-field">
+                        <label class="sn-auth-label" for="emailInput">Email Address</label>
+                        <input type="email" id="emailInput" class="sn-auth-input" placeholder="student@supernova.edu" required autocomplete="email">
+                    </div>
+                    <div class="sn-auth-field">
+                        <label class="sn-auth-label" for="passwordInput">Password</label>
+                        <div class="sn-auth-input-wrap">
+                            <input type="password" id="passwordInput" class="sn-auth-input" placeholder="••••••••" required autocomplete="current-password" style="padding-right:38px;">
+                            <button type="button" id="snTogglePassBtn" class="sn-auth-eye" aria-label="Show or hide password">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="snForgotRow" class="sn-auth-forgot-row">
+                        <button type="button" id="snResetPassBtn" class="sn-auth-link-btn">Forgot password? Reset it</button>
+                    </div>
+                    <button type="submit" id="submitAuthBtn" class="sn-auth-submit">Sign In &amp; Continue</button>
+                    <p id="authError" class="sn-auth-error"></p>
+                    <p id="authSuccess" class="sn-auth-success" style="display:none;"></p>
+                </form>
+                <div class="sn-auth-footnote">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <span>Stays on this page &amp; syncs progress across laptop and phone.</span>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+    }
+
+    wireAuthModalEvents(modal);
+    return modal;
+}
+
+function setAuthModalMode(mode) {
+    isLoginMode = mode !== 'signup';
+    const modalTitle = document.getElementById('modalTitle');
+    const subBtn = document.getElementById('submitAuthBtn');
+    const usernameInput = document.getElementById('usernameInput');
+    const usernameWrap = document.getElementById('snUsernameWrap');
+    const forgotRow = document.getElementById('snForgotRow');
+    const tabLogin = document.getElementById('snTabLogin');
+    const tabSignup = document.getElementById('snTabSignup');
+    const togText = document.getElementById('toggleText');
+    const passInput = document.getElementById('passwordInput');
+
+    if (tabLogin) tabLogin.classList.toggle('active', isLoginMode);
+    if (tabSignup) tabSignup.classList.toggle('active', !isLoginMode);
+
+    if (modalTitle && !modalTitle.dataset.customTitle) {
+        modalTitle.innerText = isLoginMode ? "Sign In to Supernova Guide" : "Create Free Account";
+    }
+    if (subBtn) {
+        subBtn.innerText = isLoginMode ? "Sign In & Continue" : "Create Account & Continue";
+    }
+    if (usernameWrap) {
+        usernameWrap.style.display = isLoginMode ? 'none' : 'block';
+    } else if (usernameInput) {
+        usernameInput.style.display = isLoginMode ? 'none' : 'block';
+    }
+    if (forgotRow) forgotRow.style.display = isLoginMode ? 'flex' : 'none';
+    if (passInput) passInput.setAttribute('autocomplete', isLoginMode ? 'current-password' : 'new-password');
+
+    if (togText) {
+        togText.innerHTML = isLoginMode
+            ? 'New to the platform? <span onclick="toggleMode()">Register</span>'
+            : 'Already registered? <span onclick="toggleMode()">Sign In</span>';
+    }
+}
+
+function wireAuthModalEvents(modal) {
+    if (!modal || authModalWired) return;
+    authModalWired = true;
+
+    const authForm = document.getElementById('authForm');
+    const authError = document.getElementById('authError');
+    const authSuccess = document.getElementById('authSuccess');
+    const closeBtn = document.getElementById('snAuthCloseBtn');
+    const tabLogin = document.getElementById('snTabLogin');
+    const tabSignup = document.getElementById('snTabSignup');
+    const togglePassBtn = document.getElementById('snTogglePassBtn');
+    const resetPassBtn = document.getElementById('snResetPassBtn');
+
+    if (closeBtn) closeBtn.addEventListener('click', () => closeModal());
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && (modal.classList.contains('open') || modal.style.display === 'flex')) {
+            closeModal();
         }
     });
+
+    if (tabLogin) {
+        tabLogin.addEventListener('click', () => {
+            const modalTitle = document.getElementById('modalTitle');
+            if (modalTitle) delete modalTitle.dataset.customTitle;
+            setAuthModalMode('login');
+        });
+    }
+    if (tabSignup) {
+        tabSignup.addEventListener('click', () => {
+            const modalTitle = document.getElementById('modalTitle');
+            if (modalTitle) delete modalTitle.dataset.customTitle;
+            setAuthModalMode('signup');
+        });
+    }
+
+    if (togglePassBtn) {
+        togglePassBtn.addEventListener('click', () => {
+            const passInput = document.getElementById('passwordInput');
+            if (!passInput) return;
+            const hidden = passInput.type === 'password';
+            passInput.type = hidden ? 'text' : 'password';
+            togglePassBtn.innerHTML = hidden
+                ? '<i class="fa-solid fa-eye-slash"></i>'
+                : '<i class="fa-solid fa-eye"></i>';
+        });
+    }
+
+    if (resetPassBtn) {
+        resetPassBtn.addEventListener('click', async () => {
+            const email = document.getElementById('emailInput')?.value.trim() || '';
+            if (authError) authError.innerText = '';
+            if (authSuccess) authSuccess.style.display = 'none';
+            if (!email) {
+                if (authError) authError.innerText = 'Enter your email address first, then click Reset.';
+                return;
+            }
+            try {
+                await sendPasswordResetEmail(auth, email);
+                if (authSuccess) {
+                    authSuccess.innerText = `Password reset email sent to ${email}.`;
+                    authSuccess.style.display = 'block';
+                }
+            } catch (err) {
+                if (authError) authError.innerText = err.message.replace('Firebase: ', '');
+            }
+        });
+    }
+
+    if (authForm) {
+        authForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('emailInput')?.value.trim() || '';
+            const password = document.getElementById('passwordInput')?.value || '';
+            const usernameInput = document.getElementById('usernameInput');
+            const username = usernameInput && usernameInput.value.trim()
+                ? usernameInput.value.trim()
+                : email.split('@')[0];
+            const subBtn = document.getElementById('submitAuthBtn');
+
+            if (authError) authError.innerText = '';
+            if (authSuccess) authSuccess.style.display = 'none';
+            if (subBtn) subBtn.disabled = true;
+
+            try {
+                if (isLoginMode) {
+                    await signInWithEmailAndPassword(auth, email, password);
+                    closeModal();
+                    showToast('Signed in! Cloud sync active.');
+                } else {
+                    const cred = await createUserWithEmailAndPassword(auth, email, password);
+                    if (username) {
+                        await updateProfile(cred.user, { displayName: username });
+                    }
+                    currentUser = cred.user;
+                    closeModal();
+                    syncAuthHeaderAndProfile();
+                    showToast('Account created! Cloud sync active.');
+                }
+                // Current URL (path + search + hash) is preserved automatically by staying in-place.
+            } catch (err) {
+                if (authError) authError.innerText = err.message.replace('Firebase: ', '');
+            } finally {
+                if (subBtn) subBtn.disabled = false;
+            }
+        });
+    }
+}
+
+export function openAuthModal(options = {}) {
+    // Delegate cleanly on landing page
+    if (document.getElementById('login-modal') && typeof window.openLoginModal === 'function') {
+        window.openLoginModal();
+        return;
+    }
+
+    const modal = getInjectedOrExistingModal();
+    if (!modal) return;
+
+    const modalTitle = document.getElementById('modalTitle');
+    const authError = document.getElementById('authError');
+    const authSuccess = document.getElementById('authSuccess');
+    let reasonEl = document.getElementById('authReasonBanner');
+
+    if (!reasonEl && modal.querySelector('.auth-content')) {
+        reasonEl = document.createElement('p');
+        reasonEl.id = 'authReasonBanner';
+        reasonEl.className = 'sn-auth-reason';
+        const titleNode = modal.querySelector('#modalTitle');
+        if (titleNode && titleNode.parentNode) {
+            titleNode.parentNode.insertBefore(reasonEl, titleNode.nextSibling);
+        }
+    }
+
+    if (authError) authError.innerText = '';
+    if (authSuccess) authSuccess.style.display = 'none';
+
+    const mode = options?.mode === 'signup' ? 'signup' : 'login';
+    if (modalTitle) {
+        if (options?.title) {
+            modalTitle.dataset.customTitle = '1';
+            modalTitle.innerText = options.title;
+        } else {
+            delete modalTitle.dataset.customTitle;
+        }
+    }
+    setAuthModalMode(mode);
+
+    if (reasonEl) {
+        if (options?.reason) {
+            reasonEl.innerText = options.reason;
+            reasonEl.style.display = 'block';
+        } else {
+            reasonEl.style.display = 'none';
+        }
+    }
+
+    if (modal.classList.contains('sn-auth-modal')) {
+        modal.classList.add('open');
+    } else {
+        modal.style.display = 'flex';
+    }
+
+    setTimeout(() => {
+        const focusEl = mode === 'signup'
+            ? (document.getElementById('usernameInput') || document.getElementById('emailInput'))
+            : document.getElementById('emailInput');
+        focusEl?.focus();
+    }, 30);
+}
+
+export function closeModal() {
+    const modal = document.getElementById('authModal');
+    const authForm = document.getElementById('authForm');
+    if (modal) {
+        modal.classList.remove('open');
+        if (!modal.classList.contains('sn-auth-modal')) {
+            modal.style.display = 'none';
+        }
+    }
+    if (authForm) authForm.reset();
+    const authError = document.getElementById('authError');
+    const authSuccess = document.getElementById('authSuccess');
+    if (authError) authError.innerText = '';
+    if (authSuccess) authSuccess.style.display = 'none';
+}
+
+export function triggerGuestLimitModal({ context = 'locked_problem', mode = 'signup' } = {}) {
+    const count = getGuestSampleCount();
+    const limitHit = hasReachedGuestProblemLimit();
+
+    const copyByContext = {
+        solution: {
+            title: 'Unlock Full LaTeX Solutions',
+            reason: limitHit
+                ? `You've used all ${GUEST_SAMPLE_LIMIT}/${GUEST_SAMPLE_LIMIT} Guest Preview samples. Sign in or create a free account to unlock full solutions, all 139+ Olympiad problems, and cross-device cloud sync.`
+                : `Full worked LaTeX solutions require a free Supernova account. Sign in to unlock solutions and keep browsing right on this page.`
+        },
+        progress: {
+            title: 'Save Progress Across Devices',
+            reason: 'Sign in or create a free account to mark problems solved, build your study streak, earn ranks, and sync progress between laptop and phone.'
+        },
+        notebook: {
+            title: 'Unlock Your Mistake Notebook',
+            reason: 'Sign in or create a free account to log Mistake Notebook cards, track 1d → 7d → 30d review queues, and sync notes across devices.'
+        },
+        archive: {
+            title: 'Unlock POTD · POTW · POTM Archive',
+            reason: 'Past rotation problems, worked solutions, and completion tracking require a free Supernova account. Your current URL will stay open after login.'
+        },
+        planetarium_drill: {
+            title: 'Planetarium Guest Drill Limit Reached',
+            reason: 'You have completed your 1 short Planetarium guest drill (unranked, no stats saved). Sign in or create a free account for unlimited Blind-Map Drills, all 88 constellations, 1v1 ELO Arena, and Global Leaderboards.'
+        },
+        planetarium_arena: {
+            title: 'Sign In for 1v1 Arena & ELO',
+            reason: 'Free Roam and 1 short guest drill are available without an account. Sign in or create a free account to compete in 1v1 Arena, earn ELO ratings, and save match history.'
+        },
+        planetarium_records: {
+            title: 'Sign In for Global Leaderboards',
+            reason: 'Global drill leaderboards, ELO standings, and personal best records require a free Supernova account.'
+        },
+        locked_problem: {
+            title: limitHit ? `Guest Preview Limit Reached (${count}/${GUEST_SAMPLE_LIMIT})` : 'Unlock Full Problem Archive',
+            reason: limitHit
+                ? `You've explored all ${GUEST_SAMPLE_LIMIT}/${GUEST_SAMPLE_LIMIT} Guest Preview sample problems (Theory, Data/Astro, Observational). Sign in or create a free account to unlock every problem and solution.`
+                : `Guest Preview unlocks 3 curated sample problems (${count}/${GUEST_SAMPLE_LIMIT} viewed). Sign in or create a free account to unlock all 139+ problems and solutions.`
+        }
+    };
+
+    const chosen = copyByContext[context] || copyByContext.locked_problem;
+    openAuthModal({
+        mode,
+        title: chosen.title,
+        reason: chosen.reason
+    });
+}
+
+export function renderGuestPreviewBar(mountContainer, { contextLabel = '' } = {}) {
+    ensureSharedAuthAndGuestStyles();
+    if (!mountContainer) return null;
+
+    const existing = mountContainer.querySelector('.sn-guest-bar[data-guest-bar="true"]');
+    if (isAuthenticated()) {
+        if (existing) existing.remove();
+        return null;
+    }
+
+    const inSubfolder = /\/(practice|handouts)\//i.test(window.location.pathname);
+    const prefix = inSubfolder ? '../' : '';
+    const currentFile = window.location.pathname.split('/').pop() || '';
+    const viewed = getViewedGuestSamples();
+    const count = viewed.length;
+    const limitReached = count >= GUEST_SAMPLE_LIMIT;
+
+    const bar = existing || document.createElement('div');
+    bar.className = `sn-guest-bar${limitReached ? ' limit-reached' : ''}`;
+    bar.setAttribute('data-guest-bar', 'true');
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', 'Guest Preview Status');
+
+    const chipsHtml = GUEST_SAMPLE_PROBLEMS.map((sample, idx) => {
+        const isViewed = viewed.includes(sample.uniqueId);
+        const sampleFile = sample.practiceFile.split('/').pop();
+        const isCurrent = inSubfolder && currentFile === sampleFile;
+        const href = `${prefix}${sample.practiceFile}`;
+        const icon = isViewed ? 'fa-solid fa-circle-check' : 'fa-regular fa-compass';
+        return `<a class="sn-guest-sample-chip${isViewed ? ' viewed' : ''}${isCurrent ? ' current' : ''}" href="${href}" title="${sample.source}: ${sample.title}"><i class="${icon}"></i> ${idx + 1}. ${sample.moduleLabel}</a>`;
+    }).join('');
+
+    const statusCopy = limitReached
+        ? `All ${GUEST_SAMPLE_LIMIT} sample problems explored. <span>Sign in to unlock full solutions, Notebook saving &amp; cloud sync.</span>`
+        : `${contextLabel ? `${contextLabel} · ` : ''}<span>3 whitelisted samples unlocked (solutions, Notebook &amp; tracking require login).</span>`;
+
+    bar.innerHTML = `
+        <div class="sn-guest-left">
+            <span class="sn-guest-counter" id="guest-preview-counter">
+                <i class="fa-solid fa-eye"></i> Guest Preview (${count}/${GUEST_SAMPLE_LIMIT})
+            </span>
+            <div class="sn-guest-copy">${statusCopy}</div>
+            <div class="sn-guest-samples">${chipsHtml}</div>
+        </div>
+        <button type="button" class="sn-guest-cta" data-guest-signin="true">
+            <i class="fa-solid fa-right-to-bracket"></i> Sign In / Sign Up
+        </button>
+    `;
+
+    const ctaBtn = bar.querySelector('[data-guest-signin="true"]');
+    if (ctaBtn) {
+        ctaBtn.addEventListener('click', () => {
+            triggerGuestLimitModal({ context: 'locked_problem', mode: 'signup' });
+        });
+    }
+
+    if (!existing) {
+        mountContainer.prepend(bar);
+    }
+    return bar;
 }
 
 const logoutBtnEl = document.getElementById('logoutBtn');
@@ -800,21 +1576,20 @@ if (logoutBtnEl) {
     });
 }
 
-window.openAuthModal = () => { if (authModal) authModal.style.display = 'flex'; };
-window.closeModal = () => { if (authModal) authModal.style.display = 'none'; if (authForm) authForm.reset(); };
+// Wire existing #authModal on profile.html at startup
+if (document.getElementById('authModal')) {
+    wireAuthModalEvents(document.getElementById('authModal'));
+}
+
+window.openAuthModal = openAuthModal;
+window.closeModal = closeModal;
 window.toggleMode = () => {
-    isLoginMode = !isLoginMode;
-    if (modalTitle) modalTitle.innerText = isLoginMode ? "Student Login" : "Create Account";
-    const subBtn = document.getElementById('submitAuthBtn');
-    if (subBtn) subBtn.innerText = isLoginMode ? "Sign In" : "Register";
-    if (usernameInput) usernameInput.style.display = isLoginMode ? 'none' : 'block';
-    const togText = document.getElementById('toggleText');
-    if (togText) togText.innerHTML = isLoginMode
-        ? 'New to the platform? <span onclick="toggleMode()">Register</span>'
-        : 'Already registered? <span onclick="toggleMode()">Sign In</span>';
+    const modalTitle = document.getElementById('modalTitle');
+    if (modalTitle) delete modalTitle.dataset.customTitle;
+    setAuthModalMode(isLoginMode ? 'signup' : 'login');
 };
 
-function triggerConfetti() {
+export function triggerConfetti() {
     const colors = ['#35E6FF', '#B39CD0', '#2BE38A'];
     for (let i = 0; i < 45; i++) {
         const d = document.createElement('div');

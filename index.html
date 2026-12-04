@@ -606,6 +606,12 @@
             
             <div class="hero-buttons">
                 <button onclick="openLoginModal()" class="btn-primary">Enter Practice Hub <i class="fa-solid fa-arrow-right"></i></button>
+                <a href="problems.html" class="btn-outline" style="text-decoration:none; display:inline-flex; align-items:center; gap:8px;">
+                    <i class="fa-solid fa-eye"></i> Guest Preview (3 Samples)
+                </a>
+                <a href="planetarium.html" class="btn-outline" style="text-decoration:none; display:inline-flex; align-items:center; gap:8px;">
+                    <i class="fa-solid fa-satellite-dish"></i> 3D Planetarium
+                </a>
             </div>
         </div>
 
@@ -1031,10 +1037,21 @@
             loginModal.classList.add('active');
         };
 
-        // Redirect logged-in users to dashboard.html
+        function resolveSafeReturnUrl() {
+            const raw = new URLSearchParams(window.location.search).get('returnTo');
+            if (!raw) return 'dashboard.html';
+            const trimmed = raw.trim();
+            // Allow only clean relative paths inside this site (no protocol, no //, no ..)
+            if (!trimmed || /^[a-z]+:/i.test(trimmed) || trimmed.startsWith('//') || trimmed.includes('..')) {
+                return 'dashboard.html';
+            }
+            return trimmed.replace(/^\/+/, '');
+        }
+
+        // Redirect logged-in users to preserved returnTo URL (or dashboard.html)
         onAuthStateChanged(auth, (user) => {
             if (user) {
-                window.location.replace('dashboard.html');
+                window.location.replace(resolveSafeReturnUrl());
             }
         });
 
@@ -1117,7 +1134,7 @@
                 } else {
                     await signInWithEmailAndPassword(auth, email, password);
                 }
-                window.location.replace('dashboard.html');
+                window.location.replace(resolveSafeReturnUrl());
             } catch (err) {
                 errorEl.textContent = err.message.replace('Firebase: ', '');
                 errorEl.style.display = 'block';

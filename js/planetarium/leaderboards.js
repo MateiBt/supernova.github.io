@@ -35,6 +35,7 @@ function escapeHtml(str) {
 }
 
 export function getLocalPracticeRecords() {
+    if (!State.currentUser) return [];
     const merged = [];
     for (const key of [STORAGE_KEY_LEGACY, STORAGE_KEY_NEW]) {
         try {
@@ -51,6 +52,7 @@ export function getLocalPracticeRecords() {
 }
 
 export function getLocalPracticeBestMap() {
+    if (!State.currentUser) return {};
     const all = getLocalPracticeRecords();
     const map = {};
     for (const rec of all) {
@@ -70,6 +72,17 @@ function clampNum(val, min, max) {
     const n = Number(val);
     if (!Number.isFinite(n)) return min;
     return Math.max(min, Math.min(max, n));
+}
+
+function guestLeaderboardPromptHtml(message) {
+    return `
+        <li class="obs-lb-empty" style="display:flex; flex-direction:column; align-items:center; gap:10px; padding:18px 12px;">
+            <span>${escapeHtml(message)}</span>
+            <button type="button" class="btn-primary-obs" style="padding:8px 14px; font-size:0.78rem;" onclick="window.openAuthModal && window.openAuthModal({ mode: 'signup', title: 'Sign In for Global Leaderboards', reason: 'Global drill leaderboards, ELO standings, and personal best records require a free Supernova account.' })">
+                <i class="fa-solid fa-right-to-bracket"></i> Sign In / Create Account
+            </button>
+        </li>
+    `;
 }
 
 /**
@@ -96,10 +109,11 @@ export async function syncUserElo() {
 
 /**
  * Push a completed singleplayer timed drill score to leaderboards/global (UID-bound).
+ * Strictly skipped for unauthenticated guests or guest trial drills.
  */
 export function saveDrillScore() {
     const timeStr = String(State.drillConfig.time);
-    if (!State.currentUser || State.sessionKind !== 'drill' || !VALID_DRILL_TIMES.has(timeStr)) return;
+    if (!State.currentUser || State.isGuestDrill || State.sessionKind !== 'drill' || !VALID_DRILL_TIMES.has(timeStr)) return;
     const dName = getDisplayName();
     const score = clampNum(State.score, 0, 500);
     const avgLen = score > 0 ? clampNum(parseFloat((State.totalLettersGuessed / score).toFixed(1)), 0, 100) : 0;
@@ -123,9 +137,10 @@ export function saveDrillScore() {
 
 /**
  * Save isolated constellation practice run to leaderboards/practice (UID-bound) & localStorage.
+ * Strictly skipped for unauthenticated guests (no saved stats).
  */
 export function savePracticeScore(timeMs) {
-    if (!State.practiceConstellation) return;
+    if (!State.currentUser || State.isGuestDrill || !State.practiceConstellation) return;
     const dName = getDisplayName();
     const safePoints = clampNum(State.score, 0, 200);
     const safeTimeMs = clampNum(Math.round(timeMs), 0, 7200000);
@@ -146,14 +161,12 @@ export function savePracticeScore(timeMs) {
         // Ignore storage quota issues
     }
 
-    if (State.currentUser) {
-        const rtdbPayload = {
-            ...basePayload,
-            uid: State.currentUser.uid,
-            timestamp: serverTimestamp()
-        };
-        push(ref(db, 'leaderboards/practice'), rtdbPayload).catch(() => {});
-    }
+    const rtdbPayload = {
+        ...basePayload,
+        uid: State.currentUser.uid,
+        timestamp: serverTimestamp()
+    };
+    push(ref(db, 'leaderboards/practice'), rtdbPayload).catch(() => {});
 }
 
 /**
@@ -161,6 +174,9 @@ export function savePracticeScore(timeMs) {
  * users/${uid}/elo first, then users/${uid}/history and leaderboards/elo/${mode}/${uid}.
  */
 export function recordRankedEloResult(myScore, oppScore, oppName, oppElo, mode) {
+    if (!State.currentUser || State.isGuestDrill) {
+        return { currentElo: 1200, newElo: 1200, diff: 0 };
+    }
     const safeMode = VALID_ELO_MODES.has(mode) ? mode : 'name';
     const currentElo = clampNum(Math.round(State.myElo[safeMode] || 1200), 100, 3500);
     const S = myScore > oppScore ? 1 : (myScore === oppScore ? 0.5 : 0);
@@ -170,37 +186,35 @@ export function recordRankedEloResult(myScore, oppScore, oppName, oppElo, mode) 
 
     State.myElo[safeMode] = newElo;
 
-    if (State.currentUser) {
-        const uid = State.currentUser.uid;
-        const dName = getDisplayName();
-        const safeOpp = String(oppName || 'Opponent').trim().slice(0, 64) || 'Opponent';
-        const safeMyScore = clampNum(myScore, 0, 100);
-        const safeOppScore = clampNum(oppScore, 0, 100);
+    const uid = State.currentUser.uid;
+    const dName = getDisplayName();
+    const safeOpp = String(oppName || 'Opponent').trim().slice(0, 64) || 'Opponent';
+    const safeMyScore = clampNum(myScore, 0, 100);
+    const safeOppScore = clampNum(oppScore, 0, 100);
 
-        // Commit private users/${uid}/elo FIRST so leaderboards/elo validation sees the updated root value.
-        (async () => {
-            try {
-                await update(ref(db, `users/${uid}/elo`), { [safeMode]: newElo });
-                await Promise.all([
-                    push(ref(db, `users/${uid}/history`), {
-                        opponent: safeOpp,
-                        mode: safeMode,
-                        score: safeMyScore,
-                        oppScore: safeOppScore,
-                        eloChange: diff,
-                        newElo,
-                        date: new Date().toISOString()
-                    }),
-                    update(ref(db, `leaderboards/elo/${safeMode}/${uid}`), {
-                        user: dName,
-                        elo: newElo
-                    })
-                ]);
-            } catch {
-                // Keep local state if offline or rules reject stale write
-            }
-        })();
-    }
+    // Commit private users/${uid}/elo FIRST so leaderboards/elo validation sees the updated root value.
+    (async () => {
+        try {
+            await update(ref(db, `users/${uid}/elo`), { [safeMode]: newElo });
+            await Promise.all([
+                push(ref(db, `users/${uid}/history`), {
+                    opponent: safeOpp,
+                    mode: safeMode,
+                    score: safeMyScore,
+                    oppScore: safeOppScore,
+                    eloChange: diff,
+                    newElo,
+                    date: new Date().toISOString()
+                }),
+                update(ref(db, `leaderboards/elo/${safeMode}/${uid}`), {
+                    user: dName,
+                    elo: newElo
+                })
+            ]);
+        } catch {
+            // Keep local state if offline or rules reject stale write
+        }
+    })();
 
     return { currentElo, newElo, diff };
 }
@@ -211,7 +225,7 @@ export function recordRankedEloResult(myScore, oppScore, oppName, oppElo, mode) 
 export async function renderGlobalDrillLeaderboard(listEl, filters) {
     if (!listEl) return;
     if (!State.currentUser) {
-        listEl.innerHTML = '<li class="obs-lb-empty">Sign in via Supernova Guide to view global drill records.</li>';
+        listEl.innerHTML = guestLeaderboardPromptHtml('Sign in to view global drill leaderboards and save your timed runs.');
         return;
     }
     listEl.innerHTML = '<li class="obs-lb-empty"><i class="fa-solid fa-circle-notch fa-spin"></i> Loading global records...</li>';
@@ -282,7 +296,7 @@ export async function renderGlobalDrillLeaderboard(listEl, filters) {
 export async function renderEloLeaderboard(listEl, mode = 'name') {
     if (!listEl) return;
     if (!State.currentUser) {
-        listEl.innerHTML = '<li class="obs-lb-empty">Sign in via Supernova Guide to view ranked ELO standings.</li>';
+        listEl.innerHTML = guestLeaderboardPromptHtml('Sign in to view ranked ELO standings and compete in 1v1 Arena.');
         return;
     }
     const safeMode = VALID_ELO_MODES.has(mode) ? mode : 'name';
@@ -327,7 +341,7 @@ export async function renderEloLeaderboard(listEl, mode = 'name') {
 export async function renderConstellationLeaderboard(listEl, abbr) {
     if (!listEl) return;
     if (!State.currentUser) {
-        listEl.innerHTML = '<li class="obs-lb-empty">Sign in via Supernova Guide to view global constellation records.</li>';
+        listEl.innerHTML = guestLeaderboardPromptHtml('Sign in to view global constellation records and save best times.');
         return;
     }
     listEl.innerHTML = '<li class="obs-lb-empty"><i class="fa-solid fa-circle-notch fa-spin"></i> Loading constellation records...</li>';
@@ -387,8 +401,8 @@ export async function renderConstellationLeaderboard(listEl, abbr) {
  */
 export async function renderPersonalRecordsAndHistory(personalEl, historyEl) {
     if (!State.currentUser) {
-        if (personalEl) personalEl.innerHTML = '<li class="obs-lb-empty">Sign in via Supernova Guide to track personal drill records.</li>';
-        if (historyEl) historyEl.innerHTML = '<li class="obs-lb-empty">Sign in to view your 1v1 Ranked match log.</li>';
+        if (personalEl) personalEl.innerHTML = guestLeaderboardPromptHtml('Sign in to track personal drill records (guest runs are not saved).');
+        if (historyEl) historyEl.innerHTML = '<li class="obs-lb-empty">Sign in to view your 1v1 Ranked match history.</li>';
         return;
     }
 

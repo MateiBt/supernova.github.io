@@ -62,6 +62,83 @@
             }
           }
         },
+        "progress": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid",
+          "solved": {
+            "$problemId": {
+              ".validate": "$problemId.matches(/^[a-zA-Z0-9_-]{1,64}$/) && newData.hasChildren(['id', 'solvedAt'])",
+              "id": {
+                ".validate": "newData.isString() && newData.val() === $problemId"
+              },
+              "solvedAt": {
+                ".validate": "newData.isString() && newData.val().length >= 10 && newData.val().length <= 40"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "streak": {
+            ".validate": "newData.hasChildren(['current', 'longest', 'lastActiveDate'])",
+            "current": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 36500 && (newData.val() % 1) === 0"
+            },
+            "longest": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 36500 && (newData.val() % 1) === 0"
+            },
+            "lastActiveDate": {
+              ".validate": "newData.isString() && (newData.val() === '' || newData.val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/))"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "mistakes": {
+            "$cardId": {
+              ".validate": "$cardId.matches(/^[a-zA-Z0-9_-]{1,64}$/) && newData.hasChildren(['id', 'title', 'module', 'category', 'stage', 'flaw', 'fix', 'createdAt', 'updatedAt'])",
+              "id": {
+                ".validate": "newData.isString() && newData.val() === $cardId"
+              },
+              "title": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
+              },
+              "module": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 100"
+              },
+              "category": {
+                ".validate": "newData.isString() && (newData.val() === 'Physical Trap' || newData.val() === 'Algebraic / Sign' || newData.val() === 'Unit Mismatch')"
+              },
+              "stage": {
+                ".validate": "newData.isString() && (newData.val() === '1d Review' || newData.val() === '7d Review' || newData.val() === '30d Mastered')"
+              },
+              "flaw": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 4000"
+              },
+              "fix": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 4000"
+              },
+              "createdAt": {
+                ".validate": "newData.isString() && newData.val().length >= 10 && newData.val().length <= 40"
+              },
+              "updatedAt": {
+                ".validate": "newData.isString() && newData.val().length >= 10 && newData.val().length <= 40"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "migratedAt": {
+            ".validate": "newData.isString() && newData.val().length >= 10 && newData.val().length <= 40"
+          },
+          "updatedAt": {
+            ".validate": "newData.isString() && newData.val().length >= 10 && newData.val().length <= 40"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
         "$other": {
           ".validate": false
         }

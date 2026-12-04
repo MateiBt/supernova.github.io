@@ -8,6 +8,24 @@ import { usaaao_2023 } from './data/usaaao_2023.js';
 import { usaaao_2024 } from './data/usaaao_2024.js';
 import { usaaao_2025 } from './data/usaaao_2025.js';
 import { usaaao_2026 } from './data/usaaao_2026.js';
+import {
+    isAuthenticated,
+    isAuthReady,
+    isProblemSolved,
+    toggleProblemSolved,
+    subscribeProgress,
+    isGuestSampleProblem,
+    recordGuestSampleView,
+    hasReachedGuestProblemLimit,
+    getGuestSampleCount,
+    GUEST_SAMPLE_LIMIT
+} from './progress.js';
+import {
+    triggerGuestLimitModal,
+    renderGuestPreviewBar,
+    triggerConfetti,
+    showToast
+} from './auth.js';
 
 // Map each practice/*.html filename to its curriculum module code
 const FILE_TO_MODULE = {
@@ -52,6 +70,7 @@ const allProblems = activeModuleCode
 let currentPage = 1;
 const itemsPerPage = 5;
 let filteredProblems = [...allProblems];
+let autoLimitPrompted = false;
 
 // Automatically synchronize the sidebar across all practice/*.html pages
 function syncPracticeSidebar() {
@@ -94,16 +113,6 @@ function syncPracticeSidebar() {
     `;
 }
 
-function isProblemSolved(uniqueId) {
-    if (localStorage.getItem(`solved_${uniqueId}`) === 'true') return true;
-    try {
-        const solvedArr = JSON.parse(localStorage.getItem('solvedProblems') || '[]');
-        return solvedArr.includes(uniqueId) || solvedArr.includes(uniqueId.replace('_', '-'));
-    } catch (e) {
-        return false;
-    }
-}
-
 function normalizeDiagramHtml(html) {
     if (!html) return '';
     return html
@@ -111,9 +120,172 @@ function normalizeDiagramHtml(html) {
         .replace(/(USAAAO_\d{4}\/Q[\d-]+_USAAAO_\d{4})\.png/gi, '$1.jpeg');
 }
 
+function getGuestBarHost() {
+    const main = document.querySelector('.dashboard-main');
+    if (main) {
+        let slot = document.getElementById('guest-preview-bar-slot');
+        if (!slot) {
+            slot = document.createElement('div');
+            slot.id = 'guest-preview-bar-slot';
+            const hero = main.querySelector('.module-hero');
+            if (hero && hero.nextSibling) {
+                main.insertBefore(slot, hero.nextSibling);
+            } else {
+                main.prepend(slot);
+            }
+        }
+        return slot;
+    }
+    return document.querySelector('.problem-section');
+}
+
+function renderGuestBar() {
+    const host = getGuestBarHost();
+    if (!host) return;
+    renderGuestPreviewBar(host, {
+        contextLabel: activeModuleCode ? `Module ${activeModuleCode}` : 'Practice Archive'
+    });
+}
+
+function buildAuthenticatedCard(problem) {
+    const solved = isProblemSolved(problem.uniqueId);
+    const solveBtnClass = solved ? 'solve-btn solved' : 'solve-btn';
+    const solveBtnIcon = solved ? 'fas fa-check-circle' : 'far fa-circle';
+    const solveBtnText = solved ? 'Solved' : 'Mark as Solved';
+
+    const card = document.createElement('div');
+    card.className = 'problem-card';
+
+    card.innerHTML = `
+        <div class="card-header-badges">
+            <span class="source-badge">${problem.id} / ${problem.competition} ${problem.year}</span>
+            <span class="diff-badge diff-${problem.difficultyClass}"><i class="fas fa-${problem.icon}"></i> Diff: ${problem.difficultyText}</span>
+        </div>
+        <div class="problem-text">
+            <strong>${problem.title}</strong>
+            ${normalizeDiagramHtml(problem.description)}
+        </div>
+        <div style="text-align: right; margin-bottom: 20px;">
+            <button id="btn-${problem.uniqueId}" onclick="window.handleProblemSolved('${problem.uniqueId}')" class="${solveBtnClass}">
+                <i class="${solveBtnIcon}"></i> ${solveBtnText}
+            </button>
+        </div>
+        <details>
+            <summary>View Solution</summary>
+            <div class="solution-box">
+                ${normalizeDiagramHtml(problem.solutionHtml)}
+            </div>
+        </details>
+    `;
+    return card;
+}
+
+function buildGuestUnlockedSampleCard(problem) {
+    const card = document.createElement('div');
+    card.className = 'problem-card';
+    card.dataset.guestSample = problem.uniqueId;
+
+    card.innerHTML = `
+        <div class="card-header-badges">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span class="source-badge">${problem.id} / ${problem.competition} ${problem.year}</span>
+                <span class="sn-guest-badge"><i class="fa-solid fa-unlock"></i> Guest Sample Unlocked</span>
+            </div>
+            <span class="diff-badge diff-${problem.difficultyClass}"><i class="fas fa-${problem.icon}"></i> Diff: ${problem.difficultyText}</span>
+        </div>
+        <div class="problem-text">
+            <strong>${problem.title}</strong>
+            ${normalizeDiagramHtml(problem.description)}
+        </div>
+        <div style="text-align: right; margin-bottom: 14px;">
+            <button type="button" class="solve-btn" data-guest-lock="progress">
+                <i class="fa-solid fa-lock"></i> Sign In to Track Progress
+            </button>
+        </div>
+        <div class="sn-guest-solution-lock" data-guest-lock-box="solution">
+            <div class="sn-guest-lock-text">
+                <strong><i class="fa-solid fa-lock"></i> Full LaTeX Solution Locked</strong>
+                <span>Sign in or create a free account to unlock worked solutions, save mistakes to your Notebook, and sync progress across devices.</span>
+            </div>
+            <button type="button" class="sn-guest-lock-btn" data-guest-lock="solution">
+                <i class="fa-solid fa-right-to-bracket"></i> Sign In for Solution
+            </button>
+        </div>
+    `;
+
+    card.querySelectorAll('[data-guest-lock]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            triggerGuestLimitModal({ context: btn.dataset.guestLock || 'solution', mode: 'signup' });
+        });
+    });
+
+    return card;
+}
+
+function buildGuestLockedProblemCard(problem) {
+    const card = document.createElement('div');
+    card.className = 'problem-card sn-problem-locked';
+    card.dataset.guestLocked = problem.uniqueId;
+
+    // Anti-abuse: do NOT inject problem.description or problem.solutionHtml into the DOM for guests.
+    const count = getGuestSampleCount();
+    const limitReached = hasReachedGuestProblemLimit();
+    const lockMsg = limitReached
+        ? `Guest Preview limit reached (${count}/${GUEST_SAMPLE_LIMIT}). Sign in to unlock all 139+ problems and full LaTeX solutions.`
+        : `This problem is locked in Guest Preview (${count}/${GUEST_SAMPLE_LIMIT} samples viewed). Sign in for instant access to the full problem bank.`;
+
+    card.innerHTML = `
+        <div class="card-header-badges">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span class="source-badge">${problem.id} / ${problem.competition} ${problem.year}</span>
+                <span class="sn-locked-badge"><i class="fa-solid fa-lock"></i> Sign In Required</span>
+            </div>
+            <span class="diff-badge diff-${problem.difficultyClass}"><i class="fas fa-${problem.icon}"></i> Diff: ${problem.difficultyText}</span>
+        </div>
+        <div class="problem-text" style="margin-bottom: 10px;">
+            <strong>${problem.title}</strong>
+        </div>
+        <div class="sn-guest-card-lock">
+            <div class="sn-guest-lock-text">
+                <strong><i class="fa-solid fa-key"></i> Problem Statement &amp; Solution Locked</strong>
+                <span>${lockMsg}</span>
+            </div>
+            <button type="button" class="sn-guest-lock-btn" data-guest-lock="locked_problem">
+                <i class="fa-solid fa-right-to-bracket"></i> Unlock Problem
+            </button>
+        </div>
+    `;
+
+    const unlockBtn = card.querySelector('[data-guest-lock]');
+    if (unlockBtn) {
+        unlockBtn.addEventListener('click', () => {
+            triggerGuestLimitModal({ context: 'locked_problem', mode: 'signup' });
+        });
+    }
+
+    return card;
+}
+
 function renderPage() {
     const container = document.getElementById('problems-container');
     if (!container) return;
+
+    const authed = isAuthenticated();
+
+    // Record view if guest lands on a module containing a whitelisted sample problem
+    if (!authed && isAuthReady()) {
+        const moduleSample = allProblems.find((p) => isGuestSampleProblem(p.uniqueId));
+        if (moduleSample) {
+            const beforeCount = getGuestSampleCount();
+            recordGuestSampleView(moduleSample.uniqueId);
+            if (getGuestSampleCount() !== beforeCount) {
+                // recordGuestSampleView triggered subscribeProgress -> applyFilters -> renderPage
+                return;
+            }
+        }
+    }
+
+    renderGuestBar();
 
     // If this module has no problems indexed yet, keep the "Problem Set In Calibration" empty state
     if (allProblems.length === 0) return;
@@ -124,38 +296,14 @@ function renderPage() {
     const endIndex = startIndex + itemsPerPage;
     const problemsToRender = filteredProblems.slice(startIndex, endIndex);
 
-    problemsToRender.forEach(problem => {
-        const isSolved = isProblemSolved(problem.uniqueId);
-        const solveBtnClass = isSolved ? 'solve-btn solved' : 'solve-btn';
-        const solveBtnIcon = isSolved ? 'fas fa-check-circle' : 'far fa-circle';
-        const solveBtnText = isSolved ? 'Solved' : 'Mark as Solved';
-
-        const card = document.createElement('div');
-        card.className = 'problem-card';
-
-        card.innerHTML = `
-            <div class="card-header-badges">
-                <span class="source-badge">${problem.id} / ${problem.competition} ${problem.year}</span>
-                <span class="diff-badge diff-${problem.difficultyClass}"><i class="fas fa-${problem.icon}"></i> Diff: ${problem.difficultyText}</span>
-            </div>
-            <div class="problem-text">
-                <strong>${problem.title}</strong>
-                ${normalizeDiagramHtml(problem.description)}
-            </div>
-            <div style="text-align: right; margin-bottom: 20px;">
-                <button id="btn-${problem.uniqueId}" onclick="window.handleProblemSolved('${problem.uniqueId}')" class="${solveBtnClass}">
-                    <i class="${solveBtnIcon}"></i> ${solveBtnText}
-                </button>
-            </div>
-            <details>
-                <summary>View Solution</summary>
-                <div class="solution-box">
-                    ${normalizeDiagramHtml(problem.solutionHtml)}
-                </div>
-            </details>
-        `;
-
-        container.appendChild(card);
+    problemsToRender.forEach((problem) => {
+        if (authed) {
+            container.appendChild(buildAuthenticatedCard(problem));
+        } else if (isGuestSampleProblem(problem.uniqueId)) {
+            container.appendChild(buildGuestUnlockedSampleCard(problem));
+        } else {
+            container.appendChild(buildGuestLockedProblemCard(problem));
+        }
     });
 
     if (window.MathJax && window.MathJax.typesetPromise) {
@@ -163,6 +311,15 @@ function renderPage() {
     }
 
     renderPaginationControls();
+
+    // If guest already used all 3/3 samples and navigates to a fully locked module, prompt cleanly once
+    if (!authed && isAuthReady() && hasReachedGuestProblemLimit() && !autoLimitPrompted) {
+        const hasUnlockedHere = allProblems.some((p) => isGuestSampleProblem(p.uniqueId));
+        if (!hasUnlockedHere) {
+            autoLimitPrompted = true;
+            triggerGuestLimitModal({ context: 'locked_problem', mode: 'signup' });
+        }
+    }
 }
 
 function renderPaginationControls() {
@@ -178,16 +335,23 @@ function renderPaginationControls() {
         btn.className = 'page-btn' + (i === currentPage ? ' active' : '');
         btn.innerText = i;
         btn.onclick = () => {
+            if (!isAuthenticated() && i > 1) {
+                triggerGuestLimitModal({ context: 'locked_problem', mode: 'signup' });
+                return;
+            }
             currentPage = i;
             renderPage();
             const mainEl = document.querySelector('.dashboard-main');
             if (mainEl) {
                 mainEl.scrollTo({ top: 0, behavior: 'smooth' });
             } else {
-                window.scrollTo({
-                    top: document.querySelector('.problem-section').offsetTop - 120,
-                    behavior: 'smooth'
-                });
+                const section = document.querySelector('.problem-section');
+                if (section) {
+                    window.scrollTo({
+                        top: section.offsetTop - 120,
+                        behavior: 'smooth'
+                    });
+                }
             }
         };
         container.appendChild(btn);
@@ -195,7 +359,10 @@ function renderPaginationControls() {
 }
 
 window.applyFilters = function(resetPage = false) {
-    if (allProblems.length === 0) return;
+    if (allProblems.length === 0) {
+        renderGuestBar();
+        return;
+    }
 
     const searchInput = document.getElementById('searchFilter');
     const diffInput = document.getElementById('diffFilter');
@@ -205,8 +372,13 @@ window.applyFilters = function(resetPage = false) {
     const diffVal = diffInput ? diffInput.value : 'all';
     const statusVal = statusInput ? statusInput.value : 'all';
 
-    filteredProblems = allProblems.filter(problem => {
-        const textToSearch = `${problem.id} ${problem.competition} ${problem.year} ${problem.title} ${problem.description}`.toLowerCase();
+    const authed = isAuthenticated();
+
+    filteredProblems = allProblems.filter((problem) => {
+        const searchableDesc = (authed || isGuestSampleProblem(problem.uniqueId))
+            ? problem.description
+            : '';
+        const textToSearch = `${problem.id} ${problem.competition} ${problem.year} ${problem.title} ${searchableDesc}`.toLowerCase();
         const matchSearch = textToSearch.includes(searchVal);
 
         let matchDiff = false;
@@ -216,24 +388,36 @@ window.applyFilters = function(resetPage = false) {
             matchDiff = true;
         }
 
-        const isSolved = isProblemSolved(problem.uniqueId);
+        const solved = isProblemSolved(problem.uniqueId);
         let matchStatus = false;
         if (statusVal === 'all') {
             matchStatus = true;
-        } else if (statusVal === 'solved' && isSolved) {
+        } else if (statusVal === 'solved' && solved) {
             matchStatus = true;
-        } else if (statusVal === 'unsolved' && !isSolved) {
+        } else if (statusVal === 'unsolved' && !solved) {
             matchStatus = true;
         }
 
         return matchSearch && matchDiff && matchStatus;
     });
 
+    // Pin whitelisted guest sample problem first for unauthenticated visitors
+    if (!authed) {
+        filteredProblems.sort((a, b) => {
+            const aSample = isGuestSampleProblem(a.uniqueId) ? 0 : 1;
+            const bSample = isGuestSampleProblem(b.uniqueId) ? 0 : 1;
+            return aSample - bSample;
+        });
+    }
+
     const noResultsMsg = document.getElementById('noResultsMsg');
     if (filteredProblems.length === 0) {
+        renderGuestBar();
         if (noResultsMsg) noResultsMsg.style.display = 'flex';
-        document.getElementById('problems-container').innerHTML = '';
-        document.getElementById('paginationContainer').innerHTML = '';
+        const probBox = document.getElementById('problems-container');
+        const pagBox = document.getElementById('paginationContainer');
+        if (probBox) probBox.innerHTML = '';
+        if (pagBox) pagBox.innerHTML = '';
     } else {
         if (noResultsMsg) noResultsMsg.style.display = 'none';
         const totalPages = Math.max(1, Math.ceil(filteredProblems.length / itemsPerPage));
@@ -246,28 +430,27 @@ window.applyFilters = function(resetPage = false) {
     }
 };
 
-window.handleProblemSolved = function(uniqueId) {
-    const currentlySolved = isProblemSolved(uniqueId);
-    if (currentlySolved) {
-        localStorage.removeItem(`solved_${uniqueId}`);
-        try {
-            const solvedArr = JSON.parse(localStorage.getItem('solvedProblems') || '[]')
-                .filter(id => id !== uniqueId && id !== uniqueId.replace('_', '-'));
-            localStorage.setItem('solvedProblems', JSON.stringify(solvedArr));
-
-            const uid = localStorage.getItem('supernova_last_uid');
-            if (uid) {
-                const prog = JSON.parse(localStorage.getItem(`supernova_progress_${uid}`) || '[]')
-                    .filter(item => item.id !== uniqueId && item.id !== uniqueId.replace('_', '-'));
-                localStorage.setItem(`supernova_progress_${uid}`, JSON.stringify(prog));
-            }
-        } catch (e) {}
-    } else {
-        localStorage.setItem(`solved_${uniqueId}`, 'true');
-        if (typeof window.toggleProblemSolved === 'function') {
-            window.toggleProblemSolved(uniqueId);
-        }
+window.handleProblemSolved = async function(uniqueId) {
+    if (!isAuthenticated()) {
+        triggerGuestLimitModal({ context: 'progress', mode: 'signup' });
+        return;
     }
+
+    const res = await toggleProblemSolved(uniqueId);
+    if (!res.ok) {
+        if (res.reason === 'auth_required') {
+            triggerGuestLimitModal({ context: 'progress', mode: 'signup' });
+        }
+        return;
+    }
+
+    if (res.solved) {
+        triggerConfetti();
+        showToast('Problem solved! Synced to cloud.');
+    } else {
+        showToast('Problem unmarked.');
+    }
+
     // Pass false so currentPage is preserved!
     window.applyFilters(false);
 };
@@ -307,7 +490,7 @@ function init() {
     window.applyFilters(true);
 }
 
-window.addEventListener('userDataLoaded', () => {
+subscribeProgress(() => {
     window.applyFilters(false);
 });
 

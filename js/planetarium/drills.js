@@ -35,6 +35,13 @@ import {
     savePracticeScore,
     recordRankedEloResult
 } from './leaderboards.js';
+import {
+    hasUsedGuestPlanetariumDrill,
+    markGuestPlanetariumDrillUsed,
+    GUEST_PLANETARIUM_DRILL_SECONDS,
+    GUEST_PLANETARIUM_DRILL_MAX_TARGETS
+} from '../progress.js';
+import { triggerGuestLimitModal } from '../auth.js';
 
 const ROOM_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const ROOM_CODE_REGEX = /^[A-Z0-9]{6,8}$/;
@@ -144,6 +151,10 @@ export class DrillController {
                 const lastKind = this._lastFinishedKind;
                 const lastCon = this._lastFinishedConstellation;
                 this.hideSummary();
+                if (!State.currentUser) {
+                    triggerGuestLimitModal({ context: 'planetarium_drill', mode: 'signup' });
+                    return;
+                }
                 if (lastKind === 'practice' && lastCon) {
                     this.startConstellationPractice(lastCon);
                 } else if (lastKind === 'arena' && !State.arenaIsOnline) {
@@ -274,13 +285,25 @@ export class DrillController {
 
     /**
      * Launch a Singleplayer Blind-Map Drill directly over the live 3D sky.
+     * Guests receive 1 short unranked trial drill (60s / 5 targets max, no saved stats).
      */
     startBlindDrill() {
+        const isGuest = !State.currentUser;
+        if (isGuest) {
+            if (hasUsedGuestPlanetariumDrill()) {
+                triggerGuestLimitModal({ context: 'planetarium_drill', mode: 'signup' });
+                return;
+            }
+            markGuestPlanetariumDrillUsed();
+        }
+
         this._clearTimers();
         this._detachOnlineListeners();
 
         State.sessionKind = 'drill';
         State.isSessionActive = true;
+        State.isGuestDrill = isGuest;
+        State.guestDrillTargetsDone = 0;
         State.practiceConstellation = null;
         State.arenaIsOnline = false;
         State.score = 0;
@@ -292,9 +315,10 @@ export class DrillController {
         State.isTimerPaused = false;
 
         this._enterBlindSky(State.drillConfig.target, false);
-        this._showDrillChrome(
-            `${SKILL_MODE_LABELS[State.drillConfig.mode]} · ${TARGET_POOL_LABELS[State.drillConfig.target]} · ${DIFFICULTY_SHORT_LABELS[State.drillConfig.diff]}`
-        );
+        const badgeText = isGuest
+            ? `GUEST DRILL (${GUEST_PLANETARIUM_DRILL_MAX_TARGETS} TARGETS · UNRANKED)`
+            : `${SKILL_MODE_LABELS[State.drillConfig.mode]} · ${TARGET_POOL_LABELS[State.drillConfig.target]} · ${DIFFICULTY_SHORT_LABELS[State.drillConfig.diff]}`;
+        this._showDrillChrome(badgeText);
         this._startSessionClock();
         this._nextRound();
 
@@ -303,9 +327,17 @@ export class DrillController {
 
     /**
      * Launch Isolated Constellation Practice for any of the 88 IAU constellations.
+     * Guests may spend their 1 short unranked trial drill here (capped at 5 stars, no saved stats).
      */
     startConstellationPractice(abbr) {
         if (!State.catalog || !IAU_CONSTELLATIONS[abbr]) return;
+
+        const isGuest = !State.currentUser;
+        if (isGuest && hasUsedGuestPlanetariumDrill()) {
+            triggerGuestLimitModal({ context: 'planetarium_drill', mode: 'signup' });
+            return;
+        }
+
         const pool = State.catalog.stars.filter(
             s => s.constellation === abbr && (s.bayerName || s.properName)
         );
@@ -314,13 +346,20 @@ export class DrillController {
             return;
         }
 
+        if (isGuest) {
+            markGuestPlanetariumDrillUsed();
+        }
+
         this._clearTimers();
         this._detachOnlineListeners();
 
+        const shuffled = shuffleArray(pool);
         State.sessionKind = 'practice';
         State.isSessionActive = true;
+        State.isGuestDrill = isGuest;
+        State.guestDrillTargetsDone = 0;
         State.practiceConstellation = abbr;
-        State.practiceQueue = shuffleArray(pool);
+        State.practiceQueue = isGuest ? shuffled.slice(0, GUEST_PLANETARIUM_DRILL_MAX_TARGETS) : shuffled;
         State.practiceIndex = 0;
         State.practiceElapsedMs = 0;
         State.practiceLastTickMs = performance.now();
@@ -333,7 +372,10 @@ export class DrillController {
         State.isTimerPaused = false;
 
         this._enterBlindSky('stars', true);
-        this._showDrillChrome(`Constellation Drill · ${IAU_CONSTELLATIONS[abbr]} (${abbr})`);
+        const badgeText = isGuest
+            ? `GUEST DRILL · ${IAU_CONSTELLATIONS[abbr]} (${State.practiceQueue.length} STARS · UNRANKED)`
+            : `Constellation Drill · ${IAU_CONSTELLATIONS[abbr]} (${abbr})`;
+        this._showDrillChrome(badgeText);
         this._startSessionClock();
         this._nextRound();
 
@@ -342,13 +384,21 @@ export class DrillController {
 
     /**
      * Launch a 1v1 Arena match vs Practice Bot or Local Hot-Seat player.
+     * Requires authentication (no guest Arena/ELO).
      */
     startLocalOrBotArena(p1NameInput = '', p2NameInput = '') {
+        if (!State.currentUser) {
+            triggerGuestLimitModal({ context: 'planetarium_arena', mode: 'signup' });
+            return;
+        }
+
         this._clearTimers();
         this._detachOnlineListeners();
 
         State.sessionKind = 'arena';
         State.isSessionActive = true;
+        State.isGuestDrill = false;
+        State.guestDrillTargetsDone = 0;
         State.practiceConstellation = null;
         State.arenaIsOnline = false;
         State.arenaRole = null;
@@ -386,7 +436,7 @@ export class DrillController {
     hostOnlineRoom() {
         const uid = getOnlinePlayerId();
         if (!uid) {
-            this._toast('Sign in via Supernova Guide to host a Ranked 1v1 lobby.', 'warn');
+            triggerGuestLimitModal({ context: 'planetarium_arena', mode: 'signup' });
             return null;
         }
         this._detachOnlineListeners();
@@ -459,7 +509,7 @@ export class DrillController {
     async joinOnlineRoom(rawCode) {
         const uid = getOnlinePlayerId();
         if (!uid) {
-            this._toast('Sign in via Supernova Guide to join a Ranked 1v1 lobby.', 'warn');
+            triggerGuestLimitModal({ context: 'planetarium_arena', mode: 'signup' });
             return false;
         }
         const code = (rawCode || '').trim().toUpperCase();
@@ -693,7 +743,7 @@ export class DrillController {
             return;
         }
 
-        if (State.drillConfig.time === 'unlimited') {
+        if (!State.isGuestDrill && State.drillConfig.time === 'unlimited') {
             let elapsed = 0;
             if (this.els.timerEl) this.els.timerEl.textContent = '00:00';
             State.sessionTimerId = setInterval(() => {
@@ -703,7 +753,9 @@ export class DrillController {
                 if (this.els.timerEl) this.els.timerEl.textContent = formatClockSec(elapsed);
             }, 1000);
         } else {
-            State.remainingSec = parseInt(State.drillConfig.time, 10) * 60;
+            State.remainingSec = State.isGuestDrill
+                ? GUEST_PLANETARIUM_DRILL_SECONDS
+                : parseInt(State.drillConfig.time, 10) * 60;
             if (this.els.timerEl) this.els.timerEl.textContent = formatClockSec(State.remainingSec);
             State.sessionTimerId = setInterval(() => {
                 if (State.isTimerPaused) return;
@@ -1150,6 +1202,12 @@ export class DrillController {
         // Singleplayer Blind-Map Drill & Constellation Practice branch
         State.performanceHistory.push({ correct: isCorrect, time: elapsedMs });
         if (State.performanceHistory.length > 20) State.performanceHistory.shift();
+        if (State.isGuestDrill && State.sessionKind === 'drill') {
+            State.guestDrillTargetsDone += 1;
+        }
+        const guestTargetCapHit = State.isGuestDrill
+            && State.sessionKind === 'drill'
+            && State.guestDrillTargetsDone >= GUEST_PLANETARIUM_DRILL_MAX_TARGETS;
 
         if (isCorrect) {
             State.score += earnedPoints;
@@ -1164,6 +1222,10 @@ export class DrillController {
             this._renderSparkline();
 
             this._scheduleTimeout(() => {
+                if (guestTargetCapHit) {
+                    this.stopSession(true);
+                    return;
+                }
                 if (State.sessionKind === 'practice') State.practiceIndex++;
                 this._nextRound();
             }, 900);
@@ -1182,12 +1244,16 @@ export class DrillController {
             this._renderSparkline();
 
             this._scheduleTimeout(() => {
+                if (guestTargetCapHit) {
+                    this.stopSession(true);
+                    return;
+                }
                 if (State.sessionKind === 'practice') {
                     const missed = State.practiceQueue.splice(State.practiceIndex, 1)[0];
                     if (missed) State.practiceQueue.push(missed);
                 }
                 this._nextRound();
-            }, 2600);
+            }, 2200);
         }
     }
 
@@ -1197,6 +1263,8 @@ export class DrillController {
                 this.els.scoreEl.textContent = `${formatPoints(State.score)} / ${State.practiceQueue.length}`;
             } else if (State.sessionKind === 'arena') {
                 this.els.scoreEl.textContent = `R${Math.min(State.arenaRound, State.arenaConfig.maxRounds)}/${State.arenaConfig.maxRounds}`;
+            } else if (State.isGuestDrill) {
+                this.els.scoreEl.textContent = `${formatPoints(State.score)} pts (${State.guestDrillTargetsDone}/${GUEST_PLANETARIUM_DRILL_MAX_TARGETS})`;
             } else {
                 this.els.scoreEl.textContent = `${formatPoints(State.score)} pts`;
             }
@@ -1245,6 +1313,7 @@ export class DrillController {
         if (!State.isSessionActive) return;
 
         const kind = State.sessionKind;
+        const wasGuestDrill = State.isGuestDrill || !State.currentUser;
         const conAbbr = State.practiceConstellation;
         const wasOnline = State.arenaIsOnline;
         const roomCode = State.arenaRoomCode;
@@ -1257,40 +1326,54 @@ export class DrillController {
 
         if (kind === 'practice' && conAbbr) {
             const finalMs = State.practiceElapsedMs + State.mistakes * 3000;
-            if (completed || State.score > 0) savePracticeScore(finalMs);
+            if (!wasGuestDrill && (completed || State.score > 0)) savePracticeScore(finalMs);
             summaryData = {
-                title: completed ? `${IAU_CONSTELLATIONS[conAbbr]} Mastered` : `${IAU_CONSTELLATIONS[conAbbr]} Drill Paused`,
-                subtitle: `Isolated Constellation Practice · ${conAbbr}`,
+                title: wasGuestDrill
+                    ? 'Guest Drill Complete (1/1 Used)'
+                    : (completed ? `${IAU_CONSTELLATIONS[conAbbr]} Mastered` : `${IAU_CONSTELLATIONS[conAbbr]} Drill Paused`),
+                subtitle: wasGuestDrill
+                    ? `Unranked Guest Preview · ${IAU_CONSTELLATIONS[conAbbr]} (${conAbbr})`
+                    : `Isolated Constellation Practice · ${conAbbr}`,
                 stats: [
                     { label: 'Cleared', value: `${formatPoints(State.score)} / ${State.practiceQueue.length}` },
                     { label: 'Net Time', value: formatTimeMs(finalMs) },
                     { label: 'Mistakes', value: String(State.mistakes) }
                 ],
-                note: State.mistakes > 0 ? `Includes +${State.mistakes * 3}.0s penalty for ${State.mistakes} missed star${State.mistakes === 1 ? '' : 's'}.` : 'Clean sweep — zero missed stars.'
+                note: wasGuestDrill
+                    ? 'Guest Trial preview — no ELO, leaderboard entry, or stats saved. Sign in to unlock all 88 constellations and save your records.'
+                    : (State.mistakes > 0 ? `Includes +${State.mistakes * 3}.0s penalty for ${State.mistakes} missed star${State.mistakes === 1 ? '' : 's'}.` : 'Clean sweep — zero missed stars.'),
+                isGuestSummary: wasGuestDrill
             };
         } else if (kind === 'drill') {
-            if (completed || State.score > 0) saveDrillScore();
+            if (!wasGuestDrill && (completed || State.score > 0)) saveDrillScore();
             const totalAttempts = State.performanceHistory.length;
             const acc = totalAttempts > 0 ? Math.round((State.performanceHistory.filter(h => h.correct).length / totalAttempts) * 100) : 0;
             const rate = State.score > 0 ? `${(State.totalPlayTimeSec / State.score).toFixed(1)}s/obj` : '—';
             summaryData = {
-                title: completed ? 'Blind-Map Drill Complete' : 'Drill Summary',
-                subtitle: `${SKILL_MODE_LABELS[State.drillConfig.mode]} · ${TARGET_POOL_LABELS[State.drillConfig.target]} · ${DIFFICULTY_SHORT_LABELS[State.drillConfig.diff]}`,
+                title: wasGuestDrill
+                    ? 'Guest Drill Complete (1/1 Used)'
+                    : (completed ? 'Blind-Map Drill Complete' : 'Drill Summary'),
+                subtitle: wasGuestDrill
+                    ? `Unranked Guest Trial · ${SKILL_MODE_LABELS[State.drillConfig.mode]} (${GUEST_PLANETARIUM_DRILL_MAX_TARGETS} targets max)`
+                    : `${SKILL_MODE_LABELS[State.drillConfig.mode]} · ${TARGET_POOL_LABELS[State.drillConfig.target]} · ${DIFFICULTY_SHORT_LABELS[State.drillConfig.diff]}`,
                 stats: [
                     { label: 'Score', value: `${formatPoints(State.score)} pts` },
                     { label: 'Accuracy', value: `${acc}%` },
                     { label: 'Pace', value: rate }
                 ],
-                note: State.currentUser && State.drillConfig.time !== 'unlimited'
-                    ? 'Score synced to the Supernova Global Leaderboard.'
-                    : 'Return to Observatory roam or start another timed run.'
+                note: wasGuestDrill
+                    ? 'Guest Trial preview — no ELO, leaderboard entry, or stats saved. Sign in for unlimited drills, 1v1 ELO Arena & global leaderboards.'
+                    : (State.currentUser && State.drillConfig.time !== 'unlimited'
+                        ? 'Score synced to the Supernova Global Leaderboard.'
+                        : 'Return to Observatory roam or start another timed run.'),
+                isGuestSummary: wasGuestDrill
             };
         } else if (kind === 'arena') {
             const players = Object.values(State.arenaPlayers);
             const sorted = players.slice().sort((a, b) => (b.score || 0) - (a.score || 0));
             let eloNote = '';
 
-            if (wasOnline && completed && State.arenaConfig.opponentType === 'online-ranked') {
+            if (!wasGuestDrill && wasOnline && completed && State.arenaConfig.opponentType === 'online-ranked') {
                 const me = State.arenaPlayers[State.myClientId];
                 const oppId = Object.keys(State.arenaPlayers).find(id => id !== State.myClientId);
                 const opp = State.arenaPlayers[oppId];
@@ -1314,11 +1397,14 @@ export class DrillController {
                     label: p.name,
                     value: `${formatPoints(p.score || 0)} pts`
                 })),
-                note: eloNote || 'All 1v1 matches use live blind-map starfields.'
+                note: eloNote || 'All 1v1 matches use live blind-map starfields.',
+                isGuestSummary: false
             };
         }
 
         State.isSessionActive = false;
+        State.isGuestDrill = false;
+        State.guestDrillTargetsDone = 0;
         State.sessionKind = 'roam';
         State.practiceConstellation = null;
         State.currentTarget = null;
@@ -1332,7 +1418,7 @@ export class DrillController {
         this._lastFinishedKind = kind;
         this._lastFinishedConstellation = conAbbr;
 
-        if (summaryData && (completed || State.score > 0 || State.mistakes > 0)) {
+        if (summaryData && (completed || wasGuestDrill || State.score > 0 || State.mistakes > 0)) {
             this.showSummary(summaryData);
         }
 
@@ -1353,6 +1439,11 @@ export class DrillController {
             `).join('');
         }
         if (this.els.summaryNote) this.els.summaryNote.textContent = data.note || '';
+        if (this.els.btnSummaryReplay) {
+            this.els.btnSummaryReplay.textContent = (data.isGuestSummary || !State.currentUser)
+                ? 'Sign In to Unlock Full Drills'
+                : 'Run Again';
+        }
         this.els.summaryModal.classList.add('open');
     }
 

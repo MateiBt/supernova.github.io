@@ -133,10 +133,10 @@
                 <span class="hud-site-tag" id="hud-site-coords">44.4°N 26.1°E</span>
             </button>
 
-            <div class="hud-operator-pill" title="Signed-in Observatory Operator">
+            <button type="button" class="hud-operator-pill" id="hud-operator-pill" title="Observatory Operator Account" style="cursor:pointer;">
                 <span id="hud-user-name">Guest</span>
-                <span class="hud-elo-tag"><i class="fa-solid fa-star"></i> <span id="hud-elo-val">1200</span></span>
-            </div>
+                <span class="hud-elo-tag" id="hud-elo-tag"><i class="fa-solid fa-right-to-bracket"></i> <span id="hud-elo-val">Sign In</span></span>
+            </button>
         </div>
     </section>
 
@@ -366,6 +366,7 @@
         <div class="drawer-body">
             <!-- TAB 1: SINGLEPLAYER BLIND-MAP DRILLS -->
             <div class="drawer-panel active" id="drawer-panel-drills">
+                <div id="guest-drill-banner" style="display:none; background:rgba(53,230,255,0.08); border:1px solid rgba(53,230,255,0.28); border-radius:10px; padding:12px 14px; margin-bottom:14px; font-size:0.8rem; line-height:1.5; color:#EDEDED;"></div>
                 <p class="drawer-desc">
                     IOAA/USAAAO-grade blind sky drills. Labels, stick figures, grids, and DSO markers are automatically suppressed during timed runs and restored on exit.
                 </p>
@@ -430,9 +431,10 @@
 
             <!-- TAB 3: 1V1 RANKED ELO ARENA -->
             <div class="drawer-panel" id="drawer-panel-arena">
+                <div id="guest-arena-banner" style="display:none; background:rgba(255,193,204,0.08); border:1px solid rgba(255,193,204,0.28); border-radius:10px; padding:12px 14px; margin-bottom:14px; font-size:0.8rem; line-height:1.5; color:#EDEDED;"></div>
                 <div class="arena-elo-banner">
                     <span>Active Skill Rating</span>
-                    <strong id="arena-my-elo">1200 ELO</strong>
+                    <strong id="arena-my-elo">Sign in for ELO</strong>
                 </div>
 
                 <div class="form-block">
