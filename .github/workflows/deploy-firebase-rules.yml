@@ -9,18 +9,26 @@ on:
       - "firebase.json"
       - ".firebaserc"
       - ".github/workflows/deploy-firebase-rules.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "database.rules.json"
+      - "firebase.json"
+      - ".firebaserc"
+      - ".github/workflows/deploy-firebase-rules.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: deploy-firebase-rtdb-rules
+  group: deploy-firebase-rtdb-rules-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   deploy-database-rules:
-    name: Deploy Realtime Database Rules
+    name: Validate & Deploy Realtime Database Rules
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -35,20 +43,46 @@ jobs:
         run: |
           node -e '
             const fs = require("fs");
-            for (const file of ["firebase.json", ".firebaserc", "database.rules.json"]) {
-              JSON.parse(fs.readFileSync(file, "utf8"));
-              console.log(`Validated ${file}`);
+            const firebaseCfg = JSON.parse(fs.readFileSync("firebase.json", "utf8"));
+            const rcCfg = JSON.parse(fs.readFileSync(".firebaserc", "utf8"));
+            const rulesCfg = JSON.parse(fs.readFileSync("database.rules.json", "utf8"));
+
+            if (!rcCfg?.projects?.default) {
+              throw new Error(".firebaserc is missing projects.default");
             }
+            const dbEntries = Array.isArray(firebaseCfg.database)
+              ? firebaseCfg.database
+              : (firebaseCfg.database ? [firebaseCfg.database] : []);
+            if (dbEntries.length === 0 || !dbEntries.some((entry) => entry && entry.rules === "database.rules.json")) {
+              throw new Error("firebase.json must map database rules to database.rules.json");
+            }
+            if (!rulesCfg || typeof rulesCfg.rules !== "object" || rulesCfg.rules === null) {
+              throw new Error("database.rules.json must contain a top-level rules object");
+            }
+            console.log("Validated firebase.json, .firebaserc, and database.rules.json");
+            console.log(`Project: ${rcCfg.projects.default}`);
+            console.log(`Instances: ${dbEntries.map((e) => e.instance || `${rcCfg.projects.default}-default-rtdb`).join(", ")}`);
           '
 
-      - name: Prepare Firebase service account credentials
+      - name: Check & prepare Firebase service account credentials
+        id: creds
+        if: github.event_name != 'pull_request'
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
-          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
-            echo "::error::FIREBASE_SERVICE_ACCOUNT secret is not set. Add the Firebase service account JSON key in GitHub Settings -> Secrets and variables -> Actions."
-            exit 1
+          TRIMMED="$(printf '%s' "$FIREBASE_SERVICE_ACCOUNT" | tr -d '[:space:]')"
+          if [ -z "$TRIMMED" ]; then
+            echo "::notice::Skipped deploy: FIREBASE_SERVICE_ACCOUNT secret not configured yet. Add the Firebase service account JSON key under Settings -> Secrets and variables -> Actions to enable automatic RTDB rules deployment."
+            {
+              echo "### Firebase RTDB Rules Validation Passed"
+              echo ""
+              echo "- **JSON validation:** \`database.rules.json\`, \`firebase.json\`, and \`.firebaserc\` are valid."
+              echo "- **Deployment:** Skipped — \`FIREBASE_SERVICE_ACCOUNT\` secret is not configured yet."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+
           CRED_PATH="$RUNNER_TEMP/firebase-sa.json"
           node -e '
             const fs = require("fs");
@@ -67,9 +101,19 @@ jobs:
           ' "$CRED_PATH"
           chmod 600 "$CRED_PATH"
           echo "GOOGLE_APPLICATION_CREDENTIALS=$CRED_PATH" >> "$GITHUB_ENV"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
 
       - name: Deploy Firebase Realtime Database rules
-        run: npx --yes firebase-tools deploy --only database --project supernova-auth-92414 --non-interactive
+        if: github.event_name != 'pull_request' && steps.creds.outputs.ready == 'true'
+        run: |
+          npx --yes firebase-tools deploy --only database --project supernova-auth-92414 --non-interactive
+          {
+            echo "### Firebase RTDB Rules Deployed"
+            echo ""
+            echo "- **Project:** \`supernova-auth-92414\`"
+            echo "- **Instance:** \`supernova-auth-92414-default-rtdb\` (\`europe-west1\`)"
+            echo "- **Rules file:** \`database.rules.json\`"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Clean up credentials
         if: always()
