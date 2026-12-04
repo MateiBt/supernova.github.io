@@ -1,36 +1,16 @@
-# Repository Conventions (`AGENTS.md`)
+# Supernova Guide — Workspace Rules
 
-All changes to `MateiBt/supernova.github.io` must strictly adhere to the conventions below.
+## Stack & Conventions
+- Static HTML5, vanilla CSS, and ES Modules (`type="module"`). Do NOT introduce React, bundlers, or build steps unless explicitly asked.
+- Firebase project: `supernova-auth-92414` (inspect `js/auth.js` before modifying any auth/database calls).
+- Math rendering: Preserve existing LaTeX/MathJax/KaTeX delimiters used in `js/data/`.
+- Design system: Dark deep-space theme (`#0A0A0C` / existing CSS variables in root stylesheets), clean academic UI, no decorative clutter.
 
-## 1. Stack & Directory Structure
-- **Tech Stack**: Vanilla HTML5, CSS3, and modular ES6 JavaScript in `js/`.
-- **Directory Layout**:
-  - Root (`/`): Core application pages only (e.g., `index.html`, `dashboard.html`, `planetarium.html`, `problems.html`, `courses.html`, `exam.html`, etc.).
-  - `practice/`: All 16 problem sets.
-  - `handouts/`: All 16 theoretical handouts.
-  - `js/`: Modular ES6 JavaScript files.
+## Strict Scope Guardrails (DO NOT TOUCH)
+- Do NOT build or modify D1 / D2 interactive data-reduction workbenches yet (`practice/data_methods.html`, `practice/data_full.html`).
+- Do NOT edit `courses.html` or embed/link lecture recordings right now.
+- Do NOT delete or alter SAC 2026 sponsor logos (`assets/img/sponsors/`), past standings, or verified competitor records.
 
-## 2. Design Tokens & Typography
-- **Canonical Dark Palette** (use CSS custom properties, never hardcode legacy `#050b14` colors):
-  - `--bg-base: #0A0A0C`
-  - `--bg-sidebar: #101115`
-  - `--bg-card: #15161A`
-  - `--bg-card-hover: #1C1D22`
-  - `--accent-purple: #B39CD0` (Theory)
-  - `--accent-blue: #35E6FF` (Data Analysis)
-  - `--accent-rose: #FFC1CC` / `--accent-green: #2BE38A` (Observational)
-  - `--accent-gold: #FFCF5C`
-- **Typography**:
-  - `Bricolage Grotesque`
-  - `Inter`
-  - `Space Mono`
-- **Forbidden Frameworks**: Never inject Bootstrap, Tailwind, or legacy `#050b14` colors.
-
-## 3. Authentication & MathJax
-- **Firebase Authentication**: Never put inline Firebase config in HTML files. Always import `js/auth.js` (or `../js/auth.js` from subfolders such as `practice/` or `handouts/`).
-- **MathJax v3**:
-  - Inline math: `$...$` or `\(...\)`
-  - Display equations: `$$...$$` or `\[...\]`
-
-## 4. Safety Rules
-- **3D & Orbital Mechanics**: Do **not** modify 3D coordinate math or orbital mechanics formulas inside `planetarium.html` or `index.html` without explicit instruction.
+## Definition of Done
+- Zero console errors or broken relative paths (`./` vs `../`) across root, `/practice/`, and `/handouts/`.
+- Verify UI changes visually on desktop and mobile (`<800px`) using `/browser` before reporting completion.
