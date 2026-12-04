@@ -306,6 +306,7 @@ function scoreItem(item, query, tokens) {
 
 function injectStyles() {
     if (document.getElementById('supernova-quick-search-styles')) return;
+    if (document.querySelector('link[rel="stylesheet"][href*="layout.css"]')) return;
     const style = document.createElement('style');
     style.id = 'supernova-quick-search-styles';
     style.textContent = `
@@ -738,8 +739,13 @@ function mountTriggers(openFn) {
     });
 }
 
-function initQuickSearch() {
-    if (window.__supernovaQuickSearchInit) return;
+let activeOpenPalette = null;
+
+export function initQuickSearch() {
+    if (window.__supernovaQuickSearchInit) {
+        if (activeOpenPalette) mountTriggers(activeOpenPalette);
+        return;
+    }
     window.__supernovaQuickSearchInit = true;
 
     injectStyles();
@@ -753,7 +759,7 @@ function initQuickSearch() {
     // Build command palette DOM
     const backdrop = document.createElement('div');
     backdrop.className = 'qs-backdrop';
-    backdrop.id = 'supernova-quick-search';
+    backdrop.id = 'quickSearchModal';
     backdrop.setAttribute('role', 'dialog');
     backdrop.setAttribute('aria-modal', 'true');
     backdrop.setAttribute('aria-label', 'Supernova Quick Search');
@@ -964,6 +970,7 @@ function initQuickSearch() {
         }
     });
 
+    activeOpenPalette = openPalette;
     mountTriggers(openPalette);
 
     // Expose programmatic API for debugging or custom triggers
@@ -971,8 +978,13 @@ function initQuickSearch() {
     window.closeQuickSearch = closePalette;
 }
 
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initQuickSearch);
-} else {
+function autoInitStandalone() {
+    if (document.querySelector('[data-layout-mount], #app-layout-mount')) return;
     initQuickSearch();
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', autoInitStandalone);
+} else {
+    autoInitStandalone();
 }

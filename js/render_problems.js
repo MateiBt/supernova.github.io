@@ -56,7 +56,7 @@ let filteredProblems = [...allProblems];
 // Automatically synchronize the sidebar across all practice/*.html pages
 function syncPracticeSidebar() {
     const sidebar = document.querySelector('aside.sidebar');
-    if (!sidebar) return;
+    if (!sidebar || sidebar.dataset.layoutManaged === 'true' || sidebar.hasAttribute('data-layout-mount')) return;
     // practice/*.html now ship the unified sidebar statically; only rebuild legacy markup.
     if (sidebar.querySelector('#btn-logout') && sidebar.querySelector('a[href="../competitions.html"]')) return;
     sidebar.style.overflowY = 'auto';
