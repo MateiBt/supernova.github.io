@@ -287,6 +287,20 @@ export function getRankForCount(count) {
     return currentRank.name;
 }
 
+function clearActiveSessionSolvedKeys() {
+    localStorage.removeItem('solvedProblems');
+    try {
+        for (let i = localStorage.length - 1; i >= 0; i--) {
+            const key = localStorage.key(i);
+            if (key && key.startsWith('solved_')) {
+                localStorage.removeItem(key);
+            }
+        }
+    } catch {
+        // Ignore storage restrictions
+    }
+}
+
 onAuthStateChanged(auth, (user) => {
     const loginBtn = document.getElementById('loginBtn');
     const logoutBtn = document.getElementById('logoutBtn');
@@ -300,6 +314,10 @@ onAuthStateChanged(auth, (user) => {
     if (profileLink) profileLink.style.display = 'flex';
 
     if (user) {
+        const prevUid = localStorage.getItem('supernova_last_uid');
+        if (prevUid && prevUid !== user.uid) {
+            clearActiveSessionSolvedKeys();
+        }
         currentUser = user;
         localStorage.setItem('supernova_last_uid', user.uid);
 
@@ -333,9 +351,15 @@ onAuthStateChanged(auth, (user) => {
             };
         }
     } else {
+        const wasSignedIn = currentUser !== null;
         currentUser = null;
         userProgress = [];
-        localStorage.removeItem('solvedProblems');
+        if (wasSignedIn) {
+            clearActiveSessionSolvedKeys();
+            localStorage.removeItem('supernova_last_uid');
+        } else {
+            localStorage.removeItem('solvedProblems');
+        }
         window.dispatchEvent(new Event('userDataLoaded'));
 
         if (loginBtn) loginBtn.style.display = 'inline-flex';

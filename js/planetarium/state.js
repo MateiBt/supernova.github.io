@@ -127,6 +127,12 @@ export const State = {
 
 export function getDisplayName() {
     if (!State.currentUser) return 'Observer';
-    return State.currentUser.displayName
+    const raw = State.currentUser.displayName
         || (State.currentUser.email ? State.currentUser.email.split('@')[0] : 'Observer');
+    const clean = String(raw).trim().slice(0, 64);
+    return clean || 'Observer';
+}
+
+export function getOnlinePlayerId() {
+    return State.currentUser ? State.currentUser.uid : null;
 }

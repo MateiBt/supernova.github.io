@@ -63,6 +63,15 @@ export function getLocalPracticeBestMap() {
     return map;
 }
 
+const VALID_ELO_MODES = new Set(['name', 'type', 'mag', 'position']);
+const VALID_DRILL_TIMES = new Set(['2', '5', '10']);
+
+function clampNum(val, min, max) {
+    const n = Number(val);
+    if (!Number.isFinite(n)) return min;
+    return Math.max(min, Math.min(max, n));
+}
+
 /**
  * Load user's persisted ELO map from users/${uid}/elo (verbatim legacy path).
  */
@@ -80,27 +89,30 @@ export async function syncUserElo() {
             await update(ref(db, `users/${State.currentUser.uid}/elo`), State.myElo);
         }
     } catch {
-        // Keep defaults if offline or rules disallow anonymous read
+        // Keep defaults if offline or rules disallow access
     }
     return State.myElo;
 }
 
 /**
- * Push a completed singleplayer timed drill score to leaderboards/global (verbatim schema).
+ * Push a completed singleplayer timed drill score to leaderboards/global (UID-bound).
  */
 export function saveDrillScore() {
-    if (!State.currentUser || State.sessionKind !== 'drill' || State.drillConfig.time === 'unlimited') return;
+    const timeStr = String(State.drillConfig.time);
+    if (!State.currentUser || State.sessionKind !== 'drill' || !VALID_DRILL_TIMES.has(timeStr)) return;
     const dName = getDisplayName();
-    const avgLen = State.score > 0 ? parseFloat((State.totalLettersGuessed / State.score).toFixed(1)) : 0;
-    const rate = State.score > 0 ? parseFloat((State.totalPlayTimeSec / State.score).toFixed(2)) : 0;
+    const score = clampNum(State.score, 0, 500);
+    const avgLen = score > 0 ? clampNum(parseFloat((State.totalLettersGuessed / score).toFixed(1)), 0, 100) : 0;
+    const rate = score > 0 ? clampNum(parseFloat((State.totalPlayTimeSec / score).toFixed(2)), 0, 10000) : 0;
 
     const payload = {
+        uid: State.currentUser.uid,
         user: dName,
         target: State.drillConfig.target,
         mode: State.drillConfig.mode,
         diff: State.drillConfig.diff,
-        time: State.drillConfig.time,
-        points: State.score,
+        time: timeStr,
+        points: score,
         avgNameLength: State.drillConfig.mode === 'name' ? avgLen : 0,
         date: new Date().toISOString(),
         rate,
@@ -110,64 +122,84 @@ export function saveDrillScore() {
 }
 
 /**
- * Save isolated constellation practice run to leaderboards/practice & localStorage.
+ * Save isolated constellation practice run to leaderboards/practice (UID-bound) & localStorage.
  */
 export function savePracticeScore(timeMs) {
     if (!State.practiceConstellation) return;
     const dName = getDisplayName();
-    const payload = {
+    const safePoints = clampNum(State.score, 0, 200);
+    const safeTimeMs = clampNum(Math.round(timeMs), 0, 7200000);
+    const basePayload = {
         user: dName,
         constellation: State.practiceConstellation,
         mode: 'name',
-        points: State.score,
-        timeMs: Math.round(timeMs),
-        date: new Date().toISOString(),
-        timestamp: serverTimestamp()
+        points: safePoints,
+        timeMs: safeTimeMs,
+        date: new Date().toISOString()
     };
 
     try {
         const existing = getLocalPracticeRecords();
-        existing.push({ ...payload, timestamp: Date.now() });
+        existing.push({ ...basePayload, timestamp: Date.now() });
         localStorage.setItem(STORAGE_KEY_NEW, JSON.stringify(existing.slice(-200)));
     } catch {
         // Ignore storage quota issues
     }
 
     if (State.currentUser) {
-        push(ref(db, 'leaderboards/practice'), payload).catch(() => {});
+        const rtdbPayload = {
+            ...basePayload,
+            uid: State.currentUser.uid,
+            timestamp: serverTimestamp()
+        };
+        push(ref(db, 'leaderboards/practice'), rtdbPayload).catch(() => {});
     }
 }
 
 /**
- * Apply ELO rating delta (K=32) after a Ranked Online 1v1 match and persist to
- * users/${uid}/elo, users/${uid}/history, and leaderboards/elo/${mode}/${uid}.
+ * Apply ELO rating delta (K=32) after a Ranked Online 1v1 match and persist sequentially to
+ * users/${uid}/elo first, then users/${uid}/history and leaderboards/elo/${mode}/${uid}.
  */
 export function recordRankedEloResult(myScore, oppScore, oppName, oppElo, mode) {
-    const currentElo = State.myElo[mode] || 1200;
+    const safeMode = VALID_ELO_MODES.has(mode) ? mode : 'name';
+    const currentElo = clampNum(Math.round(State.myElo[safeMode] || 1200), 100, 3500);
     const S = myScore > oppScore ? 1 : (myScore === oppScore ? 0.5 : 0);
     const E = 1 / (1 + Math.pow(10, ((oppElo || 1200) - currentElo) / 400));
-    const newElo = Math.round(currentElo + 32 * (S - E));
-    const diff = newElo - currentElo;
+    const newElo = clampNum(Math.round(currentElo + 32 * (S - E)), 100, 3500);
+    const diff = clampNum(newElo - currentElo, -32, 32);
 
-    State.myElo[mode] = newElo;
+    State.myElo[safeMode] = newElo;
 
     if (State.currentUser) {
         const uid = State.currentUser.uid;
         const dName = getDisplayName();
-        update(ref(db, `users/${uid}/elo`), State.myElo).catch(() => {});
-        push(ref(db, `users/${uid}/history`), {
-            opponent: oppName,
-            mode,
-            score: myScore,
-            oppScore,
-            eloChange: diff,
-            newElo,
-            date: new Date().toISOString()
-        }).catch(() => {});
-        update(ref(db, `leaderboards/elo/${mode}/${uid}`), {
-            user: dName,
-            elo: newElo
-        }).catch(() => {});
+        const safeOpp = String(oppName || 'Opponent').trim().slice(0, 64) || 'Opponent';
+        const safeMyScore = clampNum(myScore, 0, 100);
+        const safeOppScore = clampNum(oppScore, 0, 100);
+
+        // Commit private users/${uid}/elo FIRST so leaderboards/elo validation sees the updated root value.
+        (async () => {
+            try {
+                await update(ref(db, `users/${uid}/elo`), { [safeMode]: newElo });
+                await Promise.all([
+                    push(ref(db, `users/${uid}/history`), {
+                        opponent: safeOpp,
+                        mode: safeMode,
+                        score: safeMyScore,
+                        oppScore: safeOppScore,
+                        eloChange: diff,
+                        newElo,
+                        date: new Date().toISOString()
+                    }),
+                    update(ref(db, `leaderboards/elo/${safeMode}/${uid}`), {
+                        user: dName,
+                        elo: newElo
+                    })
+                ]);
+            } catch {
+                // Keep local state if offline or rules reject stale write
+            }
+        })();
     }
 
     return { currentElo, newElo, diff };
@@ -178,6 +210,10 @@ export function recordRankedEloResult(myScore, oppScore, oppName, oppElo, mode) 
  */
 export async function renderGlobalDrillLeaderboard(listEl, filters) {
     if (!listEl) return;
+    if (!State.currentUser) {
+        listEl.innerHTML = '<li class="obs-lb-empty">Sign in via Supernova Guide to view global drill records.</li>';
+        return;
+    }
     listEl.innerHTML = '<li class="obs-lb-empty"><i class="fa-solid fa-circle-notch fa-spin"></i> Loading global records...</li>';
 
     try {
@@ -197,9 +233,10 @@ export async function renderGlobalDrillLeaderboard(listEl, filters) {
 
         const bestByUser = {};
         for (const sc of filtered) {
-            const curr = bestByUser[sc.user];
+            const key = sc.uid || sc.user;
+            const curr = bestByUser[key];
             if (!curr || sc.points > curr.points || (sc.points === curr.points && (sc.avgNameLength || 0) > (curr.avgNameLength || 0))) {
-                bestByUser[sc.user] = sc;
+                bestByUser[key] = sc;
             }
         }
 
@@ -213,9 +250,10 @@ export async function renderGlobalDrillLeaderboard(listEl, filters) {
             return;
         }
 
+        const myUid = State.currentUser.uid;
         const myName = getDisplayName();
         listEl.innerHTML = sorted.slice(0, 12).map((sc, idx) => {
-            const isMe = State.currentUser && sc.user === myName;
+            const isMe = sc.uid ? sc.uid === myUid : sc.user === myName;
             const rateBadge = sc.rate ? `<span class="obs-lb-meta">${sc.rate}s/obj</span>` : '';
             return `
                 <li class="obs-lb-row ${isMe ? 'is-me' : ''}">
@@ -243,13 +281,18 @@ export async function renderGlobalDrillLeaderboard(listEl, filters) {
  */
 export async function renderEloLeaderboard(listEl, mode = 'name') {
     if (!listEl) return;
+    if (!State.currentUser) {
+        listEl.innerHTML = '<li class="obs-lb-empty">Sign in via Supernova Guide to view ranked ELO standings.</li>';
+        return;
+    }
+    const safeMode = VALID_ELO_MODES.has(mode) ? mode : 'name';
     listEl.innerHTML = '<li class="obs-lb-empty"><i class="fa-solid fa-circle-notch fa-spin"></i> Loading ELO standings...</li>';
 
     try {
-        const snap = await get(ref(db, `leaderboards/elo/${mode}`));
+        const snap = await get(ref(db, `leaderboards/elo/${safeMode}`));
         const players = [];
         if (snap.exists()) {
-            snap.forEach(child => players.push(child.val()));
+            snap.forEach(child => players.push({ uid: child.key, ...child.val() }));
         }
         players.sort((a, b) => (b.elo || 0) - (a.elo || 0));
 
@@ -258,9 +301,9 @@ export async function renderEloLeaderboard(listEl, mode = 'name') {
             return;
         }
 
-        const myName = getDisplayName();
+        const myUid = State.currentUser.uid;
         listEl.innerHTML = players.slice(0, 20).map((p, idx) => {
-            const isMe = State.currentUser && p.user === myName;
+            const isMe = p.uid === myUid;
             return `
                 <li class="obs-lb-row ${isMe ? 'is-me' : ''}">
                     <div class="obs-lb-left">
@@ -283,6 +326,10 @@ export async function renderEloLeaderboard(listEl, mode = 'name') {
  */
 export async function renderConstellationLeaderboard(listEl, abbr) {
     if (!listEl) return;
+    if (!State.currentUser) {
+        listEl.innerHTML = '<li class="obs-lb-empty">Sign in via Supernova Guide to view global constellation records.</li>';
+        return;
+    }
     listEl.innerHTML = '<li class="obs-lb-empty"><i class="fa-solid fa-circle-notch fa-spin"></i> Loading constellation records...</li>';
 
     try {
@@ -294,9 +341,10 @@ export async function renderConstellationLeaderboard(listEl, abbr) {
         const filtered = rows.filter(r => r.constellation === abbr);
         const bestByUser = {};
         for (const sc of filtered) {
-            const curr = bestByUser[sc.user];
+            const key = sc.uid || sc.user;
+            const curr = bestByUser[key];
             if (!curr || sc.points > curr.points || (sc.points === curr.points && sc.timeMs < curr.timeMs)) {
-                bestByUser[sc.user] = sc;
+                bestByUser[key] = sc;
             }
         }
         const sorted = Object.values(bestByUser).sort((a, b) => {
@@ -309,9 +357,12 @@ export async function renderConstellationLeaderboard(listEl, abbr) {
             return;
         }
 
+        const myUid = State.currentUser.uid;
         const myName = getDisplayName();
-        listEl.innerHTML = sorted.slice(0, 10).map((sc, idx) => `
-            <li class="obs-lb-row ${State.currentUser && sc.user === myName ? 'is-me' : ''}">
+        listEl.innerHTML = sorted.slice(0, 10).map((sc, idx) => {
+            const isMe = sc.uid ? sc.uid === myUid : sc.user === myName;
+            return `
+            <li class="obs-lb-row ${isMe ? 'is-me' : ''}">
                 <div class="obs-lb-left">
                     <span class="obs-lb-rank">#${idx + 1}</span>
                     <div>
@@ -324,7 +375,8 @@ export async function renderConstellationLeaderboard(listEl, abbr) {
                     <span class="obs-lb-time">${formatTimeMs(sc.timeMs)}</span>
                 </div>
             </li>
-        `).join('');
+            `;
+        }).join('');
     } catch {
         listEl.innerHTML = '<li class="obs-lb-empty">Unable to fetch constellation records right now.</li>';
     }
@@ -340,6 +392,7 @@ export async function renderPersonalRecordsAndHistory(personalEl, historyEl) {
         return;
     }
 
+    const myUid = State.currentUser.uid;
     const dName = getDisplayName();
 
     if (personalEl) {
@@ -349,7 +402,7 @@ export async function renderPersonalRecordsAndHistory(personalEl, historyEl) {
             const all = [];
             if (snap.exists()) snap.forEach(c => all.push(c.val()));
             const mine = all
-                .filter(s => s.user === dName && s.time !== 'unlimited' && !s.constellation)
+                .filter(s => (s.uid ? s.uid === myUid : s.user === dName) && s.time !== 'unlimited' && !s.constellation)
                 .sort((a, b) => b.points - a.points)
                 .slice(0, 6);
 
