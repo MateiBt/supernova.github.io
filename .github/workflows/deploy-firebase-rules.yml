@@ -1,0 +1,76 @@
+name: Deploy Firebase RTDB Rules
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "database.rules.json"
+      - "firebase.json"
+      - ".firebaserc"
+      - ".github/workflows/deploy-firebase-rules.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-firebase-rtdb-rules
+  cancel-in-progress: false
+
+jobs:
+  deploy-database-rules:
+    name: Deploy Realtime Database Rules
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate Firebase configuration and rules JSON
+        run: |
+          node -e '
+            const fs = require("fs");
+            for (const file of ["firebase.json", ".firebaserc", "database.rules.json"]) {
+              JSON.parse(fs.readFileSync(file, "utf8"));
+              console.log(`Validated ${file}`);
+            }
+          '
+
+      - name: Prepare Firebase service account credentials
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            echo "::error::FIREBASE_SERVICE_ACCOUNT secret is not set. Add the Firebase service account JSON key in GitHub Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+          CRED_PATH="$RUNNER_TEMP/firebase-sa.json"
+          node -e '
+            const fs = require("fs");
+            let parsed;
+            try {
+              parsed = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+            } catch {
+              console.error("::error::FIREBASE_SERVICE_ACCOUNT is not valid JSON. Paste the full downloaded service account JSON file.");
+              process.exit(1);
+            }
+            if (!parsed || typeof parsed !== "object" || !parsed.client_email || !parsed.private_key) {
+              console.error("::error::FIREBASE_SERVICE_ACCOUNT JSON is missing required service account fields (client_email / private_key).");
+              process.exit(1);
+            }
+            fs.writeFileSync(process.argv[1], JSON.stringify(parsed), { mode: 0o600 });
+          ' "$CRED_PATH"
+          chmod 600 "$CRED_PATH"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$CRED_PATH" >> "$GITHUB_ENV"
+
+      - name: Deploy Firebase Realtime Database rules
+        run: npx --yes firebase-tools deploy --only database --project supernova-auth-92414 --non-interactive
+
+      - name: Clean up credentials
+        if: always()
+        run: rm -f "$RUNNER_TEMP/firebase-sa.json"

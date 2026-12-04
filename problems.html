@@ -579,6 +579,14 @@
     <script type="module" src="js/layout.js"></script>
     <script type="module" src="js/auth.js"></script>
     <script type="module">
+        import { renderGuestPreviewBar } from './js/auth.js';
+        import {
+            getSolvedIdSet,
+            isAuthenticated,
+            subscribeProgress,
+            getGuestSampleForModule
+        } from './js/progress.js';
+        import { usaaao_2018 } from './js/data/usaaao_2018.js';
         import { usaaao_2026 } from './js/data/usaaao_2026.js';
         import { usaaao_2025 } from './js/data/usaaao_2025.js';
         import { usaaao_2024 } from './js/data/usaaao_2024.js';
@@ -586,6 +594,7 @@
         import { usaaao_2022 } from './js/data/usaaao_2022.js';
 
         const allProblems = [
+            ...usaaao_2018,
             ...usaaao_2026,
             ...usaaao_2025,
             ...usaaao_2024,
@@ -593,19 +602,53 @@
             ...usaaao_2022
         ];
 
+        function ensureGuestSlot() {
+            const main = document.querySelector('.dashboard-main');
+            if (!main) return null;
+            let slot = document.getElementById('guest-preview-bar-slot');
+            if (!slot) {
+                slot = document.createElement('div');
+                slot.id = 'guest-preview-bar-slot';
+                const header = main.querySelector('.top-header');
+                if (header && header.nextSibling) {
+                    main.insertBefore(slot, header.nextSibling);
+                } else {
+                    main.prepend(slot);
+                }
+            }
+            return slot;
+        }
+
         function syncAllModuleBadges() {
-            let solvedArr = [];
-            try {
-                solvedArr = JSON.parse(localStorage.getItem('solvedProblems') || '[]');
-            } catch (e) {}
+            renderGuestPreviewBar(ensureGuestSlot(), { contextLabel: 'Study & Practice Hub' });
+
+            const authed = isAuthenticated();
+            const solvedSet = getSolvedIdSet();
 
             document.querySelectorAll('[data-module-pill]').forEach(pill => {
                 const modCode = pill.getAttribute('data-module-pill');
                 const modProblems = allProblems.filter(p => (p.module || 'T1') === modCode);
+
+                // Reset inline style cleanly between auth transitions
+                pill.style.color = '';
+                pill.style.borderColor = '';
+                pill.style.background = '';
+
+                if (!authed) {
+                    const sample = getGuestSampleForModule(modCode);
+                    if (sample) {
+                        pill.textContent = '1 Sample Free';
+                        pill.style.color = 'var(--accent-green)';
+                        pill.style.borderColor = 'rgba(43, 227, 138, 0.35)';
+                        pill.style.background = 'rgba(43, 227, 138, 0.1)';
+                    } else {
+                        pill.textContent = `${modProblems.length} Locked`;
+                    }
+                    return;
+                }
+
                 const solvedInMod = modProblems.filter(p =>
-                    localStorage.getItem(`solved_${p.uniqueId}`) === 'true' ||
-                    solvedArr.includes(p.uniqueId) ||
-                    solvedArr.includes(p.uniqueId.replace('_', '-'))
+                    solvedSet.has(p.uniqueId) || solvedSet.has(p.uniqueId.replace('_', '-'))
                 ).length;
 
                 pill.textContent = `${solvedInMod}/${modProblems.length}`;
@@ -617,7 +660,7 @@
             });
         }
 
-        window.addEventListener('userDataLoaded', syncAllModuleBadges);
+        subscribeProgress(syncAllModuleBadges);
         document.addEventListener('DOMContentLoaded', syncAllModuleBadges);
     </script>
 </body>

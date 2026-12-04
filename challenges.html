@@ -368,6 +368,31 @@
             color: var(--accent-blue);
         }
 
+        .solve-btn {
+            background: var(--bg-sidebar);
+            color: var(--text-pure);
+            border: 1px solid var(--border-light);
+            padding: 8px 15px;
+            border-radius: var(--radius-sm);
+            font-family: var(--font-mono);
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+        .solve-btn:hover {
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+        }
+        .solve-btn.solved {
+            background: rgba(43, 227, 138, 0.14);
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+        }
+
         /* --- CHIMERA FLASH SIMULATOR STYLES --- */
         .sim-wrapper {
             margin-top: 16px;
@@ -538,16 +563,46 @@
     <script type="module" src="js/auth.js"></script>
     <script type="module">
         import { EPOCH_UTC, CYCLE_MS, potdProblems, potwProblems, potmProblems } from './js/data/rotations_data.js';
+        import {
+            isAuthenticated,
+            isProblemSolved,
+            toggleProblemSolved,
+            subscribeProgress
+        } from './js/progress.js';
+        import {
+            renderGuestPreviewBar,
+            triggerGuestLimitModal,
+            triggerConfetti,
+            showToast
+        } from './js/auth.js';
 
         const isAdminPreview = new URLSearchParams(window.location.search).get('preview') === 'true';
         let currentMode = 'potd';       // 'potd' | 'potw' | 'potm' | 'archive'
         let archiveFilter = 'potd';     // which dataset is selected inside the Problem Archive tab
         let viewingPastIdx = null;
         let simAnimationId = null;
+        let lastRenderedAuthed = null;
 
         if (window.location.hash === '#potw') currentMode = 'potw';
         if (window.location.hash === '#potm') currentMode = 'potm';
         if (window.location.hash === '#archive') currentMode = 'archive';
+
+        function ensureGuestSlot() {
+            const main = document.querySelector('.dashboard-main');
+            if (!main) return null;
+            let slot = document.getElementById('guest-preview-bar-slot');
+            if (!slot) {
+                slot = document.createElement('div');
+                slot.id = 'guest-preview-bar-slot';
+                const header = main.querySelector('.top-header');
+                if (header && header.nextSibling) {
+                    main.insertBefore(slot, header.nextSibling);
+                } else {
+                    main.prepend(slot);
+                }
+            }
+            return slot;
+        }
 
         function getDataset(mode) {
             if (mode === 'potw') return potwProblems;
@@ -563,7 +618,46 @@
             return Math.min(Math.max(0, elapsedIdx), list.length - 1);
         }
 
+        function renderGuestLockedCardHtml(prob, mode, idx, isPast) {
+            // Anti-abuse: do NOT inject full problem description or solutionHtml into DOM for guests.
+            return `
+                <article class="problem-card sn-problem-locked" style="margin-bottom: 20px;">
+                    <div class="card-header-badges">
+                        <div class="badge-group">
+                            <span class="source-badge">${mode.toUpperCase()} #${idx + 1} · ${prob.scheduledDate}</span>
+                            <span class="author-badge">${prob.author}</span>
+                            <span class="points-badge">10.0 Points</span>
+                            <span class="diff-badge">${prob.module} · ${prob.difficultyText}</span>
+                            <span class="sn-locked-badge"><i class="fa-solid fa-lock"></i> Sign In Required</span>
+                        </div>
+                    </div>
+
+                    <h2 class="problem-title">${prob.title}</h2>
+                    <div class="sn-guest-card-lock">
+                        <div class="sn-guest-lock-text">
+                            <strong><i class="fa-solid fa-lock"></i> ${isPast ? 'Archived Problem &amp; Full Solution Locked' : 'Active Rotation Problem Locked in Guest Preview'}</strong>
+                            <span>Sign in or create a free Supernova account to read ${mode.toUpperCase()} problems, unlock worked LaTeX solutions, and track solved streaks across devices.</span>
+                        </div>
+                        <button type="button" class="sn-guest-lock-btn" onclick="window.promptChallengeSignIn('${isPast ? 'archive' : 'locked_problem'}')">
+                            <i class="fa-solid fa-right-to-bracket"></i> Sign In to Unlock
+                        </button>
+                    </div>
+                </article>
+            `;
+        }
+
         function renderProblemCardHtml(prob, mode, idx, isPast, openSolutionByDefault = false) {
+            if (!isAuthenticated()) {
+                return renderGuestLockedCardHtml(prob, mode, idx, isPast);
+            }
+
+            const solved = isProblemSolved(prob.uniqueId);
+            const solveBtnHtml = prob.uniqueId
+                ? `<button type="button" id="btn-${prob.uniqueId}" data-challenge-solve="${prob.uniqueId}" class="solve-btn${solved ? ' solved' : ''}" onclick="window.handleChallengeSolved('${prob.uniqueId}')">
+                       <i class="${solved ? 'fas fa-check-circle' : 'far fa-circle'}"></i> ${solved ? 'Solved' : 'Mark as Solved'}
+                   </button>`
+                : '';
+
             const solutionHtmlBlock = isPast
                 ? (prob.solutionHtml
                     ? `<details class="rotation-solution-details" ${openSolutionByDefault ? 'open' : ''}>
@@ -587,11 +681,14 @@
                             <span class="points-badge">10.0 Points</span>
                             <span class="diff-badge">${prob.module} · ${prob.difficultyText}</span>
                         </div>
-                        ${viewingPastIdx !== null && currentMode !== 'archive' ? `
-                            <button class="btn-past-action" onclick="window.returnToLiveProblem()">
-                                Back to Current Problem
-                            </button>
-                        ` : ''}
+                        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                            ${solveBtnHtml}
+                            ${viewingPastIdx !== null && currentMode !== 'archive' ? `
+                                <button class="btn-past-action" onclick="window.returnToLiveProblem()">
+                                    Back to Current Problem
+                                </button>
+                            ` : ''}
+                        </div>
                     </div>
 
                     <h2 class="problem-title">${prob.title}</h2>
@@ -615,7 +712,20 @@
             `;
         }
 
+        function syncSolvedButtonsInPlace() {
+            document.querySelectorAll('[data-challenge-solve]').forEach((btn) => {
+                const uid = btn.getAttribute('data-challenge-solve');
+                const solved = isProblemSolved(uid);
+                btn.classList.toggle('solved', solved);
+                btn.innerHTML = `<i class="${solved ? 'fas fa-check-circle' : 'far fa-circle'}"></i> ${solved ? 'Solved' : 'Mark as Solved'}`;
+            });
+        }
+
         function renderWorkspace() {
+            renderGuestPreviewBar(ensureGuestSlot(), { contextLabel: 'POTD · POTW · POTM Rotations' });
+            const authed = isAuthenticated();
+            lastRenderedAuthed = authed;
+
             if (simAnimationId) {
                 cancelAnimationFrame(simAnimationId);
                 simAnimationId = null;
@@ -631,6 +741,29 @@
                 const list = getDataset(archiveFilter);
                 const liveIdx = getLiveIndex(archiveFilter);
                 const maxPastIdx = isAdminPreview ? list.length - 1 : liveIdx - 1;
+
+                if (!authed) {
+                    workspace.innerHTML = `
+                        <div class="archive-filter-bar">
+                            <div>
+                                <h2 style="font-family:var(--font-display); font-size:1.25rem; color:var(--text-pure);">Past Problems Archive</h2>
+                                <p style="font-size:0.84rem; color:var(--text-muted);">Sign in to browse ${potdProblems.length} POTDs, ${potwProblems.length} POTWs, and ${potmProblems.length} POTM with full worked solutions.</p>
+                            </div>
+                        </div>
+                        <div class="problem-card sn-problem-locked" style="margin-top:16px;">
+                            <div class="sn-guest-card-lock" style="margin-top:0;">
+                                <div class="sn-guest-lock-text">
+                                    <strong><i class="fa-solid fa-box-archive"></i> Past Rotations Archive &amp; Solutions Locked</strong>
+                                    <span>Create a free Supernova account or sign in to unlock every past POTD, POTW, and POTM problem, full LaTeX solutions, and cross-device solved tracking.</span>
+                                </div>
+                                <button type="button" class="sn-guest-lock-btn" onclick="window.promptChallengeSignIn('archive')">
+                                    <i class="fa-solid fa-right-to-bracket"></i> Sign In to Unlock Archive
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    return;
+                }
 
                 const pastCards = [];
                 for (let i = maxPastIdx; i >= 0; i--) {
@@ -698,7 +831,7 @@
 
             workspace.innerHTML = html;
 
-            if (prob.hasChimeraSimulator) {
+            if (authed && prob.hasChimeraSimulator) {
                 initChimeraSimulator();
             }
 
@@ -1170,6 +1303,42 @@
                 timerEl.textContent = `${String(d).padStart(2, '0')}d ${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s`;
             }
         }
+
+        window.handleChallengeSolved = async function(uniqueId) {
+            if (!isAuthenticated()) {
+                triggerGuestLimitModal({ context: 'progress', mode: 'signup' });
+                return;
+            }
+            const res = await toggleProblemSolved(uniqueId);
+            if (!res.ok) {
+                if (res.reason === 'auth_required') {
+                    triggerGuestLimitModal({ context: 'progress', mode: 'signup' });
+                }
+                return;
+            }
+            syncSolvedButtonsInPlace();
+            if (res.solved) {
+                triggerConfetti();
+                showToast('Rotation problem solved! Synced to cloud.');
+            } else {
+                showToast('Problem unmarked.');
+            }
+        };
+
+        window.promptChallengeSignIn = function(context = 'archive') {
+            triggerGuestLimitModal({ context, mode: 'signup' });
+        };
+
+        subscribeProgress(() => {
+            const authed = isAuthenticated();
+            if (authed !== lastRenderedAuthed) {
+                renderWorkspace();
+            } else if (authed) {
+                syncSolvedButtonsInPlace();
+            } else {
+                renderGuestPreviewBar(ensureGuestSlot(), { contextLabel: 'POTD · POTW · POTM Rotations' });
+            }
+        });
 
         setInterval(updateTimer, 1000);
         updateTimer();

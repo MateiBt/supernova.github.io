@@ -375,7 +375,14 @@
     <script type="module" src="js/auth.js"></script>
     <script type="module">
         import { auth, RANKS, getRankForCount } from './js/auth.js';
+        import {
+            getSolvedIdSet,
+            getTotalSolvedCount,
+            getStreakData,
+            subscribeProgress
+        } from './js/progress.js';
         import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { usaaao_2018 } from './js/data/usaaao_2018.js';
         import { usaaao_2026 } from './js/data/usaaao_2026.js';
         import { usaaao_2025 } from './js/data/usaaao_2025.js';
         import { usaaao_2024 } from './js/data/usaaao_2024.js';
@@ -403,6 +410,7 @@
         };
 
         const allProblems = [
+            ...usaaao_2018,
             ...usaaao_2026,
             ...usaaao_2025,
             ...usaaao_2024,
@@ -412,7 +420,7 @@
 
         onAuthStateChanged(auth, (user) => {
             if (!user) {
-                window.location.replace('index.html');
+                window.location.replace('index.html?returnTo=dashboard.html');
             }
         });
 
@@ -424,10 +432,8 @@
             };
         }
 
-        function isSolved(id, solvedArr) {
-            return localStorage.getItem(`solved_${id}`) === 'true' ||
-                   solvedArr.includes(id) ||
-                   solvedArr.includes(id.replace('_', '-'));
+        function isSolved(id, solvedSet) {
+            return solvedSet.has(id) || solvedSet.has(id.replace('_', '-'));
         }
 
         function renderRotationPreview() {
@@ -453,21 +459,11 @@
         }
 
         function hydrateDashboard() {
-            let solvedArr = [];
-            try {
-                solvedArr = JSON.parse(localStorage.getItem('solvedProblems') || '[]');
-            } catch (e) {}
-
-            const solvedSet = new Set(solvedArr);
-            allProblems.forEach(p => {
-                if (localStorage.getItem(`solved_${p.uniqueId}`) === 'true') {
-                    solvedSet.add(p.uniqueId);
-                }
-            });
-
+            const solvedSet = getSolvedIdSet();
             const totalBank = allProblems.length;
-            const totalSolved = allProblems.filter(p => solvedSet.has(p.uniqueId) || solvedSet.has(p.uniqueId.replace('_', '-'))).length;
-            const pct = totalBank > 0 ? Math.round((totalSolved / totalBank) * 100) : 0;
+            const bankSolved = allProblems.filter(p => isSolved(p.uniqueId, solvedSet)).length;
+            const totalSolved = getTotalSolvedCount();
+            const pct = totalBank > 0 ? Math.round((bankSolved / totalBank) * 100) : 0;
 
             const rankName = getRankForCount(totalSolved);
             const nextRankObj = RANKS.find(r => r.req > totalSolved) || RANKS[RANKS.length - 1];
@@ -477,37 +473,16 @@
                 : `Next: ${nextRankObj.name} (${nextRankObj.req} solved)`;
 
             document.getElementById('problems-solved-display').textContent = totalSolved;
-            document.getElementById('dash-total-bank-label').textContent = `Out of ${totalBank} problems`;
+            document.getElementById('dash-total-bank-label').textContent = totalSolved > bankSolved
+                ? `${bankSolved}/${totalBank} bank + ${totalSolved - bankSolved} rotations`
+                : `Out of ${totalBank} problems`;
 
-            const uid = localStorage.getItem('supernova_last_uid');
-            let streak = 0;
-            if (uid) {
-                try {
-                    const prog = JSON.parse(localStorage.getItem(`supernova_progress_${uid}`) || '[]');
-                    if (prog.length > 0) {
-                        const dates = [...new Set(prog.map(item => {
-                            const d = new Date(item.date);
-                            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-                        }))].sort((a, b) => new Date(b) - new Date(a));
-                        const today = new Date(); today.setHours(0,0,0,0);
-                        const last = new Date(dates[0]); last.setHours(0,0,0,0);
-                        if (Math.round((today - last) / 86400000) <= 1) {
-                            streak = 1;
-                            for (let i = 0; i < dates.length - 1; i++) {
-                                const d1 = new Date(dates[i]); d1.setHours(0,0,0,0);
-                                const d2 = new Date(dates[i+1]); d2.setHours(0,0,0,0);
-                                if (Math.round((d1 - d2) / 86400000) === 1) streak++;
-                                else break;
-                            }
-                        }
-                    }
-                } catch (e) {}
-            }
+            const streak = getStreakData().current || 0;
             document.getElementById('streak-display').textContent = streak;
 
             document.getElementById('donut-percentage').textContent = `${pct}%`;
-            document.getElementById('donut-solved').textContent = totalSolved;
-            document.getElementById('donut-pending').textContent = Math.max(0, totalBank - totalSolved);
+            document.getElementById('donut-solved').textContent = bankSolved;
+            document.getElementById('donut-pending').textContent = Math.max(0, totalBank - bankSolved);
             document.getElementById('donut-graphic').style.background = `conic-gradient(var(--accent-green) 0% ${pct}%, var(--bg-sidebar) ${pct}% 100%)`;
 
             const groups = {
@@ -518,7 +493,7 @@
             };
 
             function setBar(prefix, list) {
-                const s = list.filter(p => isSolved(p.uniqueId, solvedArr)).length;
+                const s = list.filter(p => isSolved(p.uniqueId, solvedSet)).length;
                 const p = list.length > 0 ? Math.round((s / list.length) * 100) : 0;
                 document.getElementById(`prog-${prefix}-text`).textContent = `${s} / ${list.length} (${p}%)`;
                 document.getElementById(`prog-${prefix}-bar`).style.width = `${p}%`;
@@ -528,7 +503,7 @@
             setBar('cosmo', groups.cosmo);
             setBar('obs', groups.obs);
 
-            const unsolved = allProblems.filter(p => !isSolved(p.uniqueId, solvedArr)).slice(0, 3);
+            const unsolved = allProblems.filter(p => !isSolved(p.uniqueId, solvedSet)).slice(0, 3);
             const recContainer = document.getElementById('recommended-tasks-container');
             recContainer.innerHTML = unsolved.map(p => {
                 const targetUrl = MODULE_TO_FILE[p.module || 'T1'] || 'problems.html';
@@ -576,7 +551,7 @@
             }
         }
 
-        window.addEventListener('userDataLoaded', hydrateDashboard);
+        subscribeProgress(hydrateDashboard);
         document.addEventListener('DOMContentLoaded', () => {
             hydrateDashboard();
             updateClocks();

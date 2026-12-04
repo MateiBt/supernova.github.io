@@ -401,24 +401,48 @@
 
     <script type="module" src="js/layout.js"></script>
     <script type="module" src="js/auth.js"></script>
-    <script>
-        const STORAGE_KEY = 'supernova_mistake_notebook';
+    <script type="module">
+        import {
+            getMistakes,
+            addMistakeCard,
+            advanceMistakeStage,
+            resetMistakeStage,
+            deleteMistakeCard,
+            isAuthenticated,
+            subscribeProgress
+        } from './js/progress.js';
+        import {
+            renderGuestPreviewBar,
+            triggerGuestLimitModal,
+            showToast
+        } from './js/auth.js';
+
         let activeFilter = 'all';
 
-        // Automatically remove the old m1, m2, m3 placeholder items if they were saved in localStorage earlier
-        function getMistakes() {
-            const raw = localStorage.getItem(STORAGE_KEY);
-            if (!raw) return [];
-            try {
-                const parsed = JSON.parse(raw);
-                const cleaned = parsed.filter(m => !['m1', 'm2', 'm3'].includes(m.id));
-                if (cleaned.length !== parsed.length) {
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(cleaned));
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function ensureGuestSlot() {
+            const main = document.querySelector('.dashboard-main');
+            if (!main) return null;
+            let slot = document.getElementById('guest-preview-bar-slot');
+            if (!slot) {
+                slot = document.createElement('div');
+                slot.id = 'guest-preview-bar-slot';
+                const header = main.querySelector('.top-header');
+                if (header && header.nextSibling) {
+                    main.insertBefore(slot, header.nextSibling);
+                } else {
+                    main.prepend(slot);
                 }
-                return cleaned;
-            } catch (e) {
-                return [];
             }
+            return slot;
         }
 
         function updateFilterCounts(allItems) {
@@ -432,18 +456,43 @@
         }
 
         function renderMistakes() {
-            const allItems = getMistakes();
+            renderGuestPreviewBar(ensureGuestSlot(), { contextLabel: 'Mistake Notebook' });
+
+            const authed = isAuthenticated();
+            const allItems = authed ? getMistakes() : [];
             updateFilterCounts(allItems);
 
-            // Auto-open the tutorial guide if the user has 0 notes so they see how it works
+            // Auto-open the tutorial guide if user has 0 notes so they see how it works
             const tutorialEl = document.getElementById('tutorial-panel');
             if (allItems.length === 0 && tutorialEl && !tutorialEl.dataset.initialized) {
                 tutorialEl.classList.add('open');
                 tutorialEl.dataset.initialized = 'true';
             }
 
+            const creatorEl = document.getElementById('entry-creator');
+            if (!authed && creatorEl) {
+                creatorEl.classList.remove('open');
+            }
+
             const list = allItems.filter(m => activeFilter === 'all' || m.stage === activeFilter);
             const container = document.getElementById('mistakes-list');
+
+            if (!authed) {
+                container.innerHTML = `
+                    <div class="empty-notebook-box">
+                        <i class="fa-solid fa-lock" style="font-size:1.8rem; color:var(--accent-blue);"></i>
+                        <h3>Sign In to Save Mistake Notebook Cards</h3>
+                        <p>Mistake Notebook saving and cross-device 1d &rarr; 7d &rarr; 30d spaced-review sync require a free Supernova account. Sign in to stay on this page and start logging mistakes.</p>
+                        <button type="button" class="btn-new-entry" id="guest-unlock-notebook-btn" style="margin-top:6px; background:var(--accent-blue); border-color:var(--accent-blue);">
+                            <i class="fa-solid fa-right-to-bracket"></i> Sign In / Create Free Account
+                        </button>
+                    </div>
+                `;
+                document.getElementById('guest-unlock-notebook-btn')?.addEventListener('click', () => {
+                    triggerGuestLimitModal({ context: 'notebook', mode: 'signup' });
+                });
+                return;
+            }
 
             if (allItems.length === 0) {
                 container.innerHTML = `
@@ -451,18 +500,21 @@
                         <i class="fa-solid fa-book-open" style="font-size:1.8rem; color:var(--accent-rose);"></i>
                         <h3>Your Mistake Notebook is Empty</h3>
                         <p>Whenever you miss a problem in Study &amp; Practice or POTD/POTW/POTM, click <strong>+ Add Note</strong> above to save what went wrong and how to solve it.</p>
-                        <button class="btn-new-entry" onclick="document.getElementById('entry-creator').classList.add('open')" style="margin-top:6px;">
+                        <button type="button" class="btn-new-entry" id="empty-create-note-btn" style="margin-top:6px;">
                             <i class="fa-solid fa-plus"></i> Create Your First Note
                         </button>
                     </div>
                 `;
+                document.getElementById('empty-create-note-btn')?.addEventListener('click', () => {
+                    document.getElementById('entry-creator').classList.add('open');
+                });
                 return;
             }
 
             if (list.length === 0) {
                 container.innerHTML = `
                     <div class="empty-notebook-box" style="padding:32px;">
-                        <p>No notes in the <strong>${activeFilter}</strong> queue right now.</p>
+                        <p>No notes in the <strong>${escapeHtml(activeFilter)}</strong> queue right now.</p>
                     </div>
                 `;
                 return;
@@ -472,26 +524,26 @@
                 <article class="mistake-card">
                     <div class="m-meta">
                         <div class="m-badges">
-                            <span class="m-tag tag-mod">${m.module}</span>
-                            <span class="m-tag tag-trap">${m.category}</span>
-                            <span class="m-tag tag-stage"><i class="fa-regular fa-clock"></i> ${m.stage}</span>
+                            <span class="m-tag tag-mod">${escapeHtml(m.module)}</span>
+                            <span class="m-tag tag-trap">${escapeHtml(m.category)}</span>
+                            <span class="m-tag tag-stage"><i class="fa-regular fa-clock"></i> ${escapeHtml(m.stage)}</span>
                         </div>
                     </div>
-                    <h3 class="m-title">${m.title}</h3>
-                    <div class="m-flaw"><strong>What went wrong:</strong> ${m.flaw}</div>
-                    <div class="m-fix"><strong>How to do it right:</strong> ${m.fix}</div>
+                    <h3 class="m-title">${escapeHtml(m.title)}</h3>
+                    <div class="m-flaw"><strong>What went wrong:</strong> ${escapeHtml(m.flaw)}</div>
+                    <div class="m-fix"><strong>How to do it right:</strong> ${escapeHtml(m.fix)}</div>
                     <div class="m-actions">
                         ${m.stage !== '1d Review' ? `
-                            <button class="btn-small" onclick="resetStage('${m.id}')" title="Move back to 1d Review">
+                            <button type="button" class="btn-small" onclick="window.resetStage('${escapeHtml(m.id)}')" title="Move back to 1d Review">
                                 <i class="fa-solid fa-rotate-left"></i> Reset to 1d
                             </button>
                         ` : ''}
                         ${m.stage !== '30d Mastered' ? `
-                            <button class="btn-small" onclick="advanceStage('${m.id}')">
+                            <button type="button" class="btn-small" onclick="window.advanceStage('${escapeHtml(m.id)}')">
                                 <i class="fa-solid fa-forward-step"></i> Advance Queue
                             </button>
                         ` : ''}
-                        <button class="btn-small" onclick="deleteMistake('${m.id}')" style="color:var(--text-muted);" title="Delete Note">
+                        <button type="button" class="btn-small" onclick="window.deleteMistake('${escapeHtml(m.id)}')" style="color:var(--text-muted);" title="Delete Note">
                             <i class="fa-solid fa-trash"></i> Delete
                         </button>
                     </div>
@@ -503,35 +555,38 @@
             }
         }
 
-        window.advanceStage = function(id) {
-            const order = ["1d Review", "7d Review", "30d Mastered"];
-            const items = getMistakes().map(m => {
-                if (m.id === id) {
-                    const nextIdx = Math.min(order.length - 1, order.indexOf(m.stage) + 1);
-                    m.stage = order[nextIdx];
-                }
-                return m;
-            });
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-            renderMistakes();
+        window.advanceStage = async function(id) {
+            if (!isAuthenticated()) {
+                triggerGuestLimitModal({ context: 'notebook', mode: 'signup' });
+                return;
+            }
+            const res = await advanceMistakeStage(id);
+            if (res.ok) showToast(`Moved card to ${res.card.stage}.`);
         };
 
-        window.resetStage = function(id) {
-            const items = getMistakes().map(m => {
-                if (m.id === id) m.stage = "1d Review";
-                return m;
-            });
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-            renderMistakes();
+        window.resetStage = async function(id) {
+            if (!isAuthenticated()) {
+                triggerGuestLimitModal({ context: 'notebook', mode: 'signup' });
+                return;
+            }
+            const res = await resetMistakeStage(id);
+            if (res.ok) showToast('Reset card to 1d Review.');
         };
 
-        window.deleteMistake = function(id) {
-            const items = getMistakes().filter(m => m.id !== id);
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-            renderMistakes();
+        window.deleteMistake = async function(id) {
+            if (!isAuthenticated()) {
+                triggerGuestLimitModal({ context: 'notebook', mode: 'signup' });
+                return;
+            }
+            const res = await deleteMistakeCard(id);
+            if (res.ok) showToast('Note deleted and synced.');
         };
 
         document.getElementById('toggle-entry-btn').addEventListener('click', () => {
+            if (!isAuthenticated()) {
+                triggerGuestLimitModal({ context: 'notebook', mode: 'signup' });
+                return;
+            }
             document.getElementById('entry-creator').classList.toggle('open');
         });
 
@@ -539,7 +594,11 @@
             document.getElementById('tutorial-panel').classList.toggle('open');
         });
 
-        document.getElementById('save-mistake-btn').addEventListener('click', () => {
+        document.getElementById('save-mistake-btn').addEventListener('click', async () => {
+            if (!isAuthenticated()) {
+                triggerGuestLimitModal({ context: 'notebook', mode: 'signup' });
+                return;
+            }
             const title = document.getElementById('m-title-inp').value.trim();
             const module = document.getElementById('m-mod-inp').value;
             const category = document.getElementById('m-cat-inp').value;
@@ -547,19 +606,25 @@
             const fix = document.getElementById('m-fix-inp').value.trim();
 
             if (!title || !flaw || !fix) {
-                alert('Please fill in the title, what went wrong, and how to do it right.');
+                showToast('Please fill in the title, what went wrong, and how to do it right.');
                 return;
             }
 
-            const items = getMistakes();
-            items.unshift({ id: 'm_' + Date.now(), title, module, category, stage: '1d Review', flaw, fix });
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+            const res = await addMistakeCard({ title, module, category, flaw, fix });
+            if (!res.ok) {
+                if (res.reason === 'auth_required') {
+                    triggerGuestLimitModal({ context: 'notebook', mode: 'signup' });
+                } else {
+                    showToast('Could not save note. Please check your inputs.');
+                }
+                return;
+            }
 
             document.getElementById('m-title-inp').value = '';
             document.getElementById('m-flaw-inp').value = '';
             document.getElementById('m-fix-inp').value = '';
             document.getElementById('entry-creator').classList.remove('open');
-            renderMistakes();
+            showToast('Note saved & synced to cloud!');
         });
 
         document.querySelectorAll('.filter-pill').forEach(btn => {
@@ -571,6 +636,7 @@
             });
         });
 
+        subscribeProgress(renderMistakes);
         renderMistakes();
     </script>
 </body>
