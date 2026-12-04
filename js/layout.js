@@ -46,6 +46,9 @@ function resolveActiveRoute(pathname) {
     }
     const cleanPath = (pathname || '').split(/[?#]/)[0];
     const fileName = cleanPath.split('/').pop().toLowerCase();
+    if (fileName === 'sac2026-mock.html') {
+        return 'competitions.html';
+    }
     return fileName || 'dashboard.html';
 }
 

@@ -635,6 +635,40 @@
         .mock-option.correct { border-color: var(--accent-green); background: rgba(43, 227, 138, 0.1); color: var(--accent-green); }
         .mock-option.wrong { border-color: var(--accent-rose); background: rgba(255, 193, 204, 0.1); color: var(--accent-rose); }
 
+        .full-mock-banner {
+            background: linear-gradient(135deg, rgba(53, 230, 255, 0.08), rgba(255, 207, 92, 0.06) 60%, var(--bg-sidebar));
+            border: 1px solid rgba(53, 230, 255, 0.35);
+            border-radius: var(--radius-md);
+            padding: 22px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .full-mock-copy { flex: 1; min-width: 260px; display: flex; flex-direction: column; gap: 10px; }
+        .full-mock-eyebrow {
+            font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent-blue);
+            display: inline-flex; align-items: center; gap: 7px;
+        }
+        .full-mock-copy h3 {
+            font-family: var(--font-display); font-size: 1.32rem; font-weight: 800; color: var(--text-pure);
+        }
+        .full-mock-copy p { font-size: 0.86rem; color: var(--text-muted); line-height: 1.6; max-width: 700px; }
+        .full-mock-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+        .full-mock-pill {
+            font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-main);
+            background: rgba(10, 10, 12, 0.55); border: 1px solid var(--border-subtle);
+            border-radius: 6px; padding: 5px 10px;
+        }
+        .full-mock-actions { display: flex; flex-direction: column; gap: 10px; min-width: 220px; }
+        .btn-sac-launch {
+            background: var(--accent-blue); color: #061318; border-color: var(--accent-blue);
+            justify-content: center;
+        }
+        .btn-sac-launch:hover { background: #6BEEFF; color: #061318; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(53, 230, 255, 0.28); }
+
         @media (max-width: 1150px) {
             .pd-stats-grid, .dossier-grid, .consent-strip, .cohort-stats-row, .phases-grid, .prizes-grid, .comp-details-grid {
                 grid-template-columns: 1fr;
@@ -645,6 +679,8 @@
         @media (max-width: 800px) {
             .dashboard-main { padding: 24px 16px; }
             .participant-dashboard, .comp-mega-card, .next-season-banner { padding: 20px 16px; }
+            .full-mock-banner { padding: 18px 16px; }
+            .full-mock-actions { width: 100%; min-width: 0; }
             .user-profile { padding-left: 0; border-left: none; }
             .c-badge { white-space: normal; }
             #roster-search-input { min-width: 0 !important; width: 100%; }
@@ -1249,6 +1285,30 @@
                             <i class="fa-brands fa-discord"></i> Official Discord
                         </a>
                     </div>
+                </div>
+            </div>
+
+            <!-- SAC 2026 FULL PAST EXAM MOCK ENTRY CARD -->
+            <div class="full-mock-banner" id="sac2026-full-mock-card">
+                <div class="full-mock-copy">
+                    <span class="full-mock-eyebrow"><i class="fa-solid fa-stopwatch"></i> Interactive Past Exam Archive · All 3 Rounds</span>
+                    <h3>SAC 2026 Full Past Exam Mock</h3>
+                    <p>
+                        Sit the complete archived SAC 2026 papers under official exam timing (countdown, question navigator, flag-for-review, and Formula &amp; Tools access) or study in Practice Mode with instant answer checking, topic accuracy breakdowns, and collapsible MathJax derivations.
+                    </p>
+                    <div class="full-mock-pills">
+                        <span class="full-mock-pill">Round 1: Open Qualifier · 30 MCQs · 60 min</span>
+                        <span class="full-mock-pill">Round 2: Selection Round · 40 MCQs · 60 min</span>
+                        <span class="full-mock-pill">Round 3: Grand Final · 45 MCQs · 90 min</span>
+                    </div>
+                </div>
+                <div class="full-mock-actions">
+                    <a href="sac2026-mock.html" class="btn-comp btn-sac-launch">
+                        <i class="fa-solid fa-rocket"></i> Launch SAC 2026 Mock
+                    </a>
+                    <a href="sac2026-mock.html?mode=practice" class="btn-comp btn-mock" style="justify-content:center;">
+                        <i class="fa-solid fa-graduation-cap"></i> Open in Practice Mode
+                    </a>
                 </div>
             </div>
 
