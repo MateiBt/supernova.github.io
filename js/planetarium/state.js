@@ -37,6 +37,67 @@ export function saveObserverSite(lat, lon, label) {
     }
 }
 
+export const CHALLENGE_SEED_TARGET_COUNT = 10;
+
+export const OPTICAL_MODES = {
+    naked: {
+        id: 'naked',
+        label: 'Naked Eye',
+        shortLabel: 'Naked Eye',
+        defaultFov: 58,
+        minFov: 8,
+        maxFov: 85,
+        scaleX: 1,
+        scaleY: 1,
+        hasMask: false,
+        hasCrosshair: false,
+        transformTag: 'UPRIGHT',
+        specLabel: 'Wide FOV · Upright'
+    },
+    finder: {
+        id: 'finder',
+        label: '8×50 Finder Scope',
+        shortLabel: '8×50 Finder',
+        defaultFov: 5.0,
+        minFov: 2.5,
+        maxFov: 8.5,
+        scaleX: 1,
+        scaleY: 1,
+        hasMask: true,
+        hasCrosshair: true,
+        transformTag: 'UPRIGHT · RETICLE',
+        specLabel: '~5.0° Circle · Crosshair Reticle'
+    },
+    newtonian: {
+        id: 'newtonian',
+        label: 'Newtonian Reflector',
+        shortLabel: 'Newtonian 180°',
+        defaultFov: 1.2,
+        minFov: 0.5,
+        maxFov: 3.0,
+        scaleX: -1,
+        scaleY: -1,
+        hasMask: true,
+        hasCrosshair: false,
+        transformTag: '180° ROTATED',
+        specLabel: '~1.2° FOV · 180° Rotated'
+    },
+    refractor: {
+        id: 'refractor',
+        label: 'Refractor + Star Diagonal',
+        shortLabel: 'Refractor Mirror',
+        defaultFov: 1.2,
+        minFov: 0.5,
+        maxFov: 3.0,
+        scaleX: -1,
+        scaleY: 1,
+        hasMask: true,
+        hasCrosshair: false,
+        transformTag: 'H-MIRRORED',
+        specLabel: '~1.2° FOV · Horizontally Mirrored'
+    }
+};
+
 export const State = {
     // Auth & ELO (Firebase path: users/${uid}/elo)
     currentUser: null,
@@ -61,6 +122,12 @@ export const State = {
     },
     savedOverlaysBeforeDrill: null,
 
+    // O2 Optical View Mode & Mount Drag preference
+    optics: {
+        mode: 'naked',        // 'naked' | 'finder' | 'newtonian' | 'refractor'
+        realMountDrag: false  // false = intuitive screen drag, true = uncompensated physical mount drag
+    },
+
     // Target Telemetry & Angular Separation selection
     selectedObject: null,
     previousObject: null,
@@ -77,7 +144,18 @@ export const State = {
         target: 'stars', // 'stars' | 'dso'
         mode: 'name',    // 'name' | 'position' | 'type' | 'mag'
         diff: 'medium',  // 'easy' | 'medium' | 'hard' | 'extreme'
-        time: '5'        // '2' | '5' | '10' | 'unlimited'
+        time: '5'        // '10targets' | '2' | '5' | '10' | 'unlimited'
+    },
+
+    // Deterministic 10-target Challenge Seed runtime
+    drillSeed: {
+        code: '',
+        loadedFromUrl: false,
+        isActiveRun: false,
+        activeQueue: [],
+        currentIndex: 0,
+        elapsedMs: 0,
+        lastTickMs: 0
     },
 
     // Isolated Constellation Practice

@@ -230,16 +230,46 @@ export function buildConstellationBoundaries() {
 
 const _projVec = new THREE.Vector3();
 const _camDir = new THREE.Vector3();
+const _worldUp = new THREE.Vector3(0, 1, 0);
+const _tangentN = new THREE.Vector3();
+const _tangentE = new THREE.Vector3();
+const _probePt = new THREE.Vector3();
 
-function projectToScreen(worldPos, camera, width, height) {
+/**
+ * Compute circular eyepiece aperture geometry centered on the optical axis.
+ * Leaves clean breathing room for top/bottom HUD docks on both desktop and mobile (<800px).
+ */
+export function getEyepieceGeometry(width, height, opticalConfig) {
+    const cx = width * 0.5;
+    const cy = height * 0.5;
+    if (!opticalConfig || !opticalConfig.hasMask) {
+        return { active: false, cx, cy, radius: 0, diameter: 0 };
+    }
+    const isMobile = width <= 800;
+    const radius = isMobile
+        ? Math.max(96, Math.min(width * 0.42, height * 0.285))
+        : Math.max(120, Math.min(width * 0.36, height * 0.345));
+    return {
+        active: true,
+        cx,
+        cy,
+        radius,
+        diameter: radius * 2
+    };
+}
+
+function projectToScreen(worldPos, camera, width, height, optical = null) {
     camera.getWorldDirection(_camDir);
     if (worldPos.dot(_camDir) <= 0.05) return null;
 
     _projVec.copy(worldPos).project(camera);
     if (_projVec.z > 1 || _projVec.z < -1) return null;
 
-    const x = (_projVec.x * 0.5 + 0.5) * width;
-    const y = (-_projVec.y * 0.5 + 0.5) * height;
+    const sx = optical ? (optical.scaleX ?? 1) : 1;
+    const sy = optical ? (optical.scaleY ?? 1) : 1;
+
+    const x = ((_projVec.x * sx) * 0.5 + 0.5) * width;
+    const y = ((-_projVec.y * sy) * 0.5 + 0.5) * height;
     if (x < -40 || x > width + 40 || y < -30 || y > height + 30) return null;
     return { x, y };
 }
@@ -282,178 +312,391 @@ function drawDsoSymbol(ctx, type, x, y, color) {
     ctx.restore();
 }
 
-/**
- * Crisp 2D retina screen-space overlay for Star Labels, DSO Markers,
- * Constellation Names, Horizon Cardinals, Equatorial RA labels, and Angular Separation badge.
- */
-export function renderSkyOverlay2D(ctx, width, height, camera, catalog, settings, observer, selection) {
-    ctx.clearRect(0, 0, width, height);
-    if (!catalog || !camera) return;
+function drawOpticalEyepieceOverlay(ctx, width, height, camera, ep, optical, isDrill) {
+    if (!ep.active || !optical) return;
+    const { cx, cy, radius } = ep;
+    const tfovDeg = optical.tfovDeg || optical.defaultFov || 5.0;
 
-    const fov = camera.fov || 58;
-    const isDrill = Boolean(settings.isDrillActive);
-    const magLimit = settings.magLimit ?? 6.5;
+    // 1. Dark circular field-stop baffle outside the eyepiece aperture
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, width, height);
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2, true);
+    ctx.fillStyle = 'rgba(4, 5, 8, 0.985)';
+    ctx.fill('evenodd');
+    ctx.restore();
 
-    // 1. Constellation Names (when Constellation Lines or IAU Boundaries are active & not in blind drill)
-    if (!isDrill && (settings.constellationLines || settings.constellationBoundaries)) {
-        ctx.save();
-        ctx.font = '600 10.5px "Space Mono", monospace';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = settings.constellationBoundaries ? 'rgba(255, 193, 204, 0.56)' : 'rgba(147, 197, 253, 0.50)';
+    // 2. Subtle inner optical edge vignette
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.clip();
+    const vig = ctx.createRadialGradient(cx, cy, radius * 0.86, cx, cy, radius);
+    vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    vig.addColorStop(1, 'rgba(0, 0, 0, 0.56)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
 
-        for (const c of catalog.constellations) {
-            const p = toVec3(c.ra, c.dec, CELESTIAL_RADIUS);
-            const pt = projectToScreen(p, camera, width, height);
-            if (!pt) continue;
-            ctx.fillText(c.name.toUpperCase(), pt.x, pt.y);
+    // 3. 8x50 Finder Scope illuminated red crosshair reticle & angular ticks
+    if (optical.hasCrosshair) {
+        const centerGap = 11;
+        const pxPerDeg = (radius * 2) / Math.max(0.2, tfovDeg);
+
+        ctx.strokeStyle = 'rgba(255, 92, 122, 0.58)';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        // Horizontal arms
+        ctx.moveTo(cx - radius + 2, cy);
+        ctx.lineTo(cx - centerGap, cy);
+        ctx.moveTo(cx + centerGap, cy);
+        ctx.lineTo(cx + radius - 2, cy);
+        // Vertical arms
+        ctx.moveTo(cx, cy - radius + 2);
+        ctx.lineTo(cx, cy - centerGap);
+        ctx.moveTo(cx, cy + centerGap);
+        ctx.lineTo(cx, cy + radius - 2);
+        ctx.stroke();
+
+        // Fine open center reticle ring so centered stars stay unobstructed
+        ctx.strokeStyle = 'rgba(255, 92, 122, 0.38)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(cx, cy, centerGap, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Dashed 2.0-degree diameter reference ring (1 deg radius) if within aperture
+        if (pxPerDeg > 18 && pxPerDeg < radius - 14) {
+            ctx.save();
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = 'rgba(255, 92, 122, 0.28)';
+            ctx.beginPath();
+            ctx.arc(cx, cy, pxPerDeg, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
         }
-        ctx.restore();
+
+        // 1-degree angular tick marks along all 4 reticle arms
+        ctx.strokeStyle = 'rgba(255, 92, 122, 0.52)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        const maxDeg = Math.floor(tfovDeg * 0.5);
+        for (let d = 1; d <= maxDeg; d++) {
+            const offset = d * pxPerDeg;
+            if (offset <= centerGap + 4 || offset >= radius - 6) continue;
+            const tick = d % 2 === 0 ? 6 : 4;
+            // Left & right
+            ctx.moveTo(cx - offset, cy - tick); ctx.lineTo(cx - offset, cy + tick);
+            ctx.moveTo(cx + offset, cy - tick); ctx.lineTo(cx + offset, cy + tick);
+            // Up & down
+            ctx.moveTo(cx - tick, cy - offset); ctx.lineTo(cx + tick, cy - offset);
+            ctx.moveTo(cx - tick, cy + offset); ctx.lineTo(cx + tick, cy + offset);
+        }
+        ctx.stroke();
+    } else {
+        // Subtle telescopic eyepiece center reference ticks (unobtrusive)
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+        ctx.lineWidth = 1;
+        const rIn = 10;
+        const rOut = 16;
+        ctx.beginPath();
+        ctx.moveTo(cx - rOut, cy); ctx.lineTo(cx - rIn, cy);
+        ctx.moveTo(cx + rIn, cy); ctx.lineTo(cx + rOut, cy);
+        ctx.moveTo(cx, cy - rOut); ctx.lineTo(cx, cy - rIn);
+        ctx.moveTo(cx, cy + rIn); ctx.lineTo(cx, cy + rOut);
+        ctx.stroke();
     }
+    ctx.restore();
 
-    // 2. Equatorial RA hour markers along Dec = 0°
-    if (settings.equatorialGrid) {
-        ctx.save();
-        ctx.font = '500 10px "Space Mono", monospace';
-        ctx.fillStyle = 'rgba(53, 230, 255, 0.65)';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'bottom';
-        for (let h = 0; h < 24; h += 2) {
-            const p = toVec3(h, 0, CELESTIAL_RADIUS);
-            const pt = projectToScreen(p, camera, width, height);
-            if (!pt) continue;
-            ctx.fillText(`${String(h).padStart(2, '0')}h`, pt.x, pt.y - 4);
-        }
-        ctx.restore();
+    // 4. Metallic optical field-stop bezel ring
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius + 4, 0, Math.PI * 2);
+    ctx.strokeStyle = optical.hasCrosshair
+        ? 'rgba(255, 92, 122, 0.18)'
+        : 'rgba(53, 230, 255, 0.16)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // Cardinal bezel notch ticks (every 90 deg)
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    for (let a = 0; a < 4; a++) {
+        const ang = (a * Math.PI) / 2;
+        const cosA = Math.cos(ang);
+        const sinA = Math.sin(ang);
+        ctx.moveTo(cx + cosA * (radius - 5), cy + sinA * (radius - 5));
+        ctx.lineTo(cx + cosA * (radius + 3), cy + sinA * (radius + 3));
     }
+    ctx.stroke();
 
-    // 3. Horizon Cardinal Points & Zenith when Alt-Az Grid is enabled
-    if (settings.altAzGrid && observer) {
-        const cardinals = [
-            { label: 'N', az: 0 },
-            { label: 'NE', az: 45 },
-            { label: 'E', az: 90 },
-            { label: 'SE', az: 135 },
-            { label: 'S', az: 180 },
-            { label: 'SW', az: 225 },
-            { label: 'W', az: 270 },
-            { label: 'NW', az: 315 }
-        ];
-        ctx.save();
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'bottom';
-        for (const c of cardinals) {
-            const eq = horizontalToEquatorial(0, c.az, observer.lat, observer.lon, observer.date);
-            const p = toVec3(eq.ra, eq.dec, CELESTIAL_RADIUS);
-            const pt = projectToScreen(p, camera, width, height);
-            if (!pt) continue;
-            const isPrimary = c.label.length === 1;
-            ctx.font = isPrimary ? '700 13px "Space Mono", monospace' : '500 10px "Space Mono", monospace';
-            ctx.fillStyle = isPrimary ? '#2BE38A' : 'rgba(43, 227, 138, 0.72)';
-            ctx.fillText(c.label, pt.x, pt.y - 6);
-        }
-        const eqZ = horizontalToEquatorial(90, 0, observer.lat, observer.lon, observer.date);
-        const ptZ = projectToScreen(toVec3(eqZ.ra, eqZ.dec, CELESTIAL_RADIUS), camera, width, height);
-        if (ptZ) {
-            ctx.font = '700 10px "Space Mono", monospace';
-            ctx.fillStyle = '#2BE38A';
-            ctx.fillText('ZENITH', ptZ.x, ptZ.y - 6);
-        }
-        ctx.restore();
-    }
+    // 5. Projected celestial North (N) & East (E) orientation markers (Free Roam only — suppressed in Blind Drills)
+    if (!isDrill && camera) {
+        camera.getWorldDirection(_camDir).normalize();
+        const dotUp = _camDir.dot(_worldUp);
+        _tangentN.copy(_worldUp).addScaledVector(_camDir, -dotUp);
+        if (_tangentN.lengthSq() > 1e-6) {
+            _tangentN.normalize();
+            _tangentE.crossVectors(_tangentN, _camDir).normalize();
 
-    // 4. DSO Markers (hidden during blind drills)
-    if (!isDrill && settings.dsoMarkers) {
-        const dsoColorMap = {
-            galaxy: 'rgba(179, 156, 208, 0.92)',
-            nebula: 'rgba(255, 193, 204, 0.92)',
-            planetary_nebula: 'rgba(53, 230, 255, 0.92)',
-            open_cluster: 'rgba(255, 207, 92, 0.90)',
-            globular_cluster: 'rgba(255, 228, 160, 0.90)',
-            other_dso: 'rgba(237, 237, 237, 0.80)'
-        };
-        // Adaptive DSO declutter: wide FOV shows brighter/iconic DSOs, zoomed in shows all 134
-        const dsoMagCutoff = fov > 52 ? 7.2 : (fov > 32 ? 9.2 : 14.0);
+            const markers = [
+                { label: 'N', vec: _tangentN, color: '#35E6FF' },
+                { label: 'E', vec: _tangentE, color: '#FFCF5C' }
+            ];
 
-        ctx.save();
-        ctx.font = '500 10.5px "Space Mono", monospace';
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'middle';
+            ctx.font = '700 10.5px "Space Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
 
-        for (const dso of catalog.dsos) {
-            if (dso.mag > dsoMagCutoff && !dso.properName && selection?.current?.id !== dso.id) continue;
-            const p = toVec3(dso.ra, dso.dec, CELESTIAL_RADIUS);
-            const pt = projectToScreen(p, camera, width, height);
-            if (!pt) continue;
+            for (const m of markers) {
+                _probePt.copy(_camDir).multiplyScalar(CELESTIAL_RADIUS).addScaledVector(m.vec, 1.0);
+                const pt = projectToScreen(_probePt, camera, width, height, optical);
+                if (!pt) continue;
+                const dx = pt.x - cx;
+                const dy = pt.y - cy;
+                const len = Math.hypot(dx, dy);
+                if (len < 1e-3) continue;
+                const ux = dx / len;
+                const uy = dy / len;
 
-            const color = dsoColorMap[dso.correctType] || 'rgba(53, 230, 255, 0.88)';
-            drawDsoSymbol(ctx, dso.correctType, pt.x, pt.y, color);
-
-            ctx.fillStyle = color;
-            const label = fov < 34 && dso.properName ? `${dso.id} ${dso.properName}` : dso.id;
-            ctx.fillText(label, pt.x + 10, pt.y);
-        }
-        ctx.restore();
-    }
-
-    // 5. Star Labels (adaptive brightness with FOV zoom, respects Magnitude Limit slider)
-    if (!isDrill && settings.starLabels) {
-        const labelMagThreshold = Math.min(
-            magLimit,
-            fov > 55 ? 2.15 : (fov > 35 ? 3.2 : (fov > 20 ? 4.3 : 5.4))
-        );
-
-        ctx.save();
-        ctx.font = '500 11px "Inter", sans-serif';
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'middle';
-
-        for (const star of catalog.stars) {
-            if (star.mag > labelMagThreshold) continue;
-            const label = star.properName || (fov < 32 ? star.bayerSymbol : '');
-            if (!label) continue;
-
-            const p = toVec3(star.ra, star.dec, CELESTIAL_RADIUS);
-            const pt = projectToScreen(p, camera, width, height);
-            if (!pt) continue;
-
-            ctx.fillStyle = star.properName ? 'rgba(237, 237, 237, 0.88)' : 'rgba(138, 148, 166, 0.78)';
-            ctx.fillText(label, pt.x + 8, pt.y - 2);
-        }
-        ctx.restore();
-    }
-
-    // 6. Angular Separation Midpoint Pill when comparing two locked objects
-    if (!isDrill && selection?.current && selection?.previous && selection.current.id !== selection.previous.id) {
-        const pA = toVec3(selection.previous.ra, selection.previous.dec, 1).normalize();
-        const pB = toVec3(selection.current.ra, selection.current.dec, 1).normalize();
-        const mid = pA.clone().add(pB);
-        if (mid.lengthSq() > 1e-6) {
-            mid.normalize().multiplyScalar(CELESTIAL_RADIUS);
-            const ptMid = projectToScreen(mid, camera, width, height);
-            const sep = angularSeparationDeg(selection.previous, selection.current);
-            if (ptMid && sep !== null) {
-                const text = `Δθ ${sep.toFixed(2)}° (${formatAngleDMS(sep)})`;
-                ctx.save();
-                ctx.font = '700 11px "Space Mono", monospace';
-                const metrics = ctx.measureText(text);
-                const padX = 8;
-                const boxW = metrics.width + padX * 2;
-                const boxH = 22;
-                ctx.fillStyle = 'rgba(16, 17, 21, 0.88)';
-                ctx.strokeStyle = 'rgba(53, 230, 255, 0.65)';
-                ctx.lineWidth = 1;
+                ctx.strokeStyle = m.color;
+                ctx.lineWidth = 1.4;
                 ctx.beginPath();
-                ctx.roundRect(ptMid.x - boxW / 2, ptMid.y - boxH / 2, boxW, boxH, 6);
-                ctx.fill();
+                ctx.moveTo(cx + ux * (radius + 1), cy + uy * (radius + 1));
+                ctx.lineTo(cx + ux * (radius + 7), cy + uy * (radius + 7));
                 ctx.stroke();
 
-                ctx.fillStyle = '#35E6FF';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText(text, ptMid.x, ptMid.y + 0.5);
-                ctx.restore();
+                ctx.fillStyle = m.color;
+                ctx.fillText(m.label, cx + ux * (radius + 16), cy + uy * (radius + 16));
             }
         }
     }
+
+    // 6. Compact optical telemetry pill nested cleanly inside top inner rim
+    const dragLabel = optical.realMountDrag && (optical.scaleX < 0 || optical.scaleY < 0)
+        ? ' · REAL MOUNT'
+        : '';
+    const pillText = `${optical.shortLabel.toUpperCase()} · ${tfovDeg.toFixed(1)}° TFOV · ${optical.transformTag}${dragLabel}`;
+    ctx.font = '600 9.5px "Space Mono", monospace';
+    const textW = ctx.measureText(pillText).width;
+    const maxPillW = Math.max(120, radius * 1.65);
+    const pillW = Math.min(textW + 18, maxPillW);
+    const pillH = 20;
+    const pillY = cy + radius - 26;
+
+    ctx.fillStyle = 'rgba(10, 11, 15, 0.80)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(cx - pillW / 2, pillY - pillH / 2, pillW, pillH, 999);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = optical.hasCrosshair ? '#FFC1CC' : '#35E6FF';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(pillText, cx, pillY + 0.5, pillW - 12);
+    ctx.restore();
 }
+
+/**
+ * Crisp 2D retina screen-space overlay for Star Labels, DSO Markers,
+ * Constellation Names, Horizon Cardinals, Equatorial RA labels, Angular Separation badge,
+ * and O2 Optical Eyepiece field-stop mask / crosshair reticle.
+ */
+export function renderSkyOverlay2D(ctx, width, height, camera, catalog, settings, observer, selection, optical = null) {
+    ctx.clearRect(0, 0, width, height);
+    if (!camera) return;
+
+    const ep = getEyepieceGeometry(width, height, optical);
+
+    if (catalog) {
+        const fov = (optical && optical.hasMask ? optical.tfovDeg : camera.fov) || 58;
+        const isDrill = Boolean(settings.isDrillActive);
+        const magLimit = settings.magLimit ?? 6.5;
+
+        ctx.save();
+        if (ep.active) {
+            ctx.beginPath();
+            ctx.arc(ep.cx, ep.cy, Math.max(1, ep.radius - 2), 0, Math.PI * 2);
+            ctx.clip();
+        }
+
+        // 1. Constellation Names (when Constellation Lines or IAU Boundaries are active & not in blind drill)
+        if (!isDrill && (settings.constellationLines || settings.constellationBoundaries)) {
+            ctx.save();
+            ctx.font = '600 10.5px "Space Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = settings.constellationBoundaries ? 'rgba(255, 193, 204, 0.56)' : 'rgba(147, 197, 253, 0.50)';
+
+            for (const c of catalog.constellations) {
+                const p = toVec3(c.ra, c.dec, CELESTIAL_RADIUS);
+                const pt = projectToScreen(p, camera, width, height, optical);
+                if (!pt) continue;
+                ctx.fillText(c.name.toUpperCase(), pt.x, pt.y);
+            }
+            ctx.restore();
+        }
+
+        // 2. Equatorial RA hour markers along Dec = 0°
+        if (settings.equatorialGrid) {
+            ctx.save();
+            ctx.font = '500 10px "Space Mono", monospace';
+            ctx.fillStyle = 'rgba(53, 230, 255, 0.65)';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+            for (let h = 0; h < 24; h += 2) {
+                const p = toVec3(h, 0, CELESTIAL_RADIUS);
+                const pt = projectToScreen(p, camera, width, height, optical);
+                if (!pt) continue;
+                ctx.fillText(`${String(h).padStart(2, '0')}h`, pt.x, pt.y - 4);
+            }
+            ctx.restore();
+        }
+
+        // 3. Horizon Cardinal Points & Zenith when Alt-Az Grid is enabled
+        if (settings.altAzGrid && observer) {
+            const cardinals = [
+                { label: 'N', az: 0 },
+                { label: 'NE', az: 45 },
+                { label: 'E', az: 90 },
+                { label: 'SE', az: 135 },
+                { label: 'S', az: 180 },
+                { label: 'SW', az: 225 },
+                { label: 'W', az: 270 },
+                { label: 'NW', az: 315 }
+            ];
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+            for (const c of cardinals) {
+                const eq = horizontalToEquatorial(0, c.az, observer.lat, observer.lon, observer.date);
+                const p = toVec3(eq.ra, eq.dec, CELESTIAL_RADIUS);
+                const pt = projectToScreen(p, camera, width, height, optical);
+                if (!pt) continue;
+                const isPrimary = c.label.length === 1;
+                ctx.font = isPrimary ? '700 13px "Space Mono", monospace' : '500 10px "Space Mono", monospace';
+                ctx.fillStyle = isPrimary ? '#2BE38A' : 'rgba(43, 227, 138, 0.72)';
+                ctx.fillText(c.label, pt.x, pt.y - 6);
+            }
+            const eqZ = horizontalToEquatorial(90, 0, observer.lat, observer.lon, observer.date);
+            const ptZ = projectToScreen(toVec3(eqZ.ra, eqZ.dec, CELESTIAL_RADIUS), camera, width, height, optical);
+            if (ptZ) {
+                ctx.font = '700 10px "Space Mono", monospace';
+                ctx.fillStyle = '#2BE38A';
+                ctx.fillText('ZENITH', ptZ.x, ptZ.y - 6);
+            }
+            ctx.restore();
+        }
+
+        // 4. DSO Markers (hidden during blind drills)
+        if (!isDrill && settings.dsoMarkers) {
+            const dsoColorMap = {
+                galaxy: 'rgba(179, 156, 208, 0.92)',
+                nebula: 'rgba(255, 193, 204, 0.92)',
+                planetary_nebula: 'rgba(53, 230, 255, 0.92)',
+                open_cluster: 'rgba(255, 207, 92, 0.90)',
+                globular_cluster: 'rgba(255, 228, 160, 0.90)',
+                other_dso: 'rgba(237, 237, 237, 0.80)'
+            };
+            // Adaptive DSO declutter: wide FOV shows brighter/iconic DSOs, zoomed in shows all 134
+            const dsoMagCutoff = fov > 52 ? 7.2 : (fov > 32 ? 9.2 : 14.0);
+
+            ctx.save();
+            ctx.font = '500 10.5px "Space Mono", monospace';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+
+            for (const dso of catalog.dsos) {
+                if (dso.mag > dsoMagCutoff && !dso.properName && selection?.current?.id !== dso.id) continue;
+                const p = toVec3(dso.ra, dso.dec, CELESTIAL_RADIUS);
+                const pt = projectToScreen(p, camera, width, height, optical);
+                if (!pt) continue;
+
+                const color = dsoColorMap[dso.correctType] || 'rgba(53, 230, 255, 0.88)';
+                drawDsoSymbol(ctx, dso.correctType, pt.x, pt.y, color);
+
+                ctx.fillStyle = color;
+                const label = fov < 34 && dso.properName ? `${dso.id} ${dso.properName}` : dso.id;
+                ctx.fillText(label, pt.x + 10, pt.y);
+            }
+            ctx.restore();
+        }
+
+        // 5. Star Labels (adaptive brightness with FOV zoom, respects Magnitude Limit slider)
+        if (!isDrill && settings.starLabels) {
+            const labelMagThreshold = Math.min(
+                magLimit,
+                fov > 55 ? 2.15 : (fov > 35 ? 3.2 : (fov > 20 ? 4.3 : (fov > 8 ? 5.4 : 6.5)))
+            );
+
+            ctx.save();
+            ctx.font = '500 11px "Inter", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+
+            for (const star of catalog.stars) {
+                if (star.mag > labelMagThreshold) continue;
+                const label = star.properName || (fov < 32 ? star.bayerSymbol : '');
+                if (!label) continue;
+
+                const p = toVec3(star.ra, star.dec, CELESTIAL_RADIUS);
+                const pt = projectToScreen(p, camera, width, height, optical);
+                if (!pt) continue;
+
+                ctx.fillStyle = star.properName ? 'rgba(237, 237, 237, 0.88)' : 'rgba(138, 148, 166, 0.78)';
+                ctx.fillText(label, pt.x + 8, pt.y - 2);
+            }
+            ctx.restore();
+        }
+
+        // 6. Angular Separation Midpoint Pill when comparing two locked objects
+        if (!isDrill && selection?.current && selection?.previous && selection.current.id !== selection.previous.id) {
+            const pA = toVec3(selection.previous.ra, selection.previous.dec, 1).normalize();
+            const pB = toVec3(selection.current.ra, selection.current.dec, 1).normalize();
+            const mid = pA.clone().add(pB);
+            if (mid.lengthSq() > 1e-6) {
+                mid.normalize().multiplyScalar(CELESTIAL_RADIUS);
+                const ptMid = projectToScreen(mid, camera, width, height, optical);
+                const sep = angularSeparationDeg(selection.previous, selection.current);
+                if (ptMid && sep !== null) {
+                    const text = `Δθ ${sep.toFixed(2)}° (${formatAngleDMS(sep)})`;
+                    ctx.save();
+                    ctx.font = '700 11px "Space Mono", monospace';
+                    const metrics = ctx.measureText(text);
+                    const padX = 8;
+                    const boxW = metrics.width + padX * 2;
+                    const boxH = 22;
+                    ctx.fillStyle = 'rgba(16, 17, 21, 0.88)';
+                    ctx.strokeStyle = 'rgba(53, 230, 255, 0.65)';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.roundRect(ptMid.x - boxW / 2, ptMid.y - boxH / 2, boxW, boxH, 6);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#35E6FF';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(text, ptMid.x, ptMid.y + 0.5);
+                    ctx.restore();
+                }
+            }
+        }
+
+        ctx.restore();
+    }
+
+    // 7. O2 Optical Eyepiece mask, crosshair reticle & bezel orientation markers (always above clipped sky)
+    if (ep.active) {
+        drawOpticalEyepieceOverlay(ctx, width, height, camera, ep, optical, Boolean(settings?.isDrillActive));
+    }
+}
+

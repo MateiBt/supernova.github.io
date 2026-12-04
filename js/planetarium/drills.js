@@ -2,7 +2,7 @@
 // Exam-grade Blind-Map Drills, Isolated Constellation Practice (all 88 IAU constellations),
 // and 1v1 Ranked ELO Arena (Online RTDB rooms, Practice Bot, Local 1v1) over the live 3D sky.
 
-import { State, db, getDisplayName, getOnlinePlayerId } from './state.js';
+import { State, db, getDisplayName, getOnlinePlayerId, CHALLENGE_SEED_TARGET_COUNT } from './state.js';
 import {
     ref,
     set,
@@ -18,7 +18,10 @@ import {
     formatClockSec,
     formatTimeMs,
     formatPoints,
-    shuffleArray
+    shuffleArray,
+    normalizeSeedCode,
+    generateChallengeSeed,
+    createSeededRng
 } from './astronomy.js';
 import {
     IAU_CONSTELLATIONS,
@@ -71,7 +74,7 @@ function generateRoomCode(length = 6) {
 
 export class DrillController {
     constructor(callbacks = {}) {
-        this.callbacks = callbacks; // { onSessionChange, onRecordsRefresh, onToast }
+        this.callbacks = callbacks; // { onSessionChange, onRecordsRefresh, onSeedChange, onToast }
         this.selectedTypes = new Set();
         this._bindDom();
     }
@@ -104,6 +107,8 @@ export class DrillController {
             summaryTitle: document.getElementById('summary-title'),
             summarySubtitle: document.getElementById('summary-subtitle'),
             summaryStats: document.getElementById('summary-stats'),
+            summarySeedBar: document.getElementById('summary-seed-bar'),
+            summarySeedCode: document.getElementById('summary-seed-code'),
             summaryNote: document.getElementById('summary-note'),
             btnSummaryReplay: document.getElementById('btn-summary-replay'),
             btnSummaryClose: document.getElementById('btn-summary-close'),
@@ -150,6 +155,7 @@ export class DrillController {
             this.els.btnSummaryReplay.addEventListener('click', () => {
                 const lastKind = this._lastFinishedKind;
                 const lastCon = this._lastFinishedConstellation;
+                const lastSeed = this._lastFinishedSeed;
                 this.hideSummary();
                 if (!State.currentUser) {
                     triggerGuestLimitModal({ context: 'planetarium_drill', mode: 'signup' });
@@ -160,7 +166,7 @@ export class DrillController {
                 } else if (lastKind === 'arena' && !State.arenaIsOnline) {
                     this.startLocalOrBotArena();
                 } else {
-                    this.startBlindDrill();
+                    this.startBlindDrill(lastSeed ? { seedCode: lastSeed } : {});
                 }
             });
         }
@@ -242,10 +248,8 @@ export class DrillController {
         return State.drillConfig.mode;
     }
 
-    _pickRandomTarget() {
-        if (!State.catalog) return null;
-        const pool = State.sessionKind === 'arena' ? 'stars' : State.drillConfig.target;
-        const diff = State.sessionKind === 'arena' ? 'medium' : State.drillConfig.diff;
+    _getCandidatePool(pool, diff) {
+        if (!State.catalog) return [];
 
         let maxMag = 6.5;
         if (diff === 'easy') maxMag = 2.0;
@@ -263,7 +267,66 @@ export class DrillController {
             candidates = State.catalog.stars.filter(s => s.mag <= 3.5 && s.properName);
         }
 
-        // Prefer named targets (90%) while keeping unnamed Bayer stars in the pool for exam realism
+        // Canonical deterministic order independent of runtime iteration order
+        return candidates.slice().sort((a, b) => {
+            if (a.isDSO !== b.isDSO) return a.isDSO ? 1 : -1;
+            return String(a.id).localeCompare(String(b.id), 'en', { numeric: true });
+        });
+    }
+
+    /**
+     * Build a deterministic, duplicate-free N-target blind-map sequence from a 6-character seed.
+     */
+    buildSeededTargetQueue(seedCode, config = State.drillConfig, count = CHALLENGE_SEED_TARGET_COUNT) {
+        const normalized = normalizeSeedCode(seedCode);
+        if (!normalized || !State.catalog) return [];
+
+        const pool = config.target === 'dso' ? 'dso' : 'stars';
+        const diff = config.diff || 'medium';
+        const candidates = this._getCandidatePool(pool, diff);
+        if (candidates.length === 0) return [];
+
+        const rng = createSeededRng(`${normalized}|${pool}|${diff}`);
+        const named = shuffleArray(candidates.filter(c => c.correctName && c.correctName !== ''), rng);
+        const unnamed = shuffleArray(candidates.filter(c => !c.correctName), rng);
+
+        const queue = [];
+        let namedIdx = 0;
+        let unnamedIdx = 0;
+
+        while (queue.length < count && (namedIdx < named.length || unnamedIdx < unnamed.length)) {
+            const hasNamed = namedIdx < named.length;
+            const hasUnnamed = unnamedIdx < unnamed.length;
+            if (hasNamed && hasUnnamed) {
+                if (rng() < 0.88) {
+                    queue.push(named[namedIdx++]);
+                } else {
+                    queue.push(unnamed[unnamedIdx++]);
+                }
+            } else if (hasNamed) {
+                queue.push(named[namedIdx++]);
+            } else {
+                queue.push(unnamed[unnamedIdx++]);
+            }
+        }
+
+        // Fallback if a pool ever has fewer than `count` objects
+        while (queue.length < count && candidates.length > 0) {
+            const fallback = candidates[Math.floor(rng() * candidates.length)];
+            queue.push(fallback);
+        }
+
+        return queue;
+    }
+
+    _pickRandomTarget() {
+        if (!State.catalog) return null;
+        const pool = State.sessionKind === 'arena' ? 'stars' : State.drillConfig.target;
+        const diff = State.sessionKind === 'arena' ? 'medium' : State.drillConfig.diff;
+        const candidates = this._getCandidatePool(pool, diff);
+        if (candidates.length === 0) return null;
+
+        // Prefer named targets (88%) while keeping unnamed Bayer stars in the pool for exam realism
         const named = candidates.filter(c => c.correctName && c.correctName !== '');
         const unnamed = candidates.filter(c => !c.correctName);
 
@@ -284,16 +347,37 @@ export class DrillController {
     }
 
     /**
-     * Launch a Singleplayer Blind-Map Drill directly over the live 3D sky.
+     * Launch a Singleplayer Blind-Map Drill (timed, untimed, or seeded 10-target challenge).
      * Guests receive 1 short unranked trial drill (60s / 5 targets max, no saved stats).
      */
-    startBlindDrill() {
+    startBlindDrill(options = {}) {
+        if (!State.catalog) {
+            this._toast('Star catalog is still loading. Try again in a moment.', 'warn');
+            return;
+        }
+
         const isGuest = !State.currentUser;
         if (isGuest) {
             if (hasUsedGuestPlanetariumDrill()) {
                 triggerGuestLimitModal({ context: 'planetarium_drill', mode: 'signup' });
                 return;
             }
+        }
+
+        const isSeededRun = State.drillConfig.time === '10targets';
+        let activeSeedCode = '';
+        let seededQueue = [];
+
+        if (isSeededRun) {
+            activeSeedCode = normalizeSeedCode(options.seedCode || State.drillSeed.code) || generateChallengeSeed(6);
+            seededQueue = this.buildSeededTargetQueue(activeSeedCode, State.drillConfig, CHALLENGE_SEED_TARGET_COUNT);
+            if (seededQueue.length === 0) {
+                this._toast('Unable to build target sequence for this filter.', 'warn');
+                return;
+            }
+        }
+
+        if (isGuest) {
             markGuestPlanetariumDrillUsed();
         }
 
@@ -314,10 +398,34 @@ export class DrillController {
         State.performanceHistory = [];
         State.isTimerPaused = false;
 
+        if (isSeededRun) {
+            State.drillSeed.code = activeSeedCode;
+            State.drillSeed.isActiveRun = true;
+            State.drillSeed.activeQueue = isGuest
+                ? seededQueue.slice(0, GUEST_PLANETARIUM_DRILL_MAX_TARGETS)
+                : seededQueue;
+            State.drillSeed.currentIndex = 0;
+            State.drillSeed.elapsedMs = 0;
+            State.drillSeed.lastTickMs = performance.now();
+            if (this.callbacks.onSeedChange) this.callbacks.onSeedChange(activeSeedCode);
+        } else {
+            State.drillSeed.isActiveRun = false;
+            State.drillSeed.activeQueue = [];
+            State.drillSeed.currentIndex = 0;
+            State.drillSeed.elapsedMs = 0;
+        }
+
         this._enterBlindSky(State.drillConfig.target, false);
-        const badgeText = isGuest
-            ? `GUEST DRILL (${GUEST_PLANETARIUM_DRILL_MAX_TARGETS} TARGETS · UNRANKED)`
-            : `${SKILL_MODE_LABELS[State.drillConfig.mode]} · ${TARGET_POOL_LABELS[State.drillConfig.target]} · ${DIFFICULTY_SHORT_LABELS[State.drillConfig.diff]}`;
+        let badgeText;
+        if (isSeededRun) {
+            badgeText = isGuest
+                ? `GUEST SEED #${activeSeedCode} (${State.drillSeed.activeQueue.length} TARGETS · UNRANKED)`
+                : `SEED #${activeSeedCode} · 10 TARGETS · ${SKILL_MODE_LABELS[State.drillConfig.mode]} · ${DIFFICULTY_SHORT_LABELS[State.drillConfig.diff]}`;
+        } else {
+            badgeText = isGuest
+                ? `GUEST DRILL (${GUEST_PLANETARIUM_DRILL_MAX_TARGETS} TARGETS · UNRANKED)`
+                : `${SKILL_MODE_LABELS[State.drillConfig.mode]} · ${TARGET_POOL_LABELS[State.drillConfig.target]} · ${DIFFICULTY_SHORT_LABELS[State.drillConfig.diff]}`;
+        }
         this._showDrillChrome(badgeText);
         this._startSessionClock();
         this._nextRound();
@@ -358,6 +466,7 @@ export class DrillController {
         State.isSessionActive = true;
         State.isGuestDrill = isGuest;
         State.guestDrillTargetsDone = 0;
+        State.drillSeed.isActiveRun = false;
         State.practiceConstellation = abbr;
         State.practiceQueue = isGuest ? shuffled.slice(0, GUEST_PLANETARIUM_DRILL_MAX_TARGETS) : shuffled;
         State.practiceIndex = 0;
@@ -399,6 +508,7 @@ export class DrillController {
         State.isSessionActive = true;
         State.isGuestDrill = false;
         State.guestDrillTargetsDone = 0;
+        State.drillSeed.isActiveRun = false;
         State.practiceConstellation = null;
         State.arenaIsOnline = false;
         State.arenaRole = null;
@@ -743,6 +853,36 @@ export class DrillController {
             return;
         }
 
+        if (State.sessionKind === 'drill' && State.drillSeed.isActiveRun) {
+            State.drillSeed.lastTickMs = performance.now();
+            State.remainingSec = State.isGuestDrill ? GUEST_PLANETARIUM_DRILL_SECONDS : 0;
+            if (this.els.timerEl) {
+                this.els.timerEl.textContent = State.isGuestDrill
+                    ? formatClockSec(State.remainingSec)
+                    : formatTimeMs(0);
+            }
+            State.sessionTimerId = setInterval(() => {
+                const now = performance.now();
+                const delta = now - State.drillSeed.lastTickMs;
+                State.drillSeed.lastTickMs = now;
+                if (!State.isTimerPaused) {
+                    State.drillSeed.elapsedMs += delta;
+                    State.totalPlayTimeSec = State.drillSeed.elapsedMs / 1000;
+                    if (State.isGuestDrill) {
+                        const rem = Math.max(0, GUEST_PLANETARIUM_DRILL_SECONDS - Math.floor(State.drillSeed.elapsedMs / 1000));
+                        State.remainingSec = rem;
+                        if (this.els.timerEl) this.els.timerEl.textContent = formatClockSec(rem);
+                        if (rem <= 0) {
+                            this.stopSession(true);
+                        }
+                    } else if (this.els.timerEl) {
+                        this.els.timerEl.textContent = formatTimeMs(State.drillSeed.elapsedMs);
+                    }
+                }
+            }, 40);
+            return;
+        }
+
         if (!State.isGuestDrill && State.drillConfig.time === 'unlimited') {
             let elapsed = 0;
             if (this.els.timerEl) this.els.timerEl.textContent = '00:00';
@@ -941,6 +1081,12 @@ export class DrillController {
                 return;
             }
             State.currentTarget = State.practiceQueue[State.practiceIndex];
+        } else if (State.sessionKind === 'drill' && State.drillSeed.isActiveRun) {
+            if (State.drillSeed.currentIndex >= State.drillSeed.activeQueue.length) {
+                this.stopSession(true);
+                return;
+            }
+            State.currentTarget = State.drillSeed.activeQueue[State.drillSeed.currentIndex];
         } else {
             State.currentTarget = this._pickRandomTarget();
         }
@@ -995,7 +1141,14 @@ export class DrillController {
         }
 
         // Singleplayer Blind Drill or Isolated Constellation Practice
-        this._setPrompt(this._buildPromptText(skill, State.currentTarget));
+        const basePrompt = this._buildPromptText(skill, State.currentTarget);
+        if (State.sessionKind === 'drill' && State.drillSeed.isActiveRun) {
+            const idxNum = State.drillSeed.currentIndex + 1;
+            const totalNum = State.drillSeed.activeQueue.length;
+            this._setPrompt(`<span class="accent-cyan">[${idxNum}/${totalNum}]</span> ${basePrompt}`);
+        } else {
+            this._setPrompt(basePrompt);
+        }
         this._setInputEnabled(true);
 
         if (State.engine) {
@@ -1222,7 +1375,13 @@ export class DrillController {
             this._renderSparkline();
 
             this._scheduleTimeout(() => {
-                if (guestTargetCapHit) {
+                if (State.sessionKind === 'drill' && State.drillSeed.isActiveRun) {
+                    State.drillSeed.currentIndex++;
+                    if (State.drillSeed.currentIndex >= State.drillSeed.activeQueue.length || guestTargetCapHit) {
+                        this.stopSession(true);
+                        return;
+                    }
+                } else if (guestTargetCapHit) {
                     this.stopSession(true);
                     return;
                 }
@@ -1244,7 +1403,13 @@ export class DrillController {
             this._renderSparkline();
 
             this._scheduleTimeout(() => {
-                if (guestTargetCapHit) {
+                if (State.sessionKind === 'drill' && State.drillSeed.isActiveRun) {
+                    State.drillSeed.currentIndex++;
+                    if (State.drillSeed.currentIndex >= State.drillSeed.activeQueue.length || guestTargetCapHit) {
+                        this.stopSession(true);
+                        return;
+                    }
+                } else if (guestTargetCapHit) {
                     this.stopSession(true);
                     return;
                 }
@@ -1263,6 +1428,8 @@ export class DrillController {
                 this.els.scoreEl.textContent = `${formatPoints(State.score)} / ${State.practiceQueue.length}`;
             } else if (State.sessionKind === 'arena') {
                 this.els.scoreEl.textContent = `R${Math.min(State.arenaRound, State.arenaConfig.maxRounds)}/${State.arenaConfig.maxRounds}`;
+            } else if (State.sessionKind === 'drill' && State.drillSeed.isActiveRun) {
+                this.els.scoreEl.textContent = `${formatPoints(State.score)} / ${State.drillSeed.activeQueue.length}`;
             } else if (State.isGuestDrill) {
                 this.els.scoreEl.textContent = `${formatPoints(State.score)} pts (${State.guestDrillTargetsDone}/${GUEST_PLANETARIUM_DRILL_MAX_TARGETS})`;
             } else {
@@ -1314,6 +1481,10 @@ export class DrillController {
 
         const kind = State.sessionKind;
         const wasGuestDrill = State.isGuestDrill || !State.currentUser;
+        const wasSeededRun = State.drillSeed.isActiveRun;
+        const seedCode = State.drillSeed.code;
+        const seedTotal = State.drillSeed.activeQueue.length || CHALLENGE_SEED_TARGET_COUNT;
+        const seedElapsedMs = State.drillSeed.elapsedMs;
         const conAbbr = State.practiceConstellation;
         const wasOnline = State.arenaIsOnline;
         const roomCode = State.arenaRoomCode;
@@ -1342,6 +1513,27 @@ export class DrillController {
                 note: wasGuestDrill
                     ? 'Guest Trial preview — no ELO, leaderboard entry, or stats saved. Sign in to unlock all 88 constellations and save your records.'
                     : (State.mistakes > 0 ? `Includes +${State.mistakes * 3}.0s penalty for ${State.mistakes} missed star${State.mistakes === 1 ? '' : 's'}.` : 'Clean sweep — zero missed stars.'),
+                isGuestSummary: wasGuestDrill
+            };
+        } else if (kind === 'drill' && wasSeededRun) {
+            const totalAttempts = State.performanceHistory.length;
+            const acc = totalAttempts > 0
+                ? Math.round((State.performanceHistory.filter(h => h.correct).length / totalAttempts) * 100)
+                : 0;
+            summaryData = {
+                title: wasGuestDrill
+                    ? 'Guest Seed Preview Complete (1/1 Used)'
+                    : (completed ? '10-Target Challenge Complete' : 'Seeded Challenge Paused'),
+                subtitle: `Seed #${seedCode} · ${SKILL_MODE_LABELS[State.drillConfig.mode]} · ${TARGET_POOL_LABELS[State.drillConfig.target]} · ${DIFFICULTY_SHORT_LABELS[State.drillConfig.diff]}`,
+                stats: [
+                    { label: 'Score', value: `${formatPoints(State.score)} / ${seedTotal}` },
+                    { label: 'Accuracy', value: `${acc}%` },
+                    { label: 'Time', value: formatTimeMs(seedElapsedMs) }
+                ],
+                note: wasGuestDrill
+                    ? `Guest Trial preview covers the first ${seedTotal} targets of seed #${seedCode} (unranked, no saved stats). Sign in for full 10-target challenges & unlimited runs.`
+                    : `Share link ?seed=${seedCode} so another player can run this exact 10-target sequence asynchronously and compare accuracy & time.`,
+                seedCode,
                 isGuestSummary: wasGuestDrill
             };
         } else if (kind === 'drill') {
@@ -1411,12 +1603,16 @@ export class DrillController {
         State.arenaIsOnline = false;
         State.arenaRole = null;
         State.arenaRoomCode = null;
+        State.drillSeed.isActiveRun = false;
+        State.drillSeed.activeQueue = [];
+        State.drillSeed.currentIndex = 0;
 
         this._hideDrillChrome();
         this._restoreObservatorySky();
 
         this._lastFinishedKind = kind;
         this._lastFinishedConstellation = conAbbr;
+        this._lastFinishedSeed = wasSeededRun ? seedCode : '';
 
         if (summaryData && (completed || wasGuestDrill || State.score > 0 || State.mistakes > 0)) {
             this.showSummary(summaryData);
@@ -1438,11 +1634,19 @@ export class DrillController {
                 </div>
             `).join('');
         }
+        if (this.els.summarySeedBar) {
+            if (data.seedCode) {
+                this.els.summarySeedBar.style.display = 'flex';
+                if (this.els.summarySeedCode) this.els.summarySeedCode.textContent = data.seedCode;
+            } else {
+                this.els.summarySeedBar.style.display = 'none';
+            }
+        }
         if (this.els.summaryNote) this.els.summaryNote.textContent = data.note || '';
         if (this.els.btnSummaryReplay) {
             this.els.btnSummaryReplay.textContent = (data.isGuestSummary || !State.currentUser)
                 ? 'Sign In to Unlock Full Drills'
-                : 'Run Again';
+                : (data.seedCode ? 'Replay Seed' : 'Run Again');
         }
         this.els.summaryModal.classList.add('open');
     }

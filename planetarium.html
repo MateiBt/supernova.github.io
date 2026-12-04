@@ -264,6 +264,12 @@
 
             <span class="dock-divider"></span>
 
+            <button type="button" class="dock-toggle optics-trigger" id="btn-optics-popover" aria-expanded="false" aria-controls="optics-popover" title="O2 Optical View Mode (Naked Eye / 8×50 Finder / Newtonian / Refractor)">
+                <i class="fa-solid fa-eye"></i><span id="dock-optics-label">Naked Eye</span>
+            </button>
+
+            <span class="dock-divider"></span>
+
             <div class="dock-zoom-group">
                 <button type="button" class="dock-icon-btn" id="btn-zoom-out" title="Zoom Out (Wider FOV)" aria-label="Zoom out">
                     <i class="fa-solid fa-minus"></i>
@@ -280,6 +286,54 @@
         </button>
     </nav>
 
+    <!-- O2 OPTICAL VIEW MODE POPOVER -->
+    <div class="optics-popover" id="optics-popover" role="dialog" aria-label="O2 Optical View Mode Settings">
+        <div class="optics-popover-head">
+            <h4><i class="fa-solid fa-bullseye"></i> O2 Optical View Mode</h4>
+            <button type="button" class="icon-close-btn" id="btn-optics-close" aria-label="Close optical view panel">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div class="optics-option-list" id="optics-mode-list" role="radiogroup" aria-label="Select Optical View Mode">
+            <button type="button" class="optics-option-btn active" data-optics="naked" role="radio" aria-checked="true">
+                <div class="optics-opt-main">
+                    <span class="optics-opt-title">Naked Eye</span>
+                    <span class="optics-opt-sub">Wide FOV · Upright</span>
+                </div>
+                <span class="optics-opt-tag">58°</span>
+            </button>
+            <button type="button" class="optics-option-btn" data-optics="finder" role="radio" aria-checked="false">
+                <div class="optics-opt-main">
+                    <span class="optics-opt-title">8×50 Finder Scope</span>
+                    <span class="optics-opt-sub">~5.0° circle · Crosshair reticle</span>
+                </div>
+                <span class="optics-opt-tag">5.0°</span>
+            </button>
+            <button type="button" class="optics-option-btn" data-optics="newtonian" role="radio" aria-checked="false">
+                <div class="optics-opt-main">
+                    <span class="optics-opt-title">Newtonian Reflector</span>
+                    <span class="optics-opt-sub">~1.2° FOV · 180° rotated image</span>
+                </div>
+                <span class="optics-opt-tag">180°</span>
+            </button>
+            <button type="button" class="optics-option-btn" data-optics="refractor" role="radio" aria-checked="false">
+                <div class="optics-opt-main">
+                    <span class="optics-opt-title">Refractor + Star Diagonal</span>
+                    <span class="optics-opt-sub">~1.2° FOV · Horizontally mirrored</span>
+                </div>
+                <span class="optics-opt-tag">MIRROR</span>
+            </button>
+        </div>
+        <label class="optics-mount-toggle" for="toggle-real-mount-drag">
+            <div class="optics-mount-copy">
+                <span class="optics-mount-title">Real Mount Drag</span>
+                <span class="optics-mount-sub">Off: intuitive screen drag. On: physical mount axes in rotated/mirrored views.</span>
+            </div>
+            <input type="checkbox" id="toggle-real-mount-drag" class="optics-switch-input">
+            <span class="optics-switch-track" aria-hidden="true"></span>
+        </label>
+    </div>
+
     <!-- ACTIVE DRILL / CONSTELLATION PRACTICE / 1V1 ARENA HUD -->
     <section class="drill-hud-bar" id="drill-hud-bar" aria-label="Active Training HUD">
         <div class="drill-hud-left">
@@ -290,6 +344,9 @@
         <div class="drill-hud-right">
             <div class="drill-arena-strip" id="drill-arena-strip"></div>
             <div class="drill-sparkline" id="drill-sparkline"></div>
+            <button type="button" class="drill-optics-pill" id="btn-drill-optics" title="Switch O2 Optical View or Real Mount Drag">
+                <i class="fa-solid fa-eye"></i><span id="drill-optics-label">Naked Eye</span>
+            </button>
             <div class="drill-stat-chip">
                 <span>Score</span>
                 <strong id="drill-score">0 pts</strong>
@@ -400,12 +457,57 @@
                 </div>
 
                 <div class="form-block">
-                    <span class="form-label">Session Duration</span>
-                    <div class="seg-group cols-4" id="drill-time-group">
+                    <span class="form-label">Session Format / Duration</span>
+                    <div class="seg-group cols-5" id="drill-time-group">
+                        <button type="button" class="seg-btn" data-val="10targets">10 Targets</button>
                         <button type="button" class="seg-btn" data-val="2">2 min</button>
                         <button type="button" class="seg-btn active" data-val="5">5 min</button>
                         <button type="button" class="seg-btn" data-val="10">10 min</button>
                         <button type="button" class="seg-btn" data-val="unlimited">Untimed</button>
+                    </div>
+                </div>
+
+                <div class="form-block">
+                    <span class="form-label">O2 Optical View (Observational Training)</span>
+                    <div class="seg-group" id="drill-optics-group">
+                        <button type="button" class="seg-btn active" data-val="naked">Naked Eye</button>
+                        <button type="button" class="seg-btn" data-val="finder">8×50 Finder (5°)</button>
+                        <button type="button" class="seg-btn" data-val="newtonian">Newtonian (180°)</button>
+                        <button type="button" class="seg-btn" data-val="refractor">Refractor (Mirror)</button>
+                    </div>
+                    <label class="optics-mount-toggle compact" for="drawer-real-mount-drag">
+                        <div class="optics-mount-copy">
+                            <span class="optics-mount-title">Real Mount Drag</span>
+                            <span class="optics-mount-sub">Uncompensated physical mount motion in rotated/mirrored views</span>
+                        </div>
+                        <input type="checkbox" id="drawer-real-mount-drag" class="optics-switch-input">
+                        <span class="optics-switch-track" aria-hidden="true"></span>
+                    </label>
+                </div>
+
+                <!-- 10-Target Deterministic Challenge Seed Card -->
+                <div class="arena-subcard seed-subcard" id="drill-seed-card">
+                    <div class="seed-card-head">
+                        <span class="form-label" style="margin-bottom:0;">10-Target Challenge Seed</span>
+                        <span class="seed-mode-pill" id="seed-mode-pill">SEEDED PRNG</span>
+                    </div>
+                    <div class="arena-room-box seed-code-box">
+                        <span class="arena-room-code seed-code-val" id="drill-seed-code">------</span>
+                        <div class="seed-code-actions">
+                            <button type="button" class="btn-secondary-obs seed-icon-btn" id="btn-seed-reroll" title="Generate new 6-character seed" aria-label="Generate new seed">
+                                <i class="fa-solid fa-shuffle"></i>
+                            </button>
+                            <button type="button" class="btn-secondary-obs" id="btn-seed-copy-link">
+                                <i class="fa-solid fa-link"></i> Copy Challenge Link
+                            </button>
+                        </div>
+                    </div>
+                    <div class="arena-join-row seed-load-row">
+                        <input type="text" id="drill-seed-input" maxlength="160" placeholder="LOAD SEED (E.G. ORION6)" aria-label="Load 6-character challenge seed">
+                        <button type="button" class="btn-secondary-obs" id="btn-seed-load">Load Seed</button>
+                    </div>
+                    <div class="arena-room-status" id="drill-seed-status">
+                        Select <strong>10 Targets</strong> or load a 6-character seed so two players run the exact same target sequence asynchronously and compare accuracy &amp; time.
                     </div>
                 </div>
 
@@ -585,6 +687,15 @@
             <h3 id="summary-title">Drill Complete</h3>
             <div class="summary-subtitle" id="summary-subtitle">Blind-Map Assessment</div>
             <div class="summary-stats" id="summary-stats"></div>
+            <div class="summary-seed-bar" id="summary-seed-bar" style="display:none;">
+                <div class="summary-seed-info">
+                    <span class="summary-seed-label">Challenge Seed</span>
+                    <strong class="summary-seed-code" id="summary-seed-code">------</strong>
+                </div>
+                <button type="button" class="btn-secondary-obs" id="btn-summary-copy-seed">
+                    <i class="fa-solid fa-link"></i> Copy Challenge Link
+                </button>
+            </div>
             <p class="summary-note" id="summary-note"></p>
             <div class="summary-actions">
                 <button type="button" class="btn-secondary-obs" id="btn-summary-close">Return to Sky</button>

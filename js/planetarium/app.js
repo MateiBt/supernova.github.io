@@ -9,7 +9,7 @@ import {
     subscribeProgress
 } from '../progress.js';
 import { onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
-import { State, saveObserverSite, getDisplayName } from './state.js';
+import { State, saveObserverSite, getDisplayName, OPTICAL_MODES } from './state.js';
 import { loadCatalog, searchCatalog } from './catalog.js';
 import { PlanetariumEngine } from './engine.js';
 import { DrillController } from './drills.js';
@@ -21,7 +21,9 @@ import {
     formatDec,
     formatAngleDMS,
     formatAzimuthCardinal,
-    formatTimeMs
+    formatTimeMs,
+    normalizeSeedCode,
+    generateChallengeSeed
 } from './astronomy.js';
 import { IAU_CONSTELLATIONS } from './catalog_data.js';
 import {
@@ -167,6 +169,7 @@ function initDrawerControls() {
         if (e.key === 'Escape') {
             closeObservatoryDrawer();
             closeSitePopover();
+            closeOpticsPopover();
             hideSearchDropdown();
         }
     });
@@ -606,6 +609,7 @@ function initControlDock() {
     if (siteTrigger && sitePopover) {
         siteTrigger.addEventListener('click', (e) => {
             e.stopPropagation();
+            closeOpticsPopover();
             sitePopover.classList.toggle('open');
         });
         document.addEventListener('pointerdown', (e) => {
@@ -761,6 +765,305 @@ function refreshAllLeaderboards() {
     );
 }
 
+/* =========================================================
+   5A. O2 OPTICAL VIEW MODE & REAL MOUNT DRAG CONTROLS
+   ========================================================= */
+function setSegmentedGroupValue(containerSelector, value) {
+    const container = document.querySelector(containerSelector);
+    if (!container) return;
+    container.querySelectorAll('.seg-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.val === String(value));
+    });
+}
+
+function closeOpticsPopover() {
+    const pop = document.getElementById('optics-popover');
+    const trigger = document.getElementById('btn-optics-popover');
+    if (pop) pop.classList.remove('open');
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
+}
+
+function syncOpticalViewUI() {
+    const cfg = OPTICAL_MODES[State.optics.mode] || OPTICAL_MODES.naked;
+    const isNonNaked = cfg.id !== 'naked';
+
+    const dockBtn = document.getElementById('btn-optics-popover');
+    const dockLabel = document.getElementById('dock-optics-label');
+    if (dockLabel) dockLabel.textContent = cfg.shortLabel;
+    if (dockBtn) {
+        dockBtn.classList.toggle('active', isNonNaked && cfg.id !== 'finder');
+        dockBtn.classList.toggle('finder-active', cfg.id === 'finder');
+    }
+
+    const drillBtn = document.getElementById('btn-drill-optics');
+    const drillLabel = document.getElementById('drill-optics-label');
+    if (drillLabel) drillLabel.textContent = cfg.shortLabel;
+    if (drillBtn) drillBtn.classList.toggle('active', isNonNaked);
+
+    document.querySelectorAll('#optics-mode-list .optics-option-btn').forEach(btn => {
+        const active = btn.dataset.optics === cfg.id;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-checked', String(active));
+    });
+
+    setSegmentedGroupValue('#drill-optics-group', cfg.id);
+
+    const popToggle = document.getElementById('toggle-real-mount-drag');
+    const drawerToggle = document.getElementById('drawer-real-mount-drag');
+    if (popToggle) popToggle.checked = State.optics.realMountDrag;
+    if (drawerToggle) drawerToggle.checked = State.optics.realMountDrag;
+}
+
+function applyOpticalMode(modeId, notify = true) {
+    const cfg = OPTICAL_MODES[modeId] || OPTICAL_MODES.naked;
+    State.optics.mode = cfg.id;
+    State.engine?.setOpticalMode(cfg.id);
+    syncOpticalViewUI();
+    if (notify) {
+        showToast(`Optical view: ${cfg.label} (${cfg.specLabel})`, 'info');
+    }
+}
+
+function applyRealMountDrag(enabled, notify = true) {
+    State.optics.realMountDrag = Boolean(enabled);
+    State.engine?.setRealMountDrag(State.optics.realMountDrag);
+    syncOpticalViewUI();
+    if (notify) {
+        showToast(
+            State.optics.realMountDrag
+                ? 'Real Mount Drag enabled — rotated/mirrored views follow physical mount axes.'
+                : 'Intuitive screen drag enabled — starfield follows cursor directly.',
+            'info'
+        );
+    }
+}
+
+function initOpticalViewControls() {
+    const dockTrigger = document.getElementById('btn-optics-popover');
+    const drillTrigger = document.getElementById('btn-drill-optics');
+    const popover = document.getElementById('optics-popover');
+    const closeBtn = document.getElementById('btn-optics-close');
+
+    const togglePopover = (anchorForDrill) => {
+        if (!popover) return;
+        const willOpen = !popover.classList.contains('open');
+        closeSitePopover();
+        popover.classList.toggle('drill-anchor', Boolean(anchorForDrill));
+        popover.classList.toggle('open', willOpen);
+        if (dockTrigger) dockTrigger.setAttribute('aria-expanded', String(willOpen));
+    };
+
+    if (dockTrigger) {
+        dockTrigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            togglePopover(false);
+        });
+    }
+
+    if (drillTrigger) {
+        drillTrigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            togglePopover(true);
+        });
+    }
+
+    if (closeBtn) {
+        closeBtn.addEventListener('click', closeOpticsPopover);
+    }
+
+    document.addEventListener('pointerdown', (e) => {
+        if (!popover || !popover.classList.contains('open')) return;
+        const insidePop = popover.contains(e.target);
+        const insideDockBtn = dockTrigger && dockTrigger.contains(e.target);
+        const insideDrillBtn = drillTrigger && drillTrigger.contains(e.target);
+        if (!insidePop && !insideDockBtn && !insideDrillBtn) {
+            closeOpticsPopover();
+        }
+    });
+
+    document.querySelectorAll('#optics-mode-list .optics-option-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            applyOpticalMode(btn.dataset.optics, true);
+        });
+    });
+
+    const popToggle = document.getElementById('toggle-real-mount-drag');
+    const drawerToggle = document.getElementById('drawer-real-mount-drag');
+    if (popToggle) {
+        popToggle.addEventListener('change', () => applyRealMountDrag(popToggle.checked, true));
+    }
+    if (drawerToggle) {
+        drawerToggle.addEventListener('change', () => applyRealMountDrag(drawerToggle.checked, true));
+    }
+
+    syncOpticalViewUI();
+}
+
+/* =========================================================
+   5B. DETERMINISTIC 6-CHARACTER CHALLENGE SEEDS (?seed=XXXXXX)
+   ========================================================= */
+function buildChallengeUrl(seedCode = State.drillSeed.code) {
+    const normalized = normalizeSeedCode(seedCode) || generateChallengeSeed(6);
+    const url = new URL(window.location.href);
+    url.searchParams.set('seed', normalized);
+    url.searchParams.set('target', State.drillConfig.target);
+    url.searchParams.set('mode', State.drillConfig.mode);
+    url.searchParams.set('diff', State.drillConfig.diff);
+    if (State.optics.mode !== 'naked') {
+        url.searchParams.set('optics', State.optics.mode);
+    } else {
+        url.searchParams.delete('optics');
+    }
+    return url.toString();
+}
+
+async function copyTextWithFallback(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+        try {
+            await navigator.clipboard.writeText(text);
+            return true;
+        } catch {
+            // Fall through to execCommand fallback
+        }
+    }
+    try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        ta.style.pointerEvents = 'none';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+    } catch {
+        return false;
+    }
+}
+
+function syncChallengeSeedUI() {
+    if (!normalizeSeedCode(State.drillSeed.code)) {
+        State.drillSeed.code = generateChallengeSeed(6);
+    }
+    const code = State.drillSeed.code;
+    const isSeedMode = State.drillConfig.time === '10targets';
+
+    const codeEl = document.getElementById('drill-seed-code');
+    const cardEl = document.getElementById('drill-seed-card');
+    const pillEl = document.getElementById('seed-mode-pill');
+    const statusEl = document.getElementById('drill-seed-status');
+
+    if (codeEl) codeEl.textContent = code;
+    if (cardEl) cardEl.classList.toggle('is-selected', isSeedMode);
+    if (pillEl) pillEl.textContent = isSeedMode ? 'ACTIVE · 10 TARGETS' : 'SEEDED PRNG';
+
+    if (statusEl) {
+        if (isSeedMode) {
+            if (!State.currentUser) {
+                statusEl.innerHTML = `Seed <strong>${escapeHtml(code)}</strong> loaded. Guest preview runs the first ${GUEST_PLANETARIUM_DRILL_MAX_TARGETS} deterministic targets (${GUEST_PLANETARIUM_DRILL_SECONDS}s cap); sign in for all 10 targets.`;
+            } else {
+                statusEl.innerHTML = `Seed <strong>${escapeHtml(code)}</strong> active — runs 10 deterministic targets with millisecond stopwatch to compare accuracy &amp; time.`;
+            }
+        } else {
+            statusEl.innerHTML = 'Select <strong>10 Targets</strong> or load a 6-character seed so two players run the exact same target sequence asynchronously and compare accuracy &amp; time.';
+        }
+    }
+}
+
+function applyChallengeConfigParams(params) {
+    const validTargets = new Set(['stars', 'dso']);
+    const validModes = new Set(['name', 'position', 'type', 'mag']);
+    const validDiffs = new Set(['easy', 'medium', 'hard', 'extreme']);
+
+    const t = params.get('target');
+    if (t && validTargets.has(t)) {
+        State.drillConfig.target = t;
+        setSegmentedGroupValue('#drill-target-group', t);
+    }
+    const m = params.get('mode');
+    if (m && validModes.has(m)) {
+        State.drillConfig.mode = m;
+        setSegmentedGroupValue('#drill-mode-group', m);
+    }
+    const d = params.get('diff');
+    if (d && validDiffs.has(d)) {
+        State.drillConfig.diff = d;
+        setSegmentedGroupValue('#drill-diff-group', d);
+    }
+    const opt = params.get('optics');
+    if (opt && OPTICAL_MODES[opt]) {
+        applyOpticalMode(opt, false);
+    }
+}
+
+function loadChallengeSeed(rawValue, options = {}) {
+    const { select10Targets = true, syncUrl = true, silent = false } = options;
+    const normalized = normalizeSeedCode(rawValue);
+    if (!normalized) {
+        if (!silent) showToast('Enter a valid 6-character seed (A–Z, 0–9) or challenge link.', 'warn');
+        return false;
+    }
+
+    // Also parse optional config params if the user pasted a full challenge URL
+    if (typeof rawValue === 'string' && rawValue.includes('?')) {
+        try {
+            const parsed = new URL(rawValue.trim(), window.location.origin);
+            applyChallengeConfigParams(parsed.searchParams);
+        } catch {
+            // Ignore malformed URL wrappers when seed code itself is valid
+        }
+    }
+
+    State.drillSeed.code = normalized;
+    if (select10Targets) {
+        State.drillConfig.time = '10targets';
+        setSegmentedGroupValue('#drill-time-group', '10targets');
+    }
+
+    const inputEl = document.getElementById('drill-seed-input');
+    if (inputEl) inputEl.value = normalized;
+
+    if (syncUrl) {
+        try {
+            window.history.replaceState(null, '', buildChallengeUrl(normalized));
+        } catch {
+            // Ignore history restrictions in sandboxed contexts
+        }
+    }
+
+    syncChallengeSeedUI();
+    syncPlanetariumGuestUI();
+    if (!silent) {
+        showToast(`Loaded Challenge Seed #${normalized} (10-target run ready).`, 'info');
+    }
+    return true;
+}
+
+function applyUrlChallengeParams() {
+    const params = new URLSearchParams(window.location.search);
+    const rawOptics = params.get('optics');
+    if (rawOptics && OPTICAL_MODES[rawOptics]) {
+        applyOpticalMode(rawOptics, false);
+    }
+
+    const rawSeed = params.get('seed');
+    if (!rawSeed) return;
+
+    const normalized = normalizeSeedCode(rawSeed);
+    if (!normalized) {
+        showToast('Invalid ?seed= code in URL (expected 6 alphanumeric characters).', 'warn');
+        return;
+    }
+
+    applyChallengeConfigParams(params);
+    State.drillSeed.loadedFromUrl = true;
+    loadChallengeSeed(normalized, { select10Targets: true, syncUrl: false, silent: true });
+    openObservatoryDrawer('drills');
+    showToast(`Loaded Challenge Seed #${normalized} — click Launch to run the 10-target sequence.`, 'info');
+}
+
 function syncPlanetariumGuestUI() {
     const drillBanner = document.getElementById('guest-drill-banner');
     const arenaBanner = document.getElementById('guest-arena-banner');
@@ -769,11 +1072,15 @@ function syncPlanetariumGuestUI() {
     const eloTag = document.getElementById('hud-elo-tag');
     const arenaElo = document.getElementById('arena-my-elo');
 
+    syncChallengeSeedUI();
+
     if (State.currentUser) {
         if (drillBanner) drillBanner.style.display = 'none';
         if (arenaBanner) arenaBanner.style.display = 'none';
         if (btnStartDrill) {
-            btnStartDrill.innerHTML = '<i class="fa-solid fa-play"></i> Launch Blind-Map Drill';
+            btnStartDrill.innerHTML = State.drillConfig.time === '10targets'
+                ? `<i class="fa-solid fa-play"></i> Launch 10-Target Seed #${escapeHtml(State.drillSeed.code)}`
+                : '<i class="fa-solid fa-play"></i> Launch Blind-Map Drill';
         }
         const mode = State.arenaConfig.skillMode || 'name';
         const currentElo = State.myElo[mode] || 1200;
@@ -803,7 +1110,7 @@ function syncPlanetariumGuestUI() {
                 <strong style="color:#FFCF5C; font-family:var(--font-mono); font-size:0.74rem; display:block; margin-bottom:4px;">
                     <i class="fa-solid fa-lock"></i> GUEST DRILL USED (1/1)
                 </strong>
-                You've finished your 1 short guest drill. Free Roam stays open — sign in for unlimited timed drills, 88 constellations &amp; global leaderboards.
+                You've finished your 1 short guest drill. Free Roam stays open — sign in for unlimited timed drills, 10-target Challenge Seeds, 88 constellations &amp; global leaderboards.
             `;
         } else {
             drillBanner.style.background = 'rgba(53, 230, 255, 0.08)';
@@ -812,15 +1119,19 @@ function syncPlanetariumGuestUI() {
                 <strong style="color:#35E6FF; font-family:var(--font-mono); font-size:0.74rem; display:block; margin-bottom:4px;">
                     <i class="fa-solid fa-eye"></i> GUEST TRIAL (0/1 DRILL USED)
                 </strong>
-                Includes full <strong>Free Roam</strong> plus <strong>1 short guest drill</strong> (${GUEST_PLANETARIUM_DRILL_SECONDS}s / ${GUEST_PLANETARIUM_DRILL_MAX_TARGETS} targets · unranked, no ELO or saved stats).
+                Includes full <strong>Free Roam</strong> (all O2 Optical Views) plus <strong>1 short guest drill</strong> (${GUEST_PLANETARIUM_DRILL_SECONDS}s / ${GUEST_PLANETARIUM_DRILL_MAX_TARGETS} targets · unranked, no ELO or saved stats).
             `;
         }
     }
 
     if (btnStartDrill) {
-        btnStartDrill.innerHTML = drillUsed
-            ? '<i class="fa-solid fa-lock"></i> Sign In to Unlock Unlimited Drills'
-            : `<i class="fa-solid fa-play"></i> Start Short Guest Drill (${GUEST_PLANETARIUM_DRILL_SECONDS}s / ${GUEST_PLANETARIUM_DRILL_MAX_TARGETS} Targets)`;
+        if (drillUsed) {
+            btnStartDrill.innerHTML = '<i class="fa-solid fa-lock"></i> Sign In to Unlock Unlimited Drills';
+        } else if (State.drillConfig.time === '10targets') {
+            btnStartDrill.innerHTML = `<i class="fa-solid fa-play"></i> Preview Seed #${escapeHtml(State.drillSeed.code)} (${GUEST_PLANETARIUM_DRILL_MAX_TARGETS} Targets · Guest)`;
+        } else {
+            btnStartDrill.innerHTML = `<i class="fa-solid fa-play"></i> Start Short Guest Drill (${GUEST_PLANETARIUM_DRILL_SECONDS}s / ${GUEST_PLANETARIUM_DRILL_MAX_TARGETS} Targets)`;
+        }
     }
 
     if (arenaBanner) {
@@ -844,11 +1155,81 @@ function updateOperatorEloBadges() {
 }
 
 function initDrawerForms() {
+    // Initialize a default 6-character challenge seed
+    if (!normalizeSeedCode(State.drillSeed.code)) {
+        State.drillSeed.code = generateChallengeSeed(6);
+    }
+
     // 1. Blind-Map Drill Config
-    bindOptionGroup('#drill-target-group', (val) => { State.drillConfig.target = val; });
-    bindOptionGroup('#drill-mode-group', (val) => { State.drillConfig.mode = val; });
-    bindOptionGroup('#drill-diff-group', (val) => { State.drillConfig.diff = val; });
-    bindOptionGroup('#drill-time-group', (val) => { State.drillConfig.time = val; });
+    bindOptionGroup('#drill-target-group', (val) => {
+        State.drillConfig.target = val;
+        syncChallengeSeedUI();
+    });
+    bindOptionGroup('#drill-mode-group', (val) => {
+        State.drillConfig.mode = val;
+        syncChallengeSeedUI();
+    });
+    bindOptionGroup('#drill-diff-group', (val) => {
+        State.drillConfig.diff = val;
+        syncChallengeSeedUI();
+    });
+    bindOptionGroup('#drill-time-group', (val) => {
+        State.drillConfig.time = val;
+        syncPlanetariumGuestUI();
+    });
+    bindOptionGroup('#drill-optics-group', (val) => {
+        applyOpticalMode(val, true);
+    });
+
+    // Challenge Seed Card actions
+    const btnSeedReroll = document.getElementById('btn-seed-reroll');
+    const btnSeedCopy = document.getElementById('btn-seed-copy-link');
+    const btnSummaryCopySeed = document.getElementById('btn-summary-copy-seed');
+    const btnSeedLoad = document.getElementById('btn-seed-load');
+    const seedInput = document.getElementById('drill-seed-input');
+
+    const copyActiveChallengeLink = async () => {
+        const code = normalizeSeedCode(State.drillSeed.code) || generateChallengeSeed(6);
+        State.drillSeed.code = code;
+        const link = buildChallengeUrl(code);
+        syncChallengeSeedUI();
+        const copied = await copyTextWithFallback(link);
+        if (copied) {
+            showToast(`Copied challenge link (?seed=${code}).`, 'info');
+        } else {
+            showToast(`Challenge seed: ${code} (?seed=${code})`, 'info');
+        }
+    };
+
+    if (btnSeedReroll) {
+        btnSeedReroll.addEventListener('click', () => {
+            const nextCode = generateChallengeSeed(6);
+            loadChallengeSeed(nextCode, { select10Targets: true, syncUrl: true, silent: true });
+            showToast(`Generated new 10-target seed #${nextCode}.`, 'info');
+        });
+    }
+
+    if (btnSeedCopy) {
+        btnSeedCopy.addEventListener('click', copyActiveChallengeLink);
+    }
+
+    if (btnSummaryCopySeed) {
+        btnSummaryCopySeed.addEventListener('click', copyActiveChallengeLink);
+    }
+
+    if (btnSeedLoad && seedInput) {
+        btnSeedLoad.addEventListener('click', () => {
+            loadChallengeSeed(seedInput.value, { select10Targets: true, syncUrl: true, silent: false });
+        });
+        seedInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                loadChallengeSeed(seedInput.value, { select10Targets: true, syncUrl: true, silent: false });
+            }
+        });
+    }
+
+    syncChallengeSeedUI();
 
     const btnStartDrill = document.getElementById('btn-start-drill');
     if (btnStartDrill) {
@@ -933,8 +1314,10 @@ function initDrawerForms() {
     if (btnCopyRoom) {
         btnCopyRoom.addEventListener('click', () => {
             const code = document.getElementById('arena-room-code')?.textContent?.trim();
-            if (code && code !== '------' && navigator.clipboard) {
-                navigator.clipboard.writeText(code).then(() => showToast(`Copied room code ${code}.`, 'info')).catch(() => {});
+            if (code && code !== '------') {
+                copyTextWithFallback(code).then((ok) => {
+                    if (ok) showToast(`Copied room code ${code}.`, 'info');
+                });
             }
         });
     }
@@ -994,6 +1377,7 @@ async function bootstrapPlanetarium() {
     initTelemetryCardActions();
     initGoToSearch();
     initControlDock();
+    initOpticalViewControls();
     const { syncArenaSubpanels } = initDrawerForms();
 
     const stage = document.getElementById('sky-canvas-stage');
@@ -1005,9 +1389,13 @@ async function bootstrapPlanetarium() {
     State.engine = engine;
     engine.setObserver(State.observer.lat, State.observer.lon);
 
-    engine.onViewChange = (fov) => {
+    engine.onViewChange = (fov, opticalMode) => {
         const fovEl = document.getElementById('dock-fov-readout');
-        if (fovEl) fovEl.textContent = `${Math.round(fov)}° FOV`;
+        if (fovEl) {
+            fovEl.textContent = (opticalMode && opticalMode !== 'naked')
+                ? `${fov.toFixed(1)}° FOV`
+                : `${Math.round(fov)}° FOV`;
+        }
     };
 
     drills = new DrillController({
@@ -1016,8 +1404,13 @@ async function bootstrapPlanetarium() {
             const controlDock = document.getElementById('obs-control-dock');
             if (topHud) topHud.classList.toggle('hidden-for-drill', isActive);
             if (controlDock) controlDock.classList.toggle('hidden-for-drill', isActive);
+            closeOpticsPopover();
             renderTelemetryCard();
             syncPlanetariumGuestUI();
+        },
+        onSeedChange: (seedCode) => {
+            State.drillSeed.code = seedCode;
+            syncChallengeSeedUI();
         },
         onRecordsRefresh: () => {
             updateOperatorEloBadges();
@@ -1053,6 +1446,9 @@ async function bootstrapPlanetarium() {
             loadingBadge.textContent = `${catalog.stars.length.toLocaleString()} stars · ${catalog.dsos.length} DSOs · 88 IAU constellations`;
             setTimeout(() => loadingBadge.classList.add('fade-out'), 1800);
         }
+
+        // Parse ?seed=XXXXXX (and optional ?optics=) after catalog is ready
+        applyUrlChallengeParams();
     } catch (err) {
         if (loadingBadge) {
             loadingBadge.textContent = 'Catalog load failed — check data/hyg_catalog.csv';
@@ -1091,3 +1487,4 @@ if (document.readyState === 'loading') {
 } else {
     bootstrapPlanetarium();
 }
+
