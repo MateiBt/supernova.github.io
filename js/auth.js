@@ -50,7 +50,7 @@ let progressChart = null;
 const COOLDOWN_MS = 14 * 24 * 60 * 60 * 1000;
 
 export const difficultyMap = {
-    // --- POTD Rotations (19.10.2026 - 06.12.2026) ---
+    // --- POTD Rotations (19.10.2026 - 13.12.2026) ---
     'potd_2026_10_19': 'medium',
     'potd_2026_10_20': 'medium',
     'potd_2026_10_21': 'easy',
@@ -100,6 +100,13 @@ export const difficultyMap = {
     'potd_2026_12_04': 'easy',
     'potd_2026_12_05': 'easy',
     'potd_2026_12_06': 'easy',
+    'potd_2026_12_07': 'medium',
+    'potd_2026_12_08': 'easy',
+    'potd_2026_12_09': 'medium',
+    'potd_2026_12_10': 'medium',
+    'potd_2026_12_11': 'medium',
+    'potd_2026_12_12': 'medium',
+    'potd_2026_12_13': 'medium',
 
     // --- POTW & POTM Rotations ---
     'potw_2026_w1': 'medium',
@@ -107,6 +114,8 @@ export const difficultyMap = {
     'potw_2026_w3': 'hard',
     'potw_2026_w4': 'hard',
     'potw_2026_w5': 'hard',
+    'potw_2026_w6': 'hard',
+    'potw_2026_w7': 'hard',
     'potm_2026_m1': 'hard',
 
     // --- USAAAO 2026 (Q1 - Q30) ---
