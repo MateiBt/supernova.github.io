@@ -546,7 +546,7 @@
             border-color: rgba(255, 255, 255, 0.12);
         }
         button.cal-day-cell.is-solved {
-            border-top: 2px solid var(--accent-green);
+            border-top: 3px solid var(--accent-green);
         }
         button.cal-day-cell.is-selected {
             border-color: var(--accent-blue);
@@ -1499,6 +1499,7 @@
         }
     </style>
     <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/solar_lab.css">
 </head>
 <body>
 
@@ -1632,6 +1633,7 @@
             triggerConfetti,
             showToast
         } from './js/auth.js';
+        import { mountSolarLab } from './js/solar_lab/ui.js';
 
         const UTC_DAY_MS = 24 * 60 * 60 * 1000;
         const MONTH_NAMES = [
@@ -1650,6 +1652,7 @@
         let selectedMonth = '';        // "YYYY-MM"
         let selectedEntry = null;      // active problem object from rotations_data.js
         let simAnimationId = null;
+        let solarLabInstance = null;
         let lastRenderedAuthed = null;
 
         function ensureGuestSlot() {
@@ -1898,7 +1901,7 @@
                             <span class="potm-eyebrow"><i class="fa-solid fa-award" aria-hidden="true"></i> POTM #${potm.monthNumber}</span>
                             <span class="potm-date-tag">${escapeHtml(potm.scheduledDate)}</span>
                             <span class="status-chip ${status}">${statusText}</span>
-                            ${potm.hasChimeraSimulator ? `<span class="status-chip active"><i class="fa-solid fa-wave-square" aria-hidden="true"></i> Interactive Simulator</span>` : ''}
+                            ${(potm.hasChimeraSimulator || potm.hasSolarLabSimulator) ? `<span class="status-chip active"><i class="fa-solid fa-wave-square" aria-hidden="true"></i> Interactive Simulator</span>` : ''}
                             <span class="potm-solved-indicator" data-solved-badge="${potm.uniqueId}" style="${solved ? '' : 'display:none;'}">
                                 <i class="fa-solid fa-circle-check solved-check-icon" aria-hidden="true"></i>
                             </span>
@@ -2103,6 +2106,10 @@
                 cancelAnimationFrame(simAnimationId);
                 simAnimationId = null;
             }
+            if (solarLabInstance) {
+                solarLabInstance.destroy();
+                solarLabInstance = null;
+            }
 
             const prob = selectedEntry;
             const nowMs = Date.now();
@@ -2194,6 +2201,7 @@
                 contentHtml = `
                     <div class="problem-body">${prob.description}</div>
                     ${prob.hasChimeraSimulator ? getChimeraSimulatorHtml() : ''}
+                    ${prob.hasSolarLabSimulator ? '<div id="solar-lab-potm-slot"></div>' : ''}
                     ${solutionBlockHtml}
                     ${discordFooterHtml}
                 `;
@@ -2222,6 +2230,12 @@
 
             if (canViewBody && prob.hasChimeraSimulator) {
                 initChimeraSimulator();
+            }
+            if (canViewBody && prob.hasSolarLabSimulator) {
+                const slot = document.getElementById('solar-lab-potm-slot');
+                if (slot) {
+                    solarLabInstance = mountSolarLab(slot, { initialTab: 'ideal', showStandaloneLink: true });
+                }
             }
 
             const detailsEl = document.getElementById(`solution-details-${prob.uniqueId}`);

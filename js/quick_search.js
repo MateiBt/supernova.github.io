@@ -95,13 +95,23 @@ function buildSearchIndex() {
         accent: '#8A94A6',
         icon: 'fa-solid fa-clock-rotate-left',
         title: 'Past Rotations Archive (POTD · POTW · POTM)',
-        subtitle: `Browse ${potdProblems.length} POTDs, ${potwProblems.length} POTWs, and ${potmProblems.length} POTM with solutions`,
+        subtitle: `Browse ${potdProblems.length} POTDs, ${potwProblems.length} POTWs, and ${potmProblems.length} POTMs with solutions`,
         url: 'challenges.html#archive',
         keywords: 'archive past potd potw potm solutions history rotations'
     });
 
     // 2. Core Tools & Platform Pages
     const coreTools = [
+        {
+            id: 'tool-solar-lab',
+            badge: 'LAB',
+            accent: '#FFCF5C',
+            icon: 'fa-solid fa-solar-panel',
+            title: 'Solar Tilt Virtual Station Lab (POTM #2)',
+            subtitle: '32-pt Gauss-Legendre solar collector model & Station SNV-SOL-02 diagnostics · Matei Butnaru',
+            url: 'solar-lab.html',
+            keywords: 'solar tilt optimal angle beer lambert inverter clipping virtual station potm2 langley matei butnaru'
+        },
         {
             id: 'tool-planetarium',
             badge: 'TOOL',

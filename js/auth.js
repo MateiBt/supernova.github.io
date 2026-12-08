@@ -117,6 +117,7 @@ export const difficultyMap = {
     'potw_2026_w6': 'hard',
     'potw_2026_w7': 'hard',
     'potm_2026_m1': 'hard',
+    'potm_2026_m2': 'hard',
 
     // --- USAAAO 2026 (Q1 - Q30) ---
     'q1_usaaao_2026': 'easy',

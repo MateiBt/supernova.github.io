@@ -49,6 +49,9 @@ function resolveActiveRoute(pathname) {
     if (fileName === 'sac2026-mock.html') {
         return 'competitions.html';
     }
+    if (fileName === 'solar-lab.html') {
+        return 'challenges.html';
+    }
     return fileName || 'dashboard.html';
 }
 
