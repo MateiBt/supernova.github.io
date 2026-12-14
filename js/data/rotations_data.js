@@ -1294,7 +1294,7 @@ Balancing absorbed solar flux \\(\\pi s^2 \\frac{L_\\star}{4\\pi r_{\\mathrm{sub
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Conservative Roche-lobe overflow, orbital angular momentum evolution, O–C eclipse timing parabolas, and minimum orbital separation at mass-ratio inversion.</p>
 
 <p><strong>(a) Current Orbital Separation \\(a_0\\) &amp; Donor Radius \\(R_1\\) (2.0 points):</strong><br>
-With total mass \\(M_{\\mathrm{tot}} = M_1 + M_2 = 4.00\\,M_\\odot\\) and \\(P_0 = rac{2.50}{365.25}\\text{ yr} = 6.8446 \\times 10^{-3}\\text{ yr}\\), Kepler's Third Law yields:</p>
+With total mass \\(M_{\\mathrm{tot}} = M_1 + M_2 = 4.00\\,M_\\odot\\) and \\(P_0 = \\frac{2.50}{365.25}\\text{ yr} = 6.8446 \\times 10^{-3}\\text{ yr}\\), Kepler's Third Law yields:</p>
 <p>$$ a_0 = \\left(M_{\\mathrm{tot}} P_0^2\\right)^{1/3} = \\left[4.00 \\times (6.8446 \\times 10^{-3})^2\\right]^{1/3}\\text{ AU} \\approx \\mathbf{0.0572\\text{ AU}} \\approx \\mathbf{12.31\\,R_\\odot} $$</p>
 <p>Since the subgiant fills its Roche lobe (\\(R_1 = R_{L,1}\\)), Paczyński's approximation gives:</p>
 <p>$$ R_1 = 0.462\\,a_0\\left(\\frac{0.80}{4.00}\\right)^{1/3} = 0.462(12.31\\,R_\\odot)(0.20)^{1/3} \\approx \\mathbf{3.33\\,R_\\odot} $$</p>
@@ -2776,7 +2776,7 @@ Inverting $L_{\\mathrm{TO}}/L_\\odot = (M_{\\mathrm{TO}}/M_\\odot)^{3.5}$:</p>
         uniqueId: "potd_2026_12_07",
         dayNumber: 50,
         scheduledDate: "07.12.2026",
-        points: 9.0,
+        points: 10.0,
         title: "The Unexpected Impulse",
         author: "Albert",
         module: "T1 · Mechanics & Orbital Dynamics",
@@ -2789,11 +2789,11 @@ Inverting $L_{\\mathrm{TO}}/L_\\odot = (M_{\\mathrm{TO}}/M_\\odot)^{3.5}$:</p>
 <p><strong>Given:</strong></p>
 <p>$$ M_\\oplus = 5.97 \\times 10^{24}\\ \\mathrm{kg}, \\qquad G = 6.6743 \\times 10^{-11}\\ \\mathrm{N\\,m^2\\,kg^{-2}}. $$</p>
 <ol type="a" style="padding-left: 20px; line-height: 1.8;">
-    <li>Determine the initial circular orbital velocity.</li>
-    <li>Determine the eccentricity of the new orbit and establish whether the spacecraft is at its periapsis or apoapsis immediately after the impulse.</li>
-    <li>Calculate the semimajor axis and the maximum distance from Earth's centre reached by the spacecraft.</li>
-    <li>Determine the new orbital period and compare it with the original period.</li>
-    <li>What is the minimum percentage increase in the initial circular velocity required for the spacecraft to escape Earth's gravitational field?</li>
+    <li>Determine the initial circular orbital velocity. <em>(1.5 points)</em></li>
+    <li>Determine the eccentricity of the new orbit and establish whether the spacecraft is at its periapsis or apoapsis immediately after the impulse. <em>(2.5 points)</em></li>
+    <li>Calculate the semimajor axis and the maximum distance from Earth's centre reached by the spacecraft. <em>(2.0 points)</em></li>
+    <li>Determine the new orbital period and compare it with the original period. <em>(2.5 points)</em></li>
+    <li>What is the minimum percentage increase in the initial circular velocity required for the spacecraft to escape Earth's gravitational field? <em>(1.5 points)</em></li>
 </ol>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Circular orbital speed, tangential velocity impulse at periapsis, vis-viva equation, Kepler's third law, and escape velocity.</p>
 
@@ -2801,7 +2801,7 @@ Inverting $L_{\\mathrm{TO}}/L_\\odot = (M_{\\mathrm{TO}}/M_\\odot)^{3.5}$:</p>
 Equating centripetal acceleration to gravitational acceleration at $r_0 = 7.00 \\times 10^6\\ \\mathrm{m}$ with $\\mu = G M_\\oplus = (6.6743 \\times 10^{-11})(5.97 \\times 10^{24}) = 3.9846 \\times 10^{14}\\ \\mathrm{m^3\\,s^{-2}}$:</p>
 <p>$$ v_0 = \\sqrt{\\frac{G M_\\oplus}{r_0}} = \\sqrt{\\frac{3.9846 \\times 10^{14}}{7.00 \\times 10^6}} = \\mathbf{7545\\ \\mathrm{m\\,s^{-1}}} \\approx \\mathbf{7.54\\ \\mathrm{km\\,s^{-1}}} $$</p>
 
-<p><strong>(b) Eccentricity &amp; Orbital Apside After the Impulse (2.0 points):</strong><br>
+<p><strong>(b) Eccentricity &amp; Orbital Apside After the Impulse (2.5 points):</strong><br>
 The instantaneous tangential impulse increases the speed to $v_1 = 1.20\\,v_0 = 9054\\ \\mathrm{m\\,s^{-1}}$ while keeping the radial velocity $v_r = 0$. Because $v_r = 0$, the burn point is an apside; because $v_1 > v_0$ (greater than the local circular speed), the spacecraft curves outward toward larger radii, so it is immediately at <strong>periapsis</strong> ($r_p = r_0$). Using the vis-viva equation at $r_0$:</p>
 <p>$$ \\frac{1}{a} = \\frac{2}{r_0} - \\frac{v_1^2}{\\mu} = \\frac{2 - (v_1/v_0)^2}{r_0} = \\frac{2 - 1.20^2}{r_0} = \\frac{0.56}{r_0} $$</p>
 <p>Since $r_p = a(1 - e) = r_0$, the orbital eccentricity is:</p>
@@ -2812,7 +2812,7 @@ From $r_0 / a = 0.56$ and $r_{\\max} = r_a = a(1 + e)$:</p>
 <p>$$ a = \\frac{r_0}{0.56} = \\frac{7.00 \\times 10^6\\ \\mathrm{m}}{0.56} = \\mathbf{1.25 \\times 10^7\\ \\mathrm{m}} \\quad (12{,}500\\ \\mathrm{km}) $$</p>
 <p>$$ r_{\\max} = a(1 + e) = (1.25 \\times 10^7)(1.44) = \\mathbf{1.80 \\times 10^7\\ \\mathrm{m}} \\quad (18{,}000\\ \\mathrm{km}) $$</p>
 
-<p><strong>(d) New Orbital Period &amp; Comparison with Original Period (2.0 points):</strong><br>
+<p><strong>(d) New Orbital Period &amp; Comparison with Original Period (2.5 points):</strong><br>
 By Kepler's third law, $T = 2\\pi\\sqrt{a^3 / \\mu}$:</p>
 <p>$$ T_0 = 2\\pi\\sqrt{\\frac{r_0^3}{\\mu}} = 5830\\ \\mathrm{s} \\approx 97.2\\ \\mathrm{min} $$</p>
 <p>$$ T_1 = 2\\pi\\sqrt{\\frac{a^3}{\\mu}} = T_0\\left(\\frac{a}{r_0}\\right)^{3/2} = \\frac{T_0}{(0.56)^{3/2}} = \\mathbf{1.39 \\times 10^4\\ \\mathrm{s}} \\approx \\mathbf{231.8\\ \\mathrm{min}} \\ (3.86\\ \\mathrm{h}) $$</p>
@@ -2834,7 +2834,7 @@ Escape requires zero total specific orbital energy ($v_{\\mathrm{esc}} = \\sqrt{
         uniqueId: "potd_2026_12_08",
         dayNumber: 51,
         scheduledDate: "08.12.2026",
-        points: 9.0,
+        points: 10.0,
         title: "The Disappearing Star",
         author: "Albert",
         module: "T4 · Photometry & Eclipsing Binaries",
@@ -2846,11 +2846,11 @@ Escape requires zero total specific orbital energy ($v_{\\mathrm{esc}} = \\sqrt{
 <p>$$ A_V = 0.40\\ \\text{magnitudes}. $$</p>
 <p>Assume that both stars are at the same distance and that no other sources of light contribute to the observed flux.</p>
 <ol type="a" style="padding-left: 20px; line-height: 1.8;">
-    <li>Calculate the flux ratio \\(F_A / F_B\\).</li>
-    <li>Determine the apparent magnitude of the unresolved binary system.</li>
-    <li>During a total eclipse, star A becomes completely obscured by star B. Calculate the new apparent magnitude and the magnitude change of the system.</li>
-    <li>The binary system is located at a distance of \\(100\\ \\mathrm{pc}\\). Determine its combined absolute visual magnitude, correcting for the foreground extinction.</li>
-    <li>Suppose the distance to the binary system were doubled, while its intrinsic luminosity and foreground extinction remained unchanged. How would its apparent magnitude change?</li>
+    <li>Calculate the flux ratio \\(F_A / F_B\\). <em>(1.5 points)</em></li>
+    <li>Determine the apparent magnitude of the unresolved binary system. <em>(2.5 points)</em></li>
+    <li>During a total eclipse, star A becomes completely obscured by star B. Calculate the new apparent magnitude and the magnitude change of the system. <em>(2.0 points)</em></li>
+    <li>The binary system is located at a distance of \\(100\\ \\mathrm{pc}\\). Determine its combined absolute visual magnitude, correcting for the foreground extinction. <em>(2.5 points)</em></li>
+    <li>Suppose the distance to the binary system were doubled, while its intrinsic luminosity and foreground extinction remained unchanged. How would its apparent magnitude change? <em>(1.5 points)</em></li>
 </ol>
 <p><strong>Reference relations:</strong></p>
 <p>$$ m_1 - m_2 = -2.5 \\log_{10}\\left(\\frac{F_1}{F_2}\\right), \\qquad m - M = 5 \\log_{10}\\left(\\frac{d}{10\\ \\mathrm{pc}}\\right) + A_V. $$</p>`,
@@ -2860,11 +2860,11 @@ Escape requires zero total specific orbital energy ($v_{\\mathrm{esc}} = \\sqrt{
 Because both stars share the same foreground extinction $A_V$, extinction cancels in $m_A - m_B$. Applying Pogson's equation:</p>
 <p>$$ \\frac{F_A}{F_B} = 10^{-0.4(m_A - m_B)} = 10^{-0.4(5.00 - 6.00)} = 10^{0.4} = \\mathbf{2.512} $$</p>
 
-<p><strong>(b) Combined Apparent Magnitude (2.0 points):</strong><br>
+<p><strong>(b) Combined Apparent Magnitude (2.5 points):</strong><br>
 For an unresolved binary, observed fluxes add linearly: $F_{\\mathrm{tot}} = F_A + F_B = F_A\\left(1 + F_B/F_A\\right)$.</p>
 <p>$$ m_{\\mathrm{tot}} = m_A - 2.5\\log_{10}\\!\\left(1 + \\frac{F_B}{F_A}\\right) = 5.00 - 2.5\\log_{10}\\!\\left(1 + 10^{-0.4}\\right) = 5.00 - 2.5\\log_{10}(1.3981) = \\mathbf{4.64\\ \\mathrm{mag}} \\quad (4.636\\ \\mathrm{mag}) $$</p>
 
-<p><strong>(c) Total Eclipse Magnitude &amp; Depth (1.5 points):</strong><br>
+<p><strong>(c) Total Eclipse Magnitude &amp; Depth (2.0 points):</strong><br>
 When star A is completely occulted by star B, only star B's flux reaches the observer, so the new apparent magnitude is simply:</p>
 <p>$$ m_{\\mathrm{ecl}} = m_B = \\mathbf{6.00\\ \\mathrm{mag}} $$</p>
 <p>The magnitude increases (the system becomes fainter) by:</p>
@@ -2890,7 +2890,7 @@ With $M_{\\mathrm{tot}}$ and $A_V$ unchanged, doubling $d \\to 2d$ reduces obser
         uniqueId: "potd_2026_12_09",
         dayNumber: 52,
         scheduledDate: "09.12.2026",
-        points: 11.0,
+        points: 10.0,
         title: "Looking Back in Time",
         author: "Albert",
         module: "T12 · Cosmology & the Expanding Universe",
@@ -2901,16 +2901,16 @@ With $M_{\\mathrm{tot}}$ and $A_V$ unchanged, doubling $d \\to 2d$ reduces obser
 <p>where \\(H_0 = 70\\ \\mathrm{km\\,s^{-1}\\,Mpc^{-1}}\\).</p>
 <p>A distant galaxy is observed at a cosmological redshift of \\(z = 2.00\\). Assume that the universe follows the Friedmann equations and neglect radiation.</p>
 <ol type="a" style="padding-left: 20px; line-height: 1.8;">
-    <li>Determine the ratio between the scale factor at the time the observed light was emitted and its present value.</li>
-    <li>Calculate the value of the Hubble parameter at the time of emission.</li>
+    <li>Determine the ratio between the scale factor at the time the observed light was emitted and its present value. <em>(1.0 point)</em></li>
+    <li>Calculate the value of the Hubble parameter at the time of emission. <em>(1.5 points)</em></li>
     <li>The comoving radial distance to the galaxy is given by
     $$ D_C = c \\int_0^z \\frac{dz'}{H(z')}. $$
-    Evaluate this integral and determine the comoving distance.</li>
-    <li>Calculate the luminosity distance of the galaxy using \\(D_L = (1+z) D_C\\).</li>
+    Evaluate this integral and determine the comoving distance. <em>(2.5 points)</em></li>
+    <li>Calculate the luminosity distance of the galaxy using \\(D_L = (1+z) D_C\\). <em>(1.0 point)</em></li>
     <li>Derive an expression for the lookback time
     $$ t_L = \\int_0^z \\frac{dz'}{(1+z') H(z')}. $$
-    Calculate the lookback time in billions of years.</li>
-    <li>Determine the age of the universe when the observed light was emitted.</li>
+    Calculate the lookback time in billions of years. <em>(2.5 points)</em></li>
+    <li>Determine the age of the universe when the observed light was emitted. <em>(1.5 points)</em></li>
 </ol>
 <p><strong>Constants:</strong></p>
 <p>$$ c = 2.998 \\times 10^5\\ \\mathrm{km\\,s^{-1}}, \\qquad 1\\ \\mathrm{Mpc} = 3.086 \\times 10^{19}\\ \\mathrm{km}, \\qquad 1\\ \\mathrm{Gyr} = 3.156 \\times 10^{16}\\ \\mathrm{s}. $$</p>`,
@@ -2930,11 +2930,11 @@ Substituting $H(z') = H_0(1+z')^{3/2}$ into the integral with $u = 1 + z'$:</p>
 <p>With $c/H_0 = (2.998 \\times 10^5)/70 = 4282.9\\ \\mathrm{Mpc}$ and $z = 2.00$:</p>
 <p>$$ D_C = 2(4282.9\\ \\mathrm{Mpc})\\left(1 - \\frac{1}{\\sqrt{3}}\\right) = 8565.7 \\times 0.42265 = \\mathbf{3.62 \\times 10^3\\ \\mathrm{Mpc}} = \\mathbf{3.62\\ \\mathrm{Gpc}} $$</p>
 
-<p><strong>(d) Luminosity Distance $D_L$ (1.5 points):</strong><br>
+<p><strong>(d) Luminosity Distance $D_L$ (1.0 point):</strong><br>
 In a spatially flat universe ($k = 0$), $D_L = (1 + z)D_C$:</p>
 <p>$$ D_L = (1 + 2.00)(3620.3\\ \\mathrm{Mpc}) = \\mathbf{1.09 \\times 10^4\\ \\mathrm{Mpc}} = \\mathbf{10.86\\ \\mathrm{Gpc}} $$</p>
 
-<p><strong>(e) Lookback Time $t_L$ (3.0 points):</strong><br>
+<p><strong>(e) Lookback Time $t_L$ (2.5 points):</strong><br>
 Evaluating the exact integral in the Einstein–de Sitter metric:</p>
 <p>$$ t_L = \\frac{1}{H_0}\\int_0^z (1+z')^{-5/2}\\,dz' = \\frac{1}{H_0}\\left[-\\frac{2}{3}(1+z')^{-3/2}\\right]_0^z = \\frac{2}{3 H_0}\\left[1 - (1+z)^{-3/2}\\right] $$</p>
 <p>First convert the Hubble time $t_H = 1/H_0$ into gigayears:</p>
@@ -2969,11 +2969,11 @@ Taking $z \\to \\infty$ in $t_L$ confirms the present age $t_0 = \\frac{2}{3 H_0
 <p>$$ \\lambda_0 = 656.3\\ \\mathrm{nm}. $$</p>
 <p>The spacecraft moves directly towards the observer, passes the observer, and continues moving away at the same speed. Neglect acceleration during the observation.</p>
 <ol type="a" style="padding-left: 20px; line-height: 1.8;">
-    <li>Calculate the Lorentz factor \\(\\gamma\\) of the spacecraft.</li>
-    <li>Determine the wavelength of the spectral line measured by the observer while the spacecraft approaches Earth.</li>
-    <li>Calculate the time interval between successive flashes as measured by the observer during the approach.</li>
-    <li>Repeat parts (b) and (c) after the spacecraft has passed the observer and is receding.</li>
-    <li>Explain why the observed time interval is not obtained simply by multiplying the spacecraft's proper time interval by the Lorentz factor.</li>
+    <li>Calculate the Lorentz factor \\(\\gamma\\) of the spacecraft. <em>(1.5 points)</em></li>
+    <li>Determine the wavelength of the spectral line measured by the observer while the spacecraft approaches Earth. <em>(2.0 points)</em></li>
+    <li>Calculate the time interval between successive flashes as measured by the observer during the approach. <em>(2.0 points)</em></li>
+    <li>Repeat parts (b) and (c) after the spacecraft has passed the observer and is receding. <em>(2.5 points)</em></li>
+    <li>Explain why the observed time interval is not obtained simply by multiplying the spacecraft's proper time interval by the Lorentz factor. <em>(2.0 points)</em></li>
 </ol>
 <p><strong>Reference relation:</strong></p>
 <p>$$ \\lambda_{\\mathrm{obs}} = \\begin{cases} \\lambda_0 \\sqrt{\\dfrac{1-\\beta}{1+\\beta}}, & \\text{approaching source}, \\\\[8pt] \\lambda_0 \\sqrt{\\dfrac{1+\\beta}{1-\\beta}}, & \\text{receding source}, \\end{cases} \\qquad \\beta = \\frac{v}{c}. $$</p>`,
@@ -3022,12 +3022,12 @@ Multiplying by $\\gamma$ alone ($\\Delta t_{\\mathrm{emit}} = \\gamma\\,\\Delta\
 <p>$$ F = 2.00 \\times 10^{-8}\\ \\mathrm{W\\,m^{-2}}, \\qquad \\theta = 0.0200'', \\qquad p = 10.0\\ \\mathrm{mas}. $$</p>
 <p>Assume that the star radiates as a perfect blackbody and that interstellar extinction is negligible. Remember that the angular diameter is twice the angular radius.</p>
 <ol type="a" style="padding-left: 20px; line-height: 1.8;">
-    <li>Determine the distance to the star in parsecs.</li>
-    <li>Calculate the star's physical radius in metres and express it in solar radii.</li>
-    <li>Using the measured bolometric flux and angular diameter, derive an expression for the star's effective temperature that does not depend on its distance.</li>
-    <li>Calculate its effective temperature.</li>
-    <li>Determine its luminosity in watts and in solar luminosities.</li>
-    <li>Based on your results, identify the approximate type of star this object could represent.</li>
+    <li>Determine the distance to the star in parsecs. <em>(1.0 point)</em></li>
+    <li>Calculate the star's physical radius in metres and express it in solar radii. <em>(2.0 points)</em></li>
+    <li>Using the measured bolometric flux and angular diameter, derive an expression for the star's effective temperature that does not depend on its distance. <em>(2.0 points)</em></li>
+    <li>Calculate its effective temperature. <em>(1.5 points)</em></li>
+    <li>Determine its luminosity in watts and in solar luminosities. <em>(2.0 points)</em></li>
+    <li>Based on your results, identify the approximate type of star this object could represent. <em>(1.5 points)</em></li>
 </ol>
 <p><strong>Reference relations &amp; constants:</strong></p>
 <p>$$ F = \\frac{L}{4\\pi d^2}, \\qquad L = 4\\pi R^2 \\sigma T^4, $$</p>
@@ -3090,14 +3090,14 @@ With a cool photosphere ($T_{\\mathrm{eff}} = 3500\\ \\mathrm{K}$, spectral clas
 </ul>
 <p>The angular semimajor axes above are the true (deprojected) values, not the semimajor axes of the apparent projected ellipses. Assume that the two stars are the only significant masses in the system.</p>
 <ol type="a" style="padding-left: 20px; line-height: 1.8;">
-    <li>Determine the physical semimajor axis \\(a\\) of the relative orbit in astronomical units.</li>
-    <li>Determine the physical semimajor axes \\(a_A\\) and \\(a_B\\) of the individual stellar orbits around the barycentre.</li>
-    <li>Calculate the total mass \\(M_A + M_B\\) of the system in solar masses.</li>
-    <li>Determine the mass ratio \\(M_B / M_A\\) and calculate the individual masses of the two stars.</li>
+    <li>Determine the physical semimajor axis \\(a\\) of the relative orbit in astronomical units. <em>(1.0 point)</em></li>
+    <li>Determine the physical semimajor axes \\(a_A\\) and \\(a_B\\) of the individual stellar orbits around the barycentre. <em>(1.0 point)</em></li>
+    <li>Calculate the total mass \\(M_A + M_B\\) of the system in solar masses. <em>(1.5 points)</em></li>
+    <li>Determine the mass ratio \\(M_B / M_A\\) and calculate the individual masses of the two stars. <em>(1.5 points)</em></li>
     <li>Use the radial-velocity semi-amplitude of star A to determine the orbital inclination \\(i\\). You may use
-    $$ K_A = \\frac{2\\pi a_A \\sin i}{P \\sqrt{1 - e^2}}. $$</li>
-    <li>Calculate the minimum and maximum distances between the two stars during their orbit. Also determine the ratio of their relative orbital speeds at periastron and apastron.</li>
-    <li>Predict the radial-velocity semi-amplitude \\(K_B\\) of star B and explain why it differs from \\(K_A\\).</li>
+    $$ K_A = \\frac{2\\pi a_A \\sin i}{P \\sqrt{1 - e^2}}. $$ <em>(2.0 points)</em></li>
+    <li>Calculate the minimum and maximum distances between the two stars during their orbit. Also determine the ratio of their relative orbital speeds at periastron and apastron. <em>(1.5 points)</em></li>
+    <li>Predict the radial-velocity semi-amplitude \\(K_B\\) of star B and explain why it differs from \\(K_A\\). <em>(1.5 points)</em></li>
 </ol>
 <p><strong>Reference relations &amp; constants:</strong></p>
 <p>$$ \\frac{M_A + M_B}{M_\\odot} = \\frac{(a / \\mathrm{AU})^3}{(P / \\mathrm{year})^2}, \\qquad a(\\mathrm{AU}) = \\alpha('')\\, d(\\mathrm{pc}), $$</p>
@@ -3150,7 +3150,7 @@ Both stars share the same $P$, $e$, and $i$, so $K \\propto a_{\\mathrm{star}} \
         uniqueId: "potd_2026_12_13",
         dayNumber: 56,
         scheduledDate: "13.12.2026",
-        points: 11.0,
+        points: 10.0,
         title: "The Clock in the Dark",
         author: "Albert",
         module: "T8 · Pulsar Astrophysics & Neutron-Star Spin-Down",
@@ -3162,16 +3162,16 @@ Both stars share the same $P$, $e$, and $i$, so $K \\propto a_{\\mathrm{star}} \
 <p>$$ I = 1.00 \\times 10^{38}\\ \\mathrm{kg\\,m^2} $$</p>
 <p>and that its rotational energy is gradually lost through its spin-down. For the magnetic-field estimate, use the standard canonical-neutron-star approximation given below.</p>
 <ol type="a" style="padding-left: 20px; line-height: 1.8;">
-    <li>Calculate the rotation frequency \\(f\\) and angular velocity \\(\\omega\\) of the pulsar.</li>
-    <li>Determine its rotational kinetic energy \\(E_{\\mathrm{rot}} = \\frac{1}{2} I \\omega^2\\).</li>
-    <li>Starting from the expression for \\(E_{\\mathrm{rot}}\\), derive a formula for the rate at which rotational energy is lost, \\(\\dot{E}_{\\mathrm{loss}} = -dE_{\\mathrm{rot}}/dt\\), in terms of \\(I\\), \\(P\\), and \\(\\dot{P}\\). Then calculate its present value.</li>
-    <li>Express this energy-loss rate in units of the solar luminosity.</li>
-    <li>Calculate the characteristic age of the pulsar, \\(\\tau_c = \\frac{P}{2\\dot{P}}\\), and express your answer in years.</li>
+    <li>Calculate the rotation frequency \\(f\\) and angular velocity \\(\\omega\\) of the pulsar. <em>(1.0 point)</em></li>
+    <li>Determine its rotational kinetic energy \\(E_{\\mathrm{rot}} = \\frac{1}{2} I \\omega^2\\). <em>(1.0 point)</em></li>
+    <li>Starting from the expression for \\(E_{\\mathrm{rot}}\\), derive a formula for the rate at which rotational energy is lost, \\(\\dot{E}_{\\mathrm{loss}} = -dE_{\\mathrm{rot}}/dt\\), in terms of \\(I\\), \\(P\\), and \\(\\dot{P}\\). Then calculate its present value. <em>(2.0 points)</em></li>
+    <li>Express this energy-loss rate in units of the solar luminosity. <em>(1.0 point)</em></li>
+    <li>Calculate the characteristic age of the pulsar, \\(\\tau_c = \\frac{P}{2\\dot{P}}\\), and express your answer in years. <em>(1.0 point)</em></li>
     <li>Estimate the pulsar's surface magnetic-field strength using
     $$ B \\simeq 3.2 \\times 10^{19} \\sqrt{P \\dot{P}}\\ \\mathrm{G}, $$
-    where \\(P\\) is measured in seconds and \\(\\dot{P}\\) in seconds per second. Give the result in gauss and tesla.</li>
-    <li>Assuming that the present energy-loss rate remains approximately constant over the next \\(1000\\) years, estimate the rotational energy lost during that interval and express it as a percentage of the current rotational energy.</li>
-    <li>Explain why the characteristic age need not equal the pulsar's true age. State one assumption involved in interpreting \\(\\tau_c\\) as an age estimate.</li>
+    where \\(P\\) is measured in seconds and \\(\\dot{P}\\) in seconds per second. Give the result in gauss and tesla. <em>(1.5 points)</em></li>
+    <li>Assuming that the present energy-loss rate remains approximately constant over the next \\(1000\\) years, estimate the rotational energy lost during that interval and express it as a percentage of the current rotational energy. <em>(1.5 points)</em></li>
+    <li>Explain why the characteristic age need not equal the pulsar's true age. State one assumption involved in interpreting \\(\\tau_c\\) as an age estimate. <em>(1.0 point)</em></li>
 </ol>
 <p><strong>Constants &amp; note:</strong></p>
 <p>$$ L_\\odot = 3.828 \\times 10^{26}\\ \\mathrm{W}, \\qquad 1\\ \\mathrm{Gyr} = 10^9\\ \\text{years}, $$</p>
@@ -3194,7 +3194,7 @@ Differentiating $E_{\\mathrm{rot}} = 2\\pi^2 I P^{-2}$ with respect to time at c
 <p><strong>(d) Spin-Down Luminosity in Solar Units (1.0 point):</strong></p>
 <p>$$ \\frac{\\dot{E}_{\\mathrm{loss}}}{L_\\odot} = \\frac{3.948 \\times 10^{28}}{3.828 \\times 10^{26}} = \\mathbf{103\\,L_\\odot} \\quad (103.1\\,L_\\odot) $$</p>
 
-<p><strong>(e) Characteristic Age $\\tau_c$ (1.5 points):</strong></p>
+<p><strong>(e) Characteristic Age $\\tau_c$ (1.0 point):</strong></p>
 <p>$$ \\tau_c = \\frac{P}{2\\dot{P}} = \\frac{0.1000}{2(1.00 \\times 10^{-14})} = 5.00 \\times 10^{12}\\ \\mathrm{s} = \\frac{5.00 \\times 10^{12}}{3.156 \\times 10^7}\\ \\mathrm{yr} = \\mathbf{1.58 \\times 10^5\\ \\mathrm{yr}} \\quad (158.4\\ \\mathrm{kyr}) $$</p>
 
 <p><strong>(f) Surface Magnetic-Field Strength (1.5 points):</strong><br>
@@ -3207,7 +3207,7 @@ Over $\\Delta t = 1000\\ \\mathrm{yr} = 3.156 \\times 10^{10}\\ \\mathrm{s}$:</p
 <p>As a fraction of current rotational energy (noting $\\dot{E}_{\\mathrm{loss}}/E_{\\mathrm{rot}} = 2\\dot{P}/P = 1/\\tau_c$):</p>
 <p>$$ \\frac{\\Delta E}{E_{\\mathrm{rot}}} = \\frac{\\Delta t}{\\tau_c} = \\frac{1000}{1.584 \\times 10^5} = 6.31 \\times 10^{-3} = \\mathbf{0.631\\%} $$</p>
 
-<p><strong>(h) Why $\\tau_c$ Need Not Equal the True Age (1.5 points):</strong><br>
+<p><strong>(h) Why $\\tau_c$ Need Not Equal the True Age (1.0 point):</strong><br>
 Integrating the general spin-down law $\\dot{\\omega} = -K\\omega^n$ gives true age $t_{\\mathrm{true}} = \\frac{P}{(n-1)\\dot{P}}\\left[1 - (P_0/P)^{n-1}\\right]$. Thus $\\tau_c = P/(2\\dot{P})$ equals the true age only under a set of idealizations; if any fails, $\\tau_c \\neq t_{\\mathrm{true}}$: (1) <strong>Negligible birth period ($P_0 \\ll P$)</strong>—if the pulsar was born spinning near its current period, $\\tau_c$ significantly overestimates its true age; (2) <strong>Pure vacuum magnetic dipole braking ($n = 3$)</strong>—pulsar winds, magnetospheric currents, or quadrupole/gravitational-wave torques yield $n \\neq 3$; (3) <strong>Constant magnetic field $B$, inclination angle, and moment of inertia $I$</strong> over the pulsar's lifetime (field decay or glitches alter $\\dot{P}$).</p>`
     },
 
@@ -3224,7 +3224,7 @@ Integrating the general spin-down law $\\dot{\\omega} = -K\\omega^n$ gives true 
         scheduledDate: "14.12.2026",
         points: 10.0,
         title: "Diffraction-Limited Spectroscopy of a Close Visual Binary",
-        author: "Supernova Guide Team",
+        author: "Matei",
         module: "T3 · Astronomical Instrumentation",
         difficultyClass: "easy",
         difficultyText: "2.6 / 10.0",
@@ -3274,7 +3274,7 @@ In the non-relativistic Doppler regime ($\\Delta\\lambda / \\lambda = \\Delta v 
         scheduledDate: "15.12.2026",
         points: 10.0,
         title: "The Expanding Strömgren Sphere Around an O6 Star",
-        author: "Supernova Guide Team",
+        author: "Matei",
         module: "T6 · Interstellar Medium & Star Formation",
         difficultyClass: "medium",
         difficultyText: "4.8 / 10.0",
@@ -3326,7 +3326,7 @@ At final pressure equilibrium with the undisturbed neutral medium ($P_{\\mathrm{
         scheduledDate: "16.12.2026",
         points: 10.0,
         title: "Equilibrium Temperature and Scale Height of a Warm Sub-Neptune",
-        author: "Supernova Guide Team",
+        author: "Matei",
         module: "T9 · Exoplanets & Planetary Atmospheres",
         difficultyClass: "easy",
         difficultyText: "3.1 / 10.0",
@@ -3375,7 +3375,7 @@ The baseline continuum transit depth is:</p>
         scheduledDate: "17.12.2026",
         points: 10.0,
         title: "Differential Rotation and Oort Constants in a Power-Law Disk",
-        author: "Supernova Guide Team",
+        author: "Matei",
         module: "T10 · Galactic Structure & Dynamics",
         difficultyClass: "medium",
         difficultyText: "5.4 / 10.0",
@@ -3433,7 +3433,7 @@ With $2\\ell = 60^\\circ$ ($\\sin 60^\\circ = \\frac{\\sqrt{3}}{2}$, $\\cos 60^\
         scheduledDate: "18.12.2026",
         points: 10.0,
         title: "Eddington Luminosity, Radiation Pressure Fraction, and the Upper Mass Limit",
-        author: "Supernova Guide Team",
+        author: "Matei",
         module: "T5 · Stellar Structure & Atmospheres",
         difficultyClass: "hard",
         difficultyText: "6.8 / 10.0",
@@ -3494,7 +3494,7 @@ For $M = 60.0\\,M_\\odot$, the right-hand side of Eddington's quartic is:</p>
         scheduledDate: "19.12.2026",
         points: 10.0,
         title: "Midnight Sun Geometry and Atmospheric Refraction at the Arctic Circle",
-        author: "Supernova Guide Team",
+        author: "Matei",
         module: "T1 · Positional Astronomy & Refraction",
         difficultyClass: "medium",
         difficultyText: "4.5 / 10.0",
@@ -3549,7 +3549,7 @@ The apparent upper limb never rises even at solar noon when $h_{\\mathrm{upper}}
         scheduledDate: "20.12.2026",
         points: 10.0,
         title: "Superluminal Blazar Knots, Doppler Boosting, and Jet Opening Constraints",
-        author: "Supernova Guide Team",
+        author: "Matei",
         module: "T11 · Active Galactic Nuclei & Relativistic Jets",
         difficultyClass: "hard",
         difficultyText: "7.4 / 10.0",
@@ -3591,6 +3591,454 @@ Replacing $\\theta \\to \\pi - \\theta$ flips the sign of $\\cos\\theta$, so $\\
 <p>For continuous steady synchrotron jets with $\\alpha = 0.70$ ($2 + \\alpha = 2.70$):</p>
 <p>$$ \\frac{S_{\\mathrm{jet}}}{S_{\\mathrm{cjet}}} = \\left(\\frac{1 + \\beta\\cos\\theta}{1 - \\beta\\cos\\theta}\\right)^{2+\\alpha} = (276.1)^{2.70} = \\mathbf{3.90 \\times 10^6} $$</p>
 <p>Relativistic aberration, frequency shifting, and time compression amplify the approaching jet by nearly four million times relative to its twin counter-jet—far exceeding the dynamic range ($\\sim 10^3\\text{–}10^4$) of VLBI radio interferometers, rendering blazar jets apparently one-sided.</p>`
+    },
+
+    // Day 64 — 21.12.2026 (2026-W52)
+    "2026-12-21": {
+        type: "potd",
+        date: "2026-12-21",
+        startDate: "2026-12-21",
+        endDate: "2026-12-21",
+        isoWeek: "2026-W52",
+        monthKey: "2026-12",
+        uniqueId: "potd_2026_12_21",
+        dayNumber: 64,
+        scheduledDate: "21.12.2026",
+        points: 10.0,
+        title: "Thermal and Rotational Line Broadening in a Rapidly Rotating A0V Star",
+        author: "Matei",
+        module: "T4 · Stellar Parameters & Spectra",
+        difficultyClass: "easy",
+        difficultyText: "2.8 / 10.0",
+        description: `<p>High-resolution optical spectroscopy of a rapidly rotating A0V main-sequence star (mass \\(M = 2.40\\,M_\\odot\\), radius \\(R = 2.20\\,R_\\odot\\), effective temperature \\(T_{\\mathrm{eff}} = 9800\\ \\mathrm{K}\\)) targets the photospheric \\(\\mathrm{Mg\\,II}\\) absorption line at rest wavelength \\(\\lambda_0 = 448.1\\ \\mathrm{nm}\\) (atomic mass \\(m_{\\mathrm{Mg}} = 24.305\\,m_u\\)).</p>
+<ol type="a" style="padding-left: 20px; line-height: 1.8;">
+    <li>Calculate the one-dimensional thermal RMS velocity \\(v_{\\mathrm{rms,1D}} = \\sqrt{k_B T_{\\mathrm{eff}} / m_{\\mathrm{Mg}}}\\) of magnesium ions and the thermal Doppler full width at half maximum (FWHM) \\(\\Delta\\lambda_{\\mathrm{th}} = \\frac{\\lambda_0}{c}\\sqrt{\\frac{8 k_B T_{\\mathrm{eff}} \\ln 2}{m_{\\mathrm{Mg}}}}\\) (in picometres, \\(\\mathrm{pm}\\)). Compare \\(\\Delta\\lambda_{\\mathrm{th}}\\) with the thermal Doppler FWHM of the hydrogen \\(\\mathrm{H}\\beta\\) line (\\(\\lambda = 486.1\\ \\mathrm{nm}\\), \\(m_{\\mathrm{H}} = 1.008\\,m_u\\)) formed at the same temperature. <em>(2.5 points)</em></li>
+    <li>The observed \\(\\mathrm{Mg\\,II}\\) line exhibits a symmetric, dish-shaped rotational broadening profile with maximum limb-to-center half-width \\(\\Delta\\lambda_{\\mathrm{rot}} = 0.240\\ \\mathrm{nm}\\). Neglecting thermal and pressure broadening, determine the star's projected equatorial rotation speed \\(v\\sin i\\) (in \\(\\mathrm{km\\,s^{-1}}\\)) and justify why thermal broadening is negligible for \\(\\mathrm{Mg\\,II}\\). <em>(2.0 points)</em></li>
+    <li>Neglecting rotational oblateness, calculate the star's equatorial breakup (critical) velocity \\(v_{\\mathrm{crit}} = \\sqrt{GM/R}\\) (in \\(\\mathrm{km\\,s^{-1}}\\)) and determine the minimum possible inclination angle \\(i_{\\min}\\) between the stellar spin axis and the line of sight. <em>(3.0 points)</em></li>
+    <li>Space-based photometry detects a coherent rotational modulation period of \\(P_{\\mathrm{rot}} = 0.620\\ \\text{days}\\). Determine the true equatorial rotation speed \\(v_{\\mathrm{eq}}\\) (in \\(\\mathrm{km\\,s^{-1}}\\)), the spin inclination angle \\(i\\) (in degrees), and the ratio \\(v_{\\mathrm{eq}} / v_{\\mathrm{crit}}\\). <em>(2.5 points)</em></li>
+</ol>
+<p><strong>Constants:</strong> \\(G = 6.67430 \\times 10^{-11}\\ \\mathrm{m^3\\,kg^{-1}\\,s^{-2}}\\), \\(c = 2.99792 \\times 10^8\\ \\mathrm{m\\,s^{-1}}\\), \\(k_B = 1.38065 \\times 10^{-23}\\ \\mathrm{J\\,K^{-1}}\\), \\(m_u = 1.66054 \\times 10^{-27}\\ \\mathrm{kg}\\), \\(M_\\odot = 1.98847 \\times 10^{30}\\ \\mathrm{kg}\\), \\(R_\\odot = 6.957 \\times 10^8\\ \\mathrm{m}\\).</p>`,
+        solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Thermal Doppler line broadening, stellar rotational profiles (\\(v\\sin i\\)), Keplerian equatorial breakup limit, and inclination recovery from photometric rotation periods.</p>
+
+<p><strong>(a) Thermal Doppler Velocity &amp; FWHM Comparison (2.5 points):</strong><br>
+With \\(m_{\\mathrm{Mg}} = 24.305(1.66054 \\times 10^{-27}) = 4.0359 \\times 10^{-26}\\ \\mathrm{kg}\\), the one-dimensional thermal RMS velocity of magnesium ions at \\(T_{\\mathrm{eff}} = 9800\\ \\mathrm{K}\\) is:</p>
+<p>$$ v_{\\mathrm{rms,1D}} = \\sqrt{\\frac{k_B T_{\\mathrm{eff}}}{m_{\\mathrm{Mg}}}} = \\sqrt{\\frac{(1.38065 \\times 10^{-23})(9800)}{4.0359 \\times 10^{-26}}} = 1831\\ \\mathrm{m\\,s^{-1}} = \\mathbf{1.83\\ \\mathrm{km\\,s^{-1}}} $$</p>
+<p>Since \\(\\Delta\\lambda_{\\mathrm{th}} = \\frac{\\lambda_0}{c}\\sqrt{8\\ln 2}\\,v_{\\mathrm{rms,1D}}\\) (with \\(\\sqrt{8\\ln 2} = 2.3548\\)):</p>
+<p>$$ \\Delta\\lambda_{\\mathrm{th}}(\\mathrm{Mg\\,II}) = \\frac{448.1 \\times 10^{-9}}{2.99792 \\times 10^8}(2.3548)(1831) = 6.445 \\times 10^{-12}\\ \\mathrm{m} = \\mathbf{6.45\\ \\mathrm{pm}} $$</p>
+<p>Scaling to \\(\\mathrm{H}\\beta\\) (\\(\\lambda = 486.1\\ \\mathrm{nm}\\), \\(m_{\\mathrm{H}} = 1.008\\,m_u\\)) via \\(\\Delta\\lambda_{\\mathrm{th}} \\propto \\lambda\\,m^{-1/2}\\):</p>
+<p>$$ \\frac{\\Delta\\lambda_{\\mathrm{th}}(\\mathrm{H}\\beta)}{\\Delta\\lambda_{\\mathrm{th}}(\\mathrm{Mg\\,II})} = \\frac{486.1}{448.1}\\sqrt{\\frac{24.305}{1.008}} = \\mathbf{5.33} \\implies \\Delta\\lambda_{\\mathrm{th}}(\\mathrm{H}\\beta) = \\mathbf{34.3\\ \\mathrm{pm}} $$</p>
+
+<p><strong>(b) Projected Rotation Speed \\(v\\sin i\\) (2.0 points):</strong><br>
+Photons emitted from the approaching and receding equatorial limbs experience maximum non-relativistic Doppler shifts \\(\\pm (v\\sin i)/c\\), so the half-width at zero intensity satisfies \\(\\Delta\\lambda_{\\mathrm{rot}} = \\lambda_0 (v\\sin i)/c\\):</p>
+<p>$$ v\\sin i = c\\,\\frac{\\Delta\\lambda_{\\mathrm{rot}}}{\\lambda_0} = (2.99792 \\times 10^5\\ \\mathrm{km\\,s^{-1}})\\frac{0.240\\ \\mathrm{nm}}{448.1\\ \\mathrm{nm}} = \\mathbf{160.6\\ \\mathrm{km\\,s^{-1}}} $$</p>
+<p>Because the rotational half-width \\(\\Delta\\lambda_{\\mathrm{rot}} = 240\\ \\mathrm{pm}\\) exceeds the thermal half-width \\(\\frac{1}{2}\\Delta\\lambda_{\\mathrm{th}}(\\mathrm{Mg\\,II}) = 3.22\\ \\mathrm{pm}\\) by a factor of \\(\\approx 75\\) (equivalently \\(v\\sin i \\gg v_{\\mathrm{rms,1D}}\\)), thermal broadening contributes less than \\(0.1\\%\\) in quadrature and is completely negligible.</p>
+
+<p><strong>(c) Equatorial Breakup Velocity &amp; Minimum Inclination (3.0 points):</strong><br>
+At equatorial breakup, centrifugal acceleration equals surface gravity (\\(v_{\\mathrm{crit}}^2/R = GM/R^2\\)):</p>
+<p>$$ v_{\\mathrm{crit}} = \\sqrt{\\frac{GM}{R}} = \\sqrt{\\frac{(6.67430 \\times 10^{-11})(2.40 \\times 1.98847 \\times 10^{30})}{2.20 \\times 6.957 \\times 10^8}} = 4.562 \\times 10^5\\ \\mathrm{m\\,s^{-1}} = \\mathbf{456\\ \\mathrm{km\\,s^{-1}}} $$</p>
+<p>Requiring the true equatorial speed to remain gravitationally bound (\\(v_{\\mathrm{eq}} = (v\\sin i)/\\sin i \\le v_{\\mathrm{crit}}\\)) sets a strict lower limit on \\(\\sin i\\):</p>
+<p>$$ \\sin i \\ge \\frac{v\\sin i}{v_{\\mathrm{crit}}} = \\frac{160.57}{456.19} = 0.3520 \\implies i_{\\min} = \\arcsin(0.3520) = \\mathbf{20.6^\\circ} $$</p>
+
+<p><strong>(d) True Equatorial Speed &amp; Spin Inclination (2.5 points):</strong><br>
+Converting \\(P_{\\mathrm{rot}} = 0.620 \\times 86{,}400 = 5.3568 \\times 10^4\\ \\mathrm{s}\\) and \\(R = 2.20 \\times 6.957 \\times 10^8 = 1.5305 \\times 10^9\\ \\mathrm{m}\\):</p>
+<p>$$ v_{\\mathrm{eq}} = \\frac{2\\pi R}{P_{\\mathrm{rot}}} = \\frac{2\\pi(1.5305 \\times 10^9)}{5.3568 \\times 10^4} = 1.795 \\times 10^5\\ \\mathrm{m\\,s^{-1}} = \\mathbf{179.5\\ \\mathrm{km\\,s^{-1}}} $$</p>
+<p>Hence the spin inclination and critical-velocity fraction are:</p>
+<p>$$ \\sin i = \\frac{v\\sin i}{v_{\\mathrm{eq}}} = \\frac{160.57}{179.52} = 0.8944 \\implies i = \\mathbf{63.4^\\circ}, \\qquad \\frac{v_{\\mathrm{eq}}}{v_{\\mathrm{crit}}} = \\frac{179.52}{456.19} = \\mathbf{0.394} \\quad (39.4\\%) $$</p>`
+    },
+
+    // Day 65 — 22.12.2026 (2026-W52)
+    "2026-12-22": {
+        type: "potd",
+        date: "2026-12-22",
+        startDate: "2026-12-22",
+        endDate: "2026-12-22",
+        isoWeek: "2026-W52",
+        monthKey: "2026-12",
+        uniqueId: "potd_2026_12_22",
+        dayNumber: 65,
+        scheduledDate: "22.12.2026",
+        points: 10.0,
+        title: "Inverse-Compton Boosting of CMB Photons and the Equivalent Magnetic Field",
+        author: "Matei",
+        module: "T2 · Radiation Physics & Relativity",
+        difficultyClass: "medium",
+        difficultyText: "4.6 / 10.0",
+        description: `<p>An ultra-relativistic cosmic-ray electron with Lorentz factor \\(\\gamma = 2.00 \\times 10^3\\) travels through a nearby (\\(z \\approx 0\\)) galaxy-cluster radio halo bathed in the isotropic Cosmic Microwave Background (CMB) blackbody radiation field at temperature \\(T_{\\mathrm{CMB}} = 2.7255\\ \\mathrm{K}\\). Take the mean CMB photon energy in the laboratory frame to be \\(\\epsilon_0 = 2.70\\,k_B T_{\\mathrm{CMB}}\\).</p>
+<ol type="a" style="padding-left: 20px; line-height: 1.8;">
+    <li>Calculate \\(\\epsilon_0\\) (in \\(\\mathrm{eV}\\)) and the maximum photon energy \\(\\epsilon'_{\\max}\\) seen in the electron's instantaneous rest frame (corresponding to a head-on collision). Compare \\(\\epsilon'_{\\max}\\) with the electron rest energy \\(m_e c^2\\) to verify that the scattering lies deeply in the Thomson regime (\\(\\epsilon'_{\\max} \\ll m_e c^2\\)). <em>(2.0 points)</em></li>
+    <li>For a head-on collision in the Thomson limit (elastic scattering in the electron rest frame, \\(\\epsilon'_f \\simeq \\epsilon'_i\\)), use two successive relativistic Doppler transformations to prove that a photon backscattered directly along the electron's velocity vector emerges in the lab frame with maximum energy \\(\\epsilon_{\\max} = (1 + \\beta)^2 \\gamma^2 \\epsilon_0 \\simeq 4\\gamma^2 \\epsilon_0\\). Evaluate \\(\\epsilon_{\\max}\\) (in \\(\\mathrm{keV}\\)), the corresponding minimum photon wavelength \\(\\lambda_{\\min}\\) (in \\(\\mathrm{nm}\\)), and identify the electromagnetic band. <em>(3.0 points)</em></li>
+    <li>In an isotropic radiation field of energy density \\(u_{\\mathrm{rad}} = a_{\\mathrm{rad}} T_{\\mathrm{CMB}}^4\\) (where \\(a_{\\mathrm{rad}} = 4\\sigma / c\\)), the angle-averaged inverse-Compton power radiated by a single electron is \\(P_{\\mathrm{IC}} = \\frac{4}{3}\\sigma_T c \\beta^2 \\gamma^2 u_{\\mathrm{rad}}\\). Compute \\(u_{\\mathrm{rad}}\\) (in \\(\\mathrm{J\\,m^{-3}}\\)), \\(P_{\\mathrm{IC}}\\) (in \\(\\mathrm{W}\\)), and the inverse-Compton cooling timescale \\(t_{\\mathrm{IC}} = \\gamma m_e c^2 / P_{\\mathrm{IC}}\\) (in \\(\\mathrm{Myr}\\)). <em>(3.0 points)</em></li>
+    <li>The same electron simultaneously radiates synchrotron power \\(P_{\\mathrm{sync}} = \\frac{4}{3}\\sigma_T c \\beta^2 \\gamma^2 u_B\\) in the cluster magnetic field \\(B\\), where \\(u_B = B^2 / (2\\mu_0)\\). Calculate the equivalent CMB magnetic field strength \\(B_{\\mathrm{CMB}}\\) at which \\(P_{\\mathrm{sync}} = P_{\\mathrm{IC}}\\) today (in \\(\\mu\\mathrm{G}\\)), and determine how \\(B_{\\mathrm{CMB}}(z)\\) scales with cosmological redshift \\(z\\). <em>(2.0 points)</em></li>
+</ol>
+<p><strong>Constants:</strong> \\(c = 2.99792 \\times 10^8\\ \\mathrm{m\\,s^{-1}}\\), \\(h = 6.62607 \\times 10^{-34}\\ \\mathrm{J\\,s}\\), \\(k_B = 1.38065 \\times 10^{-23}\\ \\mathrm{J\\,K^{-1}}\\), \\(\\sigma = 5.67037 \\times 10^{-8}\\ \\mathrm{W\\,m^{-2}\\,K^{-4}}\\), \\(m_e = 9.10938 \\times 10^{-31}\\ \\mathrm{kg}\\), \\(\\sigma_T = 6.65246 \\times 10^{-29}\\ \\mathrm{m^2}\\), \\(\\mu_0 = 4\\pi \\times 10^{-7}\\ \\mathrm{N\\,A^{-2}}\\), \\(1\\ \\mathrm{eV} = 1.60218 \\times 10^{-19}\\ \\mathrm{J}\\), \\(1\\ \\mathrm{T} = 10^4\\ \\mathrm{G}\\), \\(1\\ \\mathrm{yr} = 3.15576 \\times 10^7\\ \\mathrm{s}\\).</p>`,
+        solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Relativistic Lorentz boosts of photons, inverse-Compton \\(4\\gamma^2\\) energy boosting in the Thomson limit, radiative cooling lifetimes, and the redshift-dependent CMB equivalent magnetic field \\(B_{\\mathrm{CMB}}(z)\\).</p>
+
+<p><strong>(a) Lab-Frame &amp; Rest-Frame Photon Energies (2.0 points):</strong><br>
+Evaluating the mean CMB photon energy at \\(T_{\\mathrm{CMB}} = 2.7255\\ \\mathrm{K}\\):</p>
+<p>$$ \\epsilon_0 = 2.70\\,k_B T_{\\mathrm{CMB}} = 2.70(1.38065 \\times 10^{-23})(2.7255) = 1.0160 \\times 10^{-22}\\ \\mathrm{J} = \\mathbf{6.34 \\times 10^{-4}\\ \\mathrm{eV}} $$</p>
+<p>For a photon meeting the electron head-on (angle \\(\\theta = \\pi\\) to the electron velocity in the lab frame), the Lorentz transformation to the electron's rest frame boosts its energy by \\(\\gamma(1 + \\beta)\\). Since \\(\\gamma = 2.00 \\times 10^3\\), \\(\\beta = \\sqrt{1 - \\gamma^{-2}} = 0.999999875 \\approx 1\\):</p>
+<p>$$ \\epsilon'_{\\max} = \\gamma(1 + \\beta)\\epsilon_0 \\simeq 2\\gamma\\epsilon_0 = 2(2.00 \\times 10^3)(6.341 \\times 10^{-4}\\ \\mathrm{eV}) = \\mathbf{2.54\\ \\mathrm{eV}} $$</p>
+<p>Comparing with the electron rest energy \\(m_e c^2 = 511.0\\ \\mathrm{keV} = 5.110 \\times 10^5\\ \\mathrm{eV}\\):</p>
+<p>$$ \\frac{\\epsilon'_{\\max}}{m_e c^2} = \\frac{2.537}{5.110 \\times 10^5} = 4.96 \\times 10^{-6} \\ll 1 $$</p>
+<p>Electron recoil is negligible, confirming that the scattering operates deeply within the classical Thomson regime.</p>
+
+<p><strong>(b) Maximum Scattered Photon Energy &amp; Band (3.0 points):</strong><br>
+In the Thomson regime, scattering in the electron rest frame is elastic: \\(\\epsilon'_f = \\epsilon'_i = \\gamma(1 + \\beta)\\epsilon_0\\). Transforming back to the lab frame for a photon scattered at rest-frame angle \\(\\theta'\\) relative to the electron's motion gives \\(\\epsilon_f = \\gamma(1 + \\beta\\cos\\theta')\\epsilon'_f\\). This reaches its maximum for exact backscattering along the electron's forward direction (\\(\\theta' = 0\\), \\(\\cos\\theta' = 1\\)):</p>
+<p>$$ \\epsilon_{\\max} = \\gamma(1 + \\beta)\\epsilon'_f = \\mathbf{(1 + \\beta)^2 \\gamma^2 \\epsilon_0 \\simeq 4\\gamma^2 \\epsilon_0} $$</p>
+<p>Substituting \\(\\gamma = 2.00 \\times 10^3\\) and \\(\\epsilon_0 = 6.341 \\times 10^{-4}\\ \\mathrm{eV}\\):</p>
+<p>$$ \\epsilon_{\\max} = 4(2.00 \\times 10^3)^2(6.341 \\times 10^{-4}\\ \\mathrm{eV}) = 1.015 \\times 10^4\\ \\mathrm{eV} = \\mathbf{10.15\\ \\mathrm{keV}} $$</p>
+<p>The corresponding minimum wavelength is:</p>
+<p>$$ \\lambda_{\\min} = \\frac{hc}{\\epsilon_{\\max}} = \\frac{(6.62607 \\times 10^{-34})(2.99792 \\times 10^8)}{1.0146 \\times 10^4 \\times 1.60218 \\times 10^{-19}} = 1.222 \\times 10^{-10}\\ \\mathrm{m} = \\mathbf{0.122\\ \\mathrm{nm}} $$</p>
+<p>Microwave CMB photons are thus boosted into the <strong>X-ray</strong> band (medium/hard X-rays).</p>
+
+<p><strong>(c) CMB Energy Density, Inverse-Compton Power &amp; Cooling Time (3.0 points):</strong><br>
+With radiation constant \\(a_{\\mathrm{rad}} = 4\\sigma / c = 7.56573 \\times 10^{-16}\\ \\mathrm{J\\,m^{-3}\\,K^{-4}}\\):</p>
+<p>$$ u_{\\mathrm{rad}} = a_{\\mathrm{rad}} T_{\\mathrm{CMB}}^4 = (7.56573 \\times 10^{-16})(2.7255)^4 = \\mathbf{4.175 \\times 10^{-14}\\ \\mathrm{J\\,m^{-3}}} \\quad (0.261\\ \\mathrm{eV\\,cm^{-3}}) $$</p>
+<p>Evaluating the angle-averaged inverse-Compton power with \\(\\beta \\simeq 1\\):</p>
+<p>$$ P_{\\mathrm{IC}} = \\frac{4}{3}\\sigma_T c \\beta^2 \\gamma^2 u_{\\mathrm{rad}} = \\frac{4}{3}(6.65246 \\times 10^{-29})(2.99792 \\times 10^8)(2.00 \\times 10^3)^2(4.1748 \\times 10^{-14}) = \\mathbf{4.44 \\times 10^{-27}\\ \\mathrm{W}} $$</p>
+<p>The electron's total relativistic energy is \\(E_e = \\gamma m_e c^2 = (2.00 \\times 10^3)(9.10938 \\times 10^{-31})(2.99792 \\times 10^8)^2 = 1.6374 \\times 10^{-10}\\ \\mathrm{J}\\), giving a radiative cooling time of:</p>
+<p>$$ t_{\\mathrm{IC}} = \\frac{E_e}{P_{\\mathrm{IC}}} = \\frac{1.6374 \\times 10^{-10}}{4.4406 \\times 10^{-27}} = 3.687 \\times 10^{16}\\ \\mathrm{s} = \\mathbf{1.17 \\times 10^3\\ \\mathrm{Myr}} \\quad (1.17\\ \\mathrm{Gyr}) $$</p>
+
+<p><strong>(d) Equivalent CMB Magnetic Field &amp; Redshift Scaling (2.0 points):</strong><br>
+Setting \\(P_{\\mathrm{sync}} = P_{\\mathrm{IC}}\\) directly equates the magnetic and radiation energy densities, \\(u_B = u_{\\mathrm{rad}}\\):</p>
+<p>$$ \\frac{B_{\\mathrm{CMB}}^2}{2\\mu_0} = u_{\\mathrm{rad}} \\implies B_{\\mathrm{CMB}} = \\sqrt{2\\mu_0 u_{\\mathrm{rad}}} = \\sqrt{2(4\\pi \\times 10^{-7})(4.1748 \\times 10^{-14})} = 3.239 \\times 10^{-10}\\ \\mathrm{T} = \\mathbf{3.24\\ \\mu\\mathrm{G}} $$</p>
+<p>Because adiabatic cosmic expansion cools the CMB temperature as \\(T_{\\mathrm{CMB}}(z) = T_{\\mathrm{CMB}}(0)(1 + z)\\), its energy density grows as \\(u_{\\mathrm{rad}}(z) \\propto T_{\\mathrm{CMB}}(z)^4 \\propto (1 + z)^4\\). Consequently, the equivalent magnetic field scales quadratically with \\((1 + z)\\):</p>
+<p>$$ \\mathbf{B_{\\mathrm{CMB}}(z) = B_{\\mathrm{CMB}}(0)\\,(1 + z)^2 = 3.24\\,(1 + z)^2\\ \\mu\\mathrm{G}} $$</p>
+<p>At high redshift, rapidly rising inverse-Compton losses off the CMB strongly suppress extended radio synchrotron emission unless cluster magnetic fields exceed \\(3.24(1+z)^2\\ \\mu\\mathrm{G}\\).</p>`
+    },
+
+    // Day 66 — 23.12.2026 (2026-W52)
+    "2026-12-23": {
+        type: "potd",
+        date: "2026-12-23",
+        startDate: "2026-12-23",
+        endDate: "2026-12-23",
+        isoWeek: "2026-W52",
+        monthKey: "2026-12",
+        uniqueId: "potd_2026_12_23",
+        dayNumber: 66,
+        scheduledDate: "23.12.2026",
+        points: 10.0,
+        title: "Kelvin–Helmholtz Contraction Along the Hayashi Track",
+        author: "Matei",
+        module: "T7 · Stellar Evolution",
+        difficultyClass: "easy",
+        difficultyText: "3.2 / 10.0",
+        description: `<p>A pre-main-sequence protostar of mass \\(M = 1.00\\,M_\\odot\\) is fully convective and contracts quasi-statically down the vertical Hayashi track at constant effective temperature \\(T_{\\mathrm{eff}} = 4000\\ \\mathrm{K}\\) from an initial radius \\(R_1 = 5.00\\,R_\\odot\\) to a final radius \\(R_2 = 1.50\\,R_\\odot\\). Model the interior as an \\(n = 3/2\\) polytrope of ideal monatomic gas (\\(\\gamma = 5/3\\)), for which the gravitational potential energy is</p>
+<p>$$ \\Omega(R) = -\\frac{3}{5 - n}\\frac{GM^2}{R} = -\\frac{6}{7}\\frac{GM^2}{R}. $$</p>
+<p>Neglect nuclear energy generation and mass loss during this contraction phase.</p>
+<ol type="a" style="padding-left: 20px; line-height: 1.8;">
+    <li>Apply the virial theorem \\(2K + \\Omega = 0\\) (where \\(K\\) is the total internal thermal kinetic energy) to express the star's total mechanical energy \\(E(R) = K + \\Omega\\) in terms of \\(G\\), \\(M\\), and \\(R\\), and prove that exactly half of the gravitational potential energy released during contraction is radiated into space while the other half heats the interior. <em>(2.0 points)</em></li>
+    <li>Calculate the total energy \\(\\Delta E_{\\mathrm{rad}}\\) (in joules) radiated by the protostar as it contracts from \\(R_1 = 5.00\\,R_\\odot\\) to \\(R_2 = 1.50\\,R_\\odot\\). <em>(2.0 points)</em></li>
+    <li>Equating the surface blackbody luminosity \\(L(R) = 4\\pi R^2 \\sigma T_{\\mathrm{eff}}^4\\) to \\(-dE/dt\\), derive an exact closed-form expression for the contraction time \\(t_{\\mathrm{KH}}\\) from \\(R_1\\) to \\(R_2\\) along a constant-\\(T_{\\mathrm{eff}}\\) Hayashi track, and evaluate \\(t_{\\mathrm{KH}}\\) in years. <em>(3.5 points)</em></li>
+    <li>Compute the instantaneous Kelvin–Helmholtz timescale \\(\\tau_{\\mathrm{KH}}(R) = |E(R)| / L(R)\\) (in years) at both \\(R_1\\) and \\(R_2\\), and determine the change in bolometric magnitude \\(\\Delta M_{\\mathrm{bol}} = M_{\\mathrm{bol}}(R_2) - M_{\\mathrm{bol}}(R_1)\\) during this contraction. <em>(2.5 points)</em></li>
+</ol>
+<p><strong>Constants:</strong> \\(G = 6.67430 \\times 10^{-11}\\ \\mathrm{m^3\\,kg^{-1}\\,s^{-2}}\\), \\(\\sigma = 5.67037 \\times 10^{-8}\\ \\mathrm{W\\,m^{-2}\\,K^{-4}}\\), \\(M_\\odot = 1.98847 \\times 10^{30}\\ \\mathrm{kg}\\), \\(R_\\odot = 6.957 \\times 10^8\\ \\mathrm{m}\\), \\(1\\ \\mathrm{yr} = 3.15576 \\times 10^7\\ \\mathrm{s}\\).</p>`,
+        solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Virial theorem energy partitioning for an \\(n = 3/2\\) convective polytrope, Hayashi-track contraction integral (\\(t \\propto R^{-3}\\)), and bolometric dimming during pre-main-sequence evolution.</p>
+
+<p><strong>(a) Total Energy &amp; Virial Partitioning (2.0 points):</strong><br>
+From the virial theorem \\(2K + \\Omega = 0\\), the internal thermal energy is \\(K = -\\frac{1}{2}\\Omega\\), so the total energy is:</p>
+<p>$$ E(R) = K + \\Omega = \\frac{1}{2}\\Omega = \\mathbf{-\\frac{3}{7}\\frac{GM^2}{R}} $$</p>
+<p>When the star contracts (\\(\\Delta R < 0\\)), the gravitational potential energy becomes more negative (\\(\\Delta\\Omega < 0\\), releasing gravitational energy \\(|\\Delta\\Omega| = -\\Delta\\Omega > 0\\)). The thermal energy rises by \\(\\Delta K = -\\frac{1}{2}\\Delta\\Omega = +\\frac{1}{2}|\\Delta\\Omega|\\), while energy conservation demands that the remaining energy be radiated away:</p>
+<p>$$ \\Delta E_{\\mathrm{rad}} = -\\Delta E = -\\frac{1}{2}\\Delta\\Omega = \\frac{1}{2}|\\Delta\\Omega| = \\Delta K $$</p>
+<p>Thus exactly half of the released gravitational binding energy heats the protostellar interior and half escapes as radiation.</p>
+
+<p><strong>(b) Total Radiated Energy \\(\\Delta E_{\\mathrm{rad}}\\) (2.0 points):</strong><br>
+Evaluating \\(E(R_1) - E(R_2) = \\frac{3}{7}GM^2\\left(\\frac{1}{R_2} - \\frac{1}{R_1}\\right)\\) with \\(GM^2 = (6.67430 \\times 10^{-11})(1.98847 \\times 10^{30})^2 = 2.6390 \\times 10^{50}\\ \\mathrm{J\\,m}\\):</p>
+<p>$$ \\frac{1}{R_2} - \\frac{1}{R_1} = \\frac{1}{R_\\odot}\\left(\\frac{1}{1.50} - \\frac{1}{5.00}\\right) = \\frac{0.46667}{6.957 \\times 10^8\\ \\mathrm{m}} = 6.7079 \\times 10^{-10}\\ \\mathrm{m^{-1}} $$</p>
+<p>$$ \\Delta E_{\\mathrm{rad}} = \\frac{3}{7}(2.6390 \\times 10^{50})(6.7079 \\times 10^{-10}) = \\mathbf{7.59 \\times 10^{40}\\ \\mathrm{J}} $$</p>
+
+<p><strong>(c) Exact Hayashi-Track Contraction Time (3.5 points):</strong><br>
+Differentiating \\(E(R) = -\\frac{3}{7}\\frac{GM^2}{R}\\) with respect to time gives \\(-\\frac{dE}{dt} = -\\frac{3}{7}\\frac{GM^2}{R^2}\\frac{dR}{dt}\\). Setting this equal to \\(L(R) = 4\\pi R^2 \\sigma T_{\\mathrm{eff}}^4\\) separates variables cleanly:</p>
+<p>$$ 4\\pi R^2 \\sigma T_{\\mathrm{eff}}^4 = -\\frac{3}{7}\\frac{GM^2}{R^2}\\frac{dR}{dt} \\implies dt = -\\frac{3 G M^2}{28\\pi \\sigma T_{\\mathrm{eff}}^4}\\frac{dR}{R^4} $$</p>
+<p>Integrating from \\(R_1\\) to \\(R_2\\) at constant \\(T_{\\mathrm{eff}}\\) (using \\(\\int_{R_1}^{R_2} (-R^{-4})\\,dR = \\frac{1}{3}(R_2^{-3} - R_1^{-3})\\)):</p>
+<p>$$ \\mathbf{t_{\\mathrm{KH}} = \\frac{G M^2}{28\\pi \\sigma T_{\\mathrm{eff}}^4}\\left(\\frac{1}{R_2^3} - \\frac{1}{R_1^3}\\right)} $$</p>
+<p>Numerically, \\(28\\pi\\sigma T_{\\mathrm{eff}}^4 = 28\\pi(5.67037 \\times 10^{-8})(4000)^4 = 1.2768 \\times 10^9\\ \\mathrm{W\\,m^{-2}}\\) and \\(R_2^{-3} - R_1^{-3} = R_\\odot^{-3}(1.50^{-3} - 5.00^{-3}) = (2.9698 \\times 10^{-27})(0.28830) = 8.5618 \\times 10^{-28}\\ \\mathrm{m^{-3}}\\):</p>
+<p>$$ t_{\\mathrm{KH}} = \\frac{2.6390 \\times 10^{50}}{1.2768 \\times 10^9}(8.5618 \\times 10^{-28}) = 1.770 \\times 10^{14}\\ \\mathrm{s} = \\mathbf{5.61 \\times 10^6\\ \\mathrm{yr}} \\quad (5.61\\ \\mathrm{Myr}) $$</p>
+
+<p><strong>(d) Instantaneous Timescales &amp; Bolometric Dimming (2.5 points):</strong><br>
+Since \\(|E(R)| \\propto R^{-1}\\) and \\(L(R) \\propto R^2\\) along a constant-\\(T_{\\mathrm{eff}}\\) track, the instantaneous timescale scales steeply as \\(\\tau_{\\mathrm{KH}}(R) = \\frac{|E(R)|}{L(R)} = \\frac{3 G M^2}{28\\pi \\sigma T_{\\mathrm{eff}}^4 R^3} \\propto R^{-3}\\). Notice that \\(t_{\\mathrm{KH}} = \\frac{1}{3}[\\tau_{\\mathrm{KH}}(R_2) - \\tau_{\\mathrm{KH}}(R_1)]\\):</p>
+<p>$$ L(R_1) = 4\\pi(5.00 R_\\odot)^2 \\sigma (4000)^4 = 2.207 \\times 10^{27}\\ \\mathrm{W} = 5.77\\,L_\\odot, \\qquad L(R_2) = \\left(\\frac{1.50}{5.00}\\right)^2 L(R_1) = 0.519\\,L_\\odot $$</p>
+<p>$$ \\tau_{\\mathrm{KH}}(R_1) = \\frac{3.251 \\times 10^{40}}{2.207 \\times 10^{27}} = 1.473 \\times 10^{13}\\ \\mathrm{s} = \\mathbf{4.67 \\times 10^5\\ \\mathrm{yr}} \\quad (0.467\\ \\mathrm{Myr}) $$</p>
+<p>$$ \\tau_{\\mathrm{KH}}(R_2) = \\left(\\frac{5.00}{1.50}\\right)^3 \\tau_{\\mathrm{KH}}(R_1) = 37.04\\,\\tau_{\\mathrm{KH}}(R_1) = \\mathbf{1.73 \\times 10^7\\ \\mathrm{yr}} \\quad (17.3\\ \\mathrm{Myr}) $$</p>
+<p>Because luminosity drops by a factor of \\((R_2 / R_1)^2 = (1.50/5.00)^2 = 0.0900\\), the protostar dims vertically on the H–R diagram by:</p>
+<p>$$ \\Delta M_{\\mathrm{bol}} = -2.5\\log_{10}\\!\\left(\\frac{L(R_2)}{L(R_1)}\\right) = -5\\log_{10}\\!\\left(\\frac{1.50}{5.00}\\right) = \\mathbf{+2.61\\ \\mathrm{mag}} $$</p>`
+    },
+
+    // Day 67 — 24.12.2026 (2026-W52)
+    "2026-12-24": {
+        type: "potd",
+        date: "2026-12-24",
+        startDate: "2026-12-24",
+        endDate: "2026-12-24",
+        isoWeek: "2026-W52",
+        monthKey: "2026-12",
+        uniqueId: "potd_2026_12_24",
+        dayNumber: 67,
+        scheduledDate: "24.12.2026",
+        points: 10.0,
+        title: "Shapiro Time Delay and Mass Measurement of a Millisecond Binary Pulsar",
+        author: "Matei",
+        module: "T8 · Stellar Remnants & General Relativity",
+        difficultyClass: "medium",
+        difficultyText: "5.2 / 10.0",
+        description: `<p>A millisecond pulsar of mass \\(m_p\\) moves on a circular, nearly edge-on orbit of period \\(P_b = 8.69\\ \\text{days}\\) around a white-dwarf companion of mass \\(m_c\\). Precision radio pulse timing measures the projected semimajor axis of the pulsar's barycentric orbit, \\(x_p \\equiv (a_p \\sin i)/c = 11.29\\ \\mathrm{s}\\), together with the General Relativistic Shapiro time delay experienced by radio signals passing through the companion's gravitational well:</p>
+<p>$$ \\Delta t_S(\\phi) = -2\\,r_S\\,\\ln\\!(1 - s\\sin\\phi), \\qquad r_S \\equiv \\frac{G m_c}{c^3}, \\qquad s \\equiv \\sin i, $$</p>
+<p>where \\(\\phi\\) is the orbital phase measured from the ascending node (\\(\\phi = \\pi/2\\) at superior conjunction, when the pulsar lies behind the white dwarf, and \\(\\phi = 3\\pi/2\\) at inferior conjunction). Timing fits yield the Shapiro range and shape parameters \\(r_S = 2.463\\ \\mu\\mathrm{s}\\) and \\(s = 0.99989\\).</p>
+<ol type="a" style="padding-left: 20px; line-height: 1.8;">
+    <li>Determine the companion white-dwarf mass \\(m_c\\) (in \\(M_\\odot\\)) and the orbital inclination angle \\(i\\) (in degrees). <em>(2.0 points)</em></li>
+    <li>Calculate the Shapiro delay at superior conjunction (\\(\\phi = \\pi/2\\)), at inferior conjunction (\\(\\phi = 3\\pi/2\\)), and the peak-to-peak amplitude \\(\\Delta t_{\\mathrm{pp}} = \\Delta t_S(\\pi/2) - \\Delta t_S(3\\pi/2)\\) (in \\(\\mu\\mathrm{s}\\)). Briefly explain why this relativistic delay is sharpest near superior conjunction and easiest to separate from the Newtonian Rømer delay in nearly edge-on binaries. <em>(2.5 points)</em></li>
+    <li>Using the binary mass function
+    $$ f(m_p, m_c, i) = \\frac{(m_c \\sin i)^3}{(m_p + m_c)^2} = \\frac{4\\pi^2 (a_p \\sin i)^3}{G P_b^2} = \\frac{4\\pi^2 c^3 x_p^3}{G P_b^2}, $$
+    evaluate \\(f\\) (in \\(M_\\odot\\)) and solve for the neutron-star mass \\(m_p\\) (in \\(M_\\odot\\)). <em>(3.0 points)</em></li>
+    <li>Calculate the total physical orbital separation \\(a = a_p + a_c\\) (in \\(R_\\odot\\)) and the minimum impact parameter \\(b_{\\min} = a\\cos i\\) of the radio beam passing the white dwarf at superior conjunction (in \\(\\mathrm{km}\\)). Verify whether the radio beam clears a typical white dwarf of radius \\(R_{\\mathrm{WD}} = 1.0 \\times 10^4\\ \\mathrm{km}\\) without being eclipsed. <em>(2.5 points)</em></li>
+</ol>
+<p><strong>Constants:</strong> \\(G = 6.67430 \\times 10^{-11}\\ \\mathrm{m^3\\,kg^{-1}\\,s^{-2}}\\), \\(c = 2.99792 \\times 10^8\\ \\mathrm{m\\,s^{-1}}\\), \\(M_\\odot = 1.98847 \\times 10^{30}\\ \\mathrm{kg}\\), \\(R_\\odot = 6.957 \\times 10^8\\ \\mathrm{m}\\).</p>`,
+        solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Post-Keplerian Shapiro timing delay (range \\(r_S\\) and shape \\(s = \\sin i\\)), Keplerian mass-function inversion for heavy neutron-star masses, and superior-conjunction ray geometry.</p>
+
+<p><strong>(a) Companion Mass \\(m_c\\) &amp; Inclination \\(i\\) (2.0 points):</strong><br>
+Inverting the Shapiro range \\(r_S = G m_c / c^3\\) (noting the solar gravitational time \\(T_\\odot = G M_\\odot / c^3 = 4.9255\\ \\mu\\mathrm{s}\\)):</p>
+<p>$$ m_c = \\frac{r_S c^3}{G} = \\frac{(2.463 \\times 10^{-6})(2.99792 \\times 10^8)^3}{6.67430 \\times 10^{-11}} = 9.943 \\times 10^{29}\\ \\mathrm{kg} = \\mathbf{0.500\\,M_\\odot} $$</p>
+<p>From the Shapiro shape parameter \\(s = \\sin i = 0.99989\\):</p>
+<p>$$ i = \\arcsin(0.99989) = \\mathbf{89.15^\\circ} \\quad (90^\\circ - i = 0.850^\\circ) $$</p>
+
+<p><strong>(b) Peak-to-Peak Shapiro Delay &amp; Detectability (2.5 points):</strong><br>
+Evaluating \\(\\Delta t_S(\\phi) = -2 r_S \\ln(1 - s\\sin\\phi)\\) at superior (\\(\\sin\\phi = +1\\)) and inferior (\\(\\sin\\phi = -1\\)) conjunction:</p>
+<p>$$ \\Delta t_S\\!\\left(\\frac{\\pi}{2}\\right) = -2(2.463\\ \\mu\\mathrm{s})\\ln(1 - 0.99989) = -4.926\\ln(1.10 \\times 10^{-4}) = \\mathbf{+44.9\\ \\mu\\mathrm{s}} $$</p>
+<p>$$ \\Delta t_S\\!\\left(\\frac{3\\pi}{2}\\right) = -2(2.463\\ \\mu\\mathrm{s})\\ln(1 + 0.99989) = -4.926\\ln(1.99989) = \\mathbf{-3.41\\ \\mu\\mathrm{s}} $$</p>
+<p>$$ \\Delta t_{\\mathrm{pp}} = \\Delta t_S\\!\\left(\\frac{\\pi}{2}\\right) - \\Delta t_S\\!\\left(\\frac{3\\pi}{2}\\right) = 2 r_S \\ln\\!\\left(\\frac{1 + s}{1 - s}\\right) = 44.90 - (-3.41) = \\mathbf{48.3\\ \\mu\\mathrm{s}} $$</p>
+<p>As \\(s \\to 1\\), \\(1 - s\\sin\\phi\\) approaches zero solely in a narrow angular window around \\(\\phi = \\pi/2\\), generating a sharp, high-harmonic logarithmic spike. By contrast, the Newtonian Rømer delay \\(\\Delta t_R = x_p \\sin\\phi\\) is a pure fundamental sinusoid: at moderate inclinations, most of \\(-2r_S\\ln(1 - s\\sin\\phi) \\approx 2r_S s\\sin\\phi\\) is absorbed into a tiny shift of \\(x_p\\), whereas in an edge-on system the sharp superior-conjunction cusp breaks that degeneracy cleanly.</p>
+
+<p><strong>(c) Binary Mass Function &amp; Pulsar Mass \\(m_p\\) (3.0 points):</strong><br>
+Converting \\(P_b = 8.69 \\times 86{,}400 = 7.5082 \\times 10^5\\ \\mathrm{s}\\) and \\(a_p \\sin i = c x_p = 3.3847 \\times 10^9\\ \\mathrm{m}\\):</p>
+<p>$$ f = \\frac{4\\pi^2 (c x_p)^3}{G P_b^2} = \\frac{4\\pi^2 (3.3847 \\times 10^9)^3}{(6.67430 \\times 10^{-11})(7.5082 \\times 10^5)^2} = 4.069 \\times 10^{28}\\ \\mathrm{kg} = \\mathbf{0.02046\\,M_\\odot} $$</p>
+<p>Solving \\(f = (m_c s)^3 / (m_p + m_c)^2\\) for the total binary mass \\(M_{\\mathrm{tot}} = m_p + m_c\\):</p>
+<p>$$ m_p + m_c = \\sqrt{\\frac{(m_c s)^3}{f}} = \\sqrt{\\frac{(0.5000 \\times 0.99989)^3}{0.02046}} = \\mathbf{2.472\\,M_\\odot} $$</p>
+<p>$$ m_p = 2.472 - 0.500 = \\mathbf{1.97\\,M_\\odot} \\quad (1.972\\,M_\\odot) $$</p>
+
+<p><strong>(d) Orbital Separation &amp; Superior-Conjunction Impact Parameter (2.5 points):</strong><br>
+The pulsar's barycentric orbital radius is \\(a_p = c x_p / s = 3.3850 \\times 10^9\\ \\mathrm{m} = 4.866\\,R_\\odot\\). Since \\(a_p = \\frac{m_c}{m_p + m_c} a\\):</p>
+<p>$$ a = a_p\\,\\frac{m_p + m_c}{m_c} = (3.3850 \\times 10^9\\ \\mathrm{m})\\frac{2.4716}{0.5000} = 1.673 \\times 10^{10}\\ \\mathrm{m} = \\mathbf{24.05\\,R_\\odot} $$</p>
+<p>At superior conjunction, the line of sight passes the white dwarf at minimum transverse distance (using \\(\\cos i = \\sqrt{1 - s^2} = 0.01483\\)):</p>
+<p>$$ b_{\\min} = a\\cos i = (1.6732 \\times 10^{10}\\ \\mathrm{m})(0.014832) = 2.482 \\times 10^8\\ \\mathrm{m} = \\mathbf{2.48 \\times 10^5\\ \\mathrm{km}} $$</p>
+<p>Since \\(b_{\\min} \\approx 25\\,R_{\\mathrm{WD}} \\gg R_{\\mathrm{WD}} = 1.0 \\times 10^4\\ \\mathrm{km}\\), the radio beam passes comfortably outside the white dwarf with <strong>no geometric eclipse</strong> (yet still deep enough in its potential well to produce the \\(48.3\\ \\mu\\mathrm{s}\\) Shapiro spike).</p>`
+    },
+
+    // Day 68 — 25.12.2026 (2026-W52)
+    "2026-12-25": {
+        type: "potd",
+        date: "2026-12-25",
+        startDate: "2026-12-25",
+        endDate: "2026-12-25",
+        isoWeek: "2026-W52",
+        monthKey: "2026-12",
+        uniqueId: "potd_2026_12_25",
+        dayNumber: 68,
+        scheduledDate: "25.12.2026",
+        points: 10.0,
+        title: "Tidal Locking Equilibrium and Darwin's Stability Limit for a Hot Jupiter",
+        author: "Matei",
+        module: "T9 · Planetary Systems & Tidal Dynamics",
+        difficultyClass: "hard",
+        difficultyText: "7.0 / 10.0",
+        description: `<p>A Hot Jupiter of mass \\(m_p = 3.00\\,M_J\\) orbits a Sun-like host star (mass \\(M_\\star = 1.00\\,M_\\odot\\), radius \\(R_\\star = 1.00\\,R_\\odot\\), dimensionless gyration factor \\(k_\\star^2 = 0.070\\), so stellar moment of inertia \\(I_\\star = k_\\star^2 M_\\star R_\\star^2\\)) on a circular, coplanar orbit of semimajor axis \\(a\\) and orbital mean motion \\(n = \\sqrt{G M_\\star / a^3}\\). Assume \\(m_p \\ll M_\\star\\), neglect the planet's spin angular momentum (\\(I_p \\ll I_\\star\\)) and stellar magnetic braking, so the total angular momentum</p>
+<p>$$ L_{\\mathrm{tot}} = L_{\\mathrm{orb}} + L_{\\mathrm{spin}} = m_p \\sqrt{G M_\\star a} + I_\\star \\Omega_\\star $$</p>
+<p>is strictly conserved as tidal dissipation exchanges angular momentum between stellar rotation (\\(\\Omega_\\star\\)) and planetary orbital motion while reducing the total mechanical energy \\(E = -\\frac{G M_\\star m_p}{2a} + \\frac{1}{2} I_\\star \\Omega_\\star^2\\).</p>
+<ol type="a" style="padding-left: 20px; line-height: 1.8;">
+    <li>Holding \\(L_{\\mathrm{tot}}\\) fixed, eliminate \\(\\Omega_\\star\\) from \\(E\\) and evaluate \\(\\left(\\frac{\\partial E}{\\partial a}\\right)_{L_{\\mathrm{tot}}}\\) to prove that stationary points of the mechanical energy correspond strictly to <strong>synchronous tidal equilibrium</strong> (\\(\\Omega_\\star = n\\)). <em>(2.5 points)</em></li>
+    <li>Evaluate the second derivative \\(\\left(\\frac{\\partial^2 E}{\\partial a^2}\\right)_{L_{\\mathrm{tot}}}\\) at a synchronous equilibrium (\\(\\Omega_\\star = n\\)) to derive <strong>Darwin's stability criterion</strong>: a synchronous state is a stable energy minimum if and only if
+    $$ L_{\\mathrm{orb}} > 3\\,L_{\\mathrm{spin}} \\iff a > a_{\\mathrm{crit}} = \\sqrt{\\frac{3 I_\\star}{m_p}}. $$
+    Prove also that a synchronous equilibrium exists at all only if \\(L_{\\mathrm{tot}} \\ge L_{\\mathrm{crit}} = \\frac{4}{3} m_p \\sqrt{G M_\\star a_{\\mathrm{crit}}}\\). <em>(3.0 points)</em></li>
+    <li>Compute \\(I_\\star\\) (in \\(\\mathrm{kg\\,m^2}\\)), the critical separation \\(a_{\\mathrm{crit}}\\) (in \\(R_\\odot\\) and \\(\\mathrm{AU}\\)), the critical orbital period \\(P_{\\mathrm{crit}}\\) (in days), and the critical total angular momentum \\(L_{\\mathrm{crit}}\\) (in \\(\\mathrm{kg\\,m^2\\,s^{-1}}\\)) for this star–planet system. <em>(2.5 points)</em></li>
+    <li>Today the planet is observed on a circular orbit of period \\(P = 1.50\\ \\text{days}\\) while the host star rotates prograde with period \\(P_\\star = 20.0\\ \\text{days}\\). Calculate \\(L_{\\mathrm{orb}}\\), \\(L_{\\mathrm{spin}}\\), and \\(L_{\\mathrm{tot}}\\), compare \\(L_{\\mathrm{tot}}\\) with \\(L_{\\mathrm{crit}}\\), and determine the ultimate tidal fate of the Hot Jupiter. <em>(2.0 points)</em></li>
+</ol>
+<p><strong>Constants:</strong> \\(G = 6.67430 \\times 10^{-11}\\ \\mathrm{m^3\\,kg^{-1}\\,s^{-2}}\\), \\(M_\\odot = 1.98847 \\times 10^{30}\\ \\mathrm{kg}\\), \\(R_\\odot = 6.957 \\times 10^8\\ \\mathrm{m}\\), \\(M_J = 1.89813 \\times 10^{27}\\ \\mathrm{kg}\\), \\(1\\ \\mathrm{AU} = 1.49598 \\times 10^{11}\\ \\mathrm{m}\\).</p>`,
+        solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Constrained energy minimization at constant total angular momentum, Darwin tidal stability criterion (\\(L_{\\mathrm{orb}} > 3L_{\\mathrm{spin}}\\)), and inevitable tidal inspiral of ultra-short-period Hot Jupiters.</p>
+
+<p><strong>(a) Stationary Energy Condition at Constant \\(L_{\\mathrm{tot}}\\) (2.5 points):</strong><br>
+Solving angular-momentum conservation for the stellar spin frequency gives \\(\\Omega_\\star(a) = (L_{\\mathrm{tot}} - m_p\\sqrt{G M_\\star a}) / I_\\star\\), whose derivative with respect to \\(a\\) at fixed \\(L_{\\mathrm{tot}}\\) is:</p>
+<p>$$ \\frac{d\\Omega_\\star}{da} = -\\frac{m_p \\sqrt{G M_\\star}}{2 I_\\star \\sqrt{a}} $$</p>
+<p>Differentiating \\(E(a) = -\\frac{G M_\\star m_p}{2a} + \\frac{1}{2}I_\\star \\Omega_\\star(a)^2\\) with respect to \\(a\\):</p>
+<p>$$ \\left(\\frac{\\partial E}{\\partial a}\\right)_{L_{\\mathrm{tot}}} = \\frac{G M_\\star m_p}{2 a^2} + I_\\star \\Omega_\\star \\frac{d\\Omega_\\star}{da} = \\frac{m_p \\sqrt{G M_\\star}}{2\\sqrt{a}}\\left(\\sqrt{\\frac{G M_\\star}{a^3}} - \\Omega_\\star\\right) = \\mathbf{\\frac{m_p \\sqrt{G M_\\star}}{2\\sqrt{a}}\\,\\left(n - \\Omega_\\star\\right)} $$</p>
+<p>Because the prefactor is strictly positive for all \\(a > 0\\), \\((\\partial E / \\partial a)_{L_{\\mathrm{tot}}} = 0\\) if and only if \\(\\mathbf{\\Omega_\\star = n}\\) (double-synchronous tidal locking, where the tidal bulge no longer lags or leads the planet).</p>
+
+<p><strong>(b) Second Derivative, Darwin's Criterion &amp; Critical Angular Momentum (3.0 points):</strong><br>
+Differentiating \\((\\partial E/\\partial a)_{L_{\\mathrm{tot}}}\\) once more and evaluating at a synchronous equilibrium (where \\(n - \\Omega_\\star = 0\\), so the derivative of the prefactor vanishes):</p>
+<p>$$ \\left.\\frac{\\partial^2 E}{\\partial a^2}\\right|_{\\Omega_\\star = n} = \\frac{m_p \\sqrt{G M_\\star}}{2\\sqrt{a}}\\left(\\frac{dn}{da} - \\frac{d\\Omega_\\star}{da}\\right) $$</p>
+<p>Using \\(\\frac{dn}{da} = -\\frac{3}{2}\\frac{\\sqrt{G M_\\star}}{a^{5/2}}\\) and \\(\\frac{d\\Omega_\\star}{da} = -\\frac{m_p\\sqrt{G M_\\star}}{2 I_\\star \\sqrt{a}}\\):</p>
+<p>$$ \\left.\\frac{\\partial^2 E}{\\partial a^2}\\right|_{\\Omega_\\star = n} = \\frac{G M_\\star m_p^2}{4 I_\\star a}\\left(1 - \\frac{3 I_\\star}{m_p a^2}\\right) $$</p>
+<p>A local energy minimum (stable tidal equilibrium) requires \\(\\partial^2 E / \\partial a^2 > 0\\), which holds if and only if:</p>
+<p>$$ m_p a^2 > 3 I_\\star \\iff \\mathbf{a > a_{\\mathrm{crit}} = \\sqrt{\\frac{3 I_\\star}{m_p}}} $$</p>
+<p>At synchronicity (\\(\\Omega_\\star = n\\)), \\(L_{\\mathrm{orb}} / L_{\\mathrm{spin}} = (m_p a^2 n)/(I_\\star n) = m_p a^2 / I_\\star\\), so \\(a > a_{\\mathrm{crit}}\\) is identically equivalent to Darwin's criterion \\(\\mathbf{L_{\\mathrm{orb}} > 3\\,L_{\\mathrm{spin}}}\\). Along the locus of synchronous states (\\(\\Omega_\\star = n(a)\\)), the total angular momentum is \\(L_{\\mathrm{sync}}(a) = m_p\\sqrt{G M_\\star a} + I_\\star\\sqrt{G M_\\star}\\,a^{-3/2}\\). Minimizing \\(L_{\\mathrm{sync}}(a)\\):</p>
+<p>$$ \\frac{dL_{\\mathrm{sync}}}{da} = \\frac{\\sqrt{G M_\\star}}{2\\sqrt{a}}\\left(m_p - \\frac{3 I_\\star}{a^2}\\right) = 0 \\iff a = a_{\\mathrm{crit}} $$</p>
+<p>Since \\(L_{\\mathrm{sync}}(a) \\to +\\infty\\) as \\(a \\to 0^+\\) and \\(a \\to \\infty\\), \\(a_{\\mathrm{crit}}\\) is the unique global minimum of \\(L_{\\mathrm{sync}}(a)\\), where \\(L_{\\mathrm{spin}} = \\frac{1}{3}L_{\\mathrm{orb}}\\) and:</p>
+<p>$$ \\mathbf{L_{\\mathrm{crit}} = L_{\\mathrm{sync}}(a_{\\mathrm{crit}}) = \\frac{4}{3}\\,m_p\\sqrt{G M_\\star a_{\\mathrm{crit}}}} $$</p>
+<p>Thus no synchronous solution exists whenever \\(L_{\\mathrm{tot}} < L_{\\mathrm{crit}}\\) (whereas \\(L_{\\mathrm{tot}} > L_{\\mathrm{crit}}\\) admits two equilibria: an inner unstable maximum at \\(a < a_{\\mathrm{crit}}\\) and an outer stable minimum at \\(a > a_{\\mathrm{crit}}\\)).</p>
+
+<p><strong>(c) Numerical Critical Parameters (2.5 points):</strong><br>
+With \\(m_p = 3.00(1.89813 \\times 10^{27}) = 5.6944 \\times 10^{27}\\ \\mathrm{kg}\\):</p>
+<p>$$ I_\\star = k_\\star^2 M_\\star R_\\star^2 = 0.070(1.98847 \\times 10^{30})(6.957 \\times 10^8)^2 = \\mathbf{6.74 \\times 10^{46}\\ \\mathrm{kg\\,m^2}} $$</p>
+<p>$$ a_{\\mathrm{crit}} = \\sqrt{\\frac{3(6.7369 \\times 10^{46})}{5.6944 \\times 10^{27}}} = 5.958 \\times 10^9\\ \\mathrm{m} = \\mathbf{8.56\\,R_\\odot} = \\mathbf{0.0398\\ \\mathrm{AU}} $$</p>
+<p>$$ P_{\\mathrm{crit}} = 2\\pi\\sqrt{\\frac{a_{\\mathrm{crit}}^3}{G M_\\star}} = 2.508 \\times 10^5\\ \\mathrm{s} = \\mathbf{2.90\\ \\text{days}} $$</p>
+<p>$$ L_{\\mathrm{crit}} = \\frac{4}{3}(5.6944 \\times 10^{27})\\sqrt{(6.67430 \\times 10^{-11})(1.98847 \\times 10^{30})(5.9575 \\times 10^9)} = \\mathbf{6.75 \\times 10^{42}\\ \\mathrm{kg\\,m^2\\,s^{-1}}} $$</p>
+
+<p><strong>(d) Angular-Momentum Budget &amp; Ultimate Fate (2.0 points):</strong><br>
+At \\(P = 1.50\\ \\text{days} = 1.2960 \\times 10^5\\ \\mathrm{s}\\), Kepler's third law gives \\(a = \\left(G M_\\star P^2 / (4\\pi^2)\\right)^{1/3} = 3.836 \\times 10^9\\ \\mathrm{m} = 5.51\\,R_\\odot\\). With \\(\\Omega_\\star = 2\\pi / (20.0 \\times 86{,}400) = 3.636 \\times 10^{-6}\\ \\mathrm{rad\\,s^{-1}}\\):</p>
+<p>$$ L_{\\mathrm{orb}} = m_p \\sqrt{G M_\\star a} = \\mathbf{4.06 \\times 10^{42}\\ \\mathrm{kg\\,m^2\\,s^{-1}}}, \\qquad L_{\\mathrm{spin}} = I_\\star \\Omega_\\star = \\mathbf{2.45 \\times 10^{41}\\ \\mathrm{kg\\,m^2\\,s^{-1}}} $$</p>
+<p>$$ L_{\\mathrm{tot}} = L_{\\mathrm{orb}} + L_{\\mathrm{spin}} = \\mathbf{4.31 \\times 10^{42}\\ \\mathrm{kg\\,m^2\\,s^{-1}}} = 0.638\\,L_{\\mathrm{crit}} < L_{\\mathrm{crit}} $$</p>
+<p>Because \\(L_{\\mathrm{tot}} < L_{\\mathrm{crit}}\\), there is <strong>no synchronous equilibrium state</strong> anywhere: since \\(n > \\Omega_\\star\\) permanently, \\((\\partial E/\\partial a)_{L_{\\mathrm{tot}}} > 0\\) at every separation, so tidal energy dissipation (\\(dE/dt < 0\\)) drives monotonic orbital decay (\\(da/dt < 0\\)). The Hot Jupiter is doomed to <strong>spiral inward until tidal disruption at its Roche limit or engulfment by the host star</strong>.</p>`
+    },
+
+    // Day 69 — 26.12.2026 (2026-W52)
+    "2026-12-26": {
+        type: "potd",
+        date: "2026-12-26",
+        startDate: "2026-12-26",
+        endDate: "2026-12-26",
+        isoWeek: "2026-W52",
+        monthKey: "2026-12",
+        uniqueId: "potd_2026_12_26",
+        dayNumber: 69,
+        scheduledDate: "26.12.2026",
+        points: 10.0,
+        title: "Atmospheric Extinction and Zero-Point Calibration via Bouguer Photometry",
+        author: "Matei",
+        module: "D1 · Data Analysis: Methods & Plotting",
+        difficultyClass: "medium",
+        difficultyText: "5.5 / 10.0",
+        description: `<p>On a photometric night, an observatory monitors a Landolt standard star of known catalog magnitude \\(V_{\\mathrm{std}} = 8.42 \\pm 0.02\\ \\mathrm{mag}\\) across five zenith distances \\(z_i\\) to calibrate atmospheric extinction via Bouguer's linear law, \\(m_{\\mathrm{inst}}(X) = a + k_V X\\), where \\(X \\simeq \\sec z\\) is the plane-parallel airmass. Each instrumental \\(V\\)-band measurement carries an equal independent photometric uncertainty \\(\\sigma_m = 0.015\\ \\mathrm{mag}\\):</p>
+<table style="width:100%; border-collapse:collapse; margin: 14px 0 16px; font-family:var(--font-mono); font-size:0.84rem;">
+    <thead>
+        <tr style="border-bottom:1px solid var(--border-light); color:var(--accent-blue); text-align:left;">
+            <th style="padding:7px 8px;">Observation \\(i\\)</th>
+            <th style="padding:7px 8px;">Zenith Distance \\(z_i\\) (deg)</th>
+            <th style="padding:7px 8px;">Instrumental \\(m_{\\mathrm{inst},i}\\) (mag)</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr style="border-bottom:1px solid var(--border-subtle);"><td style="padding:7px 8px;">1</td><td style="padding:7px 8px;">\\(15.0^\\circ\\)</td><td style="padding:7px 8px;">\\(10.878 \\pm 0.015\\)</td></tr>
+        <tr style="border-bottom:1px solid var(--border-subtle);"><td style="padding:7px 8px;">2</td><td style="padding:7px 8px;">\\(35.0^\\circ\\)</td><td style="padding:7px 8px;">\\(10.899 \\pm 0.015\\)</td></tr>
+        <tr style="border-bottom:1px solid var(--border-subtle);"><td style="padding:7px 8px;">3</td><td style="padding:7px 8px;">\\(48.0^\\circ\\)</td><td style="padding:7px 8px;">\\(10.991 \\pm 0.015\\)</td></tr>
+        <tr style="border-bottom:1px solid var(--border-subtle);"><td style="padding:7px 8px;">4</td><td style="padding:7px 8px;">\\(58.0^\\circ\\)</td><td style="padding:7px 8px;">\\(11.060 \\pm 0.015\\)</td></tr>
+        <tr><td style="padding:7px 8px;">5</td><td style="padding:7px 8px;">\\(66.0^\\circ\\)</td><td style="padding:7px 8px;">\\(11.216 \\pm 0.015\\)</td></tr>
+    </tbody>
+</table>
+<ol type="a" style="padding-left: 20px; line-height: 1.8;">
+    <li>Compute the plane-parallel airmass \\(X_i = \\sec z_i\\) for all five observations (to four decimal places). At the largest zenith distance (\\(z_5 = 66.0^\\circ\\)), compare \\(X_5\\) against the Hardie spherical-atmosphere formula \\(X_{\\mathrm{H}} = \\sec z - 0.0018167(\\sec z - 1) - 0.002875(\\sec z - 1)^2 - 0.0008083(\\sec z - 1)^3\\) and check whether Earth's atmospheric curvature induces a magnitude bias significant compared to \\(\\sigma_m\\). <em>(1.5 points)</em></li>
+    <li>Perform an ordinary least-squares linear regression \\(m_{\\mathrm{inst}} = a + k_V X\\) to determine the extinction coefficient \\(k_V\\) (in \\(\\mathrm{mag\\,airmass^{-1}}\\)) and the exo-atmospheric instrumental intercept \\(a\\), along with their propagated standard uncertainties \\(\\sigma_{k_V}\\) and \\(\\sigma_a\\). <em>(3.5 points)</em></li>
+    <li>Compute the goodness-of-fit statistic \\(\\chi^2 = \\sum_{i=1}^{5} [(m_{\\mathrm{inst},i} - a - k_V X_i)/\\sigma_m]^2\\) and the reduced chi-squared \\(\\chi_\\nu^2 = \\chi^2 / \\nu\\), stating the number of degrees of freedom \\(\\nu\\) and assessing whether the night was photometrically stable. <em>(2.0 points)</em></li>
+    <li>Determine the photometric zero point \\(Z_V = V_{\\mathrm{std}} - a\\) (with uncertainty \\(\\sigma_{Z_V}\\)). On the same night, a main-belt asteroid observed at altitude \\(h = 30.0^\\circ\\) yields instrumental magnitude \\(m_{\\mathrm{ast}} = 14.18 \\pm 0.03\\). Calculate the calibrated true exo-atmospheric magnitude \\(V_{\\mathrm{ast}}\\) and its exact propagated uncertainty (properly accounting for the correlation between \\(a\\) and \\(k_V\\)). <em>(3.0 points)</em></li>
+</ol>`,
+        solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Bouguer–Langley atmospheric extinction regression, Hardie airmass curvature check, \\(\\chi_\\nu^2\\) goodness-of-fit testing, and correlated slope–intercept error propagation.</p>
+
+<p><strong>(a) Plane-Parallel Airmass &amp; Curvature Bias Check (1.5 points):</strong><br>
+Computing \\(X_i = 1 / \\cos z_i\\) for each zenith distance:</p>
+<ul style="padding-left: 20px; line-height: 1.8;">
+    <li>\\(X_1 = \\sec 15.0^\\circ = \\mathbf{1.0353}\\), \\(X_2 = \\sec 35.0^\\circ = \\mathbf{1.2208}\\), \\(X_3 = \\sec 48.0^\\circ = \\mathbf{1.4945}\\), \\(X_4 = \\sec 58.0^\\circ = \\mathbf{1.8871}\\), \\(X_5 = \\sec 66.0^\\circ = \\mathbf{2.4586}\\).</li>
+    <li>At \\(z_5 = 66.0^\\circ\\) (\\(X_5 - 1 = 1.4586\\)), Hardie's formula gives:
+    $$ X_{\\mathrm{H}} = 2.4586 - 0.00265 - 0.00612 - 0.00251 = \\mathbf{2.4473} \\implies \\Delta X = 0.0113 $$
+    With \\(k_V \\approx 0.24\\ \\mathrm{mag\\,airmass^{-1}}\\), the resulting magnitude shift is \\(k_V \\Delta X \\approx 0.0027\\ \\mathrm{mag} \\ll \\sigma_m = 0.015\\ \\mathrm{mag}\\) (less than \\(0.2\\sigma\\)), so the plane-parallel approximation is fully adequate.</li>
+</ul>
+
+<p><strong>(b) Ordinary Least-Squares Extinction Fit (3.5 points):</strong><br>
+With \\(N = 5\\) equal-weight observations, the sample means and centered sums are:</p>
+<p>$$ \\bar{X} = \\frac{1}{5}\\sum_{i=1}^5 X_i = 1.61924, \\qquad \\bar{m} = \\frac{1}{5}\\sum_{i=1}^5 m_{\\mathrm{inst},i} = 11.00880 $$</p>
+<p>$$ S_{xx} = \\sum_{i=1}^5 (X_i - \\bar{X})^2 = 1.29161, \\qquad S_{xm} = \\sum_{i=1}^5 (X_i - \\bar{X})(m_{\\mathrm{inst},i} - \\bar{m}) = 0.30998 $$</p>
+<p>The least-squares slope (extinction coefficient) and zero-airmass intercept are:</p>
+<p>$$ k_V = \\frac{S_{xm}}{S_{xx}} = \\frac{0.30998}{1.29161} = \\mathbf{0.2400\\ \\mathrm{mag\\,airmass^{-1}}} $$</p>
+<p>$$ a = \\bar{m} - k_V \\bar{X} = 11.00880 - (0.24000)(1.61924) = \\mathbf{10.6202\\ \\mathrm{mag}} $$</p>
+<p>Propagating the constant measurement uncertainty \\(\\sigma_m = 0.015\\ \\mathrm{mag}\\):</p>
+<p>$$ \\sigma_{k_V} = \\frac{\\sigma_m}{\\sqrt{S_{xx}}} = \\frac{0.015}{\\sqrt{1.29161}} = \\mathbf{0.0132\\ \\mathrm{mag\\,airmass^{-1}}} $$</p>
+<p>$$ \\sigma_a = \\sigma_m\\sqrt{\\frac{1}{N} + \\frac{\\bar{X}^2}{S_{xx}}} = 0.015\\sqrt{0.2000 + \\frac{1.61924^2}{1.29161}} = \\mathbf{0.0224\\ \\mathrm{mag}} $$</p>
+<p>Hence \\(\\mathbf{k_V = 0.240 \\pm 0.013\\ \\mathrm{mag\\,airmass^{-1}}}\\) and \\(\\mathbf{a = 10.620 \\pm 0.022\\ \\mathrm{mag}}\\).</p>
+
+<p><strong>(c) Chi-Squared Goodness of Fit (2.0 points):</strong><br>
+Computing the residuals \\(r_i = m_{\\mathrm{inst},i} - (10.6202 + 0.2400 X_i)\\) yields \\(r_1 = +0.0093\\), \\(r_2 = -0.0142\\), \\(r_3 = +0.0121\\), \\(r_4 = -0.0131\\), \\(r_5 = +0.0058\\ \\mathrm{mag}\\), so \\(\\sum r_i^2 = 6.399 \\times 10^{-4}\\ \\mathrm{mag}^2\\):</p>
+<p>$$ \\chi^2 = \\frac{\\sum_{i=1}^5 r_i^2}{\\sigma_m^2} = \\frac{6.399 \\times 10^{-4}}{(0.015)^2} = \\mathbf{2.84} $$</p>
+<p>With \\(N = 5\\) points and \\(2\\) fitted parameters (\\(a, k_V\\)), there are \\(\\nu = 5 - 2 = \\mathbf{3}\\) degrees of freedom:</p>
+<p>$$ \\chi_\\nu^2 = \\frac{\\chi^2}{\\nu} = \\frac{2.844}{3} = \\mathbf{0.95} \\approx 1 $$</p>
+<p>Because \\(\\chi_\\nu^2 \\simeq 1\\) with alternating small residuals, the linear Bouguer law is statistically consistent with the measurements and confirms a <strong>stable, photometric night</strong>.</p>
+
+<p><strong>(d) Zero Point &amp; Correlated Asteroid Calibration (3.0 points):</strong><br>
+The instrumental zero point is:</p>
+<p>$$ Z_V = V_{\\mathrm{std}} - a = 8.42 - 10.6202 = \\mathbf{-2.200\\ \\mathrm{mag}}, \\qquad \\sigma_{Z_V} = \\sqrt{\\sigma_{V_{\\mathrm{std}}}^2 + \\sigma_a^2} = \\sqrt{0.02^2 + 0.0224^2} = \\mathbf{0.030\\ \\mathrm{mag}} $$</p>
+<p>At altitude \\(h = 30.0^\\circ\\) (zenith distance \\(z_{\\mathrm{ast}} = 60.0^\\circ\\)), the asteroid's airmass is \\(X_{\\mathrm{ast}} = \\sec 60.0^\\circ = 2.000\\). Its calibrated magnitude is:</p>
+<p>$$ V_{\\mathrm{ast}} = m_{\\mathrm{ast}} - k_V X_{\\mathrm{ast}} + Z_V = m_{\\mathrm{ast}} + V_{\\mathrm{std}} - (a + k_V X_{\\mathrm{ast}}) $$</p>
+<p>$$ V_{\\mathrm{ast}} = 14.18 + 8.42 - [10.6202 + (0.2400)(2.000)] = 22.60 - 11.1002 = \\mathbf{11.500\\ \\mathrm{mag}} $$</p>
+<p>Crucially, \\(a\\) and \\(k_V\\) are strongly anti-correlated (\\(\\mathrm{Cov}(a, k_V) = -\\bar{X}\\sigma_{k_V}^2\\)). Writing the fitted line around the mean airmass as \\(\\hat{m}(X_{\\mathrm{ast}}) = \\bar{m} + k_V(X_{\\mathrm{ast}} - \\bar{X})\\) decouples the independent terms \\(\\bar{m}\\) and \\(k_V\\), giving the exact regression variance at \\(X_{\\mathrm{ast}} = 2.000\\):</p>
+<p>$$ \\sigma_{\\mathrm{fit}}(X_{\\mathrm{ast}}) = \\sigma_m\\sqrt{\\frac{1}{N} + \\frac{(X_{\\mathrm{ast}} - \\bar{X})^2}{S_{xx}}} = 0.015\\sqrt{0.2000 + \\frac{(2.000 - 1.61924)^2}{1.29161}} = 0.00838\\ \\mathrm{mag} $$</p>
+<p>Combining the three independent sources of uncertainty (\\(m_{\\mathrm{ast}}\\), \\(V_{\\mathrm{std}}\\), and the calibration curve at \\(X_{\\mathrm{ast}}\\)):</p>
+<p>$$ \\sigma_{V_{\\mathrm{ast}}} = \\sqrt{\\sigma_{m_{\\mathrm{ast}}}^2 + \\sigma_{V_{\\mathrm{std}}}^2 + \\sigma_{\\mathrm{fit}}^2(2.000)} = \\sqrt{0.03^2 + 0.02^2 + 0.00838^2} = \\mathbf{0.037\\ \\mathrm{mag}} $$</p>
+<p>Thus \\(\\mathbf{V_{\\mathrm{ast}} = 11.50 \\pm 0.04\\ \\mathrm{mag}}\\) (\\(11.500 \\pm 0.037\\ \\mathrm{mag}\\); naively ignoring \\(\\mathrm{Cov}(a, k_V)\\) would overestimate the uncertainty as \\(0.050\\ \\mathrm{mag}\\)).</p>`
+    },
+
+    // Day 70 — 27.12.2026 (2026-W52)
+    "2026-12-27": {
+        type: "potd",
+        date: "2026-12-27",
+        startDate: "2026-12-27",
+        endDate: "2026-12-27",
+        isoWeek: "2026-W52",
+        monthKey: "2026-12",
+        uniqueId: "potd_2026_12_27",
+        dayNumber: 70,
+        scheduledDate: "27.12.2026",
+        points: 10.0,
+        title: "Spherical Top-Hat Collapse, Virial Overdensity, and Galaxy Cluster Formation",
+        author: "Matei",
+        module: "T12 · Cosmology & Structure of the Universe",
+        difficultyClass: "hard",
+        difficultyText: "7.6 / 10.0",
+        description: `<p>Consider a uniform, spherical overdense &ldquo;top-hat&rdquo; perturbation of total mass \\(M = 1.00 \\times 10^{15}\\,M_\\odot\\) embedded in a spatially flat, matter-dominated Einstein–de Sitter universe (\\(\\Omega_m = 1,\\ \\Omega_\\Lambda = 0\\)) with Hubble constant \\(H_0 = 70.0\\ \\mathrm{km\\,s^{-1}\\,Mpc^{-1}}\\), whose background matter density evolves as \\(\\bar{\\rho}(t) = (6\\pi G t^2)^{-1}\\) and cosmic age obeys \\(t(z) = \\frac{2}{3 H_0}(1 + z)^{-3/2}\\). By Birkhoff's theorem, the physical radius \\(R(t)\\) of the bound sphere satisfies \\(\\ddot{R} = -GM / R^2\\), admitting the parametric cycloid solution:</p>
+<p>$$ R(\\theta) = A(1 - \\cos\\theta), \\qquad t(\\theta) = B(\\theta - \\sin\\theta), \\qquad A^3 = G M B^2, $$</p>
+<p>where \\(\\theta \\in [0, 2\\pi]\\) is the development angle (\\(\\theta = \\pi\\) at maximum expansion / turnaround, and \\(\\theta = 2\\pi\\) at formal collapse to a point).</p>
+<ol type="a" style="padding-left: 20px; line-height: 1.8;">
+    <li>Verify by parametric differentiation that \\(R(\\theta)\\) and \\(t(\\theta)\\) satisfy \\(\\ddot{R} = -GM/R^2\\) whenever \\(A^3 = G M B^2\\). State the turnaround radius \\(R_{\\mathrm{ta}}\\), turnaround time \\(t_{\\mathrm{ta}}\\), and exact ratio \\(t_{\\mathrm{coll}} / t_{\\mathrm{ta}}\\). <em>(2.0 points)</em></li>
+    <li>Expanding \\(R(\\theta)\\) and \\(t(\\theta)\\) to the first two non-vanishing powers of \\(\\theta\\) for \\(\\theta \\ll 1\\), derive the early-time linear density contrast \\(\\delta_{\\mathrm{lin}}(t) \\equiv [\\rho(t) - \\bar{\\rho}(t)] / \\bar{\\rho}(t) = \\frac{3}{20}(6 t / B)^{2/3}\\). Evaluate the linear-theory extrapolated overdensity at turnaround, \\(\\delta_{\\mathrm{lin}}(\\pi)\\), and the canonical collapse threshold \\(\\delta_c \\equiv \\delta_{\\mathrm{lin}}(2\\pi)\\). <em>(3.0 points)</em></li>
+    <li>Determine the exact nonlinear density ratio \\(\\rho(t_{\\mathrm{ta}}) / \\bar{\\rho}(t_{\\mathrm{ta}})\\) at turnaround. In reality, violent relaxation halts collapse into a virialized halo at \\(t_{\\mathrm{vir}} = t_{\\mathrm{coll}} = 2 t_{\\mathrm{ta}}\\): using conservation of total energy and the virial theorem (\\(E = K + U = \\frac{1}{2} U_{\\mathrm{vir}} = U_{\\mathrm{ta}}\\)), prove that \\(R_{\\mathrm{vir}} = \\frac{1}{2} R_{\\mathrm{ta}}\\) and derive the exact virial overdensity \\(\\Delta_{\\mathrm{vir}} \\equiv \\rho_{\\mathrm{vir}} / \\bar{\\rho}(t_{\\mathrm{vir}}) = 18\\pi^2\\). <em>(2.5 points)</em></li>
+    <li>Suppose this \\(1.00 \\times 10^{15}\\,M_\\odot\\) galaxy cluster completes virialization at redshift \\(z_{\\mathrm{vir}} = 0.25\\). Calculate its turnaround redshift \\(z_{\\mathrm{ta}}\\), its physical virial radius \\(R_{\\mathrm{vir}}\\) (in \\(\\mathrm{Mpc}\\)), and its isotropic one-dimensional line-of-sight velocity dispersion \\(\\sigma_v = \\sqrt{GM / (5 R_{\\mathrm{vir}})}\\) (in \\(\\mathrm{km\\,s^{-1}}\\), modeling the halo as a uniform virialized sphere). <em>(2.5 points)</em></li>
+</ol>
+<p><strong>Constants:</strong> \\(G = 6.67430 \\times 10^{-11}\\ \\mathrm{m^3\\,kg^{-1}\\,s^{-2}}\\), \\(M_\\odot = 1.98847 \\times 10^{30}\\ \\mathrm{kg}\\), \\(1\\ \\mathrm{Mpc} = 3.08568 \\times 10^{22}\\ \\mathrm{m}\\).</p>`,
+        solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Parametric spherical top-hat collapse in an Einstein–de Sitter universe, linear collapse threshold \\(\\delta_c = 1.686\\), exact virial overdensity \\(\\Delta_{\\mathrm{vir}} = 18\\pi^2\\), and galaxy-cluster scaling relations.</p>
+
+<p><strong>(a) Equation-of-Motion Verification &amp; Turnaround / Collapse Epochs (2.0 points):</strong><br>
+Differentiating \\(R(\\theta) = A(1 - \\cos\\theta)\\) and \\(t(\\theta) = B(\\theta - \\sin\\theta)\\) gives \\(dR/d\\theta = A\\sin\\theta\\) and \\(dt/d\\theta = B(1 - \\cos\\theta)\\), so:</p>
+<p>$$ \\dot{R} = \\frac{dR/d\\theta}{dt/d\\theta} = \\frac{A\\sin\\theta}{B(1 - \\cos\\theta)} $$</p>
+<p>Differentiating a second time via the chain rule \\(\\ddot{R} = \\frac{d\\dot{R}/d\\theta}{dt/d\\theta}\\):</p>
+<p>$$ \\frac{d\\dot{R}}{d\\theta} = \\frac{A}{B}\\frac{\\cos\\theta(1 - \\cos\\theta) - \\sin^2\\theta}{(1 - \\cos\\theta)^2} = \\frac{A}{B}\\frac{\\cos\\theta - 1}{(1 - \\cos\\theta)^2} = -\\frac{A}{B(1 - \\cos\\theta)} $$</p>
+<p>$$ \\ddot{R} = -\\frac{A}{B^2(1 - \\cos\\theta)^2} = -\\frac{A^3}{B^2}\\frac{1}{A^2(1 - \\cos\\theta)^2} = -\\frac{A^3 / B^2}{R^2} = \\mathbf{-\\frac{GM}{R^2}} \\quad (\\text{since } A^3 = G M B^2) $$</p>
+<p>Maximum expansion (turnaround, \\(\\dot{R} = 0\\)) occurs at \\(\\theta = \\pi\\), while formal collapse (\\(R = 0\\)) occurs at \\(\\theta = 2\\pi\\):</p>
+<p>$$ \\mathbf{R_{\\mathrm{ta}} = 2A}, \\qquad \\mathbf{t_{\\mathrm{ta}} = \\pi B}, \\qquad t_{\\mathrm{coll}} = 2\\pi B \\implies \\mathbf{\\frac{t_{\\mathrm{coll}}}{t_{\\mathrm{ta}}} = 2} $$</p>
+
+<p><strong>(b) Early-Time Linear Growth &amp; Collapse Threshold \\(\\delta_c\\) (3.0 points):</strong><br>
+Expanding \\(R(\\theta)\\) and \\(t(\\theta)\\) for \\(\\theta \\ll 1\\):</p>
+<p>$$ R(\\theta) = A\\left(\\frac{\\theta^2}{2} - \\frac{\\theta^4}{24} + \\cdots\\right) = \\frac{A\\theta^2}{2}\\left(1 - \\frac{\\theta^2}{12} + \\cdots\\right) $$</p>
+<p>$$ t(\\theta) = B\\left(\\frac{\\theta^3}{6} - \\frac{\\theta^5}{120} + \\cdots\\right) = \\frac{B\\theta^3}{6}\\left(1 - \\frac{\\theta^2}{20} + \\cdots\\right) $$</p>
+<p>Inverting \\(t(\\theta)\\) perturbatively gives \\(\\theta^3 \\simeq \\frac{6t}{B}\\left(1 + \\frac{\\theta^2}{20}\\right)\\), so \\(\\theta^6 \\simeq \\left(\\frac{6t}{B}\\right)^2\\left(1 + \\frac{\\theta^2}{10}\\right)\\). Cubing \\(R(\\theta)\\) and substituting \\(A^3 = G M B^2\\):</p>
+<p>$$ R^3 \\simeq \\frac{A^3 \\theta^6}{8}\\left(1 - \\frac{\\theta^2}{4}\\right) \\simeq \\frac{G M B^2}{8}\\left(\\frac{6t}{B}\\right)^2\\left(1 + \\frac{\\theta^2}{10}\\right)\\left(1 - \\frac{\\theta^2}{4}\\right) = \\frac{9}{2} G M t^2\\left(1 - \\frac{3}{20}\\theta^2\\right) $$</p>
+<p>The mean physical density inside the sphere is therefore:</p>
+<p>$$ \\rho(t) = \\frac{M}{\\frac{4}{3}\\pi R^3} = \\frac{1}{6\\pi G t^2}\\left(1 - \\frac{3}{20}\\theta^2\\right)^{-1} \\simeq \\bar{\\rho}(t)\\left(1 + \\frac{3}{20}\\theta^2\\right) $$</p>
+<p>Inserting the leading-order relation \\(\\theta \\simeq (6t/B)^{1/3}\\) yields the exact linear density contrast:</p>
+<p>$$ \\mathbf{\\delta_{\\mathrm{lin}}(t) = \\frac{3}{20}\\left(\\frac{6t}{B}\\right)^{2/3}} \\propto t^{2/3} \\propto a(t) $$</p>
+<p>Extrapolating this linear growth law to turnaround (\\(t_{\\mathrm{ta}} = \\pi B\\)) and formal collapse (\\(t_{\\mathrm{coll}} = 2\\pi B\\)):</p>
+<p>$$ \\delta_{\\mathrm{lin}}(\\pi) = \\frac{3}{20}(6\\pi)^{2/3} = \\mathbf{1.062}, \\qquad \\delta_c = \\delta_{\\mathrm{lin}}(2\\pi) = \\frac{3}{20}(12\\pi)^{2/3} = \\mathbf{1.686} \\quad (1.6865) $$</p>
+
+<p><strong>(c) Nonlinear Turnaround Ratio &amp; Virial Overdensity \\(\\Delta_{\\mathrm{vir}} = 18\\pi^2\\) (2.5 points):</strong><br>
+At turnaround (\\(R_{\\mathrm{ta}} = 2A\\), \\(t_{\\mathrm{ta}} = \\pi B\\)), using \\(A^3 = G M B^2\\):</p>
+<p>$$ \\rho(t_{\\mathrm{ta}}) = \\frac{M}{\\frac{4}{3}\\pi (2A)^3} = \\frac{3 M}{32\\pi G M B^2} = \\frac{3}{32\\pi G B^2}, \\qquad \\bar{\\rho}(t_{\\mathrm{ta}}) = \\frac{1}{6\\pi G (\\pi B)^2} = \\frac{1}{6\\pi^3 G B^2} $$</p>
+<p>$$ \\frac{\\rho(t_{\\mathrm{ta}})}{\\bar{\\rho}(t_{\\mathrm{ta}})} = \\mathbf{\\frac{9\\pi^2}{16} \\approx 5.552} $$</p>
+<p>At turnaround, kinetic energy vanishes (\\(K_{\\mathrm{ta}} = 0\\)), so total energy is \\(E = U_{\\mathrm{ta}} = -\\alpha GM^2 / R_{\\mathrm{ta}}\\) (with \\(\\alpha = 3/5\\) for a uniform sphere). Once virialized, \\(2K_{\\mathrm{vir}} + U_{\\mathrm{vir}} = 0 \\implies E = \\frac{1}{2}U_{\\mathrm{vir}} = -\\frac{\\alpha GM^2}{2 R_{\\mathrm{vir}}}\\). Equating the two conserved energies gives \\(\\mathbf{R_{\\mathrm{vir}} = \\frac{1}{2} R_{\\mathrm{ta}}}\\). Hence the halo density rises by \\(2^3 = 8\\) relative to turnaround while the background density falls by \\((t_{\\mathrm{vir}}/t_{\\mathrm{ta}})^{-2} = 2^{-2} = 1/4\\):</p>
+<p>$$ \\Delta_{\\mathrm{vir}} = \\frac{\\rho_{\\mathrm{vir}}}{\\bar{\\rho}(t_{\\mathrm{vir}})} = \\frac{8\\,\\rho(t_{\\mathrm{ta}})}{\\frac{1}{4}\\,\\bar{\\rho}(t_{\\mathrm{ta}})} = 32\\left(\\frac{9\\pi^2}{16}\\right) = \\mathbf{18\\pi^2 \\approx 177.7} $$</p>
+
+<p><strong>(d) Cluster Turnaround Redshift, Virial Radius &amp; Velocity Dispersion (2.5 points):</strong><br>
+In an Einstein–de Sitter universe, \\(t(z) \\propto (1 + z)^{-3/2}\\), so \\(t_{\\mathrm{ta}} = \\frac{1}{2} t_{\\mathrm{vir}}\\) immediately gives:</p>
+<p>$$ (1 + z_{\\mathrm{ta}})^{-3/2} = \\frac{1}{2}(1 + z_{\\mathrm{vir}})^{-3/2} \\implies 1 + z_{\\mathrm{ta}} = 2^{2/3}(1 + 0.25) = 1.9843 \\implies z_{\\mathrm{ta}} = \\mathbf{0.984} $$</p>
+<p>Converting \\(H_0 = 70.0\\ \\mathrm{km\\,s^{-1}\\,Mpc^{-1}} = 2.2685 \\times 10^{-18}\\ \\mathrm{s^{-1}}\\), the Hubble rate at \\(z_{\\mathrm{vir}} = 0.25\\) is \\(H(z_{\\mathrm{vir}}) = H_0(1.25)^{3/2} = 3.1704 \\times 10^{-18}\\ \\mathrm{s^{-1}}\\), giving background density:</p>
+<p>$$ \\bar{\\rho}(z_{\\mathrm{vir}}) = \\frac{3 H(z_{\\mathrm{vir}})^2}{8\\pi G} = \\frac{3(3.1704 \\times 10^{-18})^2}{8\\pi(6.67430 \\times 10^{-11})} = 1.798 \\times 10^{-26}\\ \\mathrm{kg\\,m^{-3}} $$</p>
+<p>The virialized cluster density is \\(\\rho_{\\mathrm{vir}} = 18\\pi^2 \\bar{\\rho}(z_{\\mathrm{vir}}) = 3.194 \\times 10^{-24}\\ \\mathrm{kg\\,m^{-3}}\\), yielding virial radius:</p>
+<p>$$ R_{\\mathrm{vir}} = \\left(\\frac{3 M}{4\\pi \\rho_{\\mathrm{vir}}}\\right)^{1/3} = \\left[\\frac{3(1.00 \\times 10^{15} \\times 1.98847 \\times 10^{30})}{4\\pi(3.1935 \\times 10^{-24})}\\right]^{1/3} = 5.297 \\times 10^{22}\\ \\mathrm{m} = \\mathbf{1.72\\ \\mathrm{Mpc}} $$</p>
+<p>Finally, the one-dimensional line-of-sight velocity dispersion of the virialized cluster is:</p>
+<p>$$ \\sigma_v = \\sqrt{\\frac{GM}{5 R_{\\mathrm{vir}}}} = \\sqrt{\\frac{(6.67430 \\times 10^{-11})(1.98847 \\times 10^{45})}{5(5.2973 \\times 10^{22})}} = 7.079 \\times 10^5\\ \\mathrm{m\\,s^{-1}} = \\mathbf{708\\ \\mathrm{km\\,s^{-1}}} $$</p>`
     }
 };
 
@@ -4324,7 +4772,7 @@ Since the V-shape boundary satisfies \\(\\frac{1}{D} = m|a - a_c| = \\frac{|a - 
         uniqueId: "potw_2026_w6",
         weekNumber: 6,
         scheduledDate: "23.11.2026 – 29.11.2026",
-        points: 40.0,
+        points: 10.0,
         title: "The Last Dance of a Compact Binary — The Neutron Star That May Not Be Seen",
         author: "Albert",
         module: "T8 · Relativistic Astrophysics, Black Holes & Gravitational Waves",
@@ -4354,59 +4802,59 @@ Since the V-shape boundary satisfies \\(\\frac{1}{D} = m|a - a_c| = \\frac{|a - 
 <div class="task-box" style="margin-top: 18px; border-left-color: var(--accent-blue);">
     <div class="task-box-header">
         <span>Part I — From Tidal Forces to a Dimensionless Criterion</span>
-        <span class="task-pts">6 Points</span>
+        <span class="task-pts">1.5 Points</span>
     </div>
     <ol type="a" style="padding-left: 20px; line-height: 1.85; font-size: 0.92rem;">
-        <li>Starting from the estimates for \\(\\Delta a\\) and \\(g_*\\), derive the scaling of the disruption radius with \\(R\\), \\(M\\), and \\(m\\). Explain why this local argument cannot determine the fluid coefficient \\(\\xi\\) exactly. <em>(2 points)</em></li>
+        <li>Starting from the estimates for \\(\\Delta a\\) and \\(g_*\\), derive the scaling of the disruption radius with \\(R\\), \\(M\\), and \\(m\\). Explain why this local argument cannot determine the fluid coefficient \\(\\xi\\) exactly. <em>(0.5 points)</em></li>
         <li>Define \\(q = m/M\\). Show that the tidal radius in gravitational-radius units is
         $$ x_{\\mathrm{t}} = \\frac{r_{\\mathrm{t}}}{r_g} = \\frac{\\xi}{\\mathcal{C}} q^{2/3}. $$
-        Explain which physical properties control whether \\(x_{\\mathrm{t}}\\) is large or small. <em>(2 points)</em></li>
-        <li>State a physically justified criterion, within the quasi-circular model, for disruption to occur before the onset of the plunge. Explain why comparing \\(r_{\\mathrm{t}}\\) only with the event-horizon radius is not an adequate substitute. Distinguish carefully between disruption outside the innermost stable circular orbit and disruption during a subsequent plunge. <em>(2 points)</em></li>
+        Explain which physical properties control whether \\(x_{\\mathrm{t}}\\) is large or small. <em>(0.5 points)</em></li>
+        <li>State a physically justified criterion, within the quasi-circular model, for disruption to occur before the onset of the plunge. Explain why comparing \\(r_{\\mathrm{t}}\\) only with the event-horizon radius is not an adequate substitute. Distinguish carefully between disruption outside the innermost stable circular orbit and disruption during a subsequent plunge. <em>(0.5 points)</em></li>
     </ol>
 </div>
 
 <div class="task-box" style="border-left-color: var(--accent-rose);">
     <div class="task-box-header">
         <span>Part II — Finding the Kerr Innermost Stable Orbit</span>
-        <span class="task-pts">14 Points</span>
+        <span class="task-pts">3.5 Points</span>
     </div>
     <p style="font-size: 0.92rem; color: var(--text-main); margin-bottom: 12px;">
         A circular orbit is obtained when the radial motion has a stationary solution. Its marginally stable limit is the orbit at which radial stability is first lost.
     </p>
     <ol type="a" style="padding-left: 20px; line-height: 1.85; font-size: 0.92rem;">
-        <li>Use equation (2) to explain why a circular orbit must satisfy \\(\\mathcal{R}(x) = 0\\) and \\(\\mathcal{R}'(x) = 0\\), while the marginally stable circular orbit additionally satisfies \\(\\mathcal{R}''(x) = 0\\). What physical information would be lost if the third condition were omitted? <em>(2 points)</em></li>
+        <li>Use equation (2) to explain why a circular orbit must satisfy \\(\\mathcal{R}(x) = 0\\) and \\(\\mathcal{R}'(x) = 0\\), while the marginally stable circular orbit additionally satisfies \\(\\mathcal{R}''(x) = 0\\). What physical information would be lost if the third condition were omitted? <em>(0.5 points)</em></li>
         <li>Eliminate \\(\\mathcal{E}\\) and \\(\\ell\\) from these three conditions for the prograde branch. Show that the dimensionless ISCO radius \\(x_{\\mathrm{ISCO}} = r_{\\mathrm{ISCO}}/r_g\\) obeys
-        $$ x_{\\mathrm{ISCO}}^2 - 6x_{\\mathrm{ISCO}} + 8\\chi\\sqrt{x_{\\mathrm{ISCO}}} - 3\\chi^2 = 0. \\qquad (4) $$ <em>(5 points)</em></li>
-        <li>Solve equation (4) for (i) a non-rotating black hole, \\(\\chi = 0\\), and (ii) a rapidly rotating black hole, \\(\\chi = 0.90\\). Select the physical prograde root and check that it lies outside the corresponding horizon, whose dimensionless radius is \\(x_+ = 1 + \\sqrt{1 - \\chi^2}\\). Numerical root-finding is allowed for the second case. <em>(2 points)</em></li>
+        $$ x_{\\mathrm{ISCO}}^2 - 6x_{\\mathrm{ISCO}} + 8\\chi\\sqrt{x_{\\mathrm{ISCO}}} - 3\\chi^2 = 0. \\qquad (4) $$ <em>(1.25 points)</em></li>
+        <li>Solve equation (4) for (i) a non-rotating black hole, \\(\\chi = 0\\), and (ii) a rapidly rotating black hole, \\(\\chi = 0.90\\). Select the physical prograde root and check that it lies outside the corresponding horizon, whose dimensionless radius is \\(x_+ = 1 + \\sqrt{1 - \\chi^2}\\). Numerical root-finding is allowed for the second case. <em>(0.5 points)</em></li>
         <li>By setting \\(r_{\\mathrm{t}} = r_{\\mathrm{ISCO}}\\), derive a critical black-hole mass \\(M_{\\mathrm{crit}}\\) above which the neutron star is not disrupted outside the ISCO in this model. Express your result both in dimensional form and in terms of the neutron-star compactness:
         $$ M_{\\mathrm{crit}} = m \\left(\\frac{\\xi}{x_{\\mathrm{ISCO}}\\,\\mathcal{C}}\\right)^{3/2}. $$
-        Calculate \\(M_{\\mathrm{crit}}\\) for the two spins in part (c), using \\(m = 1.40\\,M_\\odot\\) and \\(R = 12.0\\ \\mathrm{km}\\). <em>(3 points)</em></li>
-        <li>For a black hole of mass \\(M = 10.0\\,M_\\odot\\), determine whether the adopted model predicts disruption outside the ISCO for each of the two spins. Quantify how much the spin changes the answer, and explain why the result is not captured by comparing the tidal radius with the horizon alone. <em>(2 points)</em></li>
+        Calculate \\(M_{\\mathrm{crit}}\\) for the two spins in part (c), using \\(m = 1.40\\,M_\\odot\\) and \\(R = 12.0\\ \\mathrm{km}\\). <em>(0.75 points)</em></li>
+        <li>For a black hole of mass \\(M = 10.0\\,M_\\odot\\), determine whether the adopted model predicts disruption outside the ISCO for each of the two spins. Quantify how much the spin changes the answer, and explain why the result is not captured by comparing the tidal radius with the horizon alone. <em>(0.5 points)</em></li>
     </ol>
 </div>
 
 <div class="task-box" style="border-left-color: var(--accent-gold);">
     <div class="task-box-header">
         <span>Part III — The Terminal Gravitational-Wave Frequency</span>
-        <span class="task-pts">10 Points</span>
+        <span class="task-pts">2.5 Points</span>
     </div>
     <p style="font-size: 0.92rem; color: var(--text-main); margin-bottom: 12px;">
         Assume that the inspiral remains nearly circular up to the tidal radius. Treat the observed termination of the inspiral as occurring at \\(r \\simeq r_{\\mathrm{t}}\\); this is an idealized cutoff model, not a complete hydrodynamical calculation.
     </p>
     <ol type="a" style="padding-left: 20px; line-height: 1.85; font-size: 0.92rem;">
-        <li>Combine equations (1) and (3) to derive an expression for the source-frame cutoff frequency in terms of \\(M\\), \\(m\\), \\(R\\), \\(\\xi\\), and \\(\\chi\\). <em>(2 points)</em></li>
+        <li>Combine equations (1) and (3) to derive an expression for the source-frame cutoff frequency in terms of \\(M\\), \\(m\\), \\(R\\), \\(\\xi\\), and \\(\\chi\\). <em>(0.5 points)</em></li>
         <li>In the Schwarzschild limit \\(\\chi = 0\\), show that the black-hole mass cancels and that
         $$ f_{\\mathrm{cut,src}} = \\frac{1}{\\pi \\xi^{3/2}} \\sqrt{\\frac{Gm}{R^3}}. \\qquad (5) $$
-        Rewrite this in terms of the mean density of the neutron star. Explain the physical significance of the cancellation, and identify the assumptions on which it depends. In particular, explain why the cancellation alone does not guarantee that a stable orbit actually reaches the tidal radius. <em>(2 points)</em></li>
-        <li>For the \\(M = 10.0\\,M_\\odot\\), \\(m = 1.40\\,M_\\odot\\), \\(R = 12.0\\ \\mathrm{km}\\) system with \\(\\chi = 0.90\\) and \\(z = 0.20\\), calculate \\(x_{\\mathrm{t}}\\), the source-frame cutoff frequency, and the observed cutoff frequency. Use equation (3), not the Schwarzschild limit. <em>(3 points)</em></li>
-        <li>Compare the result in part (c) with the formal Schwarzschild value from equation (5). Calculate the fractional relativistic correction. Then use Part II to explain why, for this same \\(10.0\\,M_\\odot\\) system with \\(\\chi = 0\\), equation (5) would not describe a physically reached disruption event: the star encounters the ISCO first. A student claims that a measured cutoff frequency is therefore a direct measurement of neutron-star mean density, independent of the black-hole properties. State precisely when this claim is valid and why it fails in the spinning Kerr case. <em>(3 points)</em></li>
+        Rewrite this in terms of the mean density of the neutron star. Explain the physical significance of the cancellation, and identify the assumptions on which it depends. In particular, explain why the cancellation alone does not guarantee that a stable orbit actually reaches the tidal radius. <em>(0.5 points)</em></li>
+        <li>For the \\(M = 10.0\\,M_\\odot\\), \\(m = 1.40\\,M_\\odot\\), \\(R = 12.0\\ \\mathrm{km}\\) system with \\(\\chi = 0.90\\) and \\(z = 0.20\\), calculate \\(x_{\\mathrm{t}}\\), the source-frame cutoff frequency, and the observed cutoff frequency. Use equation (3), not the Schwarzschild limit. <em>(0.75 points)</em></li>
+        <li>Compare the result in part (c) with the formal Schwarzschild value from equation (5). Calculate the fractional relativistic correction. Then use Part II to explain why, for this same \\(10.0\\,M_\\odot\\) system with \\(\\chi = 0\\), equation (5) would not describe a physically reached disruption event: the star encounters the ISCO first. A student claims that a measured cutoff frequency is therefore a direct measurement of neutron-star mean density, independent of the black-hole properties. State precisely when this claim is valid and why it fails in the spinning Kerr case. <em>(0.75 points)</em></li>
     </ol>
 </div>
 
 <div class="task-box" style="border-left-color: var(--accent-green);">
     <div class="task-box-header">
         <span>Part IV — What Can the Waveform Actually Tell Us?</span>
-        <span class="task-pts">10 Points</span>
+        <span class="task-pts">2.5 Points</span>
     </div>
     <p style="font-size: 0.92rem; color: var(--text-main); margin-bottom: 12px;">
         At leading order, the inspiral phase determines the detector-frame (redshifted) chirp mass
@@ -4415,11 +4863,11 @@ Since the V-shape boundary satisfies \\(\\frac{1}{D} = m|a - a_c| = \\frac{|a - 
         $$ \\frac{\\mathrm{d}f_{\\mathrm{obs}}}{\\mathrm{d}t_{\\mathrm{obs}}} = \\frac{96}{5} \\pi^{8/3} \\left(\\frac{G\\mathcal{M}_z}{c^3}\\right)^{5/3} f_{\\mathrm{obs}}^{11/3}. \\qquad (7) $$
     </p>
     <ol type="a" style="padding-left: 20px; line-height: 1.85; font-size: 0.92rem;">
-        <li>For the fiducial system in Part III, calculate \\(\\mathcal{M}\\) and \\(\\mathcal{M}_z\\) in solar masses. <em>(2 points)</em></li>
-        <li>Let \\(q = m/M\\). Starting from equation (6), derive expressions for \\(M\\) and \\(m\\) in terms of \\(q\\) and the source-frame chirp mass. Then show explicitly how the inferred source-frame component masses vary with an assumed redshift if only \\(\\mathcal{M}_z\\) and \\(q\\) are measured. <em>(3 points)</em></li>
-        <li>Suppose an event has measured values consistent with \\(\\mathcal{M}_z = 3.59\\,M_\\odot\\) and \\(q = 0.14\\), but no host galaxy redshift is available. Explain why these data do not uniquely determine the source-frame masses. Give the component masses for the trial value \\(z = 0.20\\), then repeat for \\(z = 0.50\\). Explain why both pairs produce the same leading detector-frame chirp. <em>(2 points)</em></li>
-        <li>Assess the statement: <em>&ldquo;No electromagnetic counterpart was detected, so the compact companion must have been a black hole rather than a neutron star.&rdquo;</em> Use your results for the \\(10.0\\,M_\\odot\\) black hole to construct a counterargument. Then explain why disruption outside the ISCO would make an electromagnetic counterpart possible, but would not guarantee one. <em>(2 points)</em></li>
-        <li>Identify two limitations of the model that could materially shift the disruption threshold or the observed cutoff. At least one must concern neutron-star matter and at least one must concern relativistic dynamics or the orbit. <em>(1 point)</em></li>
+        <li>For the fiducial system in Part III, calculate \\(\\mathcal{M}\\) and \\(\\mathcal{M}_z\\) in solar masses. <em>(0.5 points)</em></li>
+        <li>Let \\(q = m/M\\). Starting from equation (6), derive expressions for \\(M\\) and \\(m\\) in terms of \\(q\\) and the source-frame chirp mass. Then show explicitly how the inferred source-frame component masses vary with an assumed redshift if only \\(\\mathcal{M}_z\\) and \\(q\\) are measured. <em>(0.75 points)</em></li>
+        <li>Suppose an event has measured values consistent with \\(\\mathcal{M}_z = 3.59\\,M_\\odot\\) and \\(q = 0.14\\), but no host galaxy redshift is available. Explain why these data do not uniquely determine the source-frame masses. Give the component masses for the trial value \\(z = 0.20\\), then repeat for \\(z = 0.50\\). Explain why both pairs produce the same leading detector-frame chirp. <em>(0.5 points)</em></li>
+        <li>Assess the statement: <em>&ldquo;No electromagnetic counterpart was detected, so the compact companion must have been a black hole rather than a neutron star.&rdquo;</em> Use your results for the \\(10.0\\,M_\\odot\\) black hole to construct a counterargument. Then explain why disruption outside the ISCO would make an electromagnetic counterpart possible, but would not guarantee one. <em>(0.5 points)</em></li>
+        <li>Identify two limitations of the model that could materially shift the disruption threshold or the observed cutoff. At least one must concern neutron-star matter and at least one must concern relativistic dynamics or the orbit. <em>(0.25 points)</em></li>
     </ol>
 </div>
 
@@ -4428,129 +4876,129 @@ Since the V-shape boundary satisfies \\(\\frac{1}{D} = m|a - a_c| = \\frac{|a - 
 <p>$$ M_\\odot = 1.98847 \\times 10^{30}\\ \\mathrm{kg}, \\qquad 1\\ \\text{year} = 3.15576 \\times 10^7\\ \\mathrm{s}. $$</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Neutron-star tidal disruption by a spinning Kerr black hole, exact prograde Kerr ISCO derivation from radial geodesic stability, relativistic quadrupole cutoff frequency, and gravitational-wave chirp-mass–redshift degeneracy.</p>
 
-<h4>Part I — From Tidal Forces to a Dimensionless Criterion (6 Points)</h4>
+<h4>Part I — From Tidal Forces to a Dimensionless Criterion (1.5 Points)</h4>
 
-<p><strong>I(a) Tidal Radius Scaling &amp; Fluid Coefficient $\\xi$ [2 pts]:</strong></p>
+<p><strong>I(a) Tidal Radius Scaling &amp; Fluid Coefficient $\\xi$ [0.5 pts]:</strong></p>
 <p>Tidal disruption sets in when the differential gravitational acceleration across the neutron star matches its own surface gravity, $\\Delta a \\simeq g_*$:</p>
-<p>$$ \\frac{2 G M R}{r_{\\mathrm{t}}^3} \\simeq \\frac{G m}{R^2} \\implies r_{\\mathrm{t}}^3 \\simeq 2 R^3\\frac{M}{m} \\implies \\mathbf{r_{\\mathrm{t}} \\propto R\\left(\\frac{M}{m}\\right)^{1/3}} \\quad [1\\text{ pt}] $$</p>
-<p>This local point-mass estimate yields only the scaling (with rigid-body coefficient $2^{1/3} \\approx 1.26$) and cannot determine the fluid Roche coefficient $\\xi = 2.4$ because a self-gravitating fluid star deforms into a prolate ellipsoid under tidal shear (amplifying its own quadrupole moment), experiences centrifugal/Coriolis forces in the corotating frame, and has a radially stratified density profile determined by its nuclear equation of state and general-relativistic self-gravity. <em>[1 pt]</em></p>
+<p>$$ \\frac{2 G M R}{r_{\\mathrm{t}}^3} \\simeq \\frac{G m}{R^2} \\implies r_{\\mathrm{t}}^3 \\simeq 2 R^3\\frac{M}{m} \\implies \\mathbf{r_{\\mathrm{t}} \\propto R\\left(\\frac{M}{m}\\right)^{1/3}} \\quad [0.25\\text{ pts}] $$</p>
+<p>This local point-mass estimate yields only the scaling (with rigid-body coefficient $2^{1/3} \\approx 1.26$) and cannot determine the fluid Roche coefficient $\\xi = 2.4$ because a self-gravitating fluid star deforms into a prolate ellipsoid under tidal shear (amplifying its own quadrupole moment), experiences centrifugal/Coriolis forces in the corotating frame, and has a radially stratified density profile determined by its nuclear equation of state and general-relativistic self-gravity. <em>[0.25 pts]</em></p>
 
-<p><strong>I(b) Dimensionless Tidal Radius $x_{\\mathrm{t}}$ [2 pts]:</strong></p>
+<p><strong>I(b) Dimensionless Tidal Radius $x_{\\mathrm{t}}$ [0.5 pts]:</strong></p>
 <p>Dividing eq. (1) by $r_g = GM/c^2$ and inserting $\\mathcal{C} = Gm/(Rc^2)$ and $q = m/M$:</p>
-<p>$$ x_{\\mathrm{t}} = \\frac{r_{\\mathrm{t}}}{r_g} = \\frac{\\xi R\\,(M/m)^{1/3}}{GM/c^2} = \\xi\\left(\\frac{Rc^2}{Gm}\\right)\\left(\\frac{m}{M}\\right)\\left(\\frac{M}{m}\\right)^{1/3} = \\mathbf{\\frac{\\xi}{\\mathcal{C}}\\,q^{2/3}} \\quad [1\\text{ pt}] $$</p>
-<p>Hence $x_{\\mathrm{t}}$ is <strong>large</strong> (favoring disruption far outside the horizon) when the neutron star is less compact (smaller $\\mathcal{C}$, i.e., larger radius or lower mass, stiffer EoS) or when the black hole is less massive (larger $q = m/M$). Conversely, very massive black holes ($q \\ll 1$) or highly compact neutron stars drive $x_{\\mathrm{t}}$ down toward $O(1)$. <em>[1 pt]</em></p>
+<p>$$ x_{\\mathrm{t}} = \\frac{r_{\\mathrm{t}}}{r_g} = \\frac{\\xi R\\,(M/m)^{1/3}}{GM/c^2} = \\xi\\left(\\frac{Rc^2}{Gm}\\right)\\left(\\frac{m}{M}\\right)\\left(\\frac{M}{m}\\right)^{1/3} = \\mathbf{\\frac{\\xi}{\\mathcal{C}}\\,q^{2/3}} \\quad [0.25\\text{ pts}] $$</p>
+<p>Hence $x_{\\mathrm{t}}$ is <strong>large</strong> (favoring disruption far outside the horizon) when the neutron star is less compact (smaller $\\mathcal{C}$, i.e., larger radius or lower mass, stiffer EoS) or when the black hole is less massive (larger $q = m/M$). Conversely, very massive black holes ($q \\ll 1$) or highly compact neutron stars drive $x_{\\mathrm{t}}$ down toward $O(1)$. <em>[0.25 pts]</em></p>
 
-<p><strong>I(c) Quasi-Circular Disruption Criterion vs. Event Horizon [2 pts]:</strong></p>
+<p><strong>I(c) Quasi-Circular Disruption Criterion vs. Event Horizon [0.5 pts]:</strong></p>
 <p>Within the quasi-circular inspiral model, disruption occurs before the onset of relativistic plunge if and only if:</p>
-<p>$$ \\mathbf{r_{\\mathrm{t}} > r_{\\mathrm{ISCO}} \\iff x_{\\mathrm{t}} > x_{\\mathrm{ISCO}}(\\chi)} \\quad [1\\text{ pt}] $$</p>
-<p>Comparing $r_{\\mathrm{t}}$ solely with the event horizon $r_+$ is inadequate because no stable circular orbits exist inside $r_{\\mathrm{ISCO}}$: once $r < r_{\\mathrm{ISCO}}$, the neutron star plunges rapidly on a dynamical free-fall timescale. If $r_{\\mathrm{t}} > r_{\\mathrm{ISCO}}$, tidal stripping unfolds gradually over orbits outside the ISCO, leaving bound tidal tails and an accretion disk capable of powering a kilonova and short GRB. If $r_+ < r_{\\mathrm{t}} < r_{\\mathrm{ISCO}}$, any disruption occurs mid-plunge with negative radial velocity, so nearly all stripped matter falls promptly across the horizon with negligible remnant disk mass. <em>[1 pt]</em></p>
+<p>$$ \\mathbf{r_{\\mathrm{t}} > r_{\\mathrm{ISCO}} \\iff x_{\\mathrm{t}} > x_{\\mathrm{ISCO}}(\\chi)} \\quad [0.25\\text{ pts}] $$</p>
+<p>Comparing $r_{\\mathrm{t}}$ solely with the event horizon $r_+$ is inadequate because no stable circular orbits exist inside $r_{\\mathrm{ISCO}}$: once $r < r_{\\mathrm{ISCO}}$, the neutron star plunges rapidly on a dynamical free-fall timescale. If $r_{\\mathrm{t}} > r_{\\mathrm{ISCO}}$, tidal stripping unfolds gradually over orbits outside the ISCO, leaving bound tidal tails and an accretion disk capable of powering a kilonova and short GRB. If $r_+ < r_{\\mathrm{t}} < r_{\\mathrm{ISCO}}$, any disruption occurs mid-plunge with negative radial velocity, so nearly all stripped matter falls promptly across the horizon with negligible remnant disk mass. <em>[0.25 pts]</em></p>
 
 <hr style="border:none; border-top:1px solid var(--border-subtle); margin:16px 0;">
 
-<h4>Part II — Finding the Kerr Innermost Stable Orbit (14 Points)</h4>
+<h4>Part II — Finding the Kerr Innermost Stable Orbit (3.5 Points)</h4>
 
-<p><strong>II(a) Circular &amp; Marginally Stable Orbit Conditions [2 pts]:</strong></p>
-<p>Write eq. (2) as $\\dot{x}^2 = V(x) \\equiv \\mathcal{R}(x)/x^4$, where overdots denote $d/d\\hat{\\tau}$. Differentiating yields radial acceleration $\\ddot{x} = \\frac{1}{2}V'(x) = \\frac{1}{2}[\\mathcal{R}'(x)/x^4 - 4\\mathcal{R}(x)/x^5]$. A circular orbit at constant $x = x_0 > 0$ requires zero radial speed ($\\dot{x} = 0 \\iff \\mathcal{R}(x_0) = 0$) and zero radial acceleration ($\\ddot{x} = 0 \\iff \\mathcal{R}'(x_0) = 0$). For radial perturbation $x = x_0 + \\delta x$, expanding $\\ddot{\\delta x} \\simeq \\frac{1}{2}V''(x_0)\\,\\delta x = \\frac{\\mathcal{R}''(x_0)}{2 x_0^4}\\,\\delta x$ shows that stability requires $\\mathcal{R}''(x_0) < 0$ (a restoring force), whereas instability corresponds to $\\mathcal{R}''(x_0) > 0$. The boundary between stable and unstable circular orbits—the ISCO—therefore satisfies $\\mathcal{R}(x) = \\mathcal{R}'(x) = \\mathcal{R}''(x) = 0$. Omitting $\\mathcal{R}'' = 0$ leaves the entire continuous family of circular orbits (both stable and unstable) parameterized by $x$ without identifying the innermost stable radius. <em>[2 pts]</em></p>
+<p><strong>II(a) Circular &amp; Marginally Stable Orbit Conditions [0.5 pts]:</strong></p>
+<p>Write eq. (2) as $\\dot{x}^2 = V(x) \\equiv \\mathcal{R}(x)/x^4$, where overdots denote $d/d\\hat{\\tau}$. Differentiating yields radial acceleration $\\ddot{x} = \\frac{1}{2}V'(x) = \\frac{1}{2}[\\mathcal{R}'(x)/x^4 - 4\\mathcal{R}(x)/x^5]$. A circular orbit at constant $x = x_0 > 0$ requires zero radial speed ($\\dot{x} = 0 \\iff \\mathcal{R}(x_0) = 0$) and zero radial acceleration ($\\ddot{x} = 0 \\iff \\mathcal{R}'(x_0) = 0$). For radial perturbation $x = x_0 + \\delta x$, expanding $\\ddot{\\delta x} \\simeq \\frac{1}{2}V''(x_0)\\,\\delta x = \\frac{\\mathcal{R}''(x_0)}{2 x_0^4}\\,\\delta x$ shows that stability requires $\\mathcal{R}''(x_0) < 0$ (a restoring force), whereas instability corresponds to $\\mathcal{R}''(x_0) > 0$. The boundary between stable and unstable circular orbits—the ISCO—therefore satisfies $\\mathcal{R}(x) = \\mathcal{R}'(x) = \\mathcal{R}''(x) = 0$. Omitting $\\mathcal{R}'' = 0$ leaves the entire continuous family of circular orbits (both stable and unstable) parameterized by $x$ without identifying the innermost stable radius. <em>[0.5 pts]</em></p>
 
-<p><strong>II(b) Exact Elimination of $\\mathcal{E}$ and $\\ell$ for the Prograde ISCO [5 pts]:</strong></p>
+<p><strong>II(b) Exact Elimination of $\\mathcal{E}$ and $\\ell$ for the Prograde ISCO [1.25 pts]:</strong></p>
 <p>Introduce the auxiliary constants $A \\equiv 1 - \\mathcal{E}^2 > 0$ (for bound orbits) and $b \\equiv \\ell - \\chi\\mathcal{E}$. Then $\\mathcal{E}(x^2 + \\chi^2) - \\chi\\ell = \\mathcal{E}x^2 - \\chi b$, and expanding eq. (2) cancels the constant $\\chi^2 b^2$ identically:</p>
-<p>$$ \\begin{aligned} \\mathcal{R}(x) &= (\\mathcal{E}x^2 - \\chi b)^2 - (x^2 - 2x + \\chi^2)(x^2 + b^2) \\\\[4pt] &= (\\mathcal{E}^2 - 1)x^4 + 2x^3 - (b^2 + 2\\chi\\mathcal{E}b + \\chi^2)x^2 + 2b^2 x \\\\[4pt] &= x\\Big[-A x^3 + 2x^2 - (\\ell^2 + \\chi^2 A)x + 2b^2\\Big] \\equiv x\\,Q(x) \\quad [1.5\\text{ pts}] \\end{aligned} $$</p>
+<p>$$ \\begin{aligned} \\mathcal{R}(x) &= (\\mathcal{E}x^2 - \\chi b)^2 - (x^2 - 2x + \\chi^2)(x^2 + b^2) \\\\[4pt] &= (\\mathcal{E}^2 - 1)x^4 + 2x^3 - (b^2 + 2\\chi\\mathcal{E}b + \\chi^2)x^2 + 2b^2 x \\\\[4pt] &= x\\Big[-A x^3 + 2x^2 - (\\ell^2 + \\chi^2 A)x + 2b^2\\Big] \\equiv x\\,Q(x) \\quad [0.35\\text{ pts}] \\end{aligned} $$</p>
 <p>where we used $b^2 + 2\\chi\\mathcal{E}b + \\chi^2 = (b + \\chi\\mathcal{E})^2 + \\chi^2(1 - \\mathcal{E}^2) = \\ell^2 + \\chi^2 A$. Since $x > 0$, the triple condition $\\mathcal{R} = \\mathcal{R}' = \\mathcal{R}'' = 0$ is equivalent to $Q(x)$ having a <strong>triple root</strong> at $x = x_{\\mathrm{ISCO}}$:</p>
-<p>$$ Q(x) = -A(x - x_{\\mathrm{ISCO}})^3 = -A x^3 + 3A x_{\\mathrm{ISCO}} x^2 - 3A x_{\\mathrm{ISCO}}^2 x + A x_{\\mathrm{ISCO}}^3 \\quad [1\\text{ pt}] $$</p>
+<p>$$ Q(x) = -A(x - x_{\\mathrm{ISCO}})^3 = -A x^3 + 3A x_{\\mathrm{ISCO}} x^2 - 3A x_{\\mathrm{ISCO}}^2 x + A x_{\\mathrm{ISCO}}^3 \\quad [0.25\\text{ pts}] $$</p>
 <p>Matching coefficients of $x^2$, $x^0$, and $x^1$ at $x = x_{\\mathrm{ISCO}}$ yields three direct algebraic relations:</p>
 <ul style="padding-left: 20px; line-height: 1.8;">
     <li>$x^2$: $3 A x = 2 \\implies A = \\dfrac{2}{3x} \\implies \\mathcal{E} = \\sqrt{1 - \\dfrac{2}{3x}}$.</li>
     <li>$x^0$: $A x^3 = 2 b^2 \\implies b^2 = \\dfrac{x^2}{3} \\implies b = \\ell - \\chi\\mathcal{E} = +\\dfrac{x}{\\sqrt{3}}$ (choosing the positive sign for prograde orbits with $\\ell > 0$).</li>
-    <li>$x^1$: $3 A x^2 = \\ell^2 + \\chi^2 A \\implies \\ell^2 = 2x - \\dfrac{2\\chi^2}{3x}$. <em>[1 pt]</em></li>
+    <li>$x^1$: $3 A x^2 = \\ell^2 + \\chi^2 A \\implies \\ell^2 = 2x - \\dfrac{2\\chi^2}{3x}$. <em>[0.25 pts]</em></li>
 </ul>
 <p>Substituting $\\ell = \\frac{x}{\\sqrt{3}} + \\chi\\sqrt{1 - \\frac{2}{3x}}$ into $\\ell^2 = 2x - \\frac{2\\chi^2}{3x}$ cancels $-\\frac{2\\chi^2}{3x}$ on both sides:</p>
 <p>$$ \\frac{x^2}{3} + \\frac{2\\chi x}{\\sqrt{3}}\\sqrt{1 - \\frac{2}{3x}} + \\chi^2 = 2x \\implies 6x - x^2 - 3\\chi^2 = 2\\chi\\sqrt{3x^2 - 2x} $$</p>
 <p>Squaring both sides and regrouping into a difference of squares:</p>
-<p>$$ \\begin{aligned} 0 &= (x^2 - 6x + 3\\chi^2)^2 - 4\\chi^2(3x^2 - 2x) \\\\[4pt] &= (x^2 - 6x)^2 - 6\\chi^2(x^2 - 6x) + 9\\chi^4 - 64\\chi^2 x \\\\[4pt] &= (x^2 - 6x - 3\\chi^2)^2 - (8\\chi\\sqrt{x})^2 \\\\[4pt] &= \\left(x^2 - 6x + 8\\chi\\sqrt{x} - 3\\chi^2\\right)\\left(x^2 - 6x - 8\\chi\\sqrt{x} - 3\\chi^2\\right) \\quad [1\\text{ pt}] \\end{aligned} $$</p>
+<p>$$ \\begin{aligned} 0 &= (x^2 - 6x + 3\\chi^2)^2 - 4\\chi^2(3x^2 - 2x) \\\\[4pt] &= (x^2 - 6x)^2 - 6\\chi^2(x^2 - 6x) + 9\\chi^4 - 64\\chi^2 x \\\\[4pt] &= (x^2 - 6x - 3\\chi^2)^2 - (8\\chi\\sqrt{x})^2 \\\\[4pt] &= \\left(x^2 - 6x + 8\\chi\\sqrt{x} - 3\\chi^2\\right)\\left(x^2 - 6x - 8\\chi\\sqrt{x} - 3\\chi^2\\right) \\quad [0.25\\text{ pts}] \\end{aligned} $$</p>
 <p>For the prograde branch ($b = +x/\\sqrt{3}$, $6x - x^2 - 3\\chi^2 \\ge 0 \\implies x \\in [1, 6]$), the second factor $x(x - 6) - 8\\chi\\sqrt{x} - 3\\chi^2$ is strictly negative for all $\\chi > 0$ and $x \\in (0, 6]$ (it yields the retrograde ISCO in $[6, 9]$). Hence the prograde ISCO obeys:</p>
-<p>$$ \\mathbf{x_{\\mathrm{ISCO}}^2 - 6x_{\\mathrm{ISCO}} + 8\\chi\\sqrt{x_{\\mathrm{ISCO}}} - 3\\chi^2 = 0} \\quad [0.5\\text{ pts}] $$</p>
+<p>$$ \\mathbf{x_{\\mathrm{ISCO}}^2 - 6x_{\\mathrm{ISCO}} + 8\\chi\\sqrt{x_{\\mathrm{ISCO}}} - 3\\chi^2 = 0} \\quad [0.15\\text{ pts}] $$</p>
 
-<p><strong>II(c) ISCO &amp; Horizon Radii for $\\chi = 0$ and $\\chi = 0.90$ [2 pts]:</strong></p>
+<p><strong>II(c) ISCO &amp; Horizon Radii for $\\chi = 0$ and $\\chi = 0.90$ [0.5 pts]:</strong></p>
 <ul style="padding-left: 20px; line-height: 1.8;">
-    <li><strong>(i) Schwarzschild ($\\chi = 0$):</strong> Equation (4) reduces to $x(x - 6) = 0 \\implies \\mathbf{x_{\\mathrm{ISCO}} = 6.000}$, outside the event horizon $x_+ = 1 + \\sqrt{1 - 0} = \\mathbf{2.000}$. <em>[0.5 pts]</em></li>
+    <li><strong>(i) Schwarzschild ($\\chi = 0$):</strong> Equation (4) reduces to $x(x - 6) = 0 \\implies \\mathbf{x_{\\mathrm{ISCO}} = 6.000}$, outside the event horizon $x_+ = 1 + \\sqrt{1 - 0} = \\mathbf{2.000}$. <em>[0.15 pts]</em></li>
     <li><strong>(ii) Rapidly Spinning Kerr ($\\chi = 0.90$):</strong> Setting $u = \\sqrt{x} > 0$, eq. (4) becomes $f(u) = u^4 - 6u^2 + 7.20\\,u - 2.43 = 0$. The event horizon lies at $x_+ = 1 + \\sqrt{1 - 0.81} = 1 + \\sqrt{0.19} = \\mathbf{1.436}$ ($u_+ = 1.198$, where $f(u_+) = -0.356 < 0$). Solving numerically (or via the exact Bardeen–Press–Teukolsky formula) yields the unique positive real root $u = 1.52344$, giving:
-    $$ \\mathbf{x_{\\mathrm{ISCO}}(\\chi = 0.90) = 2.321} > x_+ = 1.436 \\quad [1.5\\text{ pts}] $$</li>
+    $$ \\mathbf{x_{\\mathrm{ISCO}}(\\chi = 0.90) = 2.321} > x_+ = 1.436 \\quad [0.35\\text{ pts}] $$</li>
 </ul>
 
-<p><strong>II(d) Critical Black-Hole Mass $M_{\\mathrm{crit}}$ [3 pts]:</strong></p>
+<p><strong>II(d) Critical Black-Hole Mass $M_{\\mathrm{crit}}$ [0.75 pts]:</strong></p>
 <p>Setting $x_{\\mathrm{t}} = x_{\\mathrm{ISCO}}$ gives $\\frac{\\xi}{\\mathcal{C}}q^{2/3} = x_{\\mathrm{ISCO}} \\implies \\frac{M}{m} = q^{-1} = \\left(\\frac{\\xi}{x_{\\mathrm{ISCO}}\\,\\mathcal{C}}\\right)^{3/2}$:</p>
-<p>$$ \\mathbf{M_{\\mathrm{crit}} = m\\left(\\frac{\\xi}{x_{\\mathrm{ISCO}}\\,\\mathcal{C}}\\right)^{3/2} = \\frac{c^3}{G^{3/2} m^{1/2}}\\left(\\frac{\\xi R}{x_{\\mathrm{ISCO}}}\\right)^{3/2}} \\quad [1\\text{ pt}] $$</p>
+<p>$$ \\mathbf{M_{\\mathrm{crit}} = m\\left(\\frac{\\xi}{x_{\\mathrm{ISCO}}\\,\\mathcal{C}}\\right)^{3/2} = \\frac{c^3}{G^{3/2} m^{1/2}}\\left(\\frac{\\xi R}{x_{\\mathrm{ISCO}}}\\right)^{3/2}} \\quad [0.25\\text{ pts}] $$</p>
 <p>For $m = 1.40\\,M_\\odot = 2.7839 \\times 10^{30}\\ \\mathrm{kg}$ and $R = 12.0\\ \\mathrm{km} = 1.20 \\times 10^4\\ \\mathrm{m}$, the neutron-star compactness is:</p>
-<p>$$ \\mathcal{C} = \\frac{Gm}{Rc^2} = \\frac{(6.67430 \\times 10^{-11})(2.7839 \\times 10^{30})}{(1.20 \\times 10^4)(2.99792458 \\times 10^8)^2} = \\mathbf{0.17228} \\quad [0.5\\text{ pts}] $$</p>
+<p>$$ \\mathcal{C} = \\frac{Gm}{Rc^2} = \\frac{(6.67430 \\times 10^{-11})(2.7839 \\times 10^{30})}{(1.20 \\times 10^4)(2.99792458 \\times 10^8)^2} = \\mathbf{0.17228} \\quad [0.10\\text{ pts}] $$</p>
 <p>Evaluating $M_{\\mathrm{crit}}$ with $\\xi = 2.4$:</p>
 <ul style="padding-left: 20px; line-height: 1.8;">
-    <li><strong>$\\chi = 0$ ($x_{\\mathrm{ISCO}} = 6.000$):</strong> $M_{\\mathrm{crit}}(0) = 1.40\\left(\\dfrac{2.4}{6.000 \\times 0.17228}\\right)^{3/2} = \\mathbf{4.95\\,M_\\odot}$ <em>[0.75 pts]</em></li>
-    <li><strong>$\\chi = 0.90$ ($x_{\\mathrm{ISCO}} = 2.3209$):</strong> $M_{\\mathrm{crit}}(0.90) = 1.40\\left(\\dfrac{2.4}{2.3209 \\times 0.17228}\\right)^{3/2} = \\mathbf{20.6\\,M_\\odot}$ <em>[0.75 pts]</em></li>
+    <li><strong>$\\chi = 0$ ($x_{\\mathrm{ISCO}} = 6.000$):</strong> $M_{\\mathrm{crit}}(0) = 1.40\\left(\\dfrac{2.4}{6.000 \\times 0.17228}\\right)^{3/2} = \\mathbf{4.95\\,M_\\odot}$ <em>[0.20 pts]</em></li>
+    <li><strong>$\\chi = 0.90$ ($x_{\\mathrm{ISCO}} = 2.3209$):</strong> $M_{\\mathrm{crit}}(0.90) = 1.40\\left(\\dfrac{2.4}{2.3209 \\times 0.17228}\\right)^{3/2} = \\mathbf{20.6\\,M_\\odot}$ <em>[0.20 pts]</em></li>
 </ul>
 
-<p><strong>II(e) Fate of the $M = 10.0\\,M_\\odot$ System [2 pts]:</strong></p>
+<p><strong>II(e) Fate of the $M = 10.0\\,M_\\odot$ System [0.5 pts]:</strong></p>
 <p>For $M = 10.0\\,M_\\odot$, $r_g = GM/c^2 = 14.77\\ \\mathrm{km}$, $q = 0.140$, and $x_{\\mathrm{t}} = \\frac{2.4}{0.17228}(0.140)^{2/3} = \\mathbf{3.756}$ ($r_{\\mathrm{t}} = 55.5\\ \\mathrm{km}$):</p>
 <ul style="padding-left: 20px; line-height: 1.8;">
     <li><strong>$\\chi = 0$:</strong> $M = 10.0\\,M_\\odot > M_{\\mathrm{crit}}(0) = 4.95\\,M_\\odot$ (equivalently $x_{\\mathrm{t}} = 3.76 < x_{\\mathrm{ISCO}} = 6.00$, i.e. $r_{\\mathrm{t}} = 55.5\\ \\mathrm{km} < r_{\\mathrm{ISCO}} = 88.6\\ \\mathrm{km}$). <strong>No disruption outside the ISCO</strong>—the neutron star plunges intact.</li>
     <li><strong>$\\chi = 0.90$:</strong> $M = 10.0\\,M_\\odot < M_{\\mathrm{crit}}(0.90) = 20.6\\,M_\\odot$ (equivalently $x_{\\mathrm{t}} = 3.76 > x_{\\mathrm{ISCO}} = 2.32$, i.e. $r_{\\mathrm{t}} = 55.5\\ \\mathrm{km} > r_{\\mathrm{ISCO}} = 34.3\\ \\mathrm{km}$). <strong>Tidal disruption occurs outside the ISCO</strong>.</li>
 </ul>
-<p>Increasing spin from $\\chi = 0$ to $0.90$ shrinks $x_{\\mathrm{ISCO}}$ by a factor of $2.585$ and raises $M_{\\mathrm{crit}}$ by a factor of $(6.000/2.3209)^{3/2} = \\mathbf{4.16}$, flipping the $10.0\\,M_\\odot$ binary from silent plunge to luminous tidal disruption. Crucially, even at $\\chi = 0$ we have $r_{\\mathrm{t}} = 55.5\\ \\mathrm{km} > r_+ = 29.5\\ \\mathrm{km}$, so a naive horizon-only comparison would falsely predict disruption outside the black hole when in reality the star crosses the ISCO first. <em>[2 pts]</em></p>
+<p>Increasing spin from $\\chi = 0$ to $0.90$ shrinks $x_{\\mathrm{ISCO}}$ by a factor of $2.585$ and raises $M_{\\mathrm{crit}}$ by a factor of $(6.000/2.3209)^{3/2} = \\mathbf{4.16}$, flipping the $10.0\\,M_\\odot$ binary from silent plunge to luminous tidal disruption. Crucially, even at $\\chi = 0$ we have $r_{\\mathrm{t}} = 55.5\\ \\mathrm{km} > r_+ = 29.5\\ \\mathrm{km}$, so a naive horizon-only comparison would falsely predict disruption outside the black hole when in reality the star crosses the ISCO first. <em>[0.5 pts]</em></p>
 
 <hr style="border:none; border-top:1px solid var(--border-subtle); margin:16px 0;">
 
-<h4>Part III — The Terminal Gravitational-Wave Frequency (10 Points)</h4>
+<h4>Part III — The Terminal Gravitational-Wave Frequency (2.5 Points)</h4>
 
-<p><strong>III(a) Kerr Source-Frame Cutoff Frequency [2 pts]:</strong></p>
+<p><strong>III(a) Kerr Source-Frame Cutoff Frequency [0.5 pts]:</strong></p>
 <p>Evaluating $x_{\\mathrm{t}}^{3/2} = \\left(\\frac{\\xi R c^2}{GM}\\right)^{3/2}\\left(\\frac{M}{m}\\right)^{1/2} = \\frac{c^3}{GM}\\sqrt{\\frac{\\xi^3 R^3}{G m}}$ and substituting into $f_{\\mathrm{cut,src}} = \\Omega(x_{\\mathrm{t}}) / \\pi$ from eq. (3):</p>
-<p>$$ \\mathbf{f_{\\mathrm{cut,src}} = \\frac{c^3}{\\pi G M}\\frac{1}{x_{\\mathrm{t}}^{3/2} + \\chi} = \\frac{1}{\\pi\\left[\\sqrt{\\dfrac{\\xi^3 R^3}{G m}} + \\dfrac{\\chi G M}{c^3}\\right]}} \\quad [2\\text{ pts}] $$</p>
+<p>$$ \\mathbf{f_{\\mathrm{cut,src}} = \\frac{c^3}{\\pi G M}\\frac{1}{x_{\\mathrm{t}}^{3/2} + \\chi} = \\frac{1}{\\pi\\left[\\sqrt{\\dfrac{\\xi^3 R^3}{G m}} + \\dfrac{\\chi G M}{c^3}\\right]}} \\quad [0.5\\text{ pts}] $$</p>
 
-<p><strong>III(b) Schwarzschild Limit &amp; Mean-Density Relation [2 pts]:</strong></p>
+<p><strong>III(b) Schwarzschild Limit &amp; Mean-Density Relation [0.5 pts]:</strong></p>
 <p>Setting $\\chi = 0$ cancels $G M / c^3$ identically, giving eq. (5), and substituting $\\bar{\\rho} = m / (\\frac{4}{3}\\pi R^3)$ yields:</p>
-<p>$$ f_{\\mathrm{cut,src}} = \\frac{1}{\\pi\\xi^{3/2}}\\sqrt{\\frac{Gm}{R^3}} = \\mathbf{\\frac{1}{\\pi\\xi^{3/2}}\\sqrt{\\frac{4\\pi G\\bar{\\rho}}{3}}} \\quad [1\\text{ pt}] $$</p>
-<p>Physically, the cancellation occurs because both the tidal acceleration $\\propto M/r_{\\mathrm{t}}^3$ and the Newtonian/Schwarzschild Keplerian orbital frequency squared $\\Omega^2 = GM/r_{\\mathrm{t}}^3$ depend on $M$ and $r_{\\mathrm{t}}$ purely through the combination $M/r_{\\mathrm{t}}^3$, which at the Roche limit equals the neutron-star mean density $\\propto m/R^3$. This cancellation assumes (i) $\\chi = 0$ (no frame dragging), (ii) the quasi-circular test-particle frequency law $\\Omega = \\sqrt{GM/r^3}$, and (iii) the simple Roche scaling $r_{\\mathrm{t}} \\propto R(M/m)^{1/3}$. However, the cancellation alone does <strong>not</strong> guarantee that a stable orbit reaches $r_{\\mathrm{t}}$: if $x_{\\mathrm{t}} < 6$, the binary terminates via ISCO plunge rather than tidal disruption. <em>[1 pt]</em></p>
+<p>$$ f_{\\mathrm{cut,src}} = \\frac{1}{\\pi\\xi^{3/2}}\\sqrt{\\frac{Gm}{R^3}} = \\mathbf{\\frac{1}{\\pi\\xi^{3/2}}\\sqrt{\\frac{4\\pi G\\bar{\\rho}}{3}}} \\quad [0.25\\text{ pts}] $$</p>
+<p>Physically, the cancellation occurs because both the tidal acceleration $\\propto M/r_{\\mathrm{t}}^3$ and the Newtonian/Schwarzschild Keplerian orbital frequency squared $\\Omega^2 = GM/r_{\\mathrm{t}}^3$ depend on $M$ and $r_{\\mathrm{t}}$ purely through the combination $M/r_{\\mathrm{t}}^3$, which at the Roche limit equals the neutron-star mean density $\\propto m/R^3$. This cancellation assumes (i) $\\chi = 0$ (no frame dragging), (ii) the quasi-circular test-particle frequency law $\\Omega = \\sqrt{GM/r^3}$, and (iii) the simple Roche scaling $r_{\\mathrm{t}} \\propto R(M/m)^{1/3}$. However, the cancellation alone does <strong>not</strong> guarantee that a stable orbit reaches $r_{\\mathrm{t}}$: if $x_{\\mathrm{t}} < 6$, the binary terminates via ISCO plunge rather than tidal disruption. <em>[0.25 pts]</em></p>
 
-<p><strong>III(c) Fiducial Kerr Cutoff Frequencies ($M = 10.0\\,M_\\odot$, $\\chi = 0.90$, $z = 0.20$) [3 pts]:</strong></p>
+<p><strong>III(c) Fiducial Kerr Cutoff Frequencies ($M = 10.0\\,M_\\odot$, $\\chi = 0.90$, $z = 0.20$) [0.75 pts]:</strong></p>
 <p>From Part II(e), $x_{\\mathrm{t}} = \\mathbf{3.756}$, so $x_{\\mathrm{t}}^{3/2} = 7.2795$ and $x_{\\mathrm{t}}^{3/2} + \\chi = 8.1795$. With $\\frac{c^3}{GM} = 2.0303 \\times 10^4\\ \\mathrm{rad\\,s^{-1}}$:</p>
-<p>$$ f_{\\mathrm{cut,src}} = \\frac{2.0303 \\times 10^4}{\\pi (8.1795)} = \\mathbf{790\\ \\mathrm{Hz}} \\quad (790.1\\ \\mathrm{Hz}) \\quad [2\\text{ pts}] $$</p>
-<p>$$ f_{\\mathrm{cut,obs}} = \\frac{f_{\\mathrm{cut,src}}}{1 + z} = \\frac{790.1}{1.20} = \\mathbf{658\\ \\mathrm{Hz}} \\quad (658.4\\ \\mathrm{Hz}) \\quad [1\\text{ pt}] $$</p>
+<p>$$ f_{\\mathrm{cut,src}} = \\frac{2.0303 \\times 10^4}{\\pi (8.1795)} = \\mathbf{790\\ \\mathrm{Hz}} \\quad (790.1\\ \\mathrm{Hz}) \\quad [0.5\\text{ pts}] $$</p>
+<p>$$ f_{\\mathrm{cut,obs}} = \\frac{f_{\\mathrm{cut,src}}}{1 + z} = \\frac{790.1}{1.20} = \\mathbf{658\\ \\mathrm{Hz}} \\quad (658.4\\ \\mathrm{Hz}) \\quad [0.25\\text{ pts}] $$</p>
 
-<p><strong>III(d) Formal Schwarzschild Comparison, Relativistic Correction &amp; Student Claim [3 pts]:</strong></p>
+<p><strong>III(d) Formal Schwarzschild Comparison, Relativistic Correction &amp; Student Claim [0.75 pts]:</strong></p>
 <p>Evaluating eq. (5) formally for $m = 1.40\\,M_\\odot$, $R = 12.0\\ \\mathrm{km}$ ($\\bar{\\rho} = 3.846 \\times 10^{17}\\ \\mathrm{kg\\,m^{-3}}$):</p>
-<p>$$ f_{\\mathrm{cut,src}}^{\\mathrm{Schw}} = \\frac{1}{\\pi(2.4)^{3/2}}\\sqrt{\\frac{(6.67430 \\times 10^{-11})(2.7839 \\times 10^{30})}{(1.20 \\times 10^4)^3}} = \\mathbf{888\\ \\mathrm{Hz}} \\quad (887.7\\ \\mathrm{Hz}) \\quad [1\\text{ pt}] $$</p>
+<p>$$ f_{\\mathrm{cut,src}}^{\\mathrm{Schw}} = \\frac{1}{\\pi(2.4)^{3/2}}\\sqrt{\\frac{(6.67430 \\times 10^{-11})(2.7839 \\times 10^{30})}{(1.20 \\times 10^4)^3}} = \\mathbf{888\\ \\mathrm{Hz}} \\quad (887.7\\ \\mathrm{Hz}) \\quad [0.25\\text{ pts}] $$</p>
 <p>The fractional Kerr spin correction is:</p>
-<p>$$ \\frac{f_{\\mathrm{cut,src}}^{\\mathrm{Kerr}} - f_{\\mathrm{cut,src}}^{\\mathrm{Schw}}}{f_{\\mathrm{cut,src}}^{\\mathrm{Schw}}} = -\\frac{\\chi}{x_{\\mathrm{t}}^{3/2} + \\chi} = -\\frac{0.90}{8.1795} = \\mathbf{-11.0\\%} \\quad [0.5\\text{ pts}] $$</p>
-<p>For this $10.0\\,M_\\odot$ black hole at $\\chi = 0$, Part II(e) proved $x_{\\mathrm{t}} = 3.76 < x_{\\mathrm{ISCO}} = 6.00$, so the neutron star plunges at $r_{\\mathrm{ISCO}}$ (where $f_{\\mathrm{ISCO,src}} \\approx 440\\ \\mathrm{Hz}$) and eq. (5) is never physically reached. Consequently, the student's claim holds <strong>only</strong> in the restrictive regime where $\\chi \\approx 0$, $z$ is independently known, and $M < M_{\\mathrm{crit}}(0) \\approx 5\\,M_\\odot$ so disruption genuinely occurs outside the ISCO. In the spinning Kerr case ($\\chi > 0$), frame dragging injects explicit dependence on both $\\chi$ and $M$ via the $+\\chi GM/c^3$ term (lowering $f_{\\mathrm{cut,src}}$ by $11\\%$ here), and the observer also measures the redshifted $f_{\\mathrm{obs}} = f_{\\mathrm{src}}/(1+z)$, breaking the direct, black-hole-independent density measurement. <em>[1.5 pts]</em></p>
+<p>$$ \\frac{f_{\\mathrm{cut,src}}^{\\mathrm{Kerr}} - f_{\\mathrm{cut,src}}^{\\mathrm{Schw}}}{f_{\\mathrm{cut,src}}^{\\mathrm{Schw}}} = -\\frac{\\chi}{x_{\\mathrm{t}}^{3/2} + \\chi} = -\\frac{0.90}{8.1795} = \\mathbf{-11.0\\%} \\quad [0.15\\text{ pts}] $$</p>
+<p>For this $10.0\\,M_\\odot$ black hole at $\\chi = 0$, Part II(e) proved $x_{\\mathrm{t}} = 3.76 < x_{\\mathrm{ISCO}} = 6.00$, so the neutron star plunges at $r_{\\mathrm{ISCO}}$ (where $f_{\\mathrm{ISCO,src}} \\approx 440\\ \\mathrm{Hz}$) and eq. (5) is never physically reached. Consequently, the student's claim holds <strong>only</strong> in the restrictive regime where $\\chi \\approx 0$, $z$ is independently known, and $M < M_{\\mathrm{crit}}(0) \\approx 5\\,M_\\odot$ so disruption genuinely occurs outside the ISCO. In the spinning Kerr case ($\\chi > 0$), frame dragging injects explicit dependence on both $\\chi$ and $M$ via the $+\\chi GM/c^3$ term (lowering $f_{\\mathrm{cut,src}}$ by $11\\%$ here), and the observer also measures the redshifted $f_{\\mathrm{obs}} = f_{\\mathrm{src}}/(1+z)$, breaking the direct, black-hole-independent density measurement. <em>[0.35 pts]</em></p>
 
 <hr style="border:none; border-top:1px solid var(--border-subtle); margin:16px 0;">
 
-<h4>Part IV — What Can the Waveform Actually Tell Us? (10 Points)</h4>
+<h4>Part IV — What Can the Waveform Actually Tell Us? (2.5 Points)</h4>
 
-<p><strong>IV(a) Source-Frame and Detector-Frame Chirp Mass [2 pts]:</strong></p>
+<p><strong>IV(a) Source-Frame and Detector-Frame Chirp Mass [0.5 pts]:</strong></p>
 <p>For $M = 10.0\\,M_\\odot$, $m = 1.40\\,M_\\odot$, and $z = 0.20$:</p>
-<p>$$ \\mathcal{M} = \\frac{(10.0 \\times 1.40)^{3/5}}{(10.0 + 1.40)^{1/5}}\\,M_\\odot = \\frac{14.0^{0.6}}{11.4^{0.2}}\\,M_\\odot = \\mathbf{2.994\\,M_\\odot} \\approx \\mathbf{2.99\\,M_\\odot} \\quad [1\\text{ pt}] $$</p>
-<p>$$ \\mathcal{M}_z = (1 + z)\\mathcal{M} = 1.20(2.9943\\,M_\\odot) = \\mathbf{3.593\\,M_\\odot} \\approx \\mathbf{3.59\\,M_\\odot} \\quad [1\\text{ pt}] $$</p>
+<p>$$ \\mathcal{M} = \\frac{(10.0 \\times 1.40)^{3/5}}{(10.0 + 1.40)^{1/5}}\\,M_\\odot = \\frac{14.0^{0.6}}{11.4^{0.2}}\\,M_\\odot = \\mathbf{2.994\\,M_\\odot} \\approx \\mathbf{2.99\\,M_\\odot} \\quad [0.25\\text{ pts}] $$</p>
+<p>$$ \\mathcal{M}_z = (1 + z)\\mathcal{M} = 1.20(2.9943\\,M_\\odot) = \\mathbf{3.593\\,M_\\odot} \\approx \\mathbf{3.59\\,M_\\odot} \\quad [0.25\\text{ pts}] $$</p>
 
-<p><strong>IV(b) Component Masses from $(\\mathcal{M}_z, q, z)$ [3 pts]:</strong></p>
+<p><strong>IV(b) Component Masses from $(\\mathcal{M}_z, q, z)$ [0.75 pts]:</strong></p>
 <p>Substituting $m = qM$ into eq. (6) gives $\\mathcal{M} = \\frac{(qM^2)^{3/5}}{[M(1+q)]^{1/5}} = M\\,\\frac{q^{3/5}}{(1+q)^{1/5}}$, so:</p>
-<p>$$ \\mathbf{M = \\mathcal{M}\\,\\frac{(1 + q)^{1/5}}{q^{3/5}}, \\qquad m = qM = \\mathcal{M}\\,q^{2/5}(1 + q)^{1/5}} \\quad [1.5\\text{ pts}] $$</p>
+<p>$$ \\mathbf{M = \\mathcal{M}\\,\\frac{(1 + q)^{1/5}}{q^{3/5}}, \\qquad m = qM = \\mathcal{M}\\,q^{2/5}(1 + q)^{1/5}} \\quad [0.35\\text{ pts}] $$</p>
 <p>Since $\\mathcal{M} = \\mathcal{M}_z / (1 + z)$, replacing $\\mathcal{M}$ with the measured detector-frame chirp mass $\\mathcal{M}_z$ makes both inferred source-frame masses scale strictly as $(1 + z)^{-1}$:</p>
-<p>$$ \\mathbf{M(z) = \\frac{\\mathcal{M}_z}{1 + z}\\,\\frac{(1 + q)^{1/5}}{q^{3/5}}, \\qquad m(z) = \\frac{\\mathcal{M}_z}{1 + z}\\,q^{2/5}(1 + q)^{1/5}} \\quad [1.5\\text{ pts}] $$</p>
+<p>$$ \\mathbf{M(z) = \\frac{\\mathcal{M}_z}{1 + z}\\,\\frac{(1 + q)^{1/5}}{q^{3/5}}, \\qquad m(z) = \\frac{\\mathcal{M}_z}{1 + z}\\,q^{2/5}(1 + q)^{1/5}} \\quad [0.40\\text{ pts}] $$</p>
 
-<p><strong>IV(c) Mass–Redshift Degeneracy at $\\mathcal{M}_z = 3.59\\,M_\\odot,\\ q = 0.14$ [2 pts]:</strong></p>
+<p><strong>IV(c) Mass–Redshift Degeneracy at $\\mathcal{M}_z = 3.59\\,M_\\odot,\\ q = 0.14$ [0.5 pts]:</strong></p>
 <p>In vacuum general relativity, there is no intrinsic mass scale: cosmological redshift stretches all frequencies by $(1 + z)^{-1}$ and times by $(1 + z)$, which is mathematically indistinguishable from scaling all binary masses up by $(1 + z)$ (as directly visible in eq. (7), which depends only on $\\mathcal{M}_z$). Evaluating $(1+q)^{1/5}/q^{3/5} = 1.14^{0.2}/0.14^{0.6} = 3.3389$:</p>
 <ul style="padding-left: 20px; line-height: 1.8;">
     <li><strong>At $z = 0.20$:</strong> $\\mathcal{M} = 3.59/1.20 = 2.992\\,M_\\odot \\implies \\mathbf{M = 9.99\\,M_\\odot,\\quad m = 1.40\\,M_\\odot}$.</li>
     <li><strong>At $z = 0.50$:</strong> $\\mathcal{M} = 3.59/1.50 = 2.393\\,M_\\odot \\implies \\mathbf{M = 7.99\\,M_\\odot,\\quad m = 1.12\\,M_\\odot}$.</li>
 </ul>
-<p>Both binaries have identical $(1+z)\\mathcal{M} = 3.59\\,M_\\odot$ and identical mass ratio $q = 0.14$, so eq. (7) generates the exact same leading-order inspiral chirp $df_{\\mathrm{obs}}/dt_{\\mathrm{obs}}$ at the detector. <em>[2 pts]</em></p>
+<p>Both binaries have identical $(1+z)\\mathcal{M} = 3.59\\,M_\\odot$ and identical mass ratio $q = 0.14$, so eq. (7) generates the exact same leading-order inspiral chirp $df_{\\mathrm{obs}}/dt_{\\mathrm{obs}}$ at the detector. <em>[0.5 pts]</em></p>
 
-<p><strong>IV(d) Assessment of the Missing Electromagnetic Counterpart Claim [2 pts]:</strong></p>
-<p>The statement is <strong>false</strong>. As shown in Part II(e), a $1.40\\,M_\\odot$ neutron star merging with a non-spinning (or slowly spinning) $10.0\\,M_\\odot$ black hole has $r_{\\mathrm{t}} = 55.5\\ \\mathrm{km} < r_{\\mathrm{ISCO}} = 88.6\\ \\mathrm{km}$: the neutron star is swallowed whole without tidal disruption, leaving no exterior ejecta or accretion torus and therefore producing <strong>no</strong> electromagnetic counterpart despite being a genuine neutron star. Furthermore, even when $r_{\\mathrm{t}} > r_{\\mathrm{ISCO}}$ (e.g., $\\chi = 0.90$), an EM counterpart is <em>not guaranteed</em> to be detected: the remnant ejecta mass may be tiny if $r_{\\mathrm{t}}$ barely exceeds $r_{\\mathrm{ISCO}}$, relativistic jet emission (short GRB) is narrowly beamed away from most observers, and a faint/red lanthanide-rich kilonova at $z \\gtrsim 0.2$ may fall below telescope sensitivity limits, lie behind the Sun, or be missed inside a large GW sky-localization area. <em>[2 pts]</em></p>
+<p><strong>IV(d) Assessment of the Missing Electromagnetic Counterpart Claim [0.5 pts]:</strong></p>
+<p>The statement is <strong>false</strong>. As shown in Part II(e), a $1.40\\,M_\\odot$ neutron star merging with a non-spinning (or slowly spinning) $10.0\\,M_\\odot$ black hole has $r_{\\mathrm{t}} = 55.5\\ \\mathrm{km} < r_{\\mathrm{ISCO}} = 88.6\\ \\mathrm{km}$: the neutron star is swallowed whole without tidal disruption, leaving no exterior ejecta or accretion torus and therefore producing <strong>no</strong> electromagnetic counterpart despite being a genuine neutron star. Furthermore, even when $r_{\\mathrm{t}} > r_{\\mathrm{ISCO}}$ (e.g., $\\chi = 0.90$), an EM counterpart is <em>not guaranteed</em> to be detected: the remnant ejecta mass may be tiny if $r_{\\mathrm{t}}$ barely exceeds $r_{\\mathrm{ISCO}}$, relativistic jet emission (short GRB) is narrowly beamed away from most observers, and a faint/red lanthanide-rich kilonova at $z \\gtrsim 0.2$ may fall below telescope sensitivity limits, lie behind the Sun, or be missed inside a large GW sky-localization area. <em>[0.5 pts]</em></p>
 
-<p><strong>IV(e) Model Limitations [1 pt]:</strong></p>
+<p><strong>IV(e) Model Limitations [0.25 pts]:</strong></p>
 <ul style="padding-left: 20px; line-height: 1.8;">
-    <li><strong>Neutron-star matter:</strong> Neglecting the nuclear equation of state (tidal deformability $\\Lambda$, stellar radius/density stratification) and strong neutron-star magnetic fields or crust rigidity—a stiffer EoS increases $R$ (decreasing $\\mathcal{C}$ and raising $M_{\\mathrm{crit}} \\propto R^{3/2}$), while finite tidal deformation shifts the effective $\\xi$ and modifies the late-inspiral GW phase. <em>[0.5 pts]</em></li>
-    <li><strong>Relativistic dynamics / orbit:</strong> Assuming the test-particle limit ($m \\ll M$, whereas $q = 0.14$ introduces non-negligible finite-mass-ratio self-force shifts to the ISCO), neglecting spin–orbit misalignment/precession (tilted BH spins shift the innermost stable spherical orbit outward, suppressing disruption), or neglecting the breakdown of the quasi-circular approximation as GW radiation reaction accelerates the radial inspiral near the ISCO. <em>[0.5 pts]</em></li>
+    <li><strong>Neutron-star matter:</strong> Neglecting the nuclear equation of state (tidal deformability $\\Lambda$, stellar radius/density stratification) and strong neutron-star magnetic fields or crust rigidity—a stiffer EoS increases $R$ (decreasing $\\mathcal{C}$ and raising $M_{\\mathrm{crit}} \\propto R^{3/2}$), while finite tidal deformation shifts the effective $\\xi$ and modifies the late-inspiral GW phase. <em>[0.125 pts]</em></li>
+    <li><strong>Relativistic dynamics / orbit:</strong> Assuming the test-particle limit ($m \\ll M$, whereas $q = 0.14$ introduces non-negligible finite-mass-ratio self-force shifts to the ISCO), neglecting spin–orbit misalignment/precession (tilted BH spins shift the innermost stable spherical orbit outward, suppressing disruption), or neglecting the breakdown of the quasi-circular approximation as GW radiation reaction accelerates the radial inspiral near the ISCO. <em>[0.125 pts]</em></li>
 </ul>`
     },
 
@@ -4564,7 +5012,7 @@ Since the V-shape boundary satisfies \\(\\frac{1}{D} = m|a - a_c| = \\frac{|a - 
         uniqueId: "potw_2026_w7",
         weekNumber: 7,
         scheduledDate: "30.11.2026 – 06.12.2026",
-        points: 50.0,
+        points: 10.0,
         title: "Acoustic Feedback and Buoyant Bubbles in the Perseus Cluster",
         author: "Mihai",
         module: "T11 & T12 · Cluster Astrophysics & Plasma Physics",
@@ -4618,58 +5066,58 @@ Since the V-shape boundary satisfies \\(\\frac{1}{D} = m|a - a_c| = \\frac{|a - 
 <div class="task-box" style="margin-top: 18px; border-left-color: var(--accent-blue);">
     <div class="task-box-header">
         <span>Part A — Plasma Thermodynamics and the Cooling Flow Puzzle</span>
-        <span class="task-pts">9 Points</span>
+        <span class="task-pts">1.8 Points</span>
     </div>
     <ul style="list-style: none; padding-left: 0; line-height: 1.85; font-size: 0.92rem;">
-        <li style="margin-bottom: 10px;"><strong>A.1 (3 pts):</strong> Determine the mean molecular weight per particle \\(\\mu\\), the mean molecular weight per free electron \\(\\mu_e\\), and the ratio of hydrogen nuclei to free electrons \\(n_{\\mathrm{H}} / n_e\\) in the fully ionized ICM.</li>
-        <li><strong>A.2 (6 pts):</strong> Define the local radiative cooling time \\(t_{\\mathrm{cool}}(r)\\) as the ratio of thermal kinetic energy density to the volumetric radiative cooling rate. Find the <em>cooling radius</em> \\(r_{\\mathrm{cool}}\\) at which \\(t_{\\mathrm{cool}}(r_{\\mathrm{cool}}) = t_{\\mathrm{age}}\\). In the absence of heating, gas inside \\(r_{\\mathrm{cool}}\\) cools isobarically in a steady-state subsonic inflow and condenses out of the hot phase at the center. Neglecting gravitational work, determine the classical mass deposition rate \\(\\dot{M}_{\\mathrm{cool}}\\) (in \\(M_\\odot\\ \\mathrm{yr^{-1}}\\)) across \\(r_{\\mathrm{cool}}\\).</li>
+        <li style="margin-bottom: 10px;"><strong>A.1 (0.6 pts):</strong> Determine the mean molecular weight per particle \\(\\mu\\), the mean molecular weight per free electron \\(\\mu_e\\), and the ratio of hydrogen nuclei to free electrons \\(n_{\\mathrm{H}} / n_e\\) in the fully ionized ICM.</li>
+        <li><strong>A.2 (1.2 pts):</strong> Define the local radiative cooling time \\(t_{\\mathrm{cool}}(r)\\) as the ratio of thermal kinetic energy density to the volumetric radiative cooling rate. Find the <em>cooling radius</em> \\(r_{\\mathrm{cool}}\\) at which \\(t_{\\mathrm{cool}}(r_{\\mathrm{cool}}) = t_{\\mathrm{age}}\\). In the absence of heating, gas inside \\(r_{\\mathrm{cool}}\\) cools isobarically in a steady-state subsonic inflow and condenses out of the hot phase at the center. Neglecting gravitational work, determine the classical mass deposition rate \\(\\dot{M}_{\\mathrm{cool}}\\) (in \\(M_\\odot\\ \\mathrm{yr^{-1}}\\)) across \\(r_{\\mathrm{cool}}\\).</li>
     </ul>
 </div>
 
 <div class="task-box" style="border-left-color: var(--accent-rose);">
     <div class="task-box-header">
         <span>Part B — Acoustic Wave Kinematics and Buoyant Stratification</span>
-        <span class="task-pts">9 Points</span>
+        <span class="task-pts">1.8 Points</span>
     </div>
     <ul style="list-style: none; padding-left: 0; line-height: 1.85; font-size: 0.92rem;">
-        <li style="margin-bottom: 10px;"><strong>B.1 (4 pts):</strong> Determine the adiabatic sound speed \\(c_s\\), the physical wavelength \\(\\lambda\\) of the ripples, and their angular oscillation frequency \\(\\omega\\).</li>
-        <li><strong>B.2 (5 pts):</strong> Because the equilibrium atmosphere is radially stratified in the cluster's gravitational potential, a fluid element displaced radially from equilibrium experiences a restoring buoyancy force and oscillates at the local Brunt–Väisälä frequency \\(N(r)\\). Assuming hydrostatic equilibrium, obtain an expression for \\(N(r)\\) in terms of \\(\\gamma\\), \\(c_s\\), and \\(r\\). Evaluate \\(N(r_0)\\) at \\(r_0 = 25.0\\ \\mathrm{kpc}\\) and compare it with \\(\\omega\\) to determine whether buoyancy modifies the ripple propagation.</li>
+        <li style="margin-bottom: 10px;"><strong>B.1 (0.8 pts):</strong> Determine the adiabatic sound speed \\(c_s\\), the physical wavelength \\(\\lambda\\) of the ripples, and their angular oscillation frequency \\(\\omega\\).</li>
+        <li><strong>B.2 (1.0 pt):</strong> Because the equilibrium atmosphere is radially stratified in the cluster's gravitational potential, a fluid element displaced radially from equilibrium experiences a restoring buoyancy force and oscillates at the local Brunt–Väisälä frequency \\(N(r)\\). Assuming hydrostatic equilibrium, obtain an expression for \\(N(r)\\) in terms of \\(\\gamma\\), \\(c_s\\), and \\(r\\). Evaluate \\(N(r_0)\\) at \\(r_0 = 25.0\\ \\mathrm{kpc}\\) and compare it with \\(\\omega\\) to determine whether buoyancy modifies the ripple propagation.</li>
     </ul>
 </div>
 
 <div class="task-box" style="border-left-color: var(--accent-gold);">
     <div class="task-box-header">
         <span>Part C — Line-of-Sight X-Ray Surface Brightness Projection</span>
-        <span class="task-pts">11 Points</span>
+        <span class="task-pts">2.2 Points</span>
     </div>
     <p style="font-size: 0.92rem; color: var(--text-main); margin-bottom: 12px;">
         In the \\(4.0\\ \\mathrm{keV}\\) ICM, X-ray emission is dominated by optically thin thermal bremsstrahlung with volume emissivity \\(\\varepsilon_{\\mathrm{ff}} \\propto n_e n_i T^{1/2}\\), where \\(n_i\\) is the total ion number density. An observer measures projected X-ray surface brightness \\(S_X(b) \\propto \\int_{-\\infty}^{\\infty} \\varepsilon_{\\mathrm{ff}}(r)\\,d\\ell\\) along a line of sight \\(\\ell\\) at projected impact parameter \\(b\\) from the cluster center, where \\(r = \\sqrt{b^2 + \\ell^2}\\).
     </p>
     <ul style="list-style: none; padding-left: 0; line-height: 1.85; font-size: 0.92rem;">
-        <li style="margin-bottom: 10px;"><strong>C.1 (2 pts):</strong> For a small, adiabatic density perturbation (\\(\\delta n_e / n_e \\ll 1\\)), express the fractional perturbation in volume emissivity \\(\\delta \\varepsilon_{\\mathrm{ff}} / \\varepsilon_{\\mathrm{ff}}\\) in terms of \\(\\delta n_e / n_e\\).</li>
-        <li style="margin-bottom: 10px;"><strong>C.2 (6 pts):</strong> Model the ripples as a continuous, small-amplitude spherical harmonic wave train with fractional electron density perturbation
+        <li style="margin-bottom: 10px;"><strong>C.1 (0.4 pts):</strong> For a small, adiabatic density perturbation (\\(\\delta n_e / n_e \\ll 1\\)), express the fractional perturbation in volume emissivity \\(\\delta \\varepsilon_{\\mathrm{ff}} / \\varepsilon_{\\mathrm{ff}}\\) in terms of \\(\\delta n_e / n_e\\).</li>
+        <li style="margin-bottom: 10px;"><strong>C.2 (1.2 pts):</strong> Model the ripples as a continuous, small-amplitude spherical harmonic wave train with fractional electron density perturbation
         $$ \\frac{\\delta n_e(r)}{n_{e,0}(r)} = A \\cos(k r), \\qquad A \\ll 1, $$
         where \\(k = 2\\pi / \\lambda\\). In the short-wavelength regime (\\(\\lambda \\ll b\\)), evaluate the fractional surface brightness perturbation \\(\\delta S_X(b) / S_{X,0}(b)\\) as a function of \\(b\\), \\(A\\), \\(\\lambda\\), and \\(k\\).</li>
-        <li><strong>C.3 (3 pts):</strong> At projected radius \\(b = r_0 = 25.0\\ \\mathrm{kpc}\\), Chandra observations measure a peak fractional surface brightness ripple amplitude \\((\\delta S_X / S_{X,0})_{\\max} = 0.040\\). Determine the intrinsic density wave amplitude \\(A\\) at \\(r_0\\) and calculate the radial spatial offset \\(\\Delta r_{\\mathrm{proj}}\\) between a projected 2D surface-brightness crest and the corresponding 3D spherical density crest.</li>
+        <li><strong>C.3 (0.6 pts):</strong> At projected radius \\(b = r_0 = 25.0\\ \\mathrm{kpc}\\), Chandra observations measure a peak fractional surface brightness ripple amplitude \\((\\delta S_X / S_{X,0})_{\\max} = 0.040\\). Determine the intrinsic density wave amplitude \\(A\\) at \\(r_0\\) and calculate the radial spatial offset \\(\\Delta r_{\\mathrm{proj}}\\) between a projected 2D surface-brightness crest and the corresponding 3D spherical density crest.</li>
     </ul>
 </div>
 
 <div class="task-box" style="border-left-color: var(--accent-green);">
     <div class="task-box-header">
         <span>Part D — Buoyant AGN Bubbles and Acoustic Energetics</span>
-        <span class="task-pts">9 Points</span>
+        <span class="task-pts">1.8 Points</span>
     </div>
     <ul style="list-style: none; padding-left: 0; line-height: 1.85; font-size: 0.92rem;">
-        <li style="margin-bottom: 10px;"><strong>D.1 (3 pts):</strong> After inflation at \\(r_{\\mathrm{in}} = 10.0\\ \\mathrm{kpc}\\), each relativistic cavity detaches and rises buoyantly at terminal speed \\(v_{\\mathrm{rise}}\\) governed by the balance between Archimedes' buoyant force and hydrodynamic ram drag \\(F_{\\mathrm{drag}} = \\frac{1}{2} C_D \\rho_0(r) v_{\\mathrm{rise}}^2 (\\pi R_b^2)\\) with drag coefficient \\(C_D = 0.75\\). Determine \\(v_{\\mathrm{rise}}\\) at \\(r_{\\mathrm{in}} = 10.0\\ \\mathrm{kpc}\\) and compare it with \\(c_s\\).</li>
-        <li style="margin-bottom: 10px;"><strong>D.2 (3 pts):</strong> As both cavities ascend adiabatically from \\(r_{\\mathrm{in}} = 10.0\\ \\mathrm{kpc}\\) to \\(r_0 = 25.0\\ \\mathrm{kpc}\\) in continuous pressure equilibrium with the ambient ICM, they expand and perform mechanical work on the surrounding gas. Find the cavity radius \\(R_b(r_0)\\) at \\(25.0\\ \\mathrm{kpc}\\) and calculate the total \\(P\\,dV\\) expansion work \\(W_{\\mathrm{exp,tot}}\\) performed by both cavities during this ascent.</li>
-        <li><strong>D.3 (3 pts):</strong> Using your result for \\(A\\) from C.3, determine the time-averaged acoustic wave luminosity \\(L_{\\mathrm{wave}}(r_0)\\) crossing a sphere of radius \\(r_0 = 25.0\\ \\mathrm{kpc}\\). Assuming one pair of cavities is inflated at \\(r_{\\mathrm{in}}\\) per wave period \\(T_{\\mathrm{wave}} = 2\\pi / \\omega\\), find what fraction of the time-averaged initial cavity enthalpy power \\(P_{\\mathrm{cav}} = H_{\\mathrm{in,tot}} / T_{\\mathrm{wave}}\\) is carried by acoustic waves at \\(r_0\\).</li>
+        <li style="margin-bottom: 10px;"><strong>D.1 (0.6 pts):</strong> After inflation at \\(r_{\\mathrm{in}} = 10.0\\ \\mathrm{kpc}\\), each relativistic cavity detaches and rises buoyantly at terminal speed \\(v_{\\mathrm{rise}}\\) governed by the balance between Archimedes' buoyant force and hydrodynamic ram drag \\(F_{\\mathrm{drag}} = \\frac{1}{2} C_D \\rho_0(r) v_{\\mathrm{rise}}^2 (\\pi R_b^2)\\) with drag coefficient \\(C_D = 0.75\\). Determine \\(v_{\\mathrm{rise}}\\) at \\(r_{\\mathrm{in}} = 10.0\\ \\mathrm{kpc}\\) and compare it with \\(c_s\\).</li>
+        <li style="margin-bottom: 10px;"><strong>D.2 (0.6 pts):</strong> As both cavities ascend adiabatically from \\(r_{\\mathrm{in}} = 10.0\\ \\mathrm{kpc}\\) to \\(r_0 = 25.0\\ \\mathrm{kpc}\\) in continuous pressure equilibrium with the ambient ICM, they expand and perform mechanical work on the surrounding gas. Find the cavity radius \\(R_b(r_0)\\) at \\(25.0\\ \\mathrm{kpc}\\) and calculate the total \\(P\\,dV\\) expansion work \\(W_{\\mathrm{exp,tot}}\\) performed by both cavities during this ascent.</li>
+        <li><strong>D.3 (0.6 pts):</strong> Using your result for \\(A\\) from C.3, determine the time-averaged acoustic wave luminosity \\(L_{\\mathrm{wave}}(r_0)\\) crossing a sphere of radius \\(r_0 = 25.0\\ \\mathrm{kpc}\\). Assuming one pair of cavities is inflated at \\(r_{\\mathrm{in}}\\) per wave period \\(T_{\\mathrm{wave}} = 2\\pi / \\omega\\), find what fraction of the time-averaged initial cavity enthalpy power \\(P_{\\mathrm{cav}} = H_{\\mathrm{in,tot}} / T_{\\mathrm{wave}}\\) is carried by acoustic waves at \\(r_0\\).</li>
     </ul>
 </div>
 
 <div class="task-box" style="border-left-color: var(--accent-blue);">
     <div class="task-box-header">
         <span>Part E — Viscous and Conductive Wave Dissipation</span>
-        <span class="task-pts">12 Points</span>
+        <span class="task-pts">2.4 Points</span>
     </div>
     <p style="font-size: 0.92rem; color: var(--text-main); margin-bottom: 12px;">
         In a real plasma, both shear viscosity \\(\\eta\\) and thermal conductivity \\(\\kappa\\) damp acoustic waves. For a one-dimensional longitudinal wave propagating along the \\(x\\)-axis, the linearized continuity, Navier–Stokes momentum, and thermal entropy equations are
@@ -4680,151 +5128,151 @@ Since the V-shape boundary satisfies \\(\\frac{1}{D} = m|a - a_c| = \\frac{|a - 
         with Coulomb logarithm \\(\\ln\\Lambda = 37\\).
     </p>
     <ul style="list-style: none; padding-left: 0; line-height: 1.85; font-size: 0.92rem;">
-        <li style="margin-bottom: 10px;"><strong>E.1 (4 pts):</strong> For a damped harmonic wave of real angular frequency \\(\\omega\\) and complex wavenumber \\(k = k_r + i\\alpha\\) (perturbations \\(\\propto \\exp[i(kx - \\omega t)]\\)), determine the spatial amplitude attenuation coefficient \\(\\alpha\\) in the weak-damping regime (\\(\\eta\\omega \\ll \\rho_0 c_s^2\\) and \\(\\kappa\\omega \\ll \\rho_0 c_V c_s^2\\)) in terms of \\(\\omega\\), \\(\\rho_0\\), \\(c_s\\), \\(\\gamma\\), \\(c_V\\), \\(\\eta\\), and \\(\\kappa\\).</li>
-        <li style="margin-bottom: 10px;"><strong>E.2 (3 pts):</strong> Evaluate the dimensionless thermal conduction parameter \\(\\chi \\equiv \\kappa_{\\mathrm{Sp}} \\omega / (\\rho_0 c_V c_s^2)\\) at \\(r_0 = 25.0\\ \\mathrm{kpc}\\) and explain what your result implies for the role of cluster magnetic fields in preserving the observed X-ray ripples.</li>
-        <li><strong>E.3 (5 pts):</strong> In the magnetized ICM, tangled magnetic fields suppress cross-field transport so that \\(\\eta_{\\mathrm{eff}} = f_\\eta \\eta_{\\mathrm{Sp}}\\) and \\(\\kappa_{\\mathrm{eff}} \\approx 0\\). X-ray observations indicate that viscous dissipation reduces the total radial acoustic wave luminosity \\(L_{\\mathrm{wave}}(r)\\) by \\(20\\%\\) (i.e., \\(L_{\\mathrm{wave}}(r_2) = 0.80\\,L_{\\mathrm{wave}}(r_1)\\)) between \\(r_1 = 15.0\\ \\mathrm{kpc}\\) and \\(r_2 = 45.0\\ \\mathrm{kpc}\\). Determine the effective viscosity suppression factor \\(f_\\eta\\) and evaluate the ratio of the local volumetric viscous heating rate \\(\\Gamma_{\\mathrm{heat}}(r_0)\\) to the local radiative cooling rate \\(\\mathcal{L}_{\\mathrm{cool}}(r_0)\\) at \\(r_0 = 25.0\\ \\mathrm{kpc}\\).</li>
+        <li style="margin-bottom: 10px;"><strong>E.1 (0.8 pts):</strong> For a damped harmonic wave of real angular frequency \\(\\omega\\) and complex wavenumber \\(k = k_r + i\\alpha\\) (perturbations \\(\\propto \\exp[i(kx - \\omega t)]\\)), determine the spatial amplitude attenuation coefficient \\(\\alpha\\) in the weak-damping regime (\\(\\eta\\omega \\ll \\rho_0 c_s^2\\) and \\(\\kappa\\omega \\ll \\rho_0 c_V c_s^2\\)) in terms of \\(\\omega\\), \\(\\rho_0\\), \\(c_s\\), \\(\\gamma\\), \\(c_V\\), \\(\\eta\\), and \\(\\kappa\\).</li>
+        <li style="margin-bottom: 10px;"><strong>E.2 (0.6 pts):</strong> Evaluate the dimensionless thermal conduction parameter \\(\\chi \\equiv \\kappa_{\\mathrm{Sp}} \\omega / (\\rho_0 c_V c_s^2)\\) at \\(r_0 = 25.0\\ \\mathrm{kpc}\\) and explain what your result implies for the role of cluster magnetic fields in preserving the observed X-ray ripples.</li>
+        <li><strong>E.3 (1.0 pt):</strong> In the magnetized ICM, tangled magnetic fields suppress cross-field transport so that \\(\\eta_{\\mathrm{eff}} = f_\\eta \\eta_{\\mathrm{Sp}}\\) and \\(\\kappa_{\\mathrm{eff}} \\approx 0\\). X-ray observations indicate that viscous dissipation reduces the total radial acoustic wave luminosity \\(L_{\\mathrm{wave}}(r)\\) by \\(20\\%\\) (i.e., \\(L_{\\mathrm{wave}}(r_2) = 0.80\\,L_{\\mathrm{wave}}(r_1)\\)) between \\(r_1 = 15.0\\ \\mathrm{kpc}\\) and \\(r_2 = 45.0\\ \\mathrm{kpc}\\). Determine the effective viscosity suppression factor \\(f_\\eta\\) and evaluate the ratio of the local volumetric viscous heating rate \\(\\Gamma_{\\mathrm{heat}}(r_0)\\) to the local radiative cooling rate \\(\\mathcal{L}_{\\mathrm{cool}}(r_0)\\) at \\(r_0 = 25.0\\ \\mathrm{kpc}\\).</li>
     </ul>
 </div>`,
-        solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Model Solution &amp; Marking Scheme — Total: 50 Points (Part A: 9 pts · Part B: 9 pts · Part C: 11 pts · Part D: 9 pts · Part E: 12 pts).</p>
+        solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Model Solution &amp; Marking Scheme — Total: 10.0 Points (Part A: 1.8 pts · Part B: 1.8 pts · Part C: 2.2 pts · Part D: 1.8 pts · Part E: 2.4 pts).</p>
 
-<h4>Part A — Plasma Thermodynamics and the Cooling Flow Puzzle (9 Points)</h4>
+<h4>Part A — Plasma Thermodynamics and the Cooling Flow Puzzle (1.8 Points)</h4>
 
-<p><strong>A.1 Mean Molecular Weights &amp; Composition [3 pts]:</strong></p>
+<p><strong>A.1 Mean Molecular Weights &amp; Composition [0.6 pts]:</strong></p>
 <ul style="padding-left: 20px; line-height: 1.8;">
     <li>For a fully ionized plasma of H (\\(A=1, Z_i=1\\)), He (\\(A=4, Z_i=2\\)), and \\(^{16}_{8}\\mathrm{O}\\) (\\(A=16, Z_i=8\\)), each nucleus contributes \\(1 + Z_i\\) free particles:
-    $$ \\frac{1}{\\mu} = 2X + \\frac{3}{4}Y + \\frac{9}{16}Z = 1.62125 \\implies \\mathbf{\\mu = 0.617} \\quad [1\\text{ pt}] $$</li>
+    $$ \\frac{1}{\\mu} = 2X + \\frac{3}{4}Y + \\frac{9}{16}Z = 1.62125 \\implies \\mathbf{\\mu = 0.617} \\quad [0.2\\text{ pts}] $$</li>
     <li>Counting only free electrons (\\(Z_i/A\\) per species):
-    $$ \\frac{1}{\\mu_e} = X + \\frac{1}{2}Y + \\frac{1}{2}Z = 0.850 \\implies \\mathbf{\\mu_e = 1.176 \\approx 1.18} \\quad [1\\text{ pt}] $$</li>
+    $$ \\frac{1}{\\mu_e} = X + \\frac{1}{2}Y + \\frac{1}{2}Z = 0.850 \\implies \\mathbf{\\mu_e = 1.176 \\approx 1.18} \\quad [0.2\\text{ pts}] $$</li>
     <li>Hydrogen-to-electron number ratio:
-    $$ \\frac{n_{\\mathrm{H}}}{n_e} = X\\mu_e = \\frac{0.70}{0.850} = \\mathbf{\\frac{14}{17} \\approx 0.824} \\quad [1\\text{ pt}] $$</li>
+    $$ \\frac{n_{\\mathrm{H}}}{n_e} = X\\mu_e = \\frac{0.70}{0.850} = \\mathbf{\\frac{14}{17} \\approx 0.824} \\quad [0.2\\text{ pts}] $$</li>
 </ul>
 
-<p><strong>A.2 Cooling Time, Cooling Radius &amp; Classical Mass Deposition Rate [6 pts]:</strong></p>
+<p><strong>A.2 Cooling Time, Cooling Radius &amp; Classical Mass Deposition Rate [1.2 pts]:</strong></p>
 <ul style="padding-left: 20px; line-height: 1.8;">
     <li>Total particle density \\(n_{\\mathrm{tot}} = (\\mu_e/\\mu)\\,n_e = 1.9074\\,n_e\\) and \\(k_B T_0 = 4.0 \\times 1.602 \\times 10^{-9} = 6.408 \\times 10^{-9}\\ \\mathrm{erg}\\). The local radiative cooling time is:
-    $$ \\begin{aligned} t_{\\mathrm{cool}}(r) &= \\frac{\\frac{3}{2} n_{\\mathrm{tot}} k_B T_0}{n_e n_{\\mathrm{H}} \\Lambda(T_0)} = \\frac{1.5 (1.9074)(6.408 \\times 10^{-9})}{(14/17)(0.030)(2.2 \\times 10^{-23})}\\left(\\frac{r}{r_0}\\right) \\\\[6pt] &= (3.373 \\times 10^{16}\\ \\mathrm{s})\\left(\\frac{r}{r_0}\\right) = \\mathbf{(1.069 \\times 10^9\\ \\mathrm{yr})\\left(\\frac{r}{r_0}\\right)} \\quad [2\\text{ pts}] \\end{aligned} $$</li>
+    $$ \\begin{aligned} t_{\\mathrm{cool}}(r) &= \\frac{\\frac{3}{2} n_{\\mathrm{tot}} k_B T_0}{n_e n_{\\mathrm{H}} \\Lambda(T_0)} = \\frac{1.5 (1.9074)(6.408 \\times 10^{-9})}{(14/17)(0.030)(2.2 \\times 10^{-23})}\\left(\\frac{r}{r_0}\\right) \\\\[6pt] &= (3.373 \\times 10^{16}\\ \\mathrm{s})\\left(\\frac{r}{r_0}\\right) = \\mathbf{(1.069 \\times 10^9\\ \\mathrm{yr})\\left(\\frac{r}{r_0}\\right)} \\quad [0.4\\text{ pts}] \\end{aligned} $$</li>
     <li>Setting \\(t_{\\mathrm{cool}}(r_{\\mathrm{cool}}) = t_{\\mathrm{age}} = 1.38 \\times 10^{10}\\ \\mathrm{yr}\\):
-    $$ r_{\\mathrm{cool}} = r_0 \\left(\\frac{1.38 \\times 10^{10}}{1.069 \\times 10^9}\\right) = \\mathbf{323\\ \\mathrm{kpc}} \\quad [1\\text{ pt}] $$</li>
+    $$ r_{\\mathrm{cool}} = r_0 \\left(\\frac{1.38 \\times 10^{10}}{1.069 \\times 10^9}\\right) = \\mathbf{323\\ \\mathrm{kpc}} \\quad [0.2\\text{ pts}] $$</li>
     <li>Total X-ray luminosity radiated inside \\(r_{\\mathrm{cool}}\\) (noting \\(r^2 n_e(r)^2 = n_{e,0}^2 r_0^2 = \\text{const}\\)):
-    $$ \\begin{aligned} L_X(\\lt r_{\\mathrm{cool}}) &= \\int_0^{r_{\\mathrm{cool}}} 4\\pi r^2\\,n_e(r) n_{\\mathrm{H}}(r)\\Lambda(T_0)\\,dr \\\\[6pt] &= 4\\pi\\left(\\frac{14}{17}\\right) n_{e,0}^2 r_0^2 r_{\\mathrm{cool}} \\Lambda(T_0) = \\mathbf{1.215 \\times 10^{45}\\ \\mathrm{erg\\,s^{-1}}} \\quad [1.5\\text{ pts}] \\end{aligned} $$</li>
+    $$ \\begin{aligned} L_X(\\lt r_{\\mathrm{cool}}) &= \\int_0^{r_{\\mathrm{cool}}} 4\\pi r^2\\,n_e(r) n_{\\mathrm{H}}(r)\\Lambda(T_0)\\,dr \\\\[6pt] &= 4\\pi\\left(\\frac{14}{17}\\right) n_{e,0}^2 r_0^2 r_{\\mathrm{cool}} \\Lambda(T_0) = \\mathbf{1.215 \\times 10^{45}\\ \\mathrm{erg\\,s^{-1}}} \\quad [0.3\\text{ pts}] \\end{aligned} $$</li>
     <li>In a steady-state subsonic isobaric inflow (neglecting gravitational work), each unit mass radiates its specific enthalpy \\(h = \\frac{5}{2}\\frac{k_B T_0}{\\mu m_p}\\) as it cools from \\(T_0\\) to \\(T \\approx 0\\):
     $$ L_X(\\lt r_{\\mathrm{cool}}) = \\frac{5}{2}\\frac{k_B T_0}{\\mu m_p}\\dot{M}_{\\mathrm{cool}} \\implies \\dot{M}_{\\mathrm{cool}} = \\frac{2\\mu m_p L_X(\\lt r_{\\mathrm{cool}})}{5 k_B T_0} $$
-    $$ \\dot{M}_{\\mathrm{cool}} = 7.83 \\times 10^{28}\\ \\mathrm{g\\,s^{-1}} \\approx \\mathbf{1.24 \\times 10^3\\,M_\\odot\\ \\mathrm{yr^{-1}}} \\quad [1.5\\text{ pts}] $$</li>
+    $$ \\dot{M}_{\\mathrm{cool}} = 7.83 \\times 10^{28}\\ \\mathrm{g\\,s^{-1}} \\approx \\mathbf{1.24 \\times 10^3\\,M_\\odot\\ \\mathrm{yr^{-1}}} \\quad [0.3\\text{ pts}] $$</li>
 </ul>
 
 <hr style="border:none; border-top:1px solid var(--border-subtle); margin:16px 0;">
 
-<h4>Part B — Acoustic Wave Kinematics and Buoyant Stratification (9 Points)</h4>
+<h4>Part B — Acoustic Wave Kinematics and Buoyant Stratification (1.8 Points)</h4>
 
-<p><strong>B.1 Adiabatic Sound Speed, Ripple Wavelength &amp; Frequency [4 pts]:</strong></p>
+<p><strong>B.1 Adiabatic Sound Speed, Ripple Wavelength &amp; Frequency [0.8 pts]:</strong></p>
 <ul style="padding-left: 20px; line-height: 1.8;">
     <li>For an ideal monatomic gas (\\(\\gamma = 5/3\\)):
-    $$ c_s = \\sqrt{\\frac{\\gamma k_B T_0}{\\mu m_p}} = 1.017 \\times 10^8\\ \\mathrm{cm\\,s^{-1}} \\approx \\mathbf{1017\\ \\mathrm{km\\,s^{-1}}} \\quad [1.5\\text{ pts}] $$</li>
+    $$ c_s = \\sqrt{\\frac{\\gamma k_B T_0}{\\mu m_p}} = 1.017 \\times 10^8\\ \\mathrm{cm\\,s^{-1}} \\approx \\mathbf{1017\\ \\mathrm{km\\,s^{-1}}} \\quad [0.3\\text{ pts}] $$</li>
     <li>At low redshift \\(z = 0.0183\\), the Hubble distance is \\(D \\simeq \\frac{cz}{H_0} = 78.4\\ \\mathrm{Mpc}\\) (or angular-diameter distance \\(D_A \\simeq \\frac{cz}{H_0(1+z)} = 77.0\\ \\mathrm{Mpc}\\)). With \\(\\Delta\\theta = 30.0'' = 1.4544 \\times 10^{-4}\\ \\mathrm{rad}\\):
-    $$ \\lambda = D\\,\\Delta\\theta = \\mathbf{11.4\\ \\mathrm{kpc}} \\quad (3.52 \\times 10^{22}\\ \\mathrm{cm};\\ \\text{or } 11.2\\ \\mathrm{kpc}\\text{ using } D_A) \\quad [1.5\\text{ pts}] $$</li>
+    $$ \\lambda = D\\,\\Delta\\theta = \\mathbf{11.4\\ \\mathrm{kpc}} \\quad (3.52 \\times 10^{22}\\ \\mathrm{cm};\\ \\text{or } 11.2\\ \\mathrm{kpc}\\text{ using } D_A) \\quad [0.3\\text{ pts}] $$</li>
     <li>Angular oscillation frequency (and period \\(T_{\\mathrm{wave}} = 2\\pi/\\omega = \\lambda/c_s \\approx 11.0\\ \\mathrm{Myr}\\)):
-    $$ \\omega = \\frac{2\\pi c_s}{\\lambda} = \\mathbf{1.82 \\times 10^{-14}\\ \\mathrm{rad\\,s^{-1}}} \\quad (1.85 \\times 10^{-14}\\ \\mathrm{rad\\,s^{-1}}\\text{ using } D_A) \\quad [1\\text{ pt}] $$</li>
+    $$ \\omega = \\frac{2\\pi c_s}{\\lambda} = \\mathbf{1.82 \\times 10^{-14}\\ \\mathrm{rad\\,s^{-1}}} \\quad (1.85 \\times 10^{-14}\\ \\mathrm{rad\\,s^{-1}}\\text{ using } D_A) \\quad [0.2\\text{ pts}] $$</li>
 </ul>
 
-<p><strong>B.2 Brunt–Väisälä Frequency &amp; Buoyancy Comparison [5 pts]:</strong></p>
+<p><strong>B.2 Brunt–Väisälä Frequency &amp; Buoyancy Comparison [1.0 pt]:</strong></p>
 <ul style="padding-left: 20px; line-height: 1.8;">
     <li>Since \\(T_0\\) is uniform and \\(P_0(r) = \\rho_0(r) c_s^2 / \\gamma \\propto r^{-1}\\), hydrostatic equilibrium \\(\\frac{dP_0}{dr} = -\\rho_0 g(r)\\) gives:
-    $$ g(r) = -\\frac{1}{\\rho_0}\\frac{dP_0}{dr} = -\\frac{c_s^2}{\\gamma}\\frac{d\\ln P_0}{dr} = \\frac{c_s^2}{\\gamma r} \\quad [1.5\\text{ pts}] $$</li>
+    $$ g(r) = -\\frac{1}{\\rho_0}\\frac{dP_0}{dr} = -\\frac{c_s^2}{\\gamma}\\frac{d\\ln P_0}{dr} = \\frac{c_s^2}{\\gamma r} \\quad [0.3\\text{ pts}] $$</li>
     <li>For a radially displaced fluid parcel expanding adiabatically in equilibrium with ambient pressure, the restoring buoyancy acceleration gives:
-    $$ \\begin{aligned} N^2(r) &= g(r)\\left(\\frac{1}{\\gamma}\\frac{d\\ln P_0}{dr} - \\frac{d\\ln \\rho_0}{dr}\\right) = \\frac{c_s^2}{\\gamma r}\\left(-\\frac{1}{\\gamma r} + \\frac{1}{r}\\right) = \\frac{\\gamma - 1}{\\gamma^2}\\frac{c_s^2}{r^2} \\\\[6pt] &\\implies \\mathbf{N(r) = \\frac{\\sqrt{\\gamma - 1}}{\\gamma}\\frac{c_s}{r}} \\quad [2\\text{ pts}] \\end{aligned} $$</li>
+    $$ \\begin{aligned} N^2(r) &= g(r)\\left(\\frac{1}{\\gamma}\\frac{d\\ln P_0}{dr} - \\frac{d\\ln \\rho_0}{dr}\\right) = \\frac{c_s^2}{\\gamma r}\\left(-\\frac{1}{\\gamma r} + \\frac{1}{r}\\right) = \\frac{\\gamma - 1}{\\gamma^2}\\frac{c_s^2}{r^2} \\\\[6pt] &\\implies \\mathbf{N(r) = \\frac{\\sqrt{\\gamma - 1}}{\\gamma}\\frac{c_s}{r}} \\quad [0.4\\text{ pts}] \\end{aligned} $$</li>
     <li>At \\(r_0 = 25.0\\ \\mathrm{kpc} = 7.715 \\times 10^{22}\\ \\mathrm{cm}\\) with \\(\\gamma = 5/3\\) (\\(\\frac{\\sqrt{\\gamma - 1}}{\\gamma} = \\frac{\\sqrt{6}}{5} \\approx 0.490\\)):
-    $$ N(r_0) = \\frac{\\sqrt{6}}{5}\\frac{1.017 \\times 10^8}{7.715 \\times 10^{22}} = \\mathbf{6.46 \\times 10^{-16}\\ \\mathrm{rad\\,s^{-1}}} \\quad [1\\text{ pt}] $$</li>
-    <li>Because \\(N(r_0)/\\omega \\approx 0.036 \\ll 1\\) (\\(N^2/\\omega^2 \\approx 1.3 \\times 10^{-3}\\)), buoyancy has a <strong>negligible effect</strong> on the dispersion relation; the ripples propagate as essentially pure acoustic (\\(p\\)-mode) waves. <em>[0.5 pts]</em></li>
+    $$ N(r_0) = \\frac{\\sqrt{6}}{5}\\frac{1.017 \\times 10^8}{7.715 \\times 10^{22}} = \\mathbf{6.46 \\times 10^{-16}\\ \\mathrm{rad\\,s^{-1}}} \\quad [0.2\\text{ pts}] $$</li>
+    <li>Because \\(N(r_0)/\\omega \\approx 0.036 \\ll 1\\) (\\(N^2/\\omega^2 \\approx 1.3 \\times 10^{-3}\\)), buoyancy has a <strong>negligible effect</strong> on the dispersion relation; the ripples propagate as essentially pure acoustic (\\(p\\)-mode) waves. <em>[0.1 pts]</em></li>
 </ul>
 
 <hr style="border:none; border-top:1px solid var(--border-subtle); margin:16px 0;">
 
-<h4>Part C — Line-of-Sight X-Ray Surface Brightness Projection (11 Points)</h4>
+<h4>Part C — Line-of-Sight X-Ray Surface Brightness Projection (2.2 Points)</h4>
 
-<p><strong>C.1 Adiabatic Bremsstrahlung Emissivity Perturbation [2 pts]:</strong></p>
+<p><strong>C.1 Adiabatic Bremsstrahlung Emissivity Perturbation [0.4 pts]:</strong></p>
 <p>At fixed chemical composition \\(n_i \\propto n_e\\), and for an adiabatic perturbation of a monatomic ideal gas \\(T \\propto n_e^{\\gamma - 1} = n_e^{2/3}\\), so \\(T^{1/2} \\propto n_e^{1/3}\\). Therefore \\(\\varepsilon_{\\mathrm{ff}} \\propto n_e n_i T^{1/2} \\propto n_e^{2 + 1/3} = n_e^{7/3}\\), yielding:</p>
-<p>$$ \\frac{\\delta \\varepsilon_{\\mathrm{ff}}}{\\varepsilon_{\\mathrm{ff}}} = \\mathbf{\\frac{7}{3}\\frac{\\delta n_e}{n_e}} \\quad [2\\text{ pts}] $$</p>
+<p>$$ \\frac{\\delta \\varepsilon_{\\mathrm{ff}}}{\\varepsilon_{\\mathrm{ff}}} = \\mathbf{\\frac{7}{3}\\frac{\\delta n_e}{n_e}} \\quad [0.4\\text{ pts}] $$</p>
 
-<p><strong>C.2 Stationary-Phase Line-of-Sight Projection [6 pts]:</strong></p>
+<p><strong>C.2 Stationary-Phase Line-of-Sight Projection [1.2 pts]:</strong></p>
 <ul style="padding-left: 20px; line-height: 1.8;">
     <li>The unperturbed emissivity scales as \\(\\varepsilon_{\\mathrm{ff},0}(r) \\propto n_{e,0}(r)^2 \\propto r^{-2}\\), so the background surface brightness is:
-    $$ S_{X,0}(b) \\propto \\int_{-\\infty}^{\\infty} \\frac{d\\ell}{b^2 + \\ell^2} = \\frac{\\pi}{b} \\quad [1\\text{ pt}] $$</li>
+    $$ S_{X,0}(b) \\propto \\int_{-\\infty}^{\\infty} \\frac{d\\ell}{b^2 + \\ell^2} = \\frac{\\pi}{b} \\quad [0.2\\text{ pts}] $$</li>
     <li>The perturbed surface brightness is:
-    $$ \\delta S_X(b) \\propto \\frac{7}{3}A \\int_{-\\infty}^{\\infty} \\frac{\\cos\\!\\left(k\\sqrt{b^2 + \\ell^2}\\right)}{b^2 + \\ell^2}\\,d\\ell \\quad [1\\text{ pt}] $$</li>
+    $$ \\delta S_X(b) \\propto \\frac{7}{3}A \\int_{-\\infty}^{\\infty} \\frac{\\cos\\!\\left(k\\sqrt{b^2 + \\ell^2}\\right)}{b^2 + \\ell^2}\\,d\\ell \\quad [0.2\\text{ pts}] $$</li>
     <li>In the short-wavelength regime (\\(\\lambda \\ll b \\iff kb \\gg 1\\)), rapid oscillations cancel except near the stationary point \\(\\ell = 0\\), where \\(\\sqrt{b^2 + \\ell^2} \\simeq b + \\frac{\\ell^2}{2b}\\) and \\((b^2 + \\ell^2)^{-1} \\simeq b^{-2}\\). Substituting \\(u = \\sqrt{\\frac{k}{2b}}\\,\\ell\\) (\\(d\\ell = \\sqrt{\\frac{2b}{k}}\\,du\\)) and applying the Fresnel identity:
-    $$ \\begin{aligned} \\int_{-\\infty}^{\\infty} \\frac{\\cos\\!\\left(kb + \\frac{k\\ell^2}{2b}\\right)}{b^2}\\,d\\ell &= \\frac{1}{b^2}\\sqrt{\\frac{2b}{k}}\\sqrt{\\frac{\\pi}{2}}\\Big[\\cos(kb) - \\sin(kb)\\Big] \\\\[6pt] &= \\frac{\\sqrt{2\\pi b / k}}{b^2}\\cos\\!\\left(kb + \\frac{\\pi}{4}\\right) = \\frac{\\sqrt{b\\lambda}}{b^2}\\cos\\!\\left(kb + \\frac{\\pi}{4}\\right) \\quad [3\\text{ pts}] \\end{aligned} $$</li>
+    $$ \\begin{aligned} \\int_{-\\infty}^{\\infty} \\frac{\\cos\\!\\left(kb + \\frac{k\\ell^2}{2b}\\right)}{b^2}\\,d\\ell &= \\frac{1}{b^2}\\sqrt{\\frac{2b}{k}}\\sqrt{\\frac{\\pi}{2}}\\Big[\\cos(kb) - \\sin(kb)\\Big] \\\\[6pt] &= \\frac{\\sqrt{2\\pi b / k}}{b^2}\\cos\\!\\left(kb + \\frac{\\pi}{4}\\right) = \\frac{\\sqrt{b\\lambda}}{b^2}\\cos\\!\\left(kb + \\frac{\\pi}{4}\\right) \\quad [0.6\\text{ pts}] \\end{aligned} $$</li>
     <li>Dividing by \\(S_{X,0}(b) \\propto \\pi/b\\):
-    $$ \\frac{\\delta S_X(b)}{S_{X,0}(b)} = \\mathbf{\\frac{7}{3\\pi}\\,A\\sqrt{\\frac{\\lambda}{b}}\\,\\cos\\!\\left(kb + \\frac{\\pi}{4}\\right)} \\quad [1\\text{ pt}] $$</li>
+    $$ \\frac{\\delta S_X(b)}{S_{X,0}(b)} = \\mathbf{\\frac{7}{3\\pi}\\,A\\sqrt{\\frac{\\lambda}{b}}\\,\\cos\\!\\left(kb + \\frac{\\pi}{4}\\right)} \\quad [0.2\\text{ pts}] $$</li>
 </ul>
 
-<p><strong>C.3 Intrinsic Density Amplitude &amp; Projected Crest Offset [3 pts]:</strong></p>
+<p><strong>C.3 Intrinsic Density Amplitude &amp; Projected Crest Offset [0.6 pts]:</strong></p>
 <ul style="padding-left: 20px; line-height: 1.8;">
     <li>Setting \\(\\frac{7}{3\\pi} A \\sqrt{\\lambda / r_0} = 0.040\\) at \\(b = r_0 = 25.0\\ \\mathrm{kpc}\\):
-    $$ A = \\frac{3\\pi}{7}(0.040)\\sqrt{\\frac{25.0}{11.40}} = \\mathbf{0.0798 \\approx 8.0\\%} \\quad (0.0805\\text{ using } D_A) \\quad [1.5\\text{ pts}] $$</li>
+    $$ A = \\frac{3\\pi}{7}(0.040)\\sqrt{\\frac{25.0}{11.40}} = \\mathbf{0.0798 \\approx 8.0\\%} \\quad (0.0805\\text{ using } D_A) \\quad [0.3\\text{ pts}] $$</li>
     <li>A 3D density crest satisfies \\(kr_{\\mathrm{crest}} = 2n\\pi\\), whereas the projected 2D crest satisfies \\(kb_{\\mathrm{crest}} + \\frac{\\pi}{4} = 2n\\pi \\implies b_{\\mathrm{crest}} = r_{\\mathrm{crest}} - \\frac{\\pi}{4k} = r_{\\mathrm{crest}} - \\frac{\\lambda}{8}\\). Thus each projected crest is shifted <strong>inward</strong> by:
-    $$ \\Delta r_{\\mathrm{proj}} = \\frac{\\lambda}{8} \\approx \\mathbf{1.42\\ \\mathrm{kpc}} \\quad (1.40\\ \\mathrm{kpc}\\text{ using } D_A) \\quad [1.5\\text{ pts}] $$</li>
+    $$ \\Delta r_{\\mathrm{proj}} = \\frac{\\lambda}{8} \\approx \\mathbf{1.42\\ \\mathrm{kpc}} \\quad (1.40\\ \\mathrm{kpc}\\text{ using } D_A) \\quad [0.3\\text{ pts}] $$</li>
 </ul>
 
 <hr style="border:none; border-top:1px solid var(--border-subtle); margin:16px 0;">
 
-<h4>Part D — Buoyant AGN Bubbles and Acoustic Energetics (9 Points)</h4>
+<h4>Part D — Buoyant AGN Bubbles and Acoustic Energetics (1.8 Points)</h4>
 
-<p><strong>D.1 Terminal Buoyant Rise Speed [3 pts]:</strong></p>
+<p><strong>D.1 Terminal Buoyant Rise Speed [0.6 pts]:</strong></p>
 <p>Balancing Archimedes' buoyant force \\(F_{\\mathrm{buoy}} = \\frac{4}{3}\\pi R_b^3 \\rho_0 g\\) against ram drag \\(F_{\\mathrm{drag}} = \\frac{1}{2} C_D \\rho_0 v_{\\mathrm{rise}}^2 (\\pi R_b^2)\\) and substituting \\(g(r_{\\mathrm{in}}) = c_s^2 / (\\gamma r_{\\mathrm{in}}) = 2.01 \\times 10^{-7}\\ \\mathrm{cm\\,s^{-2}}\\):</p>
-<p>$$ \\begin{aligned} v_{\\mathrm{rise}} &= \\sqrt{\\frac{8 R_{b,\\mathrm{in}}\\,g(r_{\\mathrm{in}})}{3 C_D}} = c_s\\sqrt{\\frac{8 R_{b,\\mathrm{in}}}{3\\gamma C_D r_{\\mathrm{in}}}} \\\\[6pt] &= c_s\\sqrt{\\frac{8(4.0)}{3(5/3)(0.75)(10.0)}} = \\mathbf{0.924\\,c_s} \\approx \\mathbf{940\\ \\mathrm{km\\,s^{-1}}} \\quad [3\\text{ pts}] \\end{aligned} $$</p>
+<p>$$ \\begin{aligned} v_{\\mathrm{rise}} &= \\sqrt{\\frac{8 R_{b,\\mathrm{in}}\\,g(r_{\\mathrm{in}})}{3 C_D}} = c_s\\sqrt{\\frac{8 R_{b,\\mathrm{in}}}{3\\gamma C_D r_{\\mathrm{in}}}} \\\\[6pt] &= c_s\\sqrt{\\frac{8(4.0)}{3(5/3)(0.75)(10.0)}} = \\mathbf{0.924\\,c_s} \\approx \\mathbf{940\\ \\mathrm{km\\,s^{-1}}} \\quad [0.6\\text{ pts}] \\end{aligned} $$</p>
 <p>The cavities rise subsonically (just below \\(c_s\\)), consistent with driving weak acoustic waves rather than strong shocks.</p>
 
-<p><strong>D.2 Adiabatic Expansion Radius &amp; Total Mechanical Work [3 pts]:</strong></p>
+<p><strong>D.2 Adiabatic Expansion Radius &amp; Total Mechanical Work [0.6 pts]:</strong></p>
 <ul style="padding-left: 20px; line-height: 1.8;">
     <li>In pressure equilibrium with \\(P_0(r) \\propto r^{-1}\\), adiabatic expansion of \\(\\gamma_{\\mathrm{rel}} = 4/3\\) plasma satisfies \\(P_0 V^{4/3} = \\text{const} \\implies V \\propto r^{3/4} \\implies R_b(r) = R_{b,\\mathrm{in}}(r/r_{\\mathrm{in}})^{1/4}\\):
-    $$ R_b(r_0) = 4.0\\left(\\frac{25.0}{10.0}\\right)^{1/4} = \\mathbf{5.03\\ \\mathrm{kpc}} \\quad [1\\text{ pt}] $$</li>
+    $$ R_b(r_0) = 4.0\\left(\\frac{25.0}{10.0}\\right)^{1/4} = \\mathbf{5.03\\ \\mathrm{kpc}} \\quad [0.2\\text{ pts}] $$</li>
     <li>At \\(r_{\\mathrm{in}} = 10.0\\ \\mathrm{kpc}\\), \\(n_{e,0}(r_{\\mathrm{in}}) = 0.075\\ \\mathrm{cm^{-3}}\\), \\(P_{\\mathrm{in}} = 1.9074(0.075)(6.408 \\times 10^{-9}) = 9.17 \\times 10^{-10}\\ \\mathrm{dyn\\,cm^{-2}}\\), and \\(V_{\\mathrm{in}} = \\frac{4}{3}\\pi R_{b,\\mathrm{in}}^3 = 7.88 \\times 10^{66}\\ \\mathrm{cm^3}\\), giving \\(P_{\\mathrm{in}} V_{\\mathrm{in}} = 7.22 \\times 10^{57}\\ \\mathrm{erg}\\). Integrating \\(P\\,dV\\) for <strong>both</strong> cavities:
-    $$ \\begin{aligned} W_{\\mathrm{exp,tot}} &= 2\\int_{V_{\\mathrm{in}}}^{V(r_0)} P\\,dV = 2\\,\\frac{P_{\\mathrm{in}} V_{\\mathrm{in}}}{\\gamma_{\\mathrm{rel}} - 1}\\left[1 - \\left(\\frac{r_{\\mathrm{in}}}{r_0}\\right)^{1/4}\\right] \\\\[6pt] &= 6\\,P_{\\mathrm{in}} V_{\\mathrm{in}}\\left[1 - (0.40)^{1/4}\\right] = \\mathbf{8.87 \\times 10^{57}\\ \\mathrm{erg}} \\quad [2\\text{ pts}] \\end{aligned} $$</li>
+    $$ \\begin{aligned} W_{\\mathrm{exp,tot}} &= 2\\int_{V_{\\mathrm{in}}}^{V(r_0)} P\\,dV = 2\\,\\frac{P_{\\mathrm{in}} V_{\\mathrm{in}}}{\\gamma_{\\mathrm{rel}} - 1}\\left[1 - \\left(\\frac{r_{\\mathrm{in}}}{r_0}\\right)^{1/4}\\right] \\\\[6pt] &= 6\\,P_{\\mathrm{in}} V_{\\mathrm{in}}\\left[1 - (0.40)^{1/4}\\right] = \\mathbf{8.87 \\times 10^{57}\\ \\mathrm{erg}} \\quad [0.4\\text{ pts}] \\end{aligned} $$</li>
 </ul>
 
-<p><strong>D.3 Acoustic Wave Luminosity &amp; Cavity Enthalpy Efficiency [3 pts]:</strong></p>
+<p><strong>D.3 Acoustic Wave Luminosity &amp; Cavity Enthalpy Efficiency [0.6 pts]:</strong></p>
 <ul style="padding-left: 20px; line-height: 1.8;">
     <li>With \\(\\rho_0(r_0) = \\mu_e m_p n_{e,0} = 5.905 \\times 10^{-26}\\ \\mathrm{g\\,cm^{-3}}\\) and acoustic velocity amplitude \\(u_1 = c_s A\\), the time-averaged acoustic luminosity across \\(r_0 = 25.0\\ \\mathrm{kpc}\\) is:
-    $$ L_{\\mathrm{wave}}(r_0) = 4\\pi r_0^2 \\left(\\frac{1}{2}\\rho_0(r_0) c_s^3 A^2\\right) = \\mathbf{1.48 \\times 10^{43}\\ \\mathrm{erg\\,s^{-1}}} \\quad [1.5\\text{ pts}] $$
+    $$ L_{\\mathrm{wave}}(r_0) = 4\\pi r_0^2 \\left(\\frac{1}{2}\\rho_0(r_0) c_s^3 A^2\\right) = \\mathbf{1.48 \\times 10^{43}\\ \\mathrm{erg\\,s^{-1}}} \\quad [0.3\\text{ pts}] $$
     <em>(Or \\(1.51 \\times 10^{43}\\ \\mathrm{erg\\,s^{-1}}\\) using \\(D_A\\).)</em></li>
     <li>For ultrarelativistic plasma (\\(\\gamma_{\\mathrm{rel}} = 4/3\\)), the enthalpy per cavity is \\(H = U + PV = 4PV\\), so \\(H_{\\mathrm{in,tot}} = 8\\,P_{\\mathrm{in}} V_{\\mathrm{in}} = 5.78 \\times 10^{58}\\ \\mathrm{erg}\\). Dividing by \\(T_{\\mathrm{wave}} = 2\\pi/\\omega = 3.46 \\times 10^{14}\\ \\mathrm{s}\\):
-    $$ P_{\\mathrm{cav}} = \\frac{H_{\\mathrm{in,tot}}}{T_{\\mathrm{wave}}} = 1.67 \\times 10^{44}\\ \\mathrm{erg\\,s^{-1}} \\implies \\frac{L_{\\mathrm{wave}}(r_0)}{P_{\\mathrm{cav}}} = \\mathbf{0.0885 \\approx 8.9\\%} \\quad [1.5\\text{ pts}] $$
+    $$ P_{\\mathrm{cav}} = \\frac{H_{\\mathrm{in,tot}}}{T_{\\mathrm{wave}}} = 1.67 \\times 10^{44}\\ \\mathrm{erg\\,s^{-1}} \\implies \\frac{L_{\\mathrm{wave}}(r_0)}{P_{\\mathrm{cav}}} = \\mathbf{0.0885 \\approx 8.9\\%} \\quad [0.3\\text{ pts}] $$
     <em>(Note: \\(\\lambda\\) cancels identically in \\(L_{\\mathrm{wave}}/P_{\\mathrm{cav}}\\), so the \\(8.85\\%\\) fraction is independent of the distance convention.)</em></li>
 </ul>
 
 <hr style="border:none; border-top:1px solid var(--border-subtle); margin:16px 0;">
 
-<h4>Part E — Viscous and Conductive Wave Dissipation (12 Points)</h4>
+<h4>Part E — Viscous and Conductive Wave Dissipation (2.4 Points)</h4>
 
-<p><strong>E.1 Weak-Damping Spatial Attenuation Coefficient \\(\\alpha\\) [4 pts]:</strong></p>
+<p><strong>E.1 Weak-Damping Spatial Attenuation Coefficient \\(\\alpha\\) [0.8 pts]:</strong></p>
 <p>Substituting harmonic perturbations \\(\\propto \\exp[i(kx - \\omega t)]\\) into the linearized continuity, Navier–Stokes, and entropy equations:</p>
 <ul style="padding-left: 20px; line-height: 1.8;">
     <li>Continuity and momentum give \\(u_1 = (\\omega/k)(\\rho_1/\\rho_0)\\) and:
-    $$ \\frac{P_1}{\\rho_1} = \\frac{\\omega^2}{k^2} + i\\,\\frac{4\\eta\\omega}{3\\rho_0} \\quad [1\\text{ pt}] $$</li>
+    $$ \\frac{P_1}{\\rho_1} = \\frac{\\omega^2}{k^2} + i\\,\\frac{4\\eta\\omega}{3\\rho_0} \\quad [0.2\\text{ pts}] $$</li>
     <li>From the entropy equation using \\(P_0/\\rho_0 = (\\gamma - 1)c_V T_0\\) and the ideal-gas relation \\(P_1/P_0 = \\rho_1/\\rho_0 + T_1/T_0\\):
     $$ \\frac{T_1}{T_0} = \\frac{\\gamma - 1}{1 + i\\,\\frac{\\kappa k^2}{\\rho_0 c_V \\omega}}\\frac{\\rho_1}{\\rho_0} $$
-    $$ \\frac{P_1}{\\rho_1} = \\frac{c_s^2}{\\gamma}\\left[1 + \\frac{\\gamma - 1}{1 + i\\,\\frac{\\kappa k^2}{\\rho_0 c_V \\omega}}\\right] \\simeq c_s^2\\left[1 - i\\,\\frac{\\gamma - 1}{\\gamma}\\frac{\\kappa k^2}{\\rho_0 c_V \\omega}\\right] \\quad [1.5\\text{ pts}] $$</li>
+    $$ \\frac{P_1}{\\rho_1} = \\frac{c_s^2}{\\gamma}\\left[1 + \\frac{\\gamma - 1}{1 + i\\,\\frac{\\kappa k^2}{\\rho_0 c_V \\omega}}\\right] \\simeq c_s^2\\left[1 - i\\,\\frac{\\gamma - 1}{\\gamma}\\frac{\\kappa k^2}{\\rho_0 c_V \\omega}\\right] \\quad [0.3\\text{ pts}] $$</li>
     <li>Equating the two expressions for \\(P_1/\\rho_1\\) and setting \\(k \\simeq \\omega/c_s\\) inside the first-order dissipative terms gives \\(k = \\frac{\\omega}{c_s} + i\\alpha\\), where:
-    $$ \\mathbf{\\alpha = \\frac{\\omega^2}{2\\rho_0 c_s^3}\\left[\\frac{4}{3}\\eta + \\frac{\\gamma - 1}{\\gamma c_V}\\kappa\\right]} \\quad [1.5\\text{ pts}] $$</li>
+    $$ \\mathbf{\\alpha = \\frac{\\omega^2}{2\\rho_0 c_s^3}\\left[\\frac{4}{3}\\eta + \\frac{\\gamma - 1}{\\gamma c_V}\\kappa\\right]} \\quad [0.3\\text{ pts}] $$</li>
 </ul>
 
-<p><strong>E.2 Spitzer Thermal Conduction Parameter &amp; Magnetic Field Role [3 pts]:</strong></p>
+<p><strong>E.2 Spitzer Thermal Conduction Parameter &amp; Magnetic Field Role [0.6 pts]:</strong></p>
 <ul style="padding-left: 20px; line-height: 1.8;">
     <li>With \\(T_0 = k_B T_0 / k_B = 4.640 \\times 10^7\\ \\mathrm{K}\\), \\(c_V = \\frac{k_B}{(\\gamma - 1)\\mu m_p} = 2.007 \\times 10^8\\ \\mathrm{erg\\,g^{-1}\\,K^{-1}}\\), and \\(\\kappa_{\\mathrm{Sp}} = 1.84 \\times 10^{-5}\\,T_0^{5/2}/37 = 7.29 \\times 10^{12}\\ \\mathrm{erg\\,s^{-1}\\,K^{-1}\\,cm^{-1}}\\):
-    $$ \\chi = \\frac{\\kappa_{\\mathrm{Sp}}\\omega}{\\rho_0(r_0) c_V c_s^2} = \\mathbf{1.08} \\quad (1.10\\text{ using } D_A) \\quad [2\\text{ pts}] $$</li>
-    <li>Since \\(\\chi \\sim 1\\) violates the weak-damping limit \\(\\chi \\ll 1\\), unsuppressed Spitzer electron conduction would damp acoustic waves within roughly one wavelength (\\(\\alpha \\sim k\\)). Therefore, <strong>tangled cluster magnetic fields must strongly suppress cross-field thermal conduction</strong> (\\(\\kappa_{\\mathrm{eff}} \\ll \\kappa_{\\mathrm{Sp}}\\)) for the concentric X-ray ripples to survive across tens of kiloparsecs. <em>[1 pt]</em></li>
+    $$ \\chi = \\frac{\\kappa_{\\mathrm{Sp}}\\omega}{\\rho_0(r_0) c_V c_s^2} = \\mathbf{1.08} \\quad (1.10\\text{ using } D_A) \\quad [0.4\\text{ pts}] $$</li>
+    <li>Since \\(\\chi \\sim 1\\) violates the weak-damping limit \\(\\chi \\ll 1\\), unsuppressed Spitzer electron conduction would damp acoustic waves within roughly one wavelength (\\(\\alpha \\sim k\\)). Therefore, <strong>tangled cluster magnetic fields must strongly suppress cross-field thermal conduction</strong> (\\(\\kappa_{\\mathrm{eff}} \\ll \\kappa_{\\mathrm{Sp}}\\)) for the concentric X-ray ripples to survive across tens of kiloparsecs. <em>[0.2 pts]</em></li>
 </ul>
 
-<p><strong>E.3 Viscous Suppression Factor \\(f_\\eta\\) &amp; Local Heating-to-Cooling Ratio [5 pts]:</strong></p>
+<p><strong>E.3 Viscous Suppression Factor \\(f_\\eta\\) &amp; Local Heating-to-Cooling Ratio [1.0 pt]:</strong></p>
 <ul style="padding-left: 20px; line-height: 1.8;">
     <li>Evaluating Spitzer shear viscosity at \\(k_B T_0 = 6.408 \\times 10^{-9}\\ \\mathrm{erg}\\) and \\(\\ln\\Lambda = 37\\):
     $$ \\eta_{\\mathrm{Sp}} = 0.406\\,\\frac{m_p^{1/2}(k_B T_0)^{5/2}}{e^4\\ln\\Lambda} = \\mathbf{877\\ \\mathrm{g\\,cm^{-1}\\,s^{-1}}} $$
-    $$ \\alpha_{\\mathrm{visc,Sp}}(r_0) = \\frac{2\\omega^2\\eta_{\\mathrm{Sp}}}{3\\rho_0(r_0) c_s^3} = 3.10 \\times 10^{-24}\\ \\mathrm{cm^{-1}} \\quad [1\\text{ pt}] $$</li>
+    $$ \\alpha_{\\mathrm{visc,Sp}}(r_0) = \\frac{2\\omega^2\\eta_{\\mathrm{Sp}}}{3\\rho_0(r_0) c_s^3} = 3.10 \\times 10^{-24}\\ \\mathrm{cm^{-1}} \\quad [0.2\\text{ pts}] $$</li>
     <li>Because \\(\\rho_0(r) = \\rho_0(r_0)(r_0/r)\\) at uniform \\(T_0\\), \\(\\alpha_{\\mathrm{eff}}(r) = f_\\eta\\alpha_{\\mathrm{visc,Sp}}(r_0)(r/r_0)\\). Since wave energy scales as amplitude squared, \\(\\frac{dL_{\\mathrm{wave}}}{dr} = -2\\alpha_{\\mathrm{eff}}(r)L_{\\mathrm{wave}}(r)\\). Integrating from \\(r_1 = 15.0\\ \\mathrm{kpc}\\) to \\(r_2 = 45.0\\ \\mathrm{kpc}\\) (noting \\(\\frac{r_2^2 - r_1^2}{r_0} = 72.0\\ \\mathrm{kpc} = 2.222 \\times 10^{23}\\ \\mathrm{cm}\\)):
     $$ \\begin{aligned} \\ln\\!\\left(\\frac{L_{\\mathrm{wave}}(r_2)}{L_{\\mathrm{wave}}(r_1)}\\right) &= -2f_\\eta\\alpha_{\\mathrm{visc,Sp}}(r_0)\\int_{r_1}^{r_2}\\frac{r}{r_0}\\,dr \\\\[6pt] &= -f_\\eta\\alpha_{\\mathrm{visc,Sp}}(r_0)\\frac{r_2^2 - r_1^2}{r_0} = \\ln(0.80) \\end{aligned} $$
-    $$ f_\\eta = \\frac{\\ln(1.25)}{\\alpha_{\\mathrm{visc,Sp}}(r_0)\\,(r_2^2 - r_1^2)/r_0} = \\mathbf{0.324 \\approx 0.32} \\quad (0.312\\text{ using } D_A) \\quad [2\\text{ pts}] $$</li>
+    $$ f_\\eta = \\frac{\\ln(1.25)}{\\alpha_{\\mathrm{visc,Sp}}(r_0)\\,(r_2^2 - r_1^2)/r_0} = \\mathbf{0.324 \\approx 0.32} \\quad (0.312\\text{ using } D_A) \\quad [0.4\\text{ pts}] $$</li>
     <li>The local volumetric viscous heating rate at \\(r_0 = 25.0\\ \\mathrm{kpc}\\) is \\(\\Gamma_{\\mathrm{heat}}(r_0) = -\\frac{1}{4\\pi r_0^2}\\left.\\frac{dL_{\\mathrm{wave}}}{dr}\\right|_{r_0} = \\frac{2f_\\eta\\alpha_{\\mathrm{visc,Sp}}(r_0)L_{\\mathrm{wave}}(r_0)}{4\\pi r_0^2} = 3.97 \\times 10^{-28}\\ \\mathrm{erg\\,cm^{-3}\\,s^{-1}}\\), compared with the local radiative cooling rate \\(\\mathcal{L}_{\\mathrm{cool}}(r_0) = n_{e,0} n_{\\mathrm{H},0} \\Lambda(T_0) = 1.63 \\times 10^{-26}\\ \\mathrm{erg\\,cm^{-3}\\,s^{-1}}\\):
-    $$ \\frac{\\Gamma_{\\mathrm{heat}}(r_0)}{\\mathcal{L}_{\\mathrm{cool}}(r_0)} = \\mathbf{0.0244 \\approx 2.4\\%} \\quad (2.5\\%\\text{ using } D_A) \\quad [2\\text{ pts}] $$</li>
+    $$ \\frac{\\Gamma_{\\mathrm{heat}}(r_0)}{\\mathcal{L}_{\\mathrm{cool}}(r_0)} = \\mathbf{0.0244 \\approx 2.4\\%} \\quad (2.5\\%\\text{ using } D_A) \\quad [0.4\\text{ pts}] $$</li>
 </ul>`
     },
 
@@ -4840,7 +5288,7 @@ Since the V-shape boundary satisfies \\(\\frac{1}{D} = m|a - a_c| = \\frac{|a - 
         scheduledDate: "07.12.2026 – 13.12.2026",
         points: 10.0,
         title: "Roche-Lobe Overflow, Orbital Period Reversal, and Mass-Transfer Stability in Semi-Detached Binaries",
-        author: "Supernova Guide Team",
+        author: "Matei",
         module: "T7 · Stellar Evolution & Binary Mass Transfer",
         difficultyClass: "hard",
         difficultyText: "7.2 / 10.0",
@@ -4970,7 +5418,7 @@ Since the V-shape boundary satisfies \\(\\frac{1}{D} = m|a - a_c| = \\frac{|a - 
         scheduledDate: "14.12.2026 – 20.12.2026",
         points: 10.0,
         title: "Matter–Radiation Equality, the Baryon–Photon Sound Speed, and the Cosmological Acoustic Horizon",
-        author: "Supernova Guide Team",
+        author: "Matei",
         module: "T12 · Early-Universe Cosmology & Acoustic Horizons",
         difficultyClass: "hard",
         difficultyText: "7.8 / 10.0",
