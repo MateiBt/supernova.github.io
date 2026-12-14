@@ -3,7 +3,7 @@
 // Indexes all 16 curriculum modules (Handouts + Practice), active POTD/POTW/POTM rotations,
 // and core tools (Planetarium, Mistake Notebook, IAU Constants Vault, Analytics, etc.).
 
-import { EPOCH_UTC, CYCLE_MS, potdProblems, potwProblems, potmProblems } from './data/rotations_data.js';
+import { EPOCH_UTC, CYCLE_MS, potdProblems, potwProblems, potmProblems, getRotationStatus } from './data/rotations_data.js';
 
 const IN_SUBFOLDER = /\/(practice|handouts)\//i.test(window.location.pathname);
 const BASE_PREFIX = IN_SUBFOLDER ? '../' : '';
@@ -39,6 +39,7 @@ function getLiveIndex(list, cycleMs) {
 
 function buildSearchIndex() {
     const items = [];
+    const nowMs = Date.now();
 
     // 1. Active POTD / POTW / POTM Rotations
     const potdIdx = getLiveIndex(potdProblems, CYCLE_MS.potd);
@@ -49,7 +50,11 @@ function buildSearchIndex() {
     const curPotw = potwProblems[potwIdx];
     const curPotm = potmProblems[potmIdx];
 
-    if (curPotd) {
+    const releasedPotds = potdProblems.filter((p) => getRotationStatus(p, nowMs) !== 'upcoming').length;
+    const releasedPotws = potwProblems.filter((p) => getRotationStatus(p, nowMs) !== 'upcoming').length;
+    const releasedPotms = potmProblems.filter((p) => getRotationStatus(p, nowMs) !== 'upcoming').length;
+
+    if (curPotd && getRotationStatus(curPotd, nowMs) !== 'upcoming') {
         items.push({
             id: 'rot-potd',
             group: 'Active Rotations',
@@ -62,7 +67,7 @@ function buildSearchIndex() {
             keywords: `potd daily problem rotation active ${curPotd.uniqueId} ${curPotd.scheduledDate} ${curPotd.module} ${curPotd.author}`
         });
     }
-    if (curPotw) {
+    if (curPotw && getRotationStatus(curPotw, nowMs) !== 'upcoming') {
         items.push({
             id: 'rot-potw',
             group: 'Active Rotations',
@@ -75,7 +80,7 @@ function buildSearchIndex() {
             keywords: `potw weekly problem rotation active ${curPotw.uniqueId} ${curPotw.scheduledDate} ${curPotw.module} ${curPotw.author}`
         });
     }
-    if (curPotm) {
+    if (curPotm && getRotationStatus(curPotm, nowMs) !== 'upcoming') {
         items.push({
             id: 'rot-potm',
             group: 'Active Rotations',
@@ -95,7 +100,7 @@ function buildSearchIndex() {
         accent: '#8A94A6',
         icon: 'fa-solid fa-clock-rotate-left',
         title: 'Past Rotations Archive (POTD · POTW · POTM)',
-        subtitle: `Browse ${potdProblems.length} POTDs, ${potwProblems.length} POTWs, and ${potmProblems.length} POTMs with solutions`,
+        subtitle: `Browse ${releasedPotds} POTDs, ${releasedPotws} POTWs, and ${releasedPotms} POTMs with solutions`,
         url: 'challenges.html#archive',
         keywords: 'archive past potd potw potm solutions history rotations'
     });

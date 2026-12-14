@@ -1779,6 +1779,38 @@
             return weeks;
         }
 
+        function isEntryVisible(entry, nowMs = Date.now()) {
+            if (!entry) return false;
+            return isAdminPreview || getRotationStatus(entry, nowMs) !== 'upcoming';
+        }
+
+        function typesetMath(el) {
+            if (!el) return;
+            const run = () => {
+                if (!window.MathJax || typeof window.MathJax.typesetPromise !== 'function') return;
+                if (typeof window.MathJax.typesetClear === 'function') {
+                    window.MathJax.typesetClear([el]);
+                }
+                window.MathJax.typesetPromise([el]).catch(() => {});
+            };
+            if (window.MathJax && window.MathJax.startup && window.MathJax.startup.promise) {
+                window.MathJax.startup.promise.then(run).catch(() => {});
+            } else if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+                run();
+            } else {
+                const mjScript = document.getElementById('MathJax-script');
+                if (mjScript) {
+                    mjScript.addEventListener('load', () => {
+                        if (window.MathJax && window.MathJax.startup && window.MathJax.startup.promise) {
+                            window.MathJax.startup.promise.then(run).catch(() => {});
+                        } else {
+                            run();
+                        }
+                    }, { once: true });
+                }
+            }
+        }
+
         function resolveInitialSelection() {
             const nowMs = Date.now();
             const queryId = urlParams.get('id');
@@ -1786,7 +1818,7 @@
 
             if (queryId) {
                 const byQuery = findRotationById(queryId);
-                if (byQuery) {
+                if (byQuery && isEntryVisible(byQuery, nowMs)) {
                     selectedEntry = byQuery;
                     selectedMonth = byQuery.monthKey || byQuery.startDate.slice(0, 7);
                     return;
@@ -1803,11 +1835,11 @@
                     selectedEntry = archivedPotds.length ? archivedPotds[archivedPotds.length - 1] : potdProblems[0];
                 } else {
                     const byHash = findRotationById(rawHash);
-                    if (byHash) selectedEntry = byHash;
+                    if (byHash && isEntryVisible(byHash, nowMs)) selectedEntry = byHash;
                 }
             }
 
-            if (!selectedEntry) {
+            if (!selectedEntry || !isEntryVisible(selectedEntry, nowMs)) {
                 selectedEntry = getActiveOrLatestRotation('potd', nowMs) || potdProblems[0];
             }
 
@@ -1817,8 +1849,8 @@
                 || formatUtcDateKey(nowMs).slice(0, 7);
         }
 
-        function computeMonthStats(yearMonth) {
-            const monthPotds = potdProblems.filter((p) => p.monthKey === yearMonth);
+        function computeMonthStats(yearMonth, nowMs = Date.now()) {
+            const monthPotds = potdProblems.filter((p) => p.monthKey === yearMonth && isEntryVisible(p, nowMs));
             const weeks = buildCalendarWeeks(yearMonth);
             const seenIds = new Set();
             const allEntries = [];
@@ -1830,13 +1862,13 @@
                 }
             });
             weeks.forEach((w) => {
-                if (w.potw && !seenIds.has(w.potw.uniqueId)) {
+                if (w.potw && isEntryVisible(w.potw, nowMs) && !seenIds.has(w.potw.uniqueId)) {
                     seenIds.add(w.potw.uniqueId);
                     allEntries.push(w.potw);
                 }
             });
             const potm = getPotmForMonth(yearMonth);
-            if (potm && !seenIds.has(potm.uniqueId)) {
+            if (potm && isEntryVisible(potm, nowMs) && !seenIds.has(potm.uniqueId)) {
                 seenIds.add(potm.uniqueId);
                 allEntries.push(potm);
             }
@@ -1853,7 +1885,7 @@
             if (!el) return;
             const stats = computeMonthStats(selectedMonth);
             if (stats.total === 0) {
-                el.innerHTML = `<i class="fa-regular fa-calendar" aria-hidden="true"></i> No rotations scheduled`;
+                el.innerHTML = `<i class="fa-regular fa-calendar" aria-hidden="true"></i> No rotations released`;
                 return;
             }
             if (isAuthenticated()) {
@@ -1867,15 +1899,17 @@
             const slot = document.getElementById('cal-potm-banner-slot');
             if (!slot) return;
 
-            const potm = getPotmForMonth(selectedMonth);
+            const rawPotm = getPotmForMonth(selectedMonth);
+            const potm = (rawPotm && isEntryVisible(rawPotm, nowMs)) ? rawPotm : null;
             if (!potm) {
                 const latestPotm = getActiveOrLatestRotation('potm', nowMs);
+                const visibleLatestPotm = (latestPotm && isEntryVisible(latestPotm, nowMs)) ? latestPotm : null;
                 slot.innerHTML = `
                     <div class="potm-empty-banner">
-                        <span><i class="fa-solid fa-award" style="color:var(--accent-gold); margin-right:6px;" aria-hidden="true"></i>No Problem of the Month scheduled for <strong>${escapeHtml(formatMonthTitle(selectedMonth))}</strong>.</span>
-                        ${latestPotm ? `
-                            <button type="button" class="btn-reader-nav" id="btn-open-latest-potm" onclick="window.selectRotationById('${latestPotm.uniqueId}', true)">
-                                Open Latest POTM (${escapeHtml(latestPotm.scheduledDate)}) &rarr;
+                        <span><i class="fa-solid fa-award" style="color:var(--accent-gold); margin-right:6px;" aria-hidden="true"></i>No Problem of the Month released for <strong>${escapeHtml(formatMonthTitle(selectedMonth))}</strong>.</span>
+                        ${visibleLatestPotm ? `
+                            <button type="button" class="btn-reader-nav" id="btn-open-latest-potm" onclick="window.selectRotationById('${visibleLatestPotm.uniqueId}', true)">
+                                Open Latest POTM (${escapeHtml(visibleLatestPotm.scheduledDate)}) &rarr;
                             </button>
                         ` : ''}
                     </div>
@@ -1925,10 +1959,11 @@
             const titleEl = document.getElementById('cal-month-title');
             if (titleEl) titleEl.textContent = formatMonthTitle(selectedMonth);
 
-            // Scheduled month quick-jump pills
+            // Scheduled month quick-jump pills (only months containing released rotations unless preview mode)
+            const visibleMonths = availableMonths.filter((ym) => computeMonthStats(ym, nowMs).total > 0 || ym === selectedMonth);
             const pillsEl = document.getElementById('cal-month-pills');
             if (pillsEl) {
-                pillsEl.innerHTML = availableMonths.map((ym) => `
+                pillsEl.innerHTML = visibleMonths.map((ym) => `
                     <button type="button"
                         class="cal-month-pill${ym === selectedMonth ? ' active' : ''}"
                         id="month-pill-${ym}"
@@ -1949,7 +1984,8 @@
             const weeks = buildCalendarWeeks(selectedMonth);
             weeksBody.innerHTML = weeks.map((week) => {
                 const daysHtml = week.days.map((day) => {
-                    const potd = getPotdByDate(day.dateKey);
+                    const rawPotd = getPotdByDate(day.dateKey);
+                    const potd = (rawPotd && isEntryVisible(rawPotd, nowMs)) ? rawPotd : null;
                     const isTodayUtc = day.dateKey === todayUtcKey;
                     const outsideCls = day.isCurrentMonth ? '' : ' is-outside-month';
                     const todayCls = isTodayUtc ? ' is-today-utc' : '';
@@ -1959,7 +1995,7 @@
 
                     if (!potd) {
                         return `
-                            <div class="cal-day-cell is-empty${outsideCls}${todayCls}" role="gridcell" aria-label="${day.dateKey} (no POTD)">
+                            <div class="cal-day-cell is-empty${outsideCls}${todayCls}" role="gridcell" aria-label="${day.dateKey}">
                                 <div class="day-cell-top">
                                     <span class="day-num">${dayLabel}</span>
                                 </div>
@@ -2008,8 +2044,9 @@
                 }).join('');
 
                 let potwHtml;
-                if (week.potw) {
-                    const potw = week.potw;
+                const visiblePotw = (week.potw && isEntryVisible(week.potw, nowMs)) ? week.potw : null;
+                if (visiblePotw) {
+                    const potw = visiblePotw;
                     const status = getRotationStatus(potw, nowMs);
                     const solved = authed && isProblemSolved(potw.uniqueId);
                     const isSelected = selectedEntry?.uniqueId === potw.uniqueId;
@@ -2048,8 +2085,8 @@
                     `;
                 } else {
                     potwHtml = `
-                        <div class="potw-row-card is-empty" role="gridcell" aria-label="${escapeHtml(week.isoWeek)} (no POTW)">
-                            <span>${escapeHtml(week.weekShort)} · No POTW</span>
+                        <div class="potw-row-card is-empty" role="gridcell" aria-label="${escapeHtml(week.isoWeek)}">
+                            <span>${escapeHtml(week.weekShort)} · —</span>
                         </div>
                     `;
                 }
@@ -2062,13 +2099,14 @@
             // Anti-abuse Wave 2 lock: do NOT inject prob.description, prob.solutionHtml,
             // or interactive simulator markup into the DOM for unauthenticated guests.
             const isArchived = status === 'archived';
+            const isHiddenUpcoming = status === 'upcoming' && !isAdminPreview;
             const statusText = status === 'active' ? 'Active' : isArchived ? 'Archived' : 'Upcoming';
             const statusIcon = status === 'active' ? 'fa-bolt' : isArchived ? 'fa-box-archive' : 'fa-clock';
             const lockHeadline = isArchived
                 ? 'Archived Problem &amp; Full LaTeX Solution Locked'
                 : status === 'active'
                     ? 'Active Rotation Problem Locked in Guest Preview'
-                    : 'Scheduled Rotation Locked in Guest Preview';
+                    : 'Scheduled Rotation Locked';
             const lockContext = isArchived ? 'archive' : 'locked_problem';
 
             return `
@@ -2077,14 +2115,14 @@
                         <div class="badge-group">
                             <span class="source-badge">${escapeHtml(getEntrySequenceLabel(prob))}</span>
                             <span class="lifecycle-badge ${status}"><i class="fa-solid ${statusIcon}" aria-hidden="true"></i> ${statusText}</span>
-                            <span class="author-badge">${escapeHtml(prob.author)}</span>
+                            ${isHiddenUpcoming ? '' : `<span class="author-badge">${escapeHtml(prob.author)}</span>
                             <span class="points-badge">${prob.points.toFixed(1)} Points</span>
-                            <span class="diff-badge">${escapeHtml(prob.module)} · ${escapeHtml(prob.difficultyText)}</span>
+                            <span class="diff-badge">${escapeHtml(prob.module)} · ${escapeHtml(prob.difficultyText)}</span>`}
                             <span class="sn-locked-badge"><i class="fa-solid fa-lock" aria-hidden="true"></i> Sign In Required</span>
                         </div>
                     </div>
 
-                    <h2 class="problem-title">${escapeHtml(prob.title)}</h2>
+                    <h2 class="problem-title">${isHiddenUpcoming ? `Upcoming ${prob.type.toUpperCase()} Rotation` : escapeHtml(prob.title)}</h2>
                     <div class="sn-guest-card-lock">
                         <div class="sn-guest-lock-text">
                             <strong><i class="fa-solid fa-lock" aria-hidden="true"></i> ${lockHeadline}</strong>
@@ -2117,8 +2155,8 @@
             const { startMs, endMs } = getRotationWindow(prob);
             const authed = isAuthenticated();
 
-            // Previous / Next navigation within same rotation type
-            const sameTypeList = getEntryListForType(prob.type);
+            // Previous / Next navigation restricted strictly to released rotations (unless admin preview)
+            const sameTypeList = getEntryListForType(prob.type).filter((p) => isEntryVisible(p, nowMs));
             const currentIdx = sameTypeList.findIndex((p) => p.uniqueId === prob.uniqueId);
             const prevEntry = currentIdx > 0 ? sameTypeList[currentIdx - 1] : null;
             const nextEntry = currentIdx >= 0 && currentIdx < sameTypeList.length - 1 ? sameTypeList[currentIdx + 1] : null;
@@ -2184,7 +2222,7 @@
                         : '')
                     : `<div class="solution-locked-banner" id="active-solution-locked">
                            <i class="fa-solid fa-lock" aria-hidden="true"></i>
-                           <span>Solution is hidden while this ${prob.type.toUpperCase()} is active. The full MathJax derivation unlocks automatically once archived on <strong>${escapeHtml(formatUtcUnlockDate(endMs))}</strong>.</span>
+                           <span><strong>Solution will show once the next problem is shown.</strong> The full MathJax derivation unlocks automatically when this ${prob.type.toUpperCase()} archives on <strong>${escapeHtml(formatUtcUnlockDate(endMs))}</strong>.</span>
                        </div>`;
 
                 const discordFooterHtml = status === 'active'
@@ -2214,16 +2252,16 @@
                         <div class="badge-group">
                             <span class="source-badge">${escapeHtml(getEntrySequenceLabel(prob))}</span>
                             <span class="lifecycle-badge ${status}"><i class="fa-solid ${statusIcon}" aria-hidden="true"></i> ${statusText}</span>
-                            <span class="author-badge">${escapeHtml(prob.author)}</span>
+                            ${canViewBody ? `<span class="author-badge">${escapeHtml(prob.author)}</span>
                             <span class="points-badge">${prob.points.toFixed(1)} Points</span>
-                            <span class="diff-badge">${escapeHtml(prob.module)} · ${escapeHtml(prob.difficultyText)}</span>
+                            <span class="diff-badge">${escapeHtml(prob.module)} · ${escapeHtml(prob.difficultyText)}</span>` : ''}
                         </div>
                         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
                             ${solveBtnHtml}
                         </div>
                     </div>
 
-                    <h2 class="problem-title">${escapeHtml(prob.title)}</h2>
+                    <h2 class="problem-title">${canViewBody ? escapeHtml(prob.title) : `Upcoming ${prob.type.toUpperCase()} Rotation`}</h2>
                     ${contentHtml}
                 </article>
             `;
@@ -2241,15 +2279,13 @@
             const detailsEl = document.getElementById(`solution-details-${prob.uniqueId}`);
             if (detailsEl) {
                 detailsEl.addEventListener('toggle', () => {
-                    if (detailsEl.open && window.MathJax && window.MathJax.typesetPromise) {
-                        window.MathJax.typesetPromise([detailsEl]).catch(() => {});
+                    if (detailsEl.open) {
+                        typesetMath(detailsEl);
                     }
                 });
             }
 
-            if (window.MathJax && window.MathJax.typesetPromise) {
-                window.MathJax.typesetPromise([workspace]).catch(() => {});
-            }
+            typesetMath(workspace);
         }
 
         function syncSolvedStatesInPlace() {
@@ -2296,7 +2332,7 @@
 
         window.selectRotationById = function(uniqueId, shouldScroll = false) {
             const entry = findRotationById(uniqueId);
-            if (!entry) return;
+            if (!entry || !isEntryVisible(entry, Date.now())) return;
             selectedEntry = entry;
 
             // Keep calendar on selectedMonth if entry already appears in this month (e.g. POTM covering Oct & Nov, or edge week POTW)

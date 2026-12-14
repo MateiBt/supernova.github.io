@@ -50,7 +50,7 @@ let progressChart = null;
 const COOLDOWN_MS = 14 * 24 * 60 * 60 * 1000;
 
 export const difficultyMap = {
-    // --- POTD Rotations (19.10.2026 - 13.12.2026) ---
+    // --- POTD Rotations (19.10.2026 - 20.12.2026) ---
     'potd_2026_10_19': 'medium',
     'potd_2026_10_20': 'medium',
     'potd_2026_10_21': 'easy',
@@ -107,6 +107,13 @@ export const difficultyMap = {
     'potd_2026_12_11': 'medium',
     'potd_2026_12_12': 'medium',
     'potd_2026_12_13': 'medium',
+    'potd_2026_12_14': 'easy',
+    'potd_2026_12_15': 'medium',
+    'potd_2026_12_16': 'easy',
+    'potd_2026_12_17': 'medium',
+    'potd_2026_12_18': 'hard',
+    'potd_2026_12_19': 'medium',
+    'potd_2026_12_20': 'hard',
 
     // --- POTW & POTM Rotations ---
     'potw_2026_w1': 'medium',
@@ -116,6 +123,8 @@ export const difficultyMap = {
     'potw_2026_w5': 'hard',
     'potw_2026_w6': 'hard',
     'potw_2026_w7': 'hard',
+    'potw_2026_w8': 'hard',
+    'potw_2026_w9': 'hard',
     'potm_2026_m1': 'hard',
     'potm_2026_m2': 'hard',
 

@@ -131,6 +131,33 @@ function renderGuestBar() {
     });
 }
 
+function typesetMath(el) {
+    if (!el) return;
+    const run = () => {
+        if (!window.MathJax || typeof window.MathJax.typesetPromise !== 'function') return;
+        if (typeof window.MathJax.typesetClear === 'function') {
+            window.MathJax.typesetClear([el]);
+        }
+        window.MathJax.typesetPromise([el]).catch((err) => console.log('MathJax error: ', err));
+    };
+    if (window.MathJax && window.MathJax.startup && window.MathJax.startup.promise) {
+        window.MathJax.startup.promise.then(run).catch(() => {});
+    } else if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+        run();
+    } else {
+        const mjScript = document.getElementById('MathJax-script');
+        if (mjScript) {
+            mjScript.addEventListener('load', () => {
+                if (window.MathJax && window.MathJax.startup && window.MathJax.startup.promise) {
+                    window.MathJax.startup.promise.then(run).catch(() => {});
+                } else {
+                    run();
+                }
+            }, { once: true });
+        }
+    }
+}
+
 function buildAuthenticatedCard(problem) {
     const solved = isProblemSolved(problem.uniqueId);
     const solveBtnClass = solved ? 'solve-btn solved' : 'solve-btn';
@@ -161,6 +188,16 @@ function buildAuthenticatedCard(problem) {
             </div>
         </details>
     `;
+
+    const detailsEl = card.querySelector('details');
+    if (detailsEl) {
+        detailsEl.addEventListener('toggle', () => {
+            if (detailsEl.open) {
+                typesetMath(detailsEl);
+            }
+        });
+    }
+
     return card;
 }
 
@@ -290,9 +327,7 @@ function renderPage() {
         }
     });
 
-    if (window.MathJax && window.MathJax.typesetPromise) {
-        window.MathJax.typesetPromise([container]).catch((err) => console.log('MathJax error: ', err));
-    }
+    typesetMath(container);
 
     renderPaginationControls();
 
