@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "canva": {
+      "serverUrl": "https://mcp.canva.com/mcp"
+    },
+    "makeviral": {
+      "serverUrl": "https://www.makeviral.ai/mcp"
+    }
+  }
+}
