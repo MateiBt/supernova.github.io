@@ -2,7 +2,7 @@
 // Exam-grade Blind-Map Drills, Isolated Constellation Practice (all 88 IAU constellations),
 // and 1v1 Ranked ELO Arena (Online RTDB rooms, Practice Bot, Local 1v1) over the live 3D sky.
 
-import { State, db, getDisplayName } from './state.js';
+import { State, db, getDisplayName, getOnlinePlayerId, CHALLENGE_SEED_TARGET_COUNT } from './state.js';
 import {
     ref,
     set,
@@ -10,14 +10,18 @@ import {
     update,
     onValue,
     onDisconnect,
-    remove
+    remove,
+    serverTimestamp
 } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js';
 import {
     getLevenshteinDistance,
     formatClockSec,
     formatTimeMs,
     formatPoints,
-    shuffleArray
+    shuffleArray,
+    normalizeSeedCode,
+    generateChallengeSeed,
+    createSeededRng
 } from './astronomy.js';
 import {
     IAU_CONSTELLATIONS,
@@ -34,10 +38,43 @@ import {
     savePracticeScore,
     recordRankedEloResult
 } from './leaderboards.js';
+import {
+    hasUsedGuestPlanetariumDrill,
+    markGuestPlanetariumDrillUsed,
+    GUEST_PLANETARIUM_DRILL_SECONDS,
+    GUEST_PLANETARIUM_DRILL_MAX_TARGETS
+} from '../progress.js';
+import { triggerGuestLimitModal } from '../auth.js';
+
+const ROOM_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const ROOM_CODE_REGEX = /^[A-Z0-9]{6,8}$/;
+
+function escapeHtml(str) {
+    return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function generateRoomCode(length = 6) {
+    const bytes = new Uint8Array(length);
+    if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(bytes);
+    } else {
+        for (let i = 0; i < length; i++) bytes[i] = Math.floor(Math.random() * 256);
+    }
+    let out = '';
+    for (let i = 0; i < length; i++) {
+        out += ROOM_CODE_ALPHABET[bytes[i] % ROOM_CODE_ALPHABET.length];
+    }
+    return out;
+}
 
 export class DrillController {
     constructor(callbacks = {}) {
-        this.callbacks = callbacks; // { onSessionChange, onRecordsRefresh, onToast }
+        this.callbacks = callbacks; // { onSessionChange, onRecordsRefresh, onSeedChange, onToast }
         this.selectedTypes = new Set();
         this._bindDom();
     }
@@ -70,6 +107,8 @@ export class DrillController {
             summaryTitle: document.getElementById('summary-title'),
             summarySubtitle: document.getElementById('summary-subtitle'),
             summaryStats: document.getElementById('summary-stats'),
+            summarySeedBar: document.getElementById('summary-seed-bar'),
+            summarySeedCode: document.getElementById('summary-seed-code'),
             summaryNote: document.getElementById('summary-note'),
             btnSummaryReplay: document.getElementById('btn-summary-replay'),
             btnSummaryClose: document.getElementById('btn-summary-close'),
@@ -116,13 +155,18 @@ export class DrillController {
             this.els.btnSummaryReplay.addEventListener('click', () => {
                 const lastKind = this._lastFinishedKind;
                 const lastCon = this._lastFinishedConstellation;
+                const lastSeed = this._lastFinishedSeed;
                 this.hideSummary();
+                if (!State.currentUser) {
+                    triggerGuestLimitModal({ context: 'planetarium_drill', mode: 'signup' });
+                    return;
+                }
                 if (lastKind === 'practice' && lastCon) {
                     this.startConstellationPractice(lastCon);
                 } else if (lastKind === 'arena' && !State.arenaIsOnline) {
                     this.startLocalOrBotArena();
                 } else {
-                    this.startBlindDrill();
+                    this.startBlindDrill(lastSeed ? { seedCode: lastSeed } : {});
                 }
             });
         }
@@ -204,10 +248,8 @@ export class DrillController {
         return State.drillConfig.mode;
     }
 
-    _pickRandomTarget() {
-        if (!State.catalog) return null;
-        const pool = State.sessionKind === 'arena' ? 'stars' : State.drillConfig.target;
-        const diff = State.sessionKind === 'arena' ? 'medium' : State.drillConfig.diff;
+    _getCandidatePool(pool, diff) {
+        if (!State.catalog) return [];
 
         let maxMag = 6.5;
         if (diff === 'easy') maxMag = 2.0;
@@ -225,7 +267,66 @@ export class DrillController {
             candidates = State.catalog.stars.filter(s => s.mag <= 3.5 && s.properName);
         }
 
-        // Prefer named targets (90%) while keeping unnamed Bayer stars in the pool for exam realism
+        // Canonical deterministic order independent of runtime iteration order
+        return candidates.slice().sort((a, b) => {
+            if (a.isDSO !== b.isDSO) return a.isDSO ? 1 : -1;
+            return String(a.id).localeCompare(String(b.id), 'en', { numeric: true });
+        });
+    }
+
+    /**
+     * Build a deterministic, duplicate-free N-target blind-map sequence from a 6-character seed.
+     */
+    buildSeededTargetQueue(seedCode, config = State.drillConfig, count = CHALLENGE_SEED_TARGET_COUNT) {
+        const normalized = normalizeSeedCode(seedCode);
+        if (!normalized || !State.catalog) return [];
+
+        const pool = config.target === 'dso' ? 'dso' : 'stars';
+        const diff = config.diff || 'medium';
+        const candidates = this._getCandidatePool(pool, diff);
+        if (candidates.length === 0) return [];
+
+        const rng = createSeededRng(`${normalized}|${pool}|${diff}`);
+        const named = shuffleArray(candidates.filter(c => c.correctName && c.correctName !== ''), rng);
+        const unnamed = shuffleArray(candidates.filter(c => !c.correctName), rng);
+
+        const queue = [];
+        let namedIdx = 0;
+        let unnamedIdx = 0;
+
+        while (queue.length < count && (namedIdx < named.length || unnamedIdx < unnamed.length)) {
+            const hasNamed = namedIdx < named.length;
+            const hasUnnamed = unnamedIdx < unnamed.length;
+            if (hasNamed && hasUnnamed) {
+                if (rng() < 0.88) {
+                    queue.push(named[namedIdx++]);
+                } else {
+                    queue.push(unnamed[unnamedIdx++]);
+                }
+            } else if (hasNamed) {
+                queue.push(named[namedIdx++]);
+            } else {
+                queue.push(unnamed[unnamedIdx++]);
+            }
+        }
+
+        // Fallback if a pool ever has fewer than `count` objects
+        while (queue.length < count && candidates.length > 0) {
+            const fallback = candidates[Math.floor(rng() * candidates.length)];
+            queue.push(fallback);
+        }
+
+        return queue;
+    }
+
+    _pickRandomTarget() {
+        if (!State.catalog) return null;
+        const pool = State.sessionKind === 'arena' ? 'stars' : State.drillConfig.target;
+        const diff = State.sessionKind === 'arena' ? 'medium' : State.drillConfig.diff;
+        const candidates = this._getCandidatePool(pool, diff);
+        if (candidates.length === 0) return null;
+
+        // Prefer named targets (88%) while keeping unnamed Bayer stars in the pool for exam realism
         const named = candidates.filter(c => c.correctName && c.correctName !== '');
         const unnamed = candidates.filter(c => !c.correctName);
 
@@ -246,14 +347,47 @@ export class DrillController {
     }
 
     /**
-     * Launch a Singleplayer Blind-Map Drill directly over the live 3D sky.
+     * Launch a Singleplayer Blind-Map Drill (timed, untimed, or seeded 10-target challenge).
+     * Guests receive 1 short unranked trial drill (60s / 5 targets max, no saved stats).
      */
-    startBlindDrill() {
+    startBlindDrill(options = {}) {
+        if (!State.catalog) {
+            this._toast('Star catalog is still loading. Try again in a moment.', 'warn');
+            return;
+        }
+
+        const isGuest = !State.currentUser;
+        if (isGuest) {
+            if (hasUsedGuestPlanetariumDrill()) {
+                triggerGuestLimitModal({ context: 'planetarium_drill', mode: 'signup' });
+                return;
+            }
+        }
+
+        const isSeededRun = State.drillConfig.time === '10targets';
+        let activeSeedCode = '';
+        let seededQueue = [];
+
+        if (isSeededRun) {
+            activeSeedCode = normalizeSeedCode(options.seedCode || State.drillSeed.code) || generateChallengeSeed(6);
+            seededQueue = this.buildSeededTargetQueue(activeSeedCode, State.drillConfig, CHALLENGE_SEED_TARGET_COUNT);
+            if (seededQueue.length === 0) {
+                this._toast('Unable to build target sequence for this filter.', 'warn');
+                return;
+            }
+        }
+
+        if (isGuest) {
+            markGuestPlanetariumDrillUsed();
+        }
+
         this._clearTimers();
         this._detachOnlineListeners();
 
         State.sessionKind = 'drill';
         State.isSessionActive = true;
+        State.isGuestDrill = isGuest;
+        State.guestDrillTargetsDone = 0;
         State.practiceConstellation = null;
         State.arenaIsOnline = false;
         State.score = 0;
@@ -264,10 +398,35 @@ export class DrillController {
         State.performanceHistory = [];
         State.isTimerPaused = false;
 
+        if (isSeededRun) {
+            State.drillSeed.code = activeSeedCode;
+            State.drillSeed.isActiveRun = true;
+            State.drillSeed.activeQueue = isGuest
+                ? seededQueue.slice(0, GUEST_PLANETARIUM_DRILL_MAX_TARGETS)
+                : seededQueue;
+            State.drillSeed.currentIndex = 0;
+            State.drillSeed.elapsedMs = 0;
+            State.drillSeed.lastTickMs = performance.now();
+            if (this.callbacks.onSeedChange) this.callbacks.onSeedChange(activeSeedCode);
+        } else {
+            State.drillSeed.isActiveRun = false;
+            State.drillSeed.activeQueue = [];
+            State.drillSeed.currentIndex = 0;
+            State.drillSeed.elapsedMs = 0;
+        }
+
         this._enterBlindSky(State.drillConfig.target, false);
-        this._showDrillChrome(
-            `${SKILL_MODE_LABELS[State.drillConfig.mode]} · ${TARGET_POOL_LABELS[State.drillConfig.target]} · ${DIFFICULTY_SHORT_LABELS[State.drillConfig.diff]}`
-        );
+        let badgeText;
+        if (isSeededRun) {
+            badgeText = isGuest
+                ? `GUEST SEED #${activeSeedCode} (${State.drillSeed.activeQueue.length} TARGETS · UNRANKED)`
+                : `SEED #${activeSeedCode} · 10 TARGETS · ${SKILL_MODE_LABELS[State.drillConfig.mode]} · ${DIFFICULTY_SHORT_LABELS[State.drillConfig.diff]}`;
+        } else {
+            badgeText = isGuest
+                ? `GUEST DRILL (${GUEST_PLANETARIUM_DRILL_MAX_TARGETS} TARGETS · UNRANKED)`
+                : `${SKILL_MODE_LABELS[State.drillConfig.mode]} · ${TARGET_POOL_LABELS[State.drillConfig.target]} · ${DIFFICULTY_SHORT_LABELS[State.drillConfig.diff]}`;
+        }
+        this._showDrillChrome(badgeText);
         this._startSessionClock();
         this._nextRound();
 
@@ -276,9 +435,17 @@ export class DrillController {
 
     /**
      * Launch Isolated Constellation Practice for any of the 88 IAU constellations.
+     * Guests may spend their 1 short unranked trial drill here (capped at 5 stars, no saved stats).
      */
     startConstellationPractice(abbr) {
         if (!State.catalog || !IAU_CONSTELLATIONS[abbr]) return;
+
+        const isGuest = !State.currentUser;
+        if (isGuest && hasUsedGuestPlanetariumDrill()) {
+            triggerGuestLimitModal({ context: 'planetarium_drill', mode: 'signup' });
+            return;
+        }
+
         const pool = State.catalog.stars.filter(
             s => s.constellation === abbr && (s.bayerName || s.properName)
         );
@@ -287,13 +454,21 @@ export class DrillController {
             return;
         }
 
+        if (isGuest) {
+            markGuestPlanetariumDrillUsed();
+        }
+
         this._clearTimers();
         this._detachOnlineListeners();
 
+        const shuffled = shuffleArray(pool);
         State.sessionKind = 'practice';
         State.isSessionActive = true;
+        State.isGuestDrill = isGuest;
+        State.guestDrillTargetsDone = 0;
+        State.drillSeed.isActiveRun = false;
         State.practiceConstellation = abbr;
-        State.practiceQueue = shuffleArray(pool);
+        State.practiceQueue = isGuest ? shuffled.slice(0, GUEST_PLANETARIUM_DRILL_MAX_TARGETS) : shuffled;
         State.practiceIndex = 0;
         State.practiceElapsedMs = 0;
         State.practiceLastTickMs = performance.now();
@@ -306,7 +481,10 @@ export class DrillController {
         State.isTimerPaused = false;
 
         this._enterBlindSky('stars', true);
-        this._showDrillChrome(`Constellation Drill · ${IAU_CONSTELLATIONS[abbr]} (${abbr})`);
+        const badgeText = isGuest
+            ? `GUEST DRILL · ${IAU_CONSTELLATIONS[abbr]} (${State.practiceQueue.length} STARS · UNRANKED)`
+            : `Constellation Drill · ${IAU_CONSTELLATIONS[abbr]} (${abbr})`;
+        this._showDrillChrome(badgeText);
         this._startSessionClock();
         this._nextRound();
 
@@ -315,13 +493,22 @@ export class DrillController {
 
     /**
      * Launch a 1v1 Arena match vs Practice Bot or Local Hot-Seat player.
+     * Requires authentication (no guest Arena/ELO).
      */
     startLocalOrBotArena(p1NameInput = '', p2NameInput = '') {
+        if (!State.currentUser) {
+            triggerGuestLimitModal({ context: 'planetarium_arena', mode: 'signup' });
+            return;
+        }
+
         this._clearTimers();
         this._detachOnlineListeners();
 
         State.sessionKind = 'arena';
         State.isSessionActive = true;
+        State.isGuestDrill = false;
+        State.guestDrillTargetsDone = 0;
+        State.drillSeed.isActiveRun = false;
         State.practiceConstellation = null;
         State.arenaIsOnline = false;
         State.arenaRole = null;
@@ -354,40 +541,48 @@ export class DrillController {
     }
 
     /**
-     * Host an Online Ranked 1v1 Room under lobbies/${roomCode} (preserving exact Firebase RTDB schema).
+     * Host an Online Ranked 1v1 Room under lobbies/${roomCode} bound to auth.uid.
      */
     hostOnlineRoom() {
+        const uid = getOnlinePlayerId();
+        if (!uid) {
+            triggerGuestLimitModal({ context: 'planetarium_arena', mode: 'signup' });
+            return null;
+        }
         this._detachOnlineListeners();
-        const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+        const code = generateRoomCode(6);
+        State.myClientId = uid;
         State.arenaIsOnline = true;
         State.arenaRole = 'host';
         State.arenaRoomCode = code;
         State.arenaConfig.opponentType = 'online-ranked';
 
         const myName = getDisplayName();
-        const myElo = State.myElo[State.arenaConfig.skillMode] || 1200;
+        const myElo = Math.max(100, Math.min(3500, Math.round(State.myElo[State.arenaConfig.skillMode] || 1200)));
 
         const roomRef = ref(db, `lobbies/${code}`);
         set(roomRef, {
+            hostUid: uid,
             status: 'waiting',
             mode: State.arenaConfig.skillMode,
+            createdAt: serverTimestamp(),
             players: {
-                [State.myClientId]: {
+                [uid]: {
                     name: myName,
                     score: 0,
                     timeMs: 0,
                     elo: myElo,
-                    streak: 0,
-                    history: []
+                    streak: 0
                 }
             }
+        }).then(() => {
+            onDisconnect(roomRef).remove();
         }).catch(() => {
-            this._toast('Could not connect to Firebase lobby. Check sign-in or network.', 'error');
+            this._toast('Could not create Firebase lobby. Check sign-in or network.', 'error');
         });
-        onDisconnect(roomRef).remove();
 
         if (this.els.roomCodeDisplay) this.els.roomCodeDisplay.textContent = code;
-        if (this.els.roomStatusEl) this.els.roomStatusEl.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Waiting for opponent to join room <strong>${code}</strong>...`;
+        if (this.els.roomStatusEl) this.els.roomStatusEl.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Waiting for opponent to join room <strong>${escapeHtml(code)}</strong>...`;
         if (this.els.btnLaunchArena) {
             this.els.btnLaunchArena.disabled = true;
             this.els.btnLaunchArena.textContent = 'Waiting for Opponent...';
@@ -401,8 +596,9 @@ export class DrillController {
             if (count >= 2 && data.status === 'waiting') {
                 const opp = Object.entries(State.arenaPlayers).find(([id]) => id !== State.myClientId);
                 const oppName = opp ? opp[1].name : 'Challenger';
+                const oppElo = opp?.[1]?.elo || 1200;
                 if (this.els.roomStatusEl) {
-                    this.els.roomStatusEl.innerHTML = `<i class="fa-solid fa-circle-check" style="color:var(--accent-green);"></i> <strong>${oppName}</strong> joined (${opp?.[1]?.elo || 1200} ELO). Ready to launch!`;
+                    this.els.roomStatusEl.innerHTML = `<i class="fa-solid fa-circle-check" style="color:var(--accent-green);"></i> <strong>${escapeHtml(oppName)}</strong> joined (${escapeHtml(oppElo)} ELO). Ready to launch!`;
                 }
                 if (this.els.btnLaunchArena) {
                     this.els.btnLaunchArena.disabled = false;
@@ -418,11 +614,16 @@ export class DrillController {
     }
 
     /**
-     * Join an existing Online Ranked 1v1 Room by 6-character code.
+     * Join an existing Online Ranked 1v1 Room by 6-character code (auth.uid bound).
      */
     async joinOnlineRoom(rawCode) {
+        const uid = getOnlinePlayerId();
+        if (!uid) {
+            triggerGuestLimitModal({ context: 'planetarium_arena', mode: 'signup' });
+            return false;
+        }
         const code = (rawCode || '').trim().toUpperCase();
-        if (code.length < 4) {
+        if (!ROOM_CODE_REGEX.test(code)) {
             this._toast('Enter a valid 6-character room code.', 'warn');
             return false;
         }
@@ -436,11 +637,16 @@ export class DrillController {
                 return false;
             }
             const data = snap.val();
-            if (data.status !== 'waiting') {
-                this._toast(`Room ${code} is already in progress.`, 'warn');
+            if (data.status !== 'waiting' || data.guestUid) {
+                this._toast(`Room ${code} is full or already in progress.`, 'warn');
+                return false;
+            }
+            if (data.hostUid === uid) {
+                this._toast('You cannot join your own room from the same account.', 'warn');
                 return false;
             }
 
+            State.myClientId = uid;
             State.arenaIsOnline = true;
             State.arenaRole = 'guest';
             State.arenaRoomCode = code;
@@ -448,19 +654,20 @@ export class DrillController {
             if (data.mode) State.arenaConfig.skillMode = data.mode;
 
             const myName = getDisplayName();
-            const myElo = State.myElo[State.arenaConfig.skillMode] || 1200;
+            const myElo = Math.max(100, Math.min(3500, Math.round(State.myElo[State.arenaConfig.skillMode] || 1200)));
 
-            await update(ref(db, `lobbies/${code}/players/${State.myClientId}`), {
+            // Claim the single guest slot first, then write self-owned player record.
+            await set(ref(db, `lobbies/${code}/guestUid`), uid);
+            await set(ref(db, `lobbies/${code}/players/${uid}`), {
                 name: myName,
                 score: 0,
                 timeMs: 0,
                 elo: myElo,
-                streak: 0,
-                history: []
+                streak: 0
             });
 
             if (this.els.roomStatusEl) {
-                this.els.roomStatusEl.innerHTML = `<i class="fa-solid fa-circle-check" style="color:var(--accent-green);"></i> Connected to <strong>${code}</strong>. Waiting for host to start...`;
+                this.els.roomStatusEl.innerHTML = `<i class="fa-solid fa-circle-check" style="color:var(--accent-green);"></i> Connected to <strong>${escapeHtml(code)}</strong>. Waiting for host to start...`;
             }
             if (this.els.btnLaunchArena) {
                 this.els.btnLaunchArena.disabled = true;
@@ -483,18 +690,22 @@ export class DrillController {
             });
             return true;
         } catch {
-            this._toast('Unable to join room. Check connection.', 'error');
+            State.arenaIsOnline = false;
+            State.arenaRole = null;
+            State.arenaRoomCode = null;
+            this._toast('Room is unavailable, full, or already in progress.', 'error');
             return false;
         }
     }
 
     launchHostedOnlineMatch() {
         if (!State.arenaIsOnline || State.arenaRole !== 'host' || !State.arenaRoomCode) return;
-        const order = Object.keys(State.arenaPlayers);
-        if (order.length < 2) {
+        const guestId = Object.keys(State.arenaPlayers).find(id => id !== State.myClientId);
+        if (!guestId) {
             this._toast('Wait for an opponent to join before launching.', 'warn');
             return;
         }
+        const order = [State.myClientId, guestId];
         const firstTarget = this._pickRandomTarget();
         update(ref(db, `lobbies/${State.arenaRoomCode}`), {
             status: 'playing',
@@ -538,13 +749,13 @@ export class DrillController {
             const action = snap.val();
             if (!action) return;
             State.isTimerPaused = true;
-            const pName = State.arenaPlayers[action.playerId]?.name || 'Player';
+            const pName = escapeHtml(State.arenaPlayers[action.playerId]?.name || 'Player');
             if (action.correct) {
                 this._showFeedback(`${pName} acquired target (+${formatPoints(action.points)} pts)`, 'correct');
                 if (State.engine) State.engine.setPrimaryHighlight(State.currentTarget, 0x2be38a);
             } else {
                 const prefix = action.timeout ? 'Time expired · ' : 'Missed · ';
-                this._showFeedback(`${prefix}${pName} — Answer: ${action.answerLabel || 'N/A'}`, 'wrong');
+                this._showFeedback(`${prefix}${pName} — Answer: ${escapeHtml(action.answerLabel || 'N/A')}`, 'wrong');
                 if (State.engine) State.engine.setPrimaryHighlight(State.currentTarget, 0xff5c7a);
             }
             if (this.els.submitBtn) this.els.submitBtn.style.display = 'none';
@@ -599,7 +810,7 @@ export class DrillController {
             this._setPrompt(`<span class="accent-cyan">YOUR TURN</span> · ${this._buildPromptText(State.arenaConfig.skillMode, State.currentTarget)}`);
             this._setInputEnabled(true);
         } else {
-            this._setPrompt(`<span class="accent-gold">${activePlayer.name}</span> is answering...`);
+            this._setPrompt(`<span class="accent-gold">${escapeHtml(activePlayer.name)}</span> is answering...`);
             this._setInputEnabled(false);
         }
 
@@ -642,7 +853,37 @@ export class DrillController {
             return;
         }
 
-        if (State.drillConfig.time === 'unlimited') {
+        if (State.sessionKind === 'drill' && State.drillSeed.isActiveRun) {
+            State.drillSeed.lastTickMs = performance.now();
+            State.remainingSec = State.isGuestDrill ? GUEST_PLANETARIUM_DRILL_SECONDS : 0;
+            if (this.els.timerEl) {
+                this.els.timerEl.textContent = State.isGuestDrill
+                    ? formatClockSec(State.remainingSec)
+                    : formatTimeMs(0);
+            }
+            State.sessionTimerId = setInterval(() => {
+                const now = performance.now();
+                const delta = now - State.drillSeed.lastTickMs;
+                State.drillSeed.lastTickMs = now;
+                if (!State.isTimerPaused) {
+                    State.drillSeed.elapsedMs += delta;
+                    State.totalPlayTimeSec = State.drillSeed.elapsedMs / 1000;
+                    if (State.isGuestDrill) {
+                        const rem = Math.max(0, GUEST_PLANETARIUM_DRILL_SECONDS - Math.floor(State.drillSeed.elapsedMs / 1000));
+                        State.remainingSec = rem;
+                        if (this.els.timerEl) this.els.timerEl.textContent = formatClockSec(rem);
+                        if (rem <= 0) {
+                            this.stopSession(true);
+                        }
+                    } else if (this.els.timerEl) {
+                        this.els.timerEl.textContent = formatTimeMs(State.drillSeed.elapsedMs);
+                    }
+                }
+            }, 40);
+            return;
+        }
+
+        if (!State.isGuestDrill && State.drillConfig.time === 'unlimited') {
             let elapsed = 0;
             if (this.els.timerEl) this.els.timerEl.textContent = '00:00';
             State.sessionTimerId = setInterval(() => {
@@ -652,7 +893,9 @@ export class DrillController {
                 if (this.els.timerEl) this.els.timerEl.textContent = formatClockSec(elapsed);
             }, 1000);
         } else {
-            State.remainingSec = parseInt(State.drillConfig.time, 10) * 60;
+            State.remainingSec = State.isGuestDrill
+                ? GUEST_PLANETARIUM_DRILL_SECONDS
+                : parseInt(State.drillConfig.time, 10) * 60;
             if (this.els.timerEl) this.els.timerEl.textContent = formatClockSec(State.remainingSec);
             State.sessionTimerId = setInterval(() => {
                 if (State.isTimerPaused) return;
@@ -703,7 +946,7 @@ export class DrillController {
         update(ref(db, `lobbies/${State.arenaRoomCode}/players/${activeId}`), {
             streak: 0,
             history,
-            timeMs: (activePlayer.timeMs || 0) + 15000
+            timeMs: Math.min(600000, Math.max(0, Math.round((activePlayer.timeMs || 0) + 15000)))
         }).catch(() => {});
 
         update(ref(db, `lobbies/${State.arenaRoomCode}/lastAction`), {
@@ -711,7 +954,7 @@ export class DrillController {
             correct: false,
             points: 0,
             time: 15000,
-            answerLabel: this._buildAnswerLabel(State.currentTarget, State.arenaConfig.skillMode),
+            answerLabel: String(this._buildAnswerLabel(State.currentTarget, State.arenaConfig.skillMode)).slice(0, 120),
             timeout: true,
             timestamp: Date.now()
         }).catch(() => {});
@@ -838,6 +1081,12 @@ export class DrillController {
                 return;
             }
             State.currentTarget = State.practiceQueue[State.practiceIndex];
+        } else if (State.sessionKind === 'drill' && State.drillSeed.isActiveRun) {
+            if (State.drillSeed.currentIndex >= State.drillSeed.activeQueue.length) {
+                this.stopSession(true);
+                return;
+            }
+            State.currentTarget = State.drillSeed.activeQueue[State.drillSeed.currentIndex];
         } else {
             State.currentTarget = this._pickRandomTarget();
         }
@@ -874,7 +1123,7 @@ export class DrillController {
             this._startTurnShotClock(false);
 
             if (activePlayer.isBot) {
-                this._setPrompt(`<span class="accent-gold">${activePlayer.name}</span> is analyzing the starfield...`);
+                this._setPrompt(`<span class="accent-gold">${escapeHtml(activePlayer.name)}</span> is analyzing the starfield...`);
                 this._setInputEnabled(false);
                 const delay = 1800 + Math.random() * 2400;
                 this._scheduleTimeout(() => {
@@ -884,7 +1133,7 @@ export class DrillController {
                 }, delay);
             } else {
                 const badgeClass = activeId === 'p1' ? 'accent-cyan' : 'accent-gold';
-                this._setPrompt(`<span class="${badgeClass}">${activePlayer.name}'s Turn</span> · ${this._buildPromptText(skill, State.currentTarget)}`);
+                this._setPrompt(`<span class="${badgeClass}">${escapeHtml(activePlayer.name)}'s Turn</span> · ${this._buildPromptText(skill, State.currentTarget)}`);
                 this._setInputEnabled(true);
                 this._focusActiveInput(skill);
             }
@@ -892,7 +1141,14 @@ export class DrillController {
         }
 
         // Singleplayer Blind Drill or Isolated Constellation Practice
-        this._setPrompt(this._buildPromptText(skill, State.currentTarget));
+        const basePrompt = this._buildPromptText(skill, State.currentTarget);
+        if (State.sessionKind === 'drill' && State.drillSeed.isActiveRun) {
+            const idxNum = State.drillSeed.currentIndex + 1;
+            const totalNum = State.drillSeed.activeQueue.length;
+            this._setPrompt(`<span class="accent-cyan">[${idxNum}/${totalNum}]</span> ${basePrompt}`);
+        } else {
+            this._setPrompt(basePrompt);
+        }
         this._setInputEnabled(true);
 
         if (State.engine) {
@@ -1025,29 +1281,32 @@ export class DrillController {
         }
         if (this.els.submitBtn) this.els.submitBtn.style.display = 'none';
 
-        const elapsedMs = performance.now() - State.targetStartMs;
+        const elapsedMs = Math.max(0, Math.min(120000, Math.round(performance.now() - State.targetStartMs)));
         const skill = this._getActiveSkillMode();
-        const answerLabel = this._buildAnswerLabel(State.currentTarget, skill);
+        const answerLabel = String(this._buildAnswerLabel(State.currentTarget, skill)).slice(0, 120);
 
         // 1v1 Arena branch
         if (State.sessionKind === 'arena') {
             if (State.arenaIsOnline) {
-                const me = State.arenaPlayers[State.myClientId] || { name: getDisplayName(), score: 0, timeMs: 0, streak: 0, history: [] };
+                const defaultElo = Math.max(100, Math.min(3500, Math.round(State.myElo[State.arenaConfig.skillMode] || 1200)));
+                const me = State.arenaPlayers[State.myClientId] || { name: getDisplayName(), score: 0, timeMs: 0, elo: defaultElo, streak: 0, history: [] };
                 const history = (me.history || []).slice();
                 history.push({ correct: isCorrect, time: elapsedMs });
                 if (history.length > 20) history.shift();
+                const safePoints = Math.max(0, Math.min(5, isCorrect ? earnedPoints : 0));
                 const updated = {
-                    ...me,
-                    score: (me.score || 0) + (isCorrect ? earnedPoints : 0),
-                    streak: isCorrect ? (me.streak || 0) + 1 : 0,
-                    timeMs: (me.timeMs || 0) + elapsedMs,
+                    name: String(me.name || getDisplayName()).trim().slice(0, 64) || 'Observer',
+                    elo: Math.max(100, Math.min(3500, Math.round(me.elo || defaultElo))),
+                    score: Math.min(100, Math.max(0, (me.score || 0) + safePoints)),
+                    streak: Math.min(100, isCorrect ? (me.streak || 0) + 1 : 0),
+                    timeMs: Math.min(600000, Math.max(0, Math.round((me.timeMs || 0) + elapsedMs))),
                     history
                 };
                 update(ref(db, `lobbies/${State.arenaRoomCode}/players/${State.myClientId}`), updated).catch(() => {});
                 update(ref(db, `lobbies/${State.arenaRoomCode}/lastAction`), {
                     playerId: State.myClientId,
                     correct: isCorrect,
-                    points: isCorrect ? earnedPoints : 0,
+                    points: safePoints,
                     time: elapsedMs,
                     answerLabel,
                     timeout: isTimeout,
@@ -1071,11 +1330,11 @@ export class DrillController {
 
             this._renderArenaStrip();
             if (isCorrect) {
-                this._showFeedback(`${player.name} acquired target (+${formatPoints(earnedPoints)} pts)`, 'correct');
+                this._showFeedback(`${escapeHtml(player.name)} acquired target (+${formatPoints(earnedPoints)} pts)`, 'correct');
                 if (State.engine) State.engine.setPrimaryHighlight(State.currentTarget, 0x2be38a);
             } else {
                 const prefix = isTimeout ? 'Shot clock expired · ' : 'Missed · ';
-                this._showFeedback(`${prefix}Correct: <strong>${answerLabel}</strong>`, 'wrong');
+                this._showFeedback(`${prefix}Correct: <strong>${escapeHtml(answerLabel)}</strong>`, 'wrong');
                 if (State.engine) {
                     State.engine.setPrimaryHighlight(State.currentTarget, 0xff5c7a);
                     if (skill === 'position') State.engine.slewToRaDec(State.currentTarget.ra, State.currentTarget.dec, 42);
@@ -1096,6 +1355,12 @@ export class DrillController {
         // Singleplayer Blind-Map Drill & Constellation Practice branch
         State.performanceHistory.push({ correct: isCorrect, time: elapsedMs });
         if (State.performanceHistory.length > 20) State.performanceHistory.shift();
+        if (State.isGuestDrill && State.sessionKind === 'drill') {
+            State.guestDrillTargetsDone += 1;
+        }
+        const guestTargetCapHit = State.isGuestDrill
+            && State.sessionKind === 'drill'
+            && State.guestDrillTargetsDone >= GUEST_PLANETARIUM_DRILL_MAX_TARGETS;
 
         if (isCorrect) {
             State.score += earnedPoints;
@@ -1110,13 +1375,23 @@ export class DrillController {
             this._renderSparkline();
 
             this._scheduleTimeout(() => {
+                if (State.sessionKind === 'drill' && State.drillSeed.isActiveRun) {
+                    State.drillSeed.currentIndex++;
+                    if (State.drillSeed.currentIndex >= State.drillSeed.activeQueue.length || guestTargetCapHit) {
+                        this.stopSession(true);
+                        return;
+                    }
+                } else if (guestTargetCapHit) {
+                    this.stopSession(true);
+                    return;
+                }
                 if (State.sessionKind === 'practice') State.practiceIndex++;
                 this._nextRound();
             }, 900);
         } else {
             State.mistakes++;
             State.streak = 0;
-            this._showFeedback(`Incorrect · Answer: <strong>${answerLabel}</strong>`, 'wrong');
+            this._showFeedback(`Incorrect · Answer: <strong>${escapeHtml(answerLabel)}</strong>`, 'wrong');
             if (State.engine) {
                 State.engine.setPrimaryHighlight(starRef || State.currentTarget, 0xff5c7a);
                 if (skill === 'position') {
@@ -1128,12 +1403,22 @@ export class DrillController {
             this._renderSparkline();
 
             this._scheduleTimeout(() => {
+                if (State.sessionKind === 'drill' && State.drillSeed.isActiveRun) {
+                    State.drillSeed.currentIndex++;
+                    if (State.drillSeed.currentIndex >= State.drillSeed.activeQueue.length || guestTargetCapHit) {
+                        this.stopSession(true);
+                        return;
+                    }
+                } else if (guestTargetCapHit) {
+                    this.stopSession(true);
+                    return;
+                }
                 if (State.sessionKind === 'practice') {
                     const missed = State.practiceQueue.splice(State.practiceIndex, 1)[0];
                     if (missed) State.practiceQueue.push(missed);
                 }
                 this._nextRound();
-            }, 2600);
+            }, 2200);
         }
     }
 
@@ -1143,6 +1428,10 @@ export class DrillController {
                 this.els.scoreEl.textContent = `${formatPoints(State.score)} / ${State.practiceQueue.length}`;
             } else if (State.sessionKind === 'arena') {
                 this.els.scoreEl.textContent = `R${Math.min(State.arenaRound, State.arenaConfig.maxRounds)}/${State.arenaConfig.maxRounds}`;
+            } else if (State.sessionKind === 'drill' && State.drillSeed.isActiveRun) {
+                this.els.scoreEl.textContent = `${formatPoints(State.score)} / ${State.drillSeed.activeQueue.length}`;
+            } else if (State.isGuestDrill) {
+                this.els.scoreEl.textContent = `${formatPoints(State.score)} pts (${State.guestDrillTargetsDone}/${GUEST_PLANETARIUM_DRILL_MAX_TARGETS})`;
             } else {
                 this.els.scoreEl.textContent = `${formatPoints(State.score)} pts`;
             }
@@ -1161,7 +1450,7 @@ export class DrillController {
             const accent = idx === 0 ? 'cyan' : 'gold';
             return `
                 <div class="arena-pill ${isActive ? 'active' : ''} ${accent}">
-                    <span class="arena-pill-name">${p.name}</span>
+                    <span class="arena-pill-name">${escapeHtml(p.name)}</span>
                     <span class="arena-pill-score">${formatPoints(p.score || 0)}</span>
                 </div>
             `;
@@ -1191,6 +1480,11 @@ export class DrillController {
         if (!State.isSessionActive) return;
 
         const kind = State.sessionKind;
+        const wasGuestDrill = State.isGuestDrill || !State.currentUser;
+        const wasSeededRun = State.drillSeed.isActiveRun;
+        const seedCode = State.drillSeed.code;
+        const seedTotal = State.drillSeed.activeQueue.length || CHALLENGE_SEED_TARGET_COUNT;
+        const seedElapsedMs = State.drillSeed.elapsedMs;
         const conAbbr = State.practiceConstellation;
         const wasOnline = State.arenaIsOnline;
         const roomCode = State.arenaRoomCode;
@@ -1203,40 +1497,75 @@ export class DrillController {
 
         if (kind === 'practice' && conAbbr) {
             const finalMs = State.practiceElapsedMs + State.mistakes * 3000;
-            if (completed || State.score > 0) savePracticeScore(finalMs);
+            if (!wasGuestDrill && (completed || State.score > 0)) savePracticeScore(finalMs);
             summaryData = {
-                title: completed ? `${IAU_CONSTELLATIONS[conAbbr]} Mastered` : `${IAU_CONSTELLATIONS[conAbbr]} Drill Paused`,
-                subtitle: `Isolated Constellation Practice · ${conAbbr}`,
+                title: wasGuestDrill
+                    ? 'Guest Drill Complete (1/1 Used)'
+                    : (completed ? `${IAU_CONSTELLATIONS[conAbbr]} Mastered` : `${IAU_CONSTELLATIONS[conAbbr]} Drill Paused`),
+                subtitle: wasGuestDrill
+                    ? `Unranked Guest Preview · ${IAU_CONSTELLATIONS[conAbbr]} (${conAbbr})`
+                    : `Isolated Constellation Practice · ${conAbbr}`,
                 stats: [
                     { label: 'Cleared', value: `${formatPoints(State.score)} / ${State.practiceQueue.length}` },
                     { label: 'Net Time', value: formatTimeMs(finalMs) },
                     { label: 'Mistakes', value: String(State.mistakes) }
                 ],
-                note: State.mistakes > 0 ? `Includes +${State.mistakes * 3}.0s penalty for ${State.mistakes} missed star${State.mistakes === 1 ? '' : 's'}.` : 'Clean sweep — zero missed stars.'
+                note: wasGuestDrill
+                    ? 'Guest Trial preview — no ELO, leaderboard entry, or stats saved. Sign in to unlock all 88 constellations and save your records.'
+                    : (State.mistakes > 0 ? `Includes +${State.mistakes * 3}.0s penalty for ${State.mistakes} missed star${State.mistakes === 1 ? '' : 's'}.` : 'Clean sweep — zero missed stars.'),
+                isGuestSummary: wasGuestDrill
+            };
+        } else if (kind === 'drill' && wasSeededRun) {
+            const totalAttempts = State.performanceHistory.length;
+            const acc = totalAttempts > 0
+                ? Math.round((State.performanceHistory.filter(h => h.correct).length / totalAttempts) * 100)
+                : 0;
+            summaryData = {
+                title: wasGuestDrill
+                    ? 'Guest Seed Preview Complete (1/1 Used)'
+                    : (completed ? '10-Target Challenge Complete' : 'Seeded Challenge Paused'),
+                subtitle: `Seed #${seedCode} · ${SKILL_MODE_LABELS[State.drillConfig.mode]} · ${TARGET_POOL_LABELS[State.drillConfig.target]} · ${DIFFICULTY_SHORT_LABELS[State.drillConfig.diff]}`,
+                stats: [
+                    { label: 'Score', value: `${formatPoints(State.score)} / ${seedTotal}` },
+                    { label: 'Accuracy', value: `${acc}%` },
+                    { label: 'Time', value: formatTimeMs(seedElapsedMs) }
+                ],
+                note: wasGuestDrill
+                    ? `Guest Trial preview covers the first ${seedTotal} targets of seed #${seedCode} (unranked, no saved stats). Sign in for full 10-target challenges & unlimited runs.`
+                    : `Share link ?seed=${seedCode} so another player can run this exact 10-target sequence asynchronously and compare accuracy & time.`,
+                seedCode,
+                isGuestSummary: wasGuestDrill
             };
         } else if (kind === 'drill') {
-            if (completed || State.score > 0) saveDrillScore();
+            if (!wasGuestDrill && (completed || State.score > 0)) saveDrillScore();
             const totalAttempts = State.performanceHistory.length;
             const acc = totalAttempts > 0 ? Math.round((State.performanceHistory.filter(h => h.correct).length / totalAttempts) * 100) : 0;
             const rate = State.score > 0 ? `${(State.totalPlayTimeSec / State.score).toFixed(1)}s/obj` : '—';
             summaryData = {
-                title: completed ? 'Blind-Map Drill Complete' : 'Drill Summary',
-                subtitle: `${SKILL_MODE_LABELS[State.drillConfig.mode]} · ${TARGET_POOL_LABELS[State.drillConfig.target]} · ${DIFFICULTY_SHORT_LABELS[State.drillConfig.diff]}`,
+                title: wasGuestDrill
+                    ? 'Guest Drill Complete (1/1 Used)'
+                    : (completed ? 'Blind-Map Drill Complete' : 'Drill Summary'),
+                subtitle: wasGuestDrill
+                    ? `Unranked Guest Trial · ${SKILL_MODE_LABELS[State.drillConfig.mode]} (${GUEST_PLANETARIUM_DRILL_MAX_TARGETS} targets max)`
+                    : `${SKILL_MODE_LABELS[State.drillConfig.mode]} · ${TARGET_POOL_LABELS[State.drillConfig.target]} · ${DIFFICULTY_SHORT_LABELS[State.drillConfig.diff]}`,
                 stats: [
                     { label: 'Score', value: `${formatPoints(State.score)} pts` },
                     { label: 'Accuracy', value: `${acc}%` },
                     { label: 'Pace', value: rate }
                 ],
-                note: State.currentUser && State.drillConfig.time !== 'unlimited'
-                    ? 'Score synced to the Supernova Global Leaderboard.'
-                    : 'Return to Observatory roam or start another timed run.'
+                note: wasGuestDrill
+                    ? 'Guest Trial preview — no ELO, leaderboard entry, or stats saved. Sign in for unlimited drills, 1v1 ELO Arena & global leaderboards.'
+                    : (State.currentUser && State.drillConfig.time !== 'unlimited'
+                        ? 'Score synced to the Supernova Global Leaderboard.'
+                        : 'Return to Observatory roam or start another timed run.'),
+                isGuestSummary: wasGuestDrill
             };
         } else if (kind === 'arena') {
             const players = Object.values(State.arenaPlayers);
             const sorted = players.slice().sort((a, b) => (b.score || 0) - (a.score || 0));
             let eloNote = '';
 
-            if (wasOnline && completed && State.arenaConfig.opponentType === 'online-ranked') {
+            if (!wasGuestDrill && wasOnline && completed && State.arenaConfig.opponentType === 'online-ranked') {
                 const me = State.arenaPlayers[State.myClientId];
                 const oppId = Object.keys(State.arenaPlayers).find(id => id !== State.myClientId);
                 const opp = State.arenaPlayers[oppId];
@@ -1260,25 +1589,32 @@ export class DrillController {
                     label: p.name,
                     value: `${formatPoints(p.score || 0)} pts`
                 })),
-                note: eloNote || 'All 1v1 matches use live blind-map starfields.'
+                note: eloNote || 'All 1v1 matches use live blind-map starfields.',
+                isGuestSummary: false
             };
         }
 
         State.isSessionActive = false;
+        State.isGuestDrill = false;
+        State.guestDrillTargetsDone = 0;
         State.sessionKind = 'roam';
         State.practiceConstellation = null;
         State.currentTarget = null;
         State.arenaIsOnline = false;
         State.arenaRole = null;
         State.arenaRoomCode = null;
+        State.drillSeed.isActiveRun = false;
+        State.drillSeed.activeQueue = [];
+        State.drillSeed.currentIndex = 0;
 
         this._hideDrillChrome();
         this._restoreObservatorySky();
 
         this._lastFinishedKind = kind;
         this._lastFinishedConstellation = conAbbr;
+        this._lastFinishedSeed = wasSeededRun ? seedCode : '';
 
-        if (summaryData && (completed || State.score > 0 || State.mistakes > 0)) {
+        if (summaryData && (completed || wasGuestDrill || State.score > 0 || State.mistakes > 0)) {
             this.showSummary(summaryData);
         }
 
@@ -1293,12 +1629,25 @@ export class DrillController {
         if (this.els.summaryStats) {
             this.els.summaryStats.innerHTML = data.stats.map(s => `
                 <div class="summary-stat">
-                    <span class="summary-stat-label">${s.label}</span>
-                    <span class="summary-stat-val">${s.value}</span>
+                    <span class="summary-stat-label">${escapeHtml(s.label)}</span>
+                    <span class="summary-stat-val">${escapeHtml(s.value)}</span>
                 </div>
             `).join('');
         }
+        if (this.els.summarySeedBar) {
+            if (data.seedCode) {
+                this.els.summarySeedBar.style.display = 'flex';
+                if (this.els.summarySeedCode) this.els.summarySeedCode.textContent = data.seedCode;
+            } else {
+                this.els.summarySeedBar.style.display = 'none';
+            }
+        }
         if (this.els.summaryNote) this.els.summaryNote.textContent = data.note || '';
+        if (this.els.btnSummaryReplay) {
+            this.els.btnSummaryReplay.textContent = (data.isGuestSummary || !State.currentUser)
+                ? 'Sign In to Unlock Full Drills'
+                : (data.seedCode ? 'Replay Seed' : 'Run Again');
+        }
         this.els.summaryModal.classList.add('open');
     }
 

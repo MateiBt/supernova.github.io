@@ -1,0 +1,428 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    urlcolor=blue!60!black,
+    pdftitle={Supernova Guide POTM #2: Optimal Tilt of a Fixed Solar Collector},
+    pdfauthor={Matei Butnaru}
+}
+
+\title{\textbf{Supernova Guide --- Problem of the Month \#2}\\[4pt]
+\large Singular Extinction Limits, Nonlinear Clipping Competition, High-Obliquity Collapse,\\
+and Experimental Forensics of a Virtual Solar Test Station}
+\author{Matei Butnaru}
+\date{November--December 2026 Cycle (16.11.2026 -- 13.12.2026) \quad $\cdot$ \quad Total: 10.0 Points}
+
+\begin{document}
+\maketitle
+
+% ============================================================================
+% SECTION 1: PROBLEM STATEMENT (ZERO HIDDEN-STATION PARAMETER LEAKAGE)
+% ============================================================================
+\section*{Physical Preamble \& Coordinate Conventions}
+
+Consider a flat, fixed, one-sided photovoltaic collector (receiving sunlight only on its front surface, $\cos\theta_i > 0$) mounted at northern latitude $\phi \in [0, \pi/2)$ on a planet with axial obliquity $\varepsilon_0$, orbital eccentricity $e \in [0, 1)$, and planetocentric perihelion solar longitude $\varpi \in [0, 2\pi)$ measured from the northern vernal equinox ($\lambda = 0$).
+
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Celestial \& Local Geometry:} At true solar longitude $\lambda \in [0, 2\pi)$, the solar declination satisfies $\sin\delta(\lambda) = \sin\varepsilon_0 \sin\lambda$. In local East--North--Up (ENU) coordinates at solar hour angle $\omega \in [-\pi, \pi]$ ($\omega = 0$ at local solar noon; local solar time $t = 12 + \frac{12}{\pi}\omega\text{ h}$), the unit Sun vector is
+    \[
+        \hat{\mathbf{s}}(\omega,\delta) = \big(-\cos\delta\sin\omega,\; \cos\phi\sin\delta - \sin\phi\cos\delta\cos\omega,\; \sin\phi\sin\delta + \cos\phi\cos\delta\cos\omega\big),
+    \]
+    with solar altitude $h_\odot = \arcsin s_U$ and compass azimuth $A_\odot = \operatorname{atan2}(s_E, s_N) \pmod{2\pi}$ measured clockwise from due North ($0^\circ = \text{N}$, $90^\circ = \text{E}$, $180^\circ = \text{S}$, $270^\circ = \text{W}$).
+    \item \textbf{Collector Orientation:} The panel is tilted by angle $\beta \in [0, \pi/2]$ from horizontal ($\beta = 0$: flat horizontal) and rotated by panel azimuth $\gamma_p \in [-\pi/2, \pi/2]$ measured from due South toward West ($\gamma_p = 0$: due South; $\gamma_p > 0$: West of South; $\gamma_p < 0$: East of South). Its outward unit normal in ENU coordinates is
+    \[
+        \hat{\mathbf{n}}(\beta, \gamma_p) = \big(-\sin\beta\sin\gamma_p,\; -\sin\beta\cos\gamma_p,\; \cos\beta\big), \qquad \cos\theta_i = \hat{\mathbf{n}} \cdot \hat{\mathbf{s}}.
+    \]
+    \item \textbf{Beer--Lambert Direct-Beam Irradiance \& Inverter Saturation:} Above the atmosphere, the direct-normal irradiance at heliocentric distance $r(\lambda) = \frac{a(1-e^2)}{1 + e\cos(\lambda-\varpi)}$ is $I_{\mathrm{TOA}}(\lambda) = I_0 (a/r(\lambda))^2$, with reference constant $I_0 = 1000\ \mathrm{W\,m^{-2}}$. Passing through a plane-parallel atmosphere of zenith optical depth $\tau_0 \ge 0$, the unclipped direct-beam irradiance on the panel is
+    \[
+        I_{\mathrm{inc}}(\omega, \lambda) =
+        \begin{cases}
+            I_{\mathrm{TOA}}(\lambda)\, e^{-\tau_0 / \sin h_\odot(\omega,\delta)}\, \max(0, \cos\theta_i), & h_\odot > 0, \\
+            0, & h_\odot \le 0.
+        \end{cases}
+    \]
+    An inverter rated at dimensionless clipping threshold $\eta \in (0, \infty)$ caps the instantaneous electrical output to
+    \[
+        P(\omega, \lambda) = \min\!\big(I_{\mathrm{inc}}(\omega,\lambda),\; \eta I_0\big).
+    \]
+    Daily and annual energy yields (for a $T_{\mathrm{yr}} = 365$-day year) are
+    \[
+        E_{\mathrm{day}}(\lambda) = \frac{12}{\pi} \int_{-\pi}^{\pi} \frac{P(\omega,\lambda)}{I_0}\,d\omega \;\;[\mathrm{kWh\,m^{-2}\,day^{-1}}],
+        \qquad
+        E_{\mathrm{yr}}(\beta,\gamma_p) = \frac{T_{\mathrm{yr}}}{T_{\mathrm{orb}}} \int_0^{T_{\mathrm{orb}}} E_{\mathrm{day}}(\lambda(t))\,dt.
+    \]
+\end{itemize}
+
+\hrule
+\vspace{8pt}
+
+% ----------------------------------------------------------------------------
+\section*{Analytical Theory (Parts 1--3 \quad $\cdot$ \quad 6.0 Points)}
+
+\subsection*{Part 1: Equinox Invariance \& The Non-Commuting $(\tau_0, \varepsilon_0)$ Singular Limit \hfill (2.0 pts)}
+Consider a circular orbit ($e = 0$), unobstructed horizon, and due-South orientation ($\gamma_p = 0$).
+\begin{enumerate}[label=(\alph*)]
+    \item \textbf{Equinox Invariance (0.4 pts):} Show that on the equinox ($\delta = 0$), the daily yield $E_{\mathrm{day}}(\beta)$ is maximized at $\beta_{\mathrm{opt}} = \phi$ identically for \emph{all} optical depths $\tau_0 \ge 0$ and \emph{all} inverter clipping thresholds $\eta > 0$.
+    \item \textbf{Vacuum Daylight-Asymmetry Shift \& Leibniz Curvature (0.7 pts):} Turn off the atmosphere ($\tau_0 = 0$) and clipping ($\eta \ge 1$), and allow nonzero obliquity $\varepsilon_0 > 0$ with $\phi + \varepsilon_0 < \pi/2$.
+    \begin{itemize}[leftmargin=1.2em]
+        \item Compute the exact annual slope $\left.\frac{\partial E_{\mathrm{yr}}}{\partial \beta}\right|_{\beta = \phi}$ and prove that $\beta_{\mathrm{opt}} < \phi$ strictly even in vacuum.
+        \item Compute the exact second derivative $\left.\frac{\partial^2 E_{\mathrm{yr}}}{\partial \beta^2}\right|_{\beta = \phi}$ by applying Leibniz's rule carefully at the moving panel-backside cutoff $\omega_c(\delta, \beta)$. Isolate the non-vanishing boundary term and show its sign.
+        \item Derive the leading small-obliquity asymptotic expansion of $\beta_{\mathrm{opt}} - \phi$ as $\varepsilon_0 \to 0$ (stating the truncation order and validity domain).
+    \end{itemize}
+    \item \textbf{Fixed-$\tau_0$ Bessel Expansion \& The Factor-of-2 Singular Limit (0.9 pts):} Now fix $\tau_0 > 0$ (unclipped, $\eta \ge 1$) and define the equinoctial noon optical depth $u \equiv \tau_0 \sec\phi$ and grazing boundary-layer parameter $\xi \equiv \frac{\tau_0}{\varepsilon_0 \sin\phi}$.
+    \begin{itemize}[leftmargin=1.2em]
+        \item Expanding around $\delta = 0$ in the dual asymptotic regime $\varepsilon_0 \ll \min(1, \frac{\pi}{2}-\phi)$ and $\xi \gg 1$, prove that
+        \[
+            \beta_{\mathrm{opt}} - \phi = -\frac{1}{2}\varepsilon_0^2 \tan\phi \cdot \frac{u\, K_1(u)}{\mathrm{Ki}_2(u)} + \mathcal{O}(\varepsilon_0^4) + \mathcal{O}\!\big(\varepsilon_0 e^{-\xi}\big),
+        \]
+        where $K_1(u) = \int_0^{\pi/2} \sec^2\omega\, e^{-u\sec\omega}\,d\omega = \int_0^\infty \cosh s\, e^{-u\cosh s}\,ds$ is the modified Bessel function of the second kind and $\mathrm{Ki}_2(u) = \int_0^{\pi/2} \cos\omega\, e^{-u\sec\omega}\,d\omega = \int_0^\infty \operatorname{sech}^2 s\, e^{-u\cosh s}\,ds$ is the second Bickley--Naylor function.
+        \item Evaluate both the thin-atmosphere limit $u \to 0^+$ (at fixed $\xi \gg 1$) and the optically thick Laplace limit $u \gg 1$ (retaining the exact $\mathcal{O}(u^0)$ constant in $u K_1(u)/\mathrm{Ki}_2(u)$).
+        \item Explain physically why the limits $\varepsilon_0 \to 0$ and $\tau_0 \to 0^+$ \emph{do not commute}, differing by an exact factor of $2$.
+    \end{itemize}
+\end{enumerate}
+
+\subsection*{Part 2: Keplerian Eccentricity Invariance \& Two-Mechanism Clipping Competition \hfill (2.2 pts)}
+Now allow arbitrary orbital eccentricity $e \in [0, 1)$, perihelion longitude $\varpi$, and inverter clipping $\eta > 0$ (still $\gamma_p = 0$, unobstructed horizon).
+\begin{enumerate}[label=(\alph*)]
+    \item \textbf{Keplerian Eccentricity Invariance Theorem (0.5 pts):} Using Kepler's Second Law ($r^2 \dot{\lambda} = h = \text{const}$), prove that for any unclipped linear Beer--Lambert collector ($\eta \ge (1-e)^{-2}$), orbital eccentricity $e$ and perihelion longitude $\varpi$ multiply $E_{\mathrm{yr}}(\beta)$ by the universal factor $(1 - e^2)^{-1/2}$ and leave $\beta_{\mathrm{opt}}$ \emph{identically unchanged} for all $(\phi, \varepsilon_0, \tau_0)$.
+    \item \textbf{Exact Clipping Crossover Condition at $\beta_{\mathrm{opt}} = \phi$ (0.8 pts):} Activate inverter clipping $P = \min(I_{\mathrm{inc}}, \eta I_0)$. Differentiate $E_{\mathrm{yr}}(\beta)$ with respect to $\beta$ using Leibniz's rule across the clipping transition hour angle $\omega_s(\lambda, \beta)$:
+    \begin{itemize}[leftmargin=1.2em]
+        \item Show that boundary terms at $\omega_s$ cancel identically in $E_{\mathrm{yr}}'(\beta)$, whereas $E_{\mathrm{yr}}''(\beta)$ acquires a strictly negative curvature jump $-2(\partial_\beta I_{\mathrm{inc}})^2 / |\partial_\omega I_{\mathrm{inc}}|$ at $\omega_s$.
+        \item Prove that the exact crossover condition for Beer--Lambert extinction and inverter clipping to cancel at $\beta_{\mathrm{opt}} = \phi$ is
+        \[
+            \int_0^{2\pi} \sin\delta(\lambda) \left[\int_{\omega_s(\lambda,\phi)}^{\omega_{\mathrm{eff}}(\lambda,\phi)} e^{-\tau_0 / \sin h_\odot(\omega,\delta(\lambda))}\,d\omega\right] d\lambda = 0,
+        \]
+        where $\omega_{\mathrm{eff}}(\lambda,\phi) = \min(\omega_0(\lambda), \pi/2)$ and $(e, \varpi)$ enters \emph{exclusively} through the moving clipping limit $\omega_s(\lambda,\phi)$.
+    \end{itemize}
+    \item \textbf{Steep-Tilt Island, Deep-Clipping Collapse \& Non-Earth Benchmark (0.9 pts):}
+    \begin{itemize}[leftmargin=1.2em]
+        \item Prove that in the deep-clipping limit $\eta \to 0^+$, the panel maximizes sunlit front-face hours and therefore $\beta_{\mathrm{opt}}(\eta) \to 0^\circ$. Explain why, whenever northern summer coincides with perihelion ($\sin\varpi > 0$) at sufficient $e$, $\beta_{\mathrm{opt}}(\eta)$ becomes non-monotonic with \emph{two} exact crossovers $0 < \eta_- < \eta_+$ enclosing a steep-tilt island where $\beta_{\mathrm{opt}} > \phi$.
+        \item Using the Ideal Theoretical Model tab of the Supernova Solar Lab for the eccentric benchmark planet ($\phi = 42.0^\circ\text{ N}$, $\varepsilon_0 = 25.0^\circ$, $\tau_0 = 0.25$, $e = 0.25$, $\varpi = 60^\circ$), determine: (i) the unclipped linear optimum $\beta_{\mathrm{opt,lin}}$, (ii) both exact crossover thresholds $\eta_-$ and $\eta_+$, (iii) the maximum steep tilt $\beta_{\mathrm{opt,max}} > \phi$ and its corresponding $\eta$, and (iv) the tilt at $\eta = 0.55$ for $\varpi = 60^\circ$ versus $\varpi = 240^\circ$.
+    \end{itemize}
+\end{enumerate}
+
+\subsection*{Part 3: High-Obliquity Exoplanet Polar-Day Collapse \hfill (1.8 pts)}
+Consider a circular-orbit, unclipped ($\eta \ge 1$, $\gamma_p = 0$) exoplanet with high obliquity $\varepsilon_0 = 55.0^\circ$.
+\begin{enumerate}[label=(\alph*)]
+    \item \textbf{Exact Polar-Day Vacuum Daily Yield (0.9 pts):} At latitude $\phi = 45.0^\circ\text{ N}$, northern summer enters the polar-day regime ($\delta > 90^\circ - \phi = 45.0^\circ$, $\omega_0 = \pi$). Derive the exact closed-form vacuum ($\tau_0 = 0$) daily yield $E_{\mathrm{day}}(\delta; \beta)$ (in radian units $\int_{-\pi}^{\pi} \max(0,\cos\theta_i)\,d\omega$) for all $\beta \in [0, \pi/2]$, carefully distinguishing the 24-hour front-lit regime ($\beta \le \phi + \delta - \frac{\pi}{2}$) from the backside-cutoff regime ($\beta > \phi + \delta - \frac{\pi}{2}$). Prove that $\partial E_{\mathrm{day}}/\partial \beta < 0$ throughout the 24-hour front-lit regime.
+    \item \textbf{Horizontal Collapse \& Breakdown of Earth Heuristics (0.9 pts):} Explain physically how the competition between polar-day midnight-sun backside losses and winter polar night ($\delta < -45^\circ$, yielding zero energy) drives $\beta_{\mathrm{opt}}$ far below standard Earth heuristics ($\beta_{\mathrm{opt}} \approx 0.8\phi$). Verify numerically with the Ideal Model tab that at $\phi = 45.0^\circ\text{ N}, \varepsilon_0 = 55.0^\circ$, $\beta_{\mathrm{opt}}$ collapses completely to horizontal ($\beta_{\mathrm{opt}} = 0.0^\circ$) for both $\tau_0 = 0$ and $\tau_0 = 0.25$, and report $\beta_{\mathrm{opt}}$ at $\phi = 30.0^\circ\text{ N}$ for $\tau_0 = 0$ and $\tau_0 = 0.25$.
+\end{enumerate}
+
+\hrule
+\vspace{8pt}
+
+% ----------------------------------------------------------------------------
+\section*{Virtual Observatory \& Experimental Diagnostics (Parts 4--5 \quad $\cdot$ \quad 4.0 Points)}
+
+Open the \textbf{Virtual Station Lab} tab (Station \texttt{SNV-SOL-02}) in the Supernova Solar Lab. The station's disclosed nominal reference specifications are:
+\[
+    \phi = 42.0^\circ\text{ N}, \qquad \varepsilon_0 = 23.44^\circ, \qquad \tau_{\mathrm{ideal}} = 0.22, \qquad \eta_{\mathrm{ideal}} = 1.00, \qquad I_0 = 1000\ \mathrm{W\,m^{-2}},
+\]
+on a $365$-day circular calendar with vernal equinox at $d = 80.00$ ($\lambda = 0^\circ$), nominal unobstructed flat horizon, and nominal due-South reference ($\gamma_p = 0^\circ$).
+
+\medskip
+\noindent\textbf{Experimental Brief:} Real telemetry $P_{\mathrm{meas}}(t; d, \beta, \gamma_p)$ recorded by Station \texttt{SNV-SOL-02} deviates systematically from the Ideal Reference Model due to \textbf{two undisclosed physical anomalies}. Neither anomaly is stated here; both must be discovered, physically identified, and quantified purely through experimental probing (you may probe both clean telemetry and realistic $\pm 1.2\%$ pyranometer noise).
+
+\subsection*{Part 4: Experimental Forensics \& Anomaly Identification \hfill (2.0 pts)}
+\begin{enumerate}[label=(\alph*)]
+    \item \textbf{Anomaly 1 --- Atmospheric vs.\ Orbital vs.\ Saturation Discrimination (1.0 pt):}
+    Design a multi-date diagnostic campaign across the four cardinal dates ($d = 80.00, 171.25, 262.50, 353.75$, corresponding to $\lambda = 0^\circ, 90^\circ, 180^\circ, 270^\circ$). Using diurnal power profiles, residuals $\Delta P(t) = P_{\mathrm{meas}}(t) - P_{\mathrm{ideal}}(t)$, and the \textbf{Airmass Diagnostic (Langley Plot)} of $\ln[P_{\mathrm{meas}}/(I_0\cos\theta_i)]$ against relative airmass $m = \csc h_\odot$:
+    \begin{itemize}[leftmargin=1.2em]
+        \item Prove whether the seasonal discrepancy is caused by orbital eccentricity $(a/r)^2$, inverter clipping, or a seasonally varying zenith optical depth $\tau_0(\lambda)$, citing both the zero-airmass intercept and the airmass slope.
+        \item Extract the underlying functional form and quantitative parameters of Anomaly 1 from your cardinal-day measurements.
+    \end{itemize}
+    \item \textbf{Anomaly 2 --- Spatial/Temporal Feature Mapping (1.0 pt):}
+    Identify the sharp asymmetric feature present in the diurnal curves. Explain why probing with a \textbf{tilted} due-South panel ($\beta = 42^\circ$) misses part of this anomaly's geometry on Summer Solstice, whereas probing with a \textbf{horizontal} panel ($\beta = 0^\circ$) reveals all boundaries cleanly. Record the exact transition times and solar horizontal coordinates $(h_\odot, A_\odot)$ across the cardinal dates to reconstruct the complete geometric parameters of Anomaly 2.
+\end{enumerate}
+
+\subsection*{Part 5: Optimal Station Re-Orientation \& Predictive Verification \hfill (2.0 pts)}
+\begin{enumerate}[label=(\alph*)]
+    \item \textbf{Physical Direction & Analytical Prediction (1.0 pt):}
+    Based on the two anomalies you uncovered in Part 4, determine qualitatively \emph{and} quantitatively how each anomaly individually shifts the optimal orientation away from the Ideal Reference optimum $(\beta_{\mathrm{ideal}}, 0^\circ)$. In particular, explain both the sign of $\gamma_{p,\mathrm{opt}}$ and why $\beta_{\mathrm{opt}}$ shifts upward relative to $\beta_{\mathrm{ideal}}$.
+    \item \textbf{2D Experimental Sweep \& Annual Yield Recovery (1.0 pt):}
+    Using the station's \textbf{Annual Energy Meter} to perform a systematic 2D sweep in $(\beta, \gamma_p)$ (recording a table of probed orientations), determine the station's true annual optimum $(\beta_{\mathrm{opt}}, \gamma_{p,\mathrm{opt}})$ to within $\pm 0.2^\circ$. Compare the station's annual yield $E_{\mathrm{yr}}$ at: (i) the naive Ideal Model orientation $(\beta_{\mathrm{ideal}}, 0^\circ)$, (ii) the best South-facing orientation $(\beta_{\mathrm{S,opt}}, 0^\circ)$, and (iii) your true 2D optimum $(\beta_{\mathrm{opt}}, \gamma_{p,\mathrm{opt}})$, and compute the percentage annual energy gain recovered by full re-orientation.
+\end{enumerate}
+
+\newpage
+% ============================================================================
+% SECTION 2: OFFICIAL SOLUTION KEY (VERIFIED AGAINST ENGINE TO < 1e-4)
+% ============================================================================
+\section*{Official Master Solution Key}
+\noindent\textit{Author: Matei Butnaru. Every analytical identity, asymptotic bound, and numerical figure below has been independently verified against the 32-point Gauss--Legendre engine via \texttt{scripts/verify\_solar\_potm.mjs}.}
+
+\subsection*{Part 1 Solution (2.0 Points)}
+
+\paragraph{1(a) Equinox Invariance (0.4 pts).}
+At $\gamma_p = 0$, the incidence cosine simplifies to $\cos\theta_i(\omega,\delta) = \sin\delta\sin(\phi - \beta) + \cos\delta\cos(\phi - \beta)\cos\omega$. On the equinox ($\delta = 0$), $\omega_0 = \pi/2$, $\sin h_\odot = \cos\phi\cos\omega$, and $\cos\theta_i = \cos(\beta - \phi)\cos\omega$, which is non-negative across the entire sunlit interval $\omega \in (-\pi/2, \pi/2)$ for every $\beta \in [0, \pi/2]$ (since $|\beta - \phi| \le \pi/2$). Thus
+\[
+    I_{\mathrm{inc}}(\omega; \beta) = \cos(\beta - \phi)\, f(\omega), \qquad f(\omega) \equiv I_0 \cos\omega\, e^{-\tau_0 / (\cos\phi\cos\omega)} \ge 0.
+\]
+For any $\eta > 0$, the clipped power $P(\omega; \beta) = \min\!\big(\cos(\beta-\phi) f(\omega),\, \eta I_0\big)$ is a non-decreasing function of $c = \cos(\beta - \phi)$ pointwise in $\omega$, and strictly increasing in $c$ on the non-empty unclipped morning/evening wings where $f(\omega) \to 0$ as $|\omega| \to \pi/2$. Since $c = \cos(\beta - \phi)$ attains its unique maximum $c = 1$ at $\beta = \phi$, we obtain $\beta_{\mathrm{opt}} = \phi$ identically for all $\tau_0 \ge 0$ and all $\eta > 0$.
+
+\paragraph{1(b) Vacuum Daylight-Asymmetry Shift \& Leibniz Curvature (0.7 pts).}
+For $\tau_0 = 0$, $\eta \ge 1$, $\gamma_p = 0$, and $\phi + \varepsilon_0 < \pi/2$, the daily yield in dimensionless radian units ($E_{\mathrm{rad}}(\delta;\beta) = \int_{-\pi}^{\pi} \max(0,\cos\theta_i)\,d\omega$) is
+\[
+    E_{\mathrm{rad}}(\delta; \beta) = 2 \int_0^{\omega_{\mathrm{eff}}(\delta,\beta)} \big[\sin\delta\sin(\phi-\beta) + \cos\delta\cos(\phi-\beta)\cos\omega\big]\,d\omega,
+\]
+where $\omega_{\mathrm{eff}} = \min(\omega_0(\delta), \omega_c(\delta,\beta))$, $\omega_0 = \arccos(-\tan\phi\tan\delta)$, and $\omega_c = \arccos(-\tan\delta\tan(\phi-\beta))$.
+\begin{itemize}[leftmargin=1.3em]
+    \item \emph{First derivative at $\beta = \phi$:} At $\omega = \omega_c$, the integrand vanishes identically ($\cos\theta_i = 0$), and $\partial\omega_0/\partial\beta = 0$, so Leibniz boundary terms vanish in $E'_{\mathrm{rad}}$:
+    \[
+        E'_{\mathrm{rad}}(\delta; \beta) = 2 \int_0^{\omega_{\mathrm{eff}}(\delta,\beta)} \big[-\sin\delta\cos(\phi-\beta) + \cos\delta\sin(\phi-\beta)\cos\omega\big]\,d\omega.
+    \]
+    At $\beta = \phi$, $\omega_c = \pi/2$, so $\omega_{\mathrm{eff}}(+\delta,\phi) = \pi/2$ for summer ($\delta > 0$) while $\omega_{\mathrm{eff}}(-\delta,\phi) = \omega_0(-\delta) = \frac{\pi}{2} - \arcsin(\tan\phi\tan|\delta|)$ for winter ($\delta < 0$). Pairing opposite solar longitudes $\lambda$ and $\lambda + \pi$ ($\delta \leftrightarrow -\delta$) gives the exact annual slope:
+    \[
+        E'_{\mathrm{yr,rad}}(\phi) = \frac{1}{2\pi}\int_0^{2\pi} \big(-2\omega_{\mathrm{eff}}(\delta,\phi)\sin\delta\big)\,d\lambda = -\frac{2}{\pi} \int_0^{\pi/2} \sin\delta(\lambda)\,\arcsin\!\big(\tan\phi\tan\delta(\lambda)\big)\,d\lambda < 0.
+    \]
+    Because $E'_{\mathrm{yr}}(\phi) < 0$ and $E_{\mathrm{yr}}$ is concave near $\beta = \phi$, strictly $\beta_{\mathrm{opt}} < \phi$ even in vacuum.
+    \item \emph{Second derivative at $\beta = \phi$ (non-vanishing Leibniz boundary term):} Differentiating $E'_{\mathrm{rad}}(\delta;\beta)$ a second time with respect to $\beta$ at $\beta = \phi$:
+    \[
+        E''_{\mathrm{rad}}(\delta; \phi) = \underbrace{-2\cos\delta \sin\omega_{\mathrm{eff}}(\delta,\phi)}_{\text{bulk integral}} + \underbrace{\big(-2\sin\delta\big)\left.\frac{\partial\omega_{\mathrm{eff}}}{\partial\beta}\right|_{\beta=\phi}}_{\text{Leibniz boundary term}}.
+    \]
+    For winter ($\delta < 0$), $\omega_{\mathrm{eff}} = \omega_0(\delta)$ is independent of $\beta$, so the boundary term is zero. For summer ($\delta > 0$), $\omega_{\mathrm{eff}} = \omega_c(\delta,\beta) = \arccos(-\tan\delta\tan(\phi-\beta))$, giving $\left.\partial_\beta \omega_c\right|_{\beta=\phi} = -\tan\delta \neq 0$, and hence a \emph{strictly positive} boundary contribution:
+    \[
+        E''_{\mathrm{rad,bnd}}(\delta; \phi) = (-2\sin\delta)(-\tan\delta) = +2\,\frac{\sin^2\delta}{\cos\delta} > 0 \qquad (\delta > 0).
+    \]
+    (At $\phi = 45^\circ, \varepsilon_0 = 25^\circ$, the exact annual curvature is $-1.761275\ \mathrm{rad}^{-1}$; omitting the Leibniz boundary term yields $-1.857329\ \mathrm{rad}^{-1}$, a $5.45\%$ error.)
+    \item \emph{Small-obliquity expansion:} For $\varepsilon_0 \ll \min(1, \frac{\pi}{2}-\phi)$, $\delta(\lambda) = \varepsilon_0\sin\lambda + \mathcal{O}(\varepsilon_0^3)$ with $\langle\delta^2\rangle = \frac{1}{2}\varepsilon_0^2$, so
+    \[
+        E'_{\mathrm{yr,rad}}(\phi) = -\langle\delta^2\rangle \tan\phi + \mathcal{O}(\varepsilon_0^4) = -\frac{1}{2}\varepsilon_0^2\tan\phi + \mathcal{O}(\varepsilon_0^4),
+        \qquad
+        E''_{\mathrm{yr,rad}}(\phi) = -2 + \mathcal{O}(\varepsilon_0^2).
+    \]
+    Therefore,
+    \[
+        \beta_{\mathrm{opt}} - \phi = -\frac{E'_{\mathrm{yr,rad}}(\phi)}{E''_{\mathrm{yr,rad}}(\phi)} = -\frac{1}{4}\varepsilon_0^2\tan\phi + \mathcal{O}(\varepsilon_0^4),
+    \]
+    valid for $\varepsilon_0 \ll \min(1, \frac{\pi}{2}-\phi)$ (at $\phi = 45^\circ$, relative error $< 10^{-4}$ for $\varepsilon_0 \le 1.0^\circ$; verified to $8.34 \times 10^{-5}$ at $\varepsilon_0 = 1.0^\circ$).
+\end{itemize}
+
+\paragraph{1(c) Fixed-$\tau_0$ Bessel Expansion, Singular Factor-of-2 Limit \& Laplace Asymptotics (0.9 pts).}
+At fixed $\tau_0 > 0$, $\left.\partial_\beta I_{\mathrm{inc}}\right|_{\beta=\phi} = -I_0 \sin\delta\, e^{-\tau_0/\sin h_\odot}$, so
+\[
+    E'_{\mathrm{yr,rad}}(\phi) = -\frac{1}{\pi}\int_0^{2\pi} \sin\delta \left(\int_0^{\omega_{\mathrm{eff}}(\delta,\phi)} e^{-\tau_0 / \sin h_\odot(\omega,\delta)}\,d\omega\right) d\lambda.
+\]
+Expanding $\sin h_\odot = \cos\phi\cos\omega + \delta\sin\phi + \mathcal{O}(\delta^2)$ around $\delta = 0$ at fixed $u \equiv \tau_0\sec\phi > 0$:
+\[
+    e^{-\tau_0/\sin h_\odot} = e^{-u\sec\omega}\left[1 + \delta\, u\tan\phi\,\sec^2\omega + \mathcal{O}(\delta^2)\right].
+\]
+Crucially, the difference between the summer upper limit $\pi/2$ and winter upper limit $\omega_0(-\delta) = \frac{\pi}{2} - |\delta|\tan\phi + \mathcal{O}(\delta^3)$ contributes an integral over $[\omega_0(-\delta), \pi/2]$ where $\sin h_\odot \le |\delta|\sin\phi$, bounded by $|\delta|\tan\phi \cdot e^{-\tau_0/(|\delta|\sin\phi)} = \mathcal{O}(\varepsilon_0 e^{-\xi})$ with $\xi \equiv \tau_0/(\varepsilon_0\sin\phi)$. In the dual regime $\varepsilon_0 \ll \min(1, \frac{\pi}{2}-\phi)$ \emph{and} $\xi \gg 1$, this daylight-length asymmetry is exponentially suppressed, leaving
+\[
+    E'_{\mathrm{yr,rad}}(\phi) = -2\langle\delta^2\rangle\, u\tan\phi \int_0^{\pi/2} \sec^2\omega\, e^{-u\sec\omega}\,d\omega + \mathcal{O}(\varepsilon_0^4) + \mathcal{O}(\varepsilon_0 e^{-\xi})
+    = -\varepsilon_0^2 \tan\phi \cdot u K_1(u) + \mathcal{O}(\varepsilon_0^4) + \mathcal{O}(\varepsilon_0 e^{-\xi}),
+\]
+where substituting $\sec\omega = \cosh s$ ($d\omega = \operatorname{sech} s\,ds$) confirms $\int_0^{\pi/2}\sec^2\omega\,e^{-u\sec\omega}\,d\omega = \int_0^\infty \cosh s\,e^{-u\cosh s}\,ds = K_1(u)$. At leading order $\mathcal{O}(\varepsilon_0^0)$, the curvature at $\delta = 0$ is
+\[
+    E''_{\mathrm{yr,rad}}(\phi) = -2\int_0^{\pi/2} \cos\omega\, e^{-u\sec\omega}\,d\omega + \mathcal{O}(\varepsilon_0^2) = -2\,\mathrm{Ki}_2(u) + \mathcal{O}(\varepsilon_0^2).
+\]
+Dividing gives the exact fixed-$\tau_0$ Bessel law:
+\[
+    \beta_{\mathrm{opt}} - \phi = -\frac{1}{2}\varepsilon_0^2 \tan\phi \cdot \frac{u\, K_1(u)}{\mathrm{Ki}_2(u)} + \mathcal{O}(\varepsilon_0^4) + \mathcal{O}(\varepsilon_0 e^{-\xi}).
+\]
+\emph{Stated Domain of Validity:} $\varepsilon_0 \ll \min(1, \frac{\pi}{2}-\phi)$ and $\xi = \tau_0/(\varepsilon_0\sin\phi) \gg 1$ (e.g., $\varepsilon_0 \le 0.5^\circ$ and $\xi \ge 20$, where $e^{-\xi} < 2.1\times 10^{-9}$; verified at $\phi = 45^\circ, \varepsilon_0 = 0.5^\circ$ to relative errors $5.45\times 10^{-5}$ at $\tau_0 = 0.25$, $3.73\times 10^{-5}$ at $\tau_0 = 0.60$, and $6.60\times 10^{-6}$ at $\tau_0 = 1.00$).
+
+\begin{itemize}[leftmargin=1.3em]
+    \item \textbf{Thin-Atmosphere Limit ($u \to 0^+$ with $\xi \gg 1$) \& Non-Commuting Factor of 2:}
+    As $u \to 0^+$, $u K_1(u) = 1 + \frac{u^2}{2}\big(\ln\frac{u}{2} + \gamma_E - \frac{1}{2}\big) + \mathcal{O}(u^4\ln u) \to 1$ and $\mathrm{Ki}_2(u) = 1 - \frac{\pi}{2}u + \mathcal{O}(u^2\ln u) \to 1$, hence
+    \[
+        \lim_{\tau_0 \to 0^+}\lim_{\varepsilon_0 \to 0} \frac{\beta_{\mathrm{opt}} - \phi}{\varepsilon_0^2 \tan\phi} = -\frac{1}{2}
+        \neq -\frac{1}{4} = \lim_{\varepsilon_0 \to 0}\lim_{\tau_0 \to 0^+} \frac{\beta_{\mathrm{opt}} - \phi}{\varepsilon_0^2 \tan\phi}.
+    \]
+    \emph{Physical explanation:} Near $\omega = \pi/2$, let $x = \frac{\pi}{2} - \omega$ and $\alpha = |\delta|\tan\phi$. Shifting $y = x \pm \alpha$ in the summer-minus-winter transmittance integral yields
+    \[
+        I_{\mathrm{sum}} - I_{\mathrm{win}} = \int_{\pi/2 - \alpha}^{\pi/2 + \alpha} e^{-u/y}\,dy - \int_0^{\alpha} e^{-u/y}\,dy.
+    \]
+    As $u \to 0$, the first integral always approaches $2\alpha$. The second integral depends on the boundary-layer ratio $\xi = u/\alpha = \tau_0/(|\delta|\sin\phi)$: in vacuum ($\xi \ll 1$) it equals $\alpha$, leaving $2\alpha - \alpha = \alpha$ (factor $-1/4$); for any atmosphere thicker than the seasonal grazing wedge ($\xi \gg 1$), Beer--Lambert completely extinguishes the grazing wedge $[0,\alpha]$, driving the second integral to $0$ and leaving $2\alpha - 0 = 2\alpha$ (factor $-1/2$). Verified at $\tau_0 = 2\times 10^{-5}, \varepsilon_0 = 5\times 10^{-7}$ ($\xi = 56.6$): numerical coefficient $-0.500024$ vs.\ exact Bessel $-0.500022$ ($2.68\times 10^{-6}$ relative error).
+    \item \textbf{Optically Thick Laplace Limit ($u \gg 1$):}
+    Expanding $\cosh s = 1 + \frac{s^2}{2} + \frac{s^4}{24} + \mathcal{O}(s^6)$ and $\operatorname{sech}^2 s = 1 - s^2 + \mathcal{O}(s^4)$ around $s = 0$ and applying $\int_0^\infty s^{2k} e^{-us^2/2}\,ds = \sqrt{\frac{\pi}{2u}}\,\frac{(2k-1)!!}{u^k}$ yields
+    \[
+        K_1(u) = \sqrt{\frac{\pi}{2u}} e^{-u}\!\left(1 + \frac{3}{8u} + \mathcal{O}(u^{-2})\right),
+        \qquad
+        \mathrm{Ki}_2(u) = \sqrt{\frac{\pi}{2u}} e^{-u}\!\left(1 - \frac{9}{8u} + \mathcal{O}(u^{-2})\right),
+    \]
+    so
+    \[
+        \frac{u\, K_1(u)}{\mathrm{Ki}_2(u)} = u + \frac{3}{2} + \mathcal{O}(u^{-1}) \qquad (u \gg 1).
+    \]
+    (Relative truncation error $\approx 1.1/u^2 < 10^{-4}$ for $u \ge 110$; verified to $2.74\times 10^{-5}$ at $u = 200$.)
+\end{itemize}
+
+\subsection*{Part 2 Solution (2.2 Points)}
+
+\paragraph{2(a) Keplerian Eccentricity Invariance Theorem (0.5 pts).}
+By Kepler's Second Law, $r^2 \dot{\lambda} = \frac{2\pi a^2 \sqrt{1 - e^2}}{T_{\mathrm{orb}}}$, so changing integration variable from $t$ to true solar longitude $\lambda$ gives
+\[
+    \frac{dt}{T_{\mathrm{orb}}} = \frac{r(\lambda)^2}{a^2 \sqrt{1 - e^2}}\,\frac{d\lambda}{2\pi}.
+\]
+When the collector is unclipped ($\eta \ge (1-e)^{-2}$), $P(\omega,\lambda) = I_0 (a/r(\lambda))^2 e^{-\tau_0/\sin h_\odot} \max(0,\cos\theta_i)$, so the $r(\lambda)^2$ factors cancel \emph{identically}:
+\[
+    E_{\mathrm{yr}}(\beta; e, \varpi) = \frac{1}{\sqrt{1 - e^2}}\, E_{\mathrm{yr}}(\beta; 0, 0).
+\]
+Because $(1-e^2)^{-1/2}$ is independent of $\beta$, $\beta_{\mathrm{opt}}$ is completely invariant with respect to $(e, \varpi)$.
+
+\paragraph{2(b) Clipping Leibniz Derivatives \& Exact Crossover Condition (0.8 pts).}
+For $\gamma_p = 0$ and $\phi \ge 0$, $I_{\mathrm{inc}}(\omega, \lambda; \beta)$ decreases monotonically on $[0, \omega_{\mathrm{eff}}]$. If $I_{\mathrm{inc}}(0) > \eta I_0$, let $\omega_s(\lambda, \beta) \in (0, \omega_{\mathrm{eff}})$ denote the unique solution of $I_{\mathrm{inc}}(\omega_s, \lambda; \beta) = \eta I_0$ (with $\omega_s = 0$ on unclipped days). Then
+\[
+    E_{\mathrm{rad}}(\lambda; \beta) = 2\eta \omega_s(\lambda,\beta) + 2 \int_{\omega_s(\lambda,\beta)}^{\omega_{\mathrm{eff}}(\lambda,\beta)} \frac{I_{\mathrm{inc}}(\omega,\lambda;\beta)}{I_0}\,d\omega.
+\]
+Differentiating with respect to $\beta$, the Leibniz boundary terms $+2\eta \partial_\beta \omega_s$ and $-2(I_{\mathrm{inc}}(\omega_s)/I_0)\partial_\beta\omega_s$ cancel identically because $I_{\mathrm{inc}}(\omega_s) = \eta I_0$ ($C^0$ continuity), leaving
+\[
+    \frac{\partial E_{\mathrm{rad}}}{\partial \beta} = 2 \int_{\omega_s(\lambda,\beta)}^{\omega_{\mathrm{eff}}(\lambda,\beta)} \frac{1}{I_0}\frac{\partial I_{\mathrm{inc}}}{\partial \beta}\,d\omega.
+\]
+Differentiating a second time yields a boundary jump at $\omega_s$: using implicit differentiation $\partial_\omega I_{\mathrm{inc}} \partial_\beta \omega_s + \partial_\beta I_{\mathrm{inc}} = 0$ with $\partial_\omega I_{\mathrm{inc}}|_{\omega_s} < 0$,
+\[
+    \Delta\left(\frac{\partial^2 E_{\mathrm{rad}}}{\partial \beta^2}\right)_{\mathrm{clip}} = -\frac{2}{I_0}\left(\frac{\partial I_{\mathrm{inc}}}{\partial \beta}\right)\frac{\partial \omega_s}{\partial \beta}\Bigg|_{\omega_s} = -\frac{2}{I_0}\,\frac{(\partial_\beta I_{\mathrm{inc}})^2}{|\partial_\omega I_{\mathrm{inc}}|}\Bigg|_{\omega_s} < 0.
+\]
+Now evaluate $\partial_\beta E_{\mathrm{yr}}$ at $\beta = \phi$, where $\partial_\beta \cos\theta_i = -\sin\delta$. Multiplying by $\frac{dt}{T_{\mathrm{orb}}}$ cancels $(a/r)^2$ in the unclipped integrand once more, yielding the exact crossover condition ($\partial_\beta E_{\mathrm{yr}}|_{\beta=\phi} = 0$):
+\[
+    \left.\frac{\partial E_{\mathrm{yr}}}{\partial \beta}\right|_{\beta=\phi} = -\frac{12\, T_{\mathrm{yr}}}{\pi^2 \sqrt{1 - e^2}} \int_0^{2\pi} \sin\delta(\lambda) \left[\int_{\omega_s(\lambda,\phi)}^{\omega_{\mathrm{eff}}(\lambda,\phi)} e^{-\tau_0 / \sin h_\odot(\omega,\delta(\lambda))}\,d\omega\right] d\lambda = 0,
+\]
+where $(e, \varpi)$ enters \emph{solely} through the clipping boundary equation $\frac{(1+e\cos(\lambda-\varpi))^2}{(1-e^2)^2}\cos\delta(\lambda)\cos\omega_s\, e^{-\tau_0/\sin h_\odot(\omega_s,\delta)} = \eta$.
+
+\paragraph{2(c) Double-Crossover Theorem \& Eccentric Benchmark Values (0.9 pts).}
+\begin{itemize}[leftmargin=1.3em]
+    \item \emph{Deep-clipping limit ($\eta \to 0^+$):} As $\eta \to 0^+$, $P(\omega,\lambda) \to \eta I_0$ across virtually the entire front-lit interval $[-\omega_{\mathrm{eff}}, +\omega_{\mathrm{eff}}]$, so $E_{\mathrm{yr}}(\beta) \propto \int_0^{2\pi} w_t(\lambda)\,\omega_{\mathrm{eff}}(\lambda, \beta)\,d\lambda$. Because a horizontal panel ($\beta = 0$) has no backside cutoff ($\omega_c = \pi \implies \omega_{\mathrm{eff}} = \omega_0$ on every day) whereas any $\beta > 0$ clips summer morning/evening hours ($\omega_c < \omega_0$), $\omega_{\mathrm{eff}}(\lambda,\beta)$ is uniquely maximized at $\beta = 0$, proving $\beta_{\mathrm{opt}}(\eta) \to 0^\circ$ as $\eta \to 0^+$.
+    \item \emph{Steep-tilt island \& double crossover:} When perihelion lies in northern summer ($\sin\varpi > 0$), $I_{\mathrm{TOA}}(\lambda)$ is elevated in summer and reduced in winter. At intermediate $\eta$, clipping selectively truncates summer midday hours ($\omega_s(+\delta) \gg \omega_s(-\delta)$), suppressing the negative summer term in $\partial_\beta E_{\mathrm{yr}}|_{\beta=\phi}$ while leaving the positive winter term intact, pushing $\partial_\beta E_{\mathrm{yr}}|_{\beta=\phi} > 0$ ($\beta_{\mathrm{opt}} > \phi$). Because $\beta_{\mathrm{opt}} < \phi$ for both $\eta \ge \eta_{\max}$ and $\eta \to 0^+$, continuity guarantees two crossovers $0 < \eta_- < \eta_+$ enclosing a steep-tilt island.
+    \item \emph{Benchmark numerical results ($\phi = 42.0^\circ$, $\varepsilon_0 = 25.0^\circ$, $\tau_0 = 0.25$, $e = 0.25$, $\varpi = 60^\circ$):}
+    \begin{enumerate}[label=(\roman*)]
+        \item Unclipped linear optimum: $\beta_{\mathrm{opt,lin}} = \mathbf{34.47^\circ}$ (identical to $e = 0$; $E_{\mathrm{yr,ecc}} = 1616.91\ \mathrm{kWh\,m^{-2}\,yr^{-1}} = 1.03280 \times 1565.57\ \mathrm{kWh\,m^{-2}\,yr^{-1}}$).
+        \item Exact $\beta_{\mathrm{opt}} = \phi = 42.0^\circ$ crossovers: $\mathbf{\eta_- = 0.2696}$ and $\mathbf{\eta_+ = 0.7472}$.
+        \item Maximum steep tilt inside island: $\mathbf{\beta_{\mathrm{opt,max}} = 47.53^\circ}$ ($+5.53^\circ$ above $\phi$) at $\mathbf{\eta \approx 0.386}$.
+        \item Perihelion reversal at $\eta = 0.55$: $\varpi = 60^\circ \implies \mathbf{\beta_{\mathrm{opt}} = 45.50^\circ}$ ($+11.03^\circ$ vs.\ linear); $\varpi = 240^\circ \implies \mathbf{\beta_{\mathrm{opt}} = 25.97^\circ}$ ($-8.50^\circ$ vs.\ linear).
+    \end{enumerate}
+\end{itemize}
+
+\subsection*{Part 3 Solution (1.8 Points)}
+
+\paragraph{3(a) Exact Polar-Day Vacuum Closed-Form Yield (0.9 pts).}
+When $\delta > \frac{\pi}{2} - \phi$, the Sun never sets ($\omega_0 = \pi$). For $\gamma_p = 0$, $\cos\theta_i(\omega) = \sin\delta\sin(\phi-\beta) + \cos\delta\cos(\phi-\beta)\cos\omega$. Its minimum at midnight ($\omega = \pi$) is $-\cos(\delta + \phi - \beta)$, which is non-negative iff $\beta \le \phi + \delta - \frac{\pi}{2}$:
+\begin{itemize}[leftmargin=1.3em]
+    \item \textbf{Regime I (24h Front-Lit, $0 \le \beta \le \phi + \delta - \frac{\pi}{2}$):} $\omega_{\mathrm{eff}} = \pi$, so the $\cos\omega$ term integrates to zero:
+    \[
+        E_{\mathrm{rad}}(\delta; \beta) = 2\pi \sin\delta \sin(\phi - \beta), \qquad \frac{\partial E_{\mathrm{rad}}}{\partial \beta} = -2\pi\sin\delta\cos(\phi - \beta) < 0.
+    \]
+    \item \textbf{Regime II (Backside-Cutoff, $\beta > \phi + \delta - \frac{\pi}{2}$):} $\cos\theta_i = 0$ at $\omega_c = \arccos\!\big(-\tan\delta\tan(\phi-\beta)\big) \in (0, \pi)$, giving
+    \[
+        E_{\mathrm{rad}}(\delta; \beta) = 2\Big[\omega_c \sin\delta \sin(\phi - \beta) + \sin\omega_c \cos\delta \cos(\phi - \beta)\Big].
+    \]
+\end{itemize}
+(At $\phi = 45^\circ, \delta = 55^\circ$, the boundary occurs at $\beta = 10^\circ$; exact values match 32-pt GL to $< 10^{-15}$: $E_{\mathrm{rad}}(0^\circ) = 3.639397$, $E_{\mathrm{rad}}(5^\circ) = 3.308353$, $E_{\mathrm{rad}}(45^\circ) = 1.147153$.)
+
+\paragraph{3(b) High-Obliquity Horizontal Collapse (0.9 pts).}
+At $\phi = 45^\circ, \varepsilon_0 = 55^\circ$, the Sun spends polar day ($\delta \in (45^\circ, 55^\circ]$) circling through due North at midnight while polar night ($\delta \in [-55^\circ, -45^\circ)$) yields identically zero energy, eliminating the low-altitude winter sun that normally rewards steeper South-facing tilts. Every polar-day date has $\partial_\beta E_{\mathrm{rad}}|_{\beta = 0^+} < 0$, and across the full year the net slope at horizontal is strictly negative ($\left.\partial_\beta E_{\mathrm{yr}}\right|_{\beta = 0^+} = -211.71\ \mathrm{kWh\,m^{-2}\,yr^{-1}\,rad^{-1}} < 0$ at $\tau_0 = 0$). Consequently:
+\begin{itemize}[leftmargin=1.3em]
+    \item At $\phi = 45.0^\circ\text{ N}, \varepsilon_0 = 55.0^\circ$: $\mathbf{\beta_{\mathrm{opt}} = 0.00^\circ}$ for both $\tau_0 = 0$ ($E_{\mathrm{yr}} = 2149.20\ \mathrm{kWh\,m^{-2}\,yr^{-1}}$) and $\tau_0 = 0.25$ ($E_{\mathrm{yr}} = 1395.57\ \mathrm{kWh\,m^{-2}\,yr^{-1}}$).
+    \item At $\phi = 30.0^\circ\text{ N}, \varepsilon_0 = 55.0^\circ$: $\beta_{\mathrm{opt}} = \mathbf{12.15^\circ}$ ($\tau_0 = 0$) and $\mathbf{0.86^\circ}$ ($\tau_0 = 0.25$), compared with the completely broken textbook Earth heuristic $0.8\phi = 24^\circ$.
+\end{itemize}
+
+\subsection*{Part 4 Solution: Virtual Station \texttt{SNV-SOL-02} Forensics (2.0 Points)}
+
+\paragraph{4(a) Anomaly 1 --- Seasonally Modulated Optical Depth (1.0 pt).}
+Setting $\beta = 42.0^\circ, \gamma_p = 0^\circ$ and inspecting the afternoon ($t \ge 12\text{ h}$, unblocked) Airmass Diagnostic $y(m) = \ln[P_{\mathrm{meas}}/(I_0\cos\theta_i)]$ vs.\ $m = \csc h_\odot$ across the four cardinal dates yields strictly linear Langley plots on all four days:
+
+\begin{center}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Cardinal Date & Day $d$ & $\lambda$ & Noon $P_{\mathrm{meas}}$ vs.\ $P_{\mathrm{ideal}}$ ($\mathrm{W\,m^{-2}}$) & OLS Intercept $\ln(a/r)^2$ & Inferred $\tau_0(\lambda) = -\text{slope}$ \\
+\midrule
+Vernal Equinox & $80.00$ & $0^\circ$ & $827.2$ vs.\ $743.8$ & $0.0000$ & $0.1410$ \\
+Summer Solstice & $171.25$ & $90^\circ$ & $641.6$ vs.\ $727.5$ & $0.0000$ & $0.3390$ \\
+Autumnal Equinox & $262.50$ & $180^\circ$ & $633.7$ vs.\ $743.8$ & $0.0000$ & $0.3390$ \\
+Winter Solstice & $353.75$ & $270^\circ$ & $653.5$ vs.\ $540.4$ & $0.0000$ & $0.1410$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}[leftmargin=1.3em]
+    \item \emph{Mechanism discrimination:} (i) All diurnal peaks are smooth and well below $1000\ \mathrm{W\,m^{-2}}$, ruling out inverter clipping; (ii) the zero-airmass intercept is $0.0000$ on every date (meaning $I_{\mathrm{TOA}} = I_0$ year-round), definitively ruling out orbital eccentricity $(a/r)^2$; (iii) the airmass slope changes cleanly between seasons, proving a \textbf{seasonally modulated zenith optical depth}:
+    \[
+        \tau_0(\lambda) = \tau_{\mathrm{base}} + \Delta\tau \cos(\lambda - \lambda_0).
+    \]
+    \item \emph{4-season discrete Fourier inversion:}
+    \[
+        \tau_{\mathrm{base}} = \frac{\tau_0(0^\circ) + \tau_0(90^\circ) + \tau_0(180^\circ) + \tau_0(270^\circ)}{4} = \mathbf{0.240},
+    \]
+    \[
+        \Delta\tau\cos\lambda_0 = \frac{\tau_0(0^\circ) - \tau_0(180^\circ)}{2} = -0.0990, \qquad
+        \Delta\tau\sin\lambda_0 = \frac{\tau_0(90^\circ) - \tau_0(270^\circ)}{2} = +0.0990,
+    \]
+    yielding $\mathbf{\Delta\tau = 0.140}$ and $\mathbf{\lambda_0 = 135.0^\circ}$ (late-summer haze peaking at $d \approx 216.9$ with $\tau_{\max} = 0.38$, and clearest sky at $\lambda = 315^\circ, d \approx 34.4$ with $\tau_{\min} = 0.10$).
+\end{itemize}
+
+\paragraph{4(b) Anomaly 2 --- Asymmetric Eastern Horizon Ridge (1.0 pt).}
+The diurnal curves show an abrupt morning dropout ($P_{\mathrm{meas}} = 0$ while $P_{\mathrm{ideal}} > 0$) with completely normal afternoon curves, diagnosing an \textbf{opaque eastern local horizon obstruction}. On Summer Solstice ($d = 171.25$), a tilted South-facing panel ($\beta = 42^\circ$) has $\cos\theta_i \le 0$ until $\omega \approx -\pi/2$ ($A_\odot \approx 75^\circ$), so its own backside hides the early-morning sky! Setting $\beta = 0^\circ$ (omnidirectional horizontal survey) exposes every boundary cleanly:
+\begin{itemize}[leftmargin=1.3em]
+    \item \textbf{Summer Solstice ($d = 171.25$, $\beta = 0^\circ$):} Sun rises unblocked at $A_\odot = 57.6^\circ$, is abruptly occluded at $t \approx 5.97\text{ h}$ ($h_\odot \approx 15.2^\circ, \mathbf{A_\odot = 72.0^\circ}$), and re-emerges at $t \approx 6.63\text{ h}$ ($\mathbf{h_\odot = 22.0^\circ}, A_\odot \approx 77.8^\circ$).
+    \item \textbf{Vernal \& Autumnal Equinoxes ($d = 80.00, 262.50$, $\beta = 0^\circ$):} Blocked from sunrise ($A_\odot = 90^\circ$) until $t \approx 8.03\text{ h}$ ($\mathbf{h_\odot = 22.0^\circ}, A_\odot \approx 111.4^\circ$).
+    \item \textbf{Winter Solstice ($d = 353.75$, $\beta = 0^\circ$):} Blocked from sunrise ($A_\odot = 122.4^\circ$) until $t \approx 10.07\text{ h}$ ($h_\odot \approx 19.3^\circ < 22.0^\circ$, $\mathbf{A_\odot = 152.0^\circ}$), emerging past the southern cliff edge!
+\end{itemize}
+Therefore, Anomaly 2 is a flat vertical horizon ridge of angular height $\mathbf{h_{\mathrm{obs}} = 22.0^\circ}$ spanning compass azimuth sector $\mathbf{A \in [72.0^\circ, 152.0^\circ]}$.
+
+\subsection*{Part 5 Solution: Station Re-Orientation \& Predictive Verification (2.0 Points)}
+
+\paragraph{5(a) Competing Directional Shifts (1.0 pt).}
+\begin{itemize}[leftmargin=1.3em]
+    \item \emph{Effect of Anomaly 1 (Late-summer haze, $\lambda_0 = 135^\circ$):} Elevated optical depth in summer ($\tau_0 \le 0.38$) and ultra-clear winter skies ($\tau_0 \ge 0.10$) substantially weaken summer's atmospheric advantage over winter. Consequently, the optimal tilt increases by $\approx +2^\circ$ above the Ideal Model's $\beta_{\mathrm{ideal}} = 35.74^\circ$ (toward the lower winter Sun).
+    \item \emph{Effect of Anomaly 2 (Eastern ridge $A \in [72^\circ, 152^\circ], h_{\mathrm{obs}} = 22^\circ$):} Blocking morning sunlight breaks East--West symmetry, forcing the optimal panel azimuth strictly \textbf{Westward ($\gamma_{p,\mathrm{opt}} > 0$)} to align more closely with the unobstructed afternoon Sun. Moreover, rotating away from due South increases the effective tilt required to keep the panel normal near the mean solar plane ($\tan\beta\cos\gamma_p \approx \text{const}$), nudging $\beta_{\mathrm{opt}}$ slightly steeper still.
+\end{itemize}
+
+\paragraph{5(b) 2D Sweep Verification \& Annual Energy Recovery (1.0 pt).}
+Systematic 2D probing via the station's Annual Energy Meter yields:
+\begin{center}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Orientation Strategy & Tilt $\beta$ & Azimuth $\gamma_p$ & Real Station $E_{\mathrm{yr}}$ ($\mathrm{kWh\,m^{-2}\,yr^{-1}}$) & Gain vs.\ Naive \\
+\midrule
+Naive Ideal Model Optimum & $35.74^\circ$ & $0.00^\circ$ & $1552.48$ & $0.00\%$ \\
+Best South-Facing Only & $37.70^\circ$ & $0.00^\circ$ & $1553.39$ & $+0.06\%$ \\
+\textbf{True 2D Station Optimum} & $\mathbf{38.19^\circ}$ & $\mathbf{+11.74^\circ}$ (West) & $\mathbf{1565.41}$ & $\mathbf{+0.83\%}$ ($+12.93\ \mathrm{kWh\,m^{-2}}$) \\
+\bottomrule
+\end{tabular}
+\end{center}
+(For reference, the unobstructed Ideal Model at $(\beta_{\mathrm{ideal}} = 35.74^\circ, 0^\circ)$ predicted $1674.11\ \mathrm{kWh\,m^{-2}\,yr^{-1}}$, so the two anomalies reduce achievable annual yield by $108.70\ \mathrm{kWh\,m^{-2}\,yr^{-1}}$ ($-6.49\%$), of which full 2D re-orientation recovers $+12.93\ \mathrm{kWh\,m^{-2}\,yr^{-1}}$, or $+0.83\%$ over the naive deployment.)
+
+\newpage
+% ============================================================================
+% SECTION 3: POINT-VALUED GRADING RUBRIC (10.0 POINTS TOTAL)
+% ============================================================================
+\section*{Point-Valued Grading Rubric (Total: 10.0 Points)}
+\noindent\textit{Grading philosophy: Credit is awarded primarily for physical derivations, boundary-term rigor, and experimental diagnostic protocols; unsupported numerical answers receive at most $20\%$ of a sub-part's credit.}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.22}
+\small
+\begin{tabular}{@{}p{1.2cm}p{4.3cm}p{8.6cm}r@{}}
+\toprule
+Part & Criterion & Exact Award Breakdown & Max \\
+\midrule
+\textbf{1(a)} & Equinox Invariance & Exact factorization $I_{\mathrm{inc}} = \cos(\beta-\phi)f(\omega)$ ($0.2$); pointwise monotonicity proof preserving $\beta_{\mathrm{opt}} = \phi$ under arbitrary $\eta > 0$ ($0.2$). & $0.4$ \\
+\textbf{1(b)} & Vacuum Shift \& Leibniz $E''$ & Exact $E'_{\mathrm{yr}}(\phi) < 0$ pairing summer/winter ($0.2$); non-vanishing boundary term $+2\sin^2\delta/\cos\delta$ in $E''_{\mathrm{rad}}(\delta;\phi)$ ($0.3$); leading shift $-\frac{1}{4}\varepsilon_0^2\tan\phi + \mathcal{O}(\varepsilon_0^4)$ ($0.2$). & $0.7$ \\
+\textbf{1(c)} & Bessel Law \& Singular Limit & Derivation of $-\frac{1}{2}\varepsilon_0^2\tan\phi \frac{u K_1(u)}{\mathrm{Ki}_2(u)}$ with validity $\xi \gg 1$ ($0.35$); thin-atmosphere limit $-1/2$ vs.\ $-1/4$ + boundary-layer physical explanation ($0.35$); large-$u$ Laplace expansion $u + \frac{3}{2} + \mathcal{O}(u^{-1})$ ($0.2$). & $0.9$ \\
+\midrule
+\textbf{2(a)} & Keplerian Invariance & Exact change of variable $dt \propto r^2 d\lambda$, cancellation of $(a/r)^2$, and universal $(1-e^2)^{-1/2}$ yield scaling ($0.5$). & $0.5$ \\
+\textbf{2(b)} & Clipping Leibniz \& Crossover & Cancellation of boundary terms in $E'$ by continuity ($0.2$); strictly negative curvature jump in $E''$ at $\omega_s$ ($0.25$); exact crossover integral showing $(e,\varpi)$ enters solely via $\omega_s(\lambda,\phi)$ ($0.35$). & $0.8$ \\
+\textbf{2(c)} & Steep-Tilt Island \& Benchmark & Deep-clipping proof $\beta_{\mathrm{opt}} \to 0^\circ$ ($0.25$); double-crossover argument for $\sin\varpi > 0$ ($0.25$); accurate benchmark figures ($\beta_{\mathrm{lin}} \approx 34.5^\circ$, $\eta_- \approx 0.270$, $\eta_+ \approx 0.747$, peak $\approx 47.5^\circ$, reversal at $\varpi = 240^\circ$) ($0.4$). & $0.9$ \\
+\midrule
+\textbf{3(a)} & Polar-Day Vacuum Yield & Correct regime boundary $\beta = \phi + \delta - \pi/2$ ($0.25$); exact Regime I formula $2\pi\sin\delta\sin(\phi-\beta)$ + proof $\partial_\beta E < 0$ ($0.35$); exact Regime II formula with $\omega_c$ ($0.3$). & $0.9$ \\
+\textbf{3(b)} & Horizontal Collapse & Physical explanation balancing polar-day midnight-sun losses vs.\ polar night ($0.45$); numerical verification of $\beta_{\mathrm{opt}} = 0^\circ$ at $\phi = 45^\circ$ and comparison at $\phi = 30^\circ$ ($0.45$). & $0.9$ \\
+\midrule
+\textbf{4(a)} & Anomaly 1 Forensics & Cardinal-day Langley regression protocol ($0.3$); explicit zero-intercept proof ruling out eccentricity and smooth-peak proof ruling out clipping ($0.3$); accurate Fourier recovery of $\tau_{\mathrm{base}} = 0.24 \pm 0.01$, $\Delta\tau = 0.14 \pm 0.01$, $\lambda_0 = 135^\circ \pm 5^\circ$ ($0.4$). & $1.0$ \\
+\textbf{4(b)} & Anomaly 2 Mapping & Explaining why $\beta = 42^\circ$ masks $A_{\min}$ on Summer Solstice and using $\beta = 0^\circ$ horizontal survey ($0.35$); accurate coordinate reconstruction of $h_{\mathrm{obs}} = 22.0^\circ \pm 0.8^\circ$, $A_{\min} = 72^\circ \pm 2^\circ$, $A_{\max} = 152^\circ \pm 2^\circ$ ($0.65$). & $1.0$ \\
+\midrule
+\textbf{5(a)} & Physical Shift Analysis & Correct individual directional effects of seasonal haze ($\beta_{\mathrm{opt}}$ upward) and eastern ridge ($\gamma_{p,\mathrm{opt}} > 0$ Westward + upward $\beta$ coupling) ($1.0$). & $1.0$ \\
+\textbf{5(b)} & 2D Sweep \& Recovery & Documented 2D probe log table from Annual Energy Meter ($0.4$); true optimum $\beta_{\mathrm{opt}} = 38.2^\circ \pm 0.4^\circ$, $\gamma_{p,\mathrm{opt}} = +11.7^\circ \pm 0.6^\circ$ ($0.35$); accurate comparison vs.\ naive Ideal ($1552.5$) and South-only ($1553.4$) yields + $+0.83\%$ recovery ($0.25$). & $1.0$ \\
+\midrule
+\multicolumn{3}{r}{\textbf{Total Score}} & \textbf{10.0} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}

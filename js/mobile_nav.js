@@ -33,7 +33,7 @@ export function initMobileNav() {
     }
 
     const sidebar = document.querySelector('aside.sidebar');
-    if (!sidebar) return;
+    if (!sidebar || sidebar.dataset.layoutManaged === 'true' || sidebar.hasAttribute('data-layout-mount')) return;
 
     const inSubfolder = /\/(practice|handouts)\//i.test(window.location.pathname);
     const prefix = inSubfolder ? '../' : '';

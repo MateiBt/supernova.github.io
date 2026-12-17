@@ -3,7 +3,7 @@
 // Indexes all 16 curriculum modules (Handouts + Practice), active POTD/POTW/POTM rotations,
 // and core tools (Planetarium, Mistake Notebook, IAU Constants Vault, Analytics, etc.).
 
-import { EPOCH_UTC, CYCLE_MS, potdProblems, potwProblems, potmProblems } from './data/rotations_data.js';
+import { EPOCH_UTC, CYCLE_MS, potdProblems, potwProblems, potmProblems, getRotationStatus } from './data/rotations_data.js';
 
 const IN_SUBFOLDER = /\/(practice|handouts)\//i.test(window.location.pathname);
 const BASE_PREFIX = IN_SUBFOLDER ? '../' : '';
@@ -39,6 +39,7 @@ function getLiveIndex(list, cycleMs) {
 
 function buildSearchIndex() {
     const items = [];
+    const nowMs = Date.now();
 
     // 1. Active POTD / POTW / POTM Rotations
     const potdIdx = getLiveIndex(potdProblems, CYCLE_MS.potd);
@@ -49,7 +50,11 @@ function buildSearchIndex() {
     const curPotw = potwProblems[potwIdx];
     const curPotm = potmProblems[potmIdx];
 
-    if (curPotd) {
+    const releasedPotds = potdProblems.filter((p) => getRotationStatus(p, nowMs) !== 'upcoming').length;
+    const releasedPotws = potwProblems.filter((p) => getRotationStatus(p, nowMs) !== 'upcoming').length;
+    const releasedPotms = potmProblems.filter((p) => getRotationStatus(p, nowMs) !== 'upcoming').length;
+
+    if (curPotd && getRotationStatus(curPotd, nowMs) !== 'upcoming') {
         items.push({
             id: 'rot-potd',
             group: 'Active Rotations',
@@ -62,7 +67,7 @@ function buildSearchIndex() {
             keywords: `potd daily problem rotation active ${curPotd.uniqueId} ${curPotd.scheduledDate} ${curPotd.module} ${curPotd.author}`
         });
     }
-    if (curPotw) {
+    if (curPotw && getRotationStatus(curPotw, nowMs) !== 'upcoming') {
         items.push({
             id: 'rot-potw',
             group: 'Active Rotations',
@@ -75,7 +80,7 @@ function buildSearchIndex() {
             keywords: `potw weekly problem rotation active ${curPotw.uniqueId} ${curPotw.scheduledDate} ${curPotw.module} ${curPotw.author}`
         });
     }
-    if (curPotm) {
+    if (curPotm && getRotationStatus(curPotm, nowMs) !== 'upcoming') {
         items.push({
             id: 'rot-potm',
             group: 'Active Rotations',
@@ -95,13 +100,23 @@ function buildSearchIndex() {
         accent: '#8A94A6',
         icon: 'fa-solid fa-clock-rotate-left',
         title: 'Past Rotations Archive (POTD · POTW · POTM)',
-        subtitle: `Browse ${potdProblems.length} POTDs, ${potwProblems.length} POTWs, and ${potmProblems.length} POTM with solutions`,
+        subtitle: `Browse ${releasedPotds} POTDs, ${releasedPotws} POTWs, and ${releasedPotms} POTMs with solutions`,
         url: 'challenges.html#archive',
         keywords: 'archive past potd potw potm solutions history rotations'
     });
 
     // 2. Core Tools & Platform Pages
     const coreTools = [
+        {
+            id: 'tool-solar-lab',
+            badge: 'LAB',
+            accent: '#FFCF5C',
+            icon: 'fa-solid fa-solar-panel',
+            title: 'Solar Tilt Virtual Station Lab (POTM #2)',
+            subtitle: '32-pt Gauss-Legendre solar collector model & Station SNV-SOL-02 diagnostics · Matei Butnaru',
+            url: 'solar-lab.html',
+            keywords: 'solar tilt optimal angle beer lambert inverter clipping virtual station potm2 langley matei butnaru'
+        },
         {
             id: 'tool-planetarium',
             badge: 'TOOL',
@@ -306,6 +321,7 @@ function scoreItem(item, query, tokens) {
 
 function injectStyles() {
     if (document.getElementById('supernova-quick-search-styles')) return;
+    if (document.querySelector('link[rel="stylesheet"][href*="layout.css"]')) return;
     const style = document.createElement('style');
     style.id = 'supernova-quick-search-styles';
     style.textContent = `
@@ -738,8 +754,13 @@ function mountTriggers(openFn) {
     });
 }
 
-function initQuickSearch() {
-    if (window.__supernovaQuickSearchInit) return;
+let activeOpenPalette = null;
+
+export function initQuickSearch() {
+    if (window.__supernovaQuickSearchInit) {
+        if (activeOpenPalette) mountTriggers(activeOpenPalette);
+        return;
+    }
     window.__supernovaQuickSearchInit = true;
 
     injectStyles();
@@ -753,7 +774,7 @@ function initQuickSearch() {
     // Build command palette DOM
     const backdrop = document.createElement('div');
     backdrop.className = 'qs-backdrop';
-    backdrop.id = 'supernova-quick-search';
+    backdrop.id = 'quickSearchModal';
     backdrop.setAttribute('role', 'dialog');
     backdrop.setAttribute('aria-modal', 'true');
     backdrop.setAttribute('aria-label', 'Supernova Quick Search');
@@ -964,6 +985,7 @@ function initQuickSearch() {
         }
     });
 
+    activeOpenPalette = openPalette;
     mountTriggers(openPalette);
 
     // Expose programmatic API for debugging or custom triggers
@@ -971,8 +993,13 @@ function initQuickSearch() {
     window.closeQuickSearch = closePalette;
 }
 
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initQuickSearch);
-} else {
+function autoInitStandalone() {
+    if (document.querySelector('[data-layout-mount], #app-layout-mount')) return;
     initQuickSearch();
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', autoInitStandalone);
+} else {
+    autoInitStandalone();
 }

@@ -1,0 +1,8 @@
+{
+  "database": [
+    {
+      "instance": "supernova-auth-92414-default-rtdb",
+      "rules": "database.rules.json"
+    }
+  ]
+}

@@ -763,7 +763,21 @@ def check_module_shells() -> list[dict]:
     def add(rel: str, rule: str, snippet: str) -> None:
         issues.append({"file": rel, "line": 1, "rule": rule, "snippet": snippet})
 
-    sidebar_re = re.compile(r'<aside class="sidebar">(.*?)</aside>', re.S)
+    layout_js = REPO_ROOT / "js" / "layout.js"
+    layout_css = REPO_ROOT / "css" / "layout.css"
+    if layout_js.exists():
+        ltext = layout_js.read_text(encoding="utf-8", errors="replace")
+        for href in UNIFIED_SIDEBAR_HREFS:
+            root_href = href.replace("../", "", 1)
+            if f"'{root_href}'" not in ltext and f'"{root_href}"' not in ltext:
+                add("js/layout.js", "incomplete_unified_sidebar", f"js/layout.js missing route {root_href}")
+        for needle in ("btn-logout", "profileLink", "sidebar-close-btn", "mobile-topbar", "sidebar-backdrop"):
+            if needle not in ltext:
+                add("js/layout.js", "incomplete_unified_sidebar", f"js/layout.js missing {needle}")
+    if not layout_css.exists():
+        add("css/layout.css", "missing_layout_css", "css/layout.css does not exist")
+
+    sidebar_re = re.compile(r'<aside\b[^>]*class="[^"]*\bsidebar\b[^"]*"[^>]*>(.*?)</aside>', re.S)
     for stem, meta in CANONICAL_MODULES.items():
         for folder in ("handouts", "practice"):
             f = REPO_ROOT / folder / f"{stem}.html"
@@ -784,9 +798,14 @@ def check_module_shells() -> list[dict]:
                 if m and "179, 156, 208" in m.group(1):
                     add(rel, "hardcoded_theory_tint", f"{selector} uses hardcoded purple instead of --track-accent-rgb")
 
+            uses_central_layout = "data-layout-mount" in text
             sb = sidebar_re.search(text)
             if not sb:
                 add(rel, "missing_unified_sidebar", '<aside class="sidebar"> not found')
+            elif uses_central_layout:
+                for needle in ('href="../css/layout.css"', 'src="../js/layout.js"'):
+                    if needle not in text:
+                        add(rel, "incomplete_central_layout", f"Centralized layout page missing {needle}")
             else:
                 for href in UNIFIED_SIDEBAR_HREFS:
                     if f'href="{href}"' not in sb.group(1):
@@ -794,9 +813,12 @@ def check_module_shells() -> list[dict]:
                 for needle in ('id="btn-logout"', 'class="sidebar-close-btn"', 'class="nav-item active"'):
                     if needle not in sb.group(1):
                         add(rel, "incomplete_unified_sidebar", f"Sidebar missing {needle}")
-            for needle in ('class="mobile-topbar"', 'id="sidebar-backdrop"', 'class="module-hero"',
-                           'class="hero-icon"', f'src="{meta["logo"]}"', 'class="hero-actions"',
-                           'href="../problems.html" class="btn-nav-pill"'):
+                for needle in ('class="mobile-topbar"', 'id="sidebar-backdrop"'):
+                    if needle not in text:
+                        add(rel, "incomplete_module_shell", f"Missing {needle}")
+
+            for needle in ('class="module-hero"', 'class="hero-icon"', f'src="{meta["logo"]}"',
+                           'class="hero-actions"', 'href="../problems.html" class="btn-nav-pill"'):
                 if needle not in text:
                     add(rel, "incomplete_module_shell", f"Missing {needle}")
 

@@ -203,11 +203,79 @@ export function formatPoints(pts) {
     return pts.toFixed(2).replace(/\.?0+$/, '');
 }
 
-export function shuffleArray(arr) {
+export function shuffleArray(arr, rng = Math.random) {
     const out = arr.slice();
     for (let i = out.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
+        const j = Math.floor(rng() * (i + 1));
         [out[i], out[j]] = [out[j], out[i]];
     }
     return out;
 }
+
+export const SEED_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+export const SEED_CODE_REGEX = /^[A-Z0-9]{6}$/;
+
+/**
+ * Normalize a 6-character challenge seed code (also extracts `?seed=XXXXXX` from pasted URLs).
+ */
+export function normalizeSeedCode(raw) {
+    if (typeof raw !== 'string') return '';
+    let candidate = raw.trim();
+    if (!candidate) return '';
+
+    const queryMatch = candidate.match(/[?&]seed=([A-Za-z0-9]+)/i);
+    if (queryMatch) {
+        candidate = queryMatch[1];
+    } else if (/^seed=/i.test(candidate)) {
+        candidate = candidate.slice(5).split(/[&#\s]/)[0];
+    }
+
+    candidate = candidate.replace(/^#/, '').replace(/\s+/g, '').toUpperCase();
+    return SEED_CODE_REGEX.test(candidate) ? candidate : '';
+}
+
+/**
+ * Generate a random 6-character unambiguous alphanumeric challenge seed.
+ */
+export function generateChallengeSeed(length = 6) {
+    const bytes = new Uint8Array(length);
+    if (typeof globalThis !== 'undefined' && globalThis.crypto && globalThis.crypto.getRandomValues) {
+        globalThis.crypto.getRandomValues(bytes);
+    } else {
+        for (let i = 0; i < length; i++) bytes[i] = Math.floor(Math.random() * 256);
+    }
+    let out = '';
+    for (let i = 0; i < length; i++) {
+        out += SEED_ALPHABET[bytes[i] % SEED_ALPHABET.length];
+    }
+    return out;
+}
+
+/**
+ * Deterministic 32-bit xmur3 string hash for reproducible PRNG seeding.
+ */
+export function hashSeedString(seedStr) {
+    const str = String(seedStr ?? '');
+    let h = 1779033703 ^ str.length;
+    for (let i = 0; i < str.length; i++) {
+        h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+        h = (h << 13) | (h >>> 19);
+    }
+    h = Math.imul(h ^ (h >>> 16), 2246822507);
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    return (h ^ (h >>> 16)) >>> 0;
+}
+
+/**
+ * Deterministic Mulberry32 PRNG returning floats in [0, 1).
+ */
+export function createSeededRng(seedStr) {
+    let a = hashSeedString(seedStr);
+    return function nextRandom() {
+        a = (a + 0x6D2B79F5) >>> 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+}
+

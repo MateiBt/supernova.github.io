@@ -606,6 +606,12 @@
             
             <div class="hero-buttons">
                 <button onclick="openLoginModal()" class="btn-primary">Enter Practice Hub <i class="fa-solid fa-arrow-right"></i></button>
+                <a href="problems.html" class="btn-outline" style="text-decoration:none; display:inline-flex; align-items:center; gap:8px;">
+                    <i class="fa-solid fa-eye"></i> Guest Preview (3 Samples)
+                </a>
+                <a href="planetarium.html" class="btn-outline" style="text-decoration:none; display:inline-flex; align-items:center; gap:8px;">
+                    <i class="fa-solid fa-satellite-dish"></i> 3D Planetarium
+                </a>
             </div>
         </div>
 
@@ -723,10 +729,10 @@
         </div>
         <div class="grid-3">
             <div class="flat-card">
-                <div class="card-meta"><span>Seasonal Format · Autumn 2026</span></div>
+                <div class="card-meta"><span>SAC 2026 Completed · Winter Cup Feb 2027</span></div>
                 <h3>Seasonal Competitions</h3>
-                <p>Most astronomy competitions only happen once a year. We hold seasonal competitions with varied, engaging formats—starting with our 3-Phase Autumn Cup (19 Oct – 1 Nov 2026).</p>
-                <button onclick="openLoginModal()" class="btn-link">Sign In to Register <i class="fa-solid fa-arrow-right"></i></button>
+                <p>Our inaugural Supernova Autumn Cup 2026 united 43 competitors from 12 countries across the Open Qualifier and Grand Final (The POTD War). Explore the official results archive and prepare for the Supernova Winter Cup in February 2027.</p>
+                <a href="competitions.html" class="btn-link">View SAC 2026 Results <i class="fa-solid fa-arrow-right"></i></a>
             </div>
             <div class="flat-card">
                 <div class="card-meta" style="color: var(--accent-purple);"><span>1d · 1w · 4w Cycles</span></div>
@@ -1031,10 +1037,21 @@
             loginModal.classList.add('active');
         };
 
-        // Redirect logged-in users to dashboard.html
+        function resolveSafeReturnUrl() {
+            const raw = new URLSearchParams(window.location.search).get('returnTo');
+            if (!raw) return 'dashboard.html';
+            const trimmed = raw.trim();
+            // Allow only clean relative paths inside this site (no protocol, no //, no ..)
+            if (!trimmed || /^[a-z]+:/i.test(trimmed) || trimmed.startsWith('//') || trimmed.includes('..')) {
+                return 'dashboard.html';
+            }
+            return trimmed.replace(/^\/+/, '');
+        }
+
+        // Redirect logged-in users to preserved returnTo URL (or dashboard.html)
         onAuthStateChanged(auth, (user) => {
             if (user) {
-                window.location.replace('dashboard.html');
+                window.location.replace(resolveSafeReturnUrl());
             }
         });
 
@@ -1117,7 +1134,7 @@
                 } else {
                     await signInWithEmailAndPassword(auth, email, password);
                 }
-                window.location.replace('dashboard.html');
+                window.location.replace(resolveSafeReturnUrl());
             } catch (err) {
                 errorEl.textContent = err.message.replace('Firebase: ', '');
                 errorEl.style.display = 'block';

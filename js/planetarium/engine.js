@@ -3,6 +3,7 @@
 // shader uniforms, smooth camera slewing, spherical picking, and 2D retina HUD overlays.
 
 import { CELESTIAL_RADIUS, RAD_TO_DEG, DEG_TO_RAD, raDecToCartesian } from './astronomy.js';
+import { OPTICAL_MODES } from './state.js';
 import {
     buildEquatorialGrid,
     buildAltAzGrid,
@@ -10,6 +11,7 @@ import {
     buildEclipticPlane,
     buildConstellationLines,
     buildConstellationBoundaries,
+    getEyepieceGeometry,
     renderSkyOverlay2D
 } from './grids.js';
 
@@ -66,6 +68,17 @@ export class PlanetariumEngine {
             previous: null
         };
 
+        // O2 Optical View state
+        this.opticalMode = 'naked';
+        this.realMountDrag = false;
+        this.tfovDeg = OPTICAL_MODES.naked.defaultFov;
+        this._nakedSavedFov = OPTICAL_MODES.naked.defaultFov;
+
+        // Damped spherical camera drag state
+        this._spherical = new THREE.Spherical();
+        this._deltaTheta = 0;
+        this._deltaPhi = 0;
+
         this.slew = null;
         this.onObjectClick = null;
         this.onViewChange = null;
@@ -74,6 +87,62 @@ export class PlanetariumEngine {
 
         this._initScene();
         this._bindEvents();
+    }
+
+    getOpticalState() {
+        const cfg = OPTICAL_MODES[this.opticalMode] || OPTICAL_MODES.naked;
+        return {
+            ...cfg,
+            tfovDeg: this.tfovDeg,
+            realMountDrag: this.realMountDrag
+        };
+    }
+
+    _computeCameraFovForTfov(tfovDeg, cfg, width, height) {
+        if (!cfg || !cfg.hasMask) return tfovDeg;
+        const ep = getEyepieceGeometry(width, height, cfg);
+        const ratio = height / Math.max(1, ep.diameter);
+        const halfRad = (tfovDeg * 0.5) * DEG_TO_RAD;
+        const camFov = 2 * Math.atan(ratio * Math.tan(halfRad)) * RAD_TO_DEG;
+        return Math.max(0.2, Math.min(110, camFov));
+    }
+
+    _applyOpticalTransform() {
+        const cfg = OPTICAL_MODES[this.opticalMode] || OPTICAL_MODES.naked;
+        if (this.renderer && this.renderer.domElement) {
+            if (cfg.scaleX === 1 && cfg.scaleY === 1) {
+                this.renderer.domElement.style.transform = '';
+            } else {
+                this.renderer.domElement.style.transform = `scale(${cfg.scaleX}, ${cfg.scaleY})`;
+            }
+            this.renderer.domElement.dataset.opticalMode = cfg.id;
+        }
+        if (this.container) {
+            this.container.dataset.opticalMode = cfg.id;
+            this.container.dataset.realMountDrag = String(this.realMountDrag);
+        }
+    }
+
+    setOpticalMode(modeId) {
+        const nextCfg = OPTICAL_MODES[modeId] || OPTICAL_MODES.naked;
+        if (this.opticalMode === 'naked' && nextCfg.id !== 'naked') {
+            this._nakedSavedFov = this.tfovDeg;
+        }
+        this.opticalMode = nextCfg.id;
+        this.slew = null;
+        this._deltaTheta = 0;
+        this._deltaPhi = 0;
+
+        const targetTfov = nextCfg.id === 'naked' ? this._nakedSavedFov : nextCfg.defaultFov;
+        this._applyOpticalTransform();
+        this.setFov(targetTfov);
+    }
+
+    setRealMountDrag(enabled) {
+        this.realMountDrag = Boolean(enabled);
+        if (this.container) {
+            this.container.dataset.realMountDrag = String(this.realMountDrag);
+        }
     }
 
     _initScene() {
@@ -91,25 +160,16 @@ export class PlanetariumEngine {
             -initDir.y * CAMERA_RADIUS,
             -initDir.z * CAMERA_RADIUS
         );
+        this.camera.lookAt(0, 0, 0);
 
         this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
         this.renderer.setSize(width, height);
         this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        this.renderer.domElement.style.touchAction = 'none';
+        this.renderer.domElement.style.transformOrigin = 'center center';
         this.container.appendChild(this.renderer.domElement);
 
-        this.controls = new THREE.OrbitControls(this.camera, this.renderer.domElement);
-        this.controls.enableZoom = false;
-        this.controls.enablePan = false;
-        this.controls.enableDamping = true;
-        this.controls.dampingFactor = 0.08;
-        this.controls.rotateSpeed = -0.42;
-        this.controls.target.set(0, 0, 0);
-        this.controls.update();
-
-        // Cancel smooth slew if user grabs the sky
-        this.controls.addEventListener('start', () => {
-            this.slew = null;
-        });
+        this._applyOpticalTransform();
 
         // Target lock rings & great-circle separation arc
         this.primaryRing = createReticleRing(0x35e6ff, 1.55, 1.95);
@@ -147,69 +207,141 @@ export class PlanetariumEngine {
         this._handleResize = () => {
             const width = this.container.clientWidth || window.innerWidth;
             const height = this.container.clientHeight || window.innerHeight;
+            const cfg = OPTICAL_MODES[this.opticalMode] || OPTICAL_MODES.naked;
             this.camera.aspect = width / height;
+            this.camera.fov = this._computeCameraFovForTfov(this.tfovDeg, cfg, width, height);
             this.camera.updateProjectionMatrix();
             this.renderer.setSize(width, height);
             this._resizeOverlay(width, height);
         };
         window.addEventListener('resize', this._handleResize);
 
-        // Smooth FOV zoom on scroll wheel
+        // Smooth FOV zoom on scroll wheel (scaled proportionally for narrow optical modes)
         const domEl = this.renderer.domElement;
         domEl.addEventListener('wheel', (e) => {
             e.preventDefault();
             this.slew = null;
-            const delta = e.deltaY * 0.04;
-            this.setFov(this.camera.fov + delta);
+            const cfg = OPTICAL_MODES[this.opticalMode] || OPTICAL_MODES.naked;
+            const factor = this.opticalMode === 'naked' ? 0.04 : (cfg.defaultFov / 58) * 0.04;
+            this.setFov(this.tfovDeg + e.deltaY * factor);
         }, { passive: false });
 
-        // Pinch-to-zoom on touch screens
-        let lastPinchDist = null;
-        domEl.addEventListener('touchstart', (e) => {
-            if (e.touches.length === 2) {
-                const dx = e.touches[0].clientX - e.touches[1].clientX;
-                const dy = e.touches[0].clientY - e.touches[1].clientY;
-                lastPinchDist = Math.hypot(dx, dy);
-            }
-        }, { passive: true });
-        domEl.addEventListener('touchmove', (e) => {
-            if (e.touches.length === 2 && lastPinchDist !== null) {
-                const dx = e.touches[0].clientX - e.touches[1].clientX;
-                const dy = e.touches[0].clientY - e.touches[1].clientY;
-                const dist = Math.hypot(dx, dy);
-                const diff = (lastPinchDist - dist) * 0.14;
-                lastPinchDist = dist;
-                this.setFov(this.camera.fov + diff);
-            }
-        }, { passive: true });
-        domEl.addEventListener('touchend', () => { lastPinchDist = null; }, { passive: true });
-
-        // Clean click vs drag discrimination
+        // Unified Pointer Events for mouse drag, 1-finger touch drag, 2-finger pinch zoom & tap picking
+        const activePointers = new Map();
+        let primaryPointerId = null;
         let downX = 0;
         let downY = 0;
         let pointerMoved = false;
+        let wasMultiTouch = false;
+        let lastPinchDist = null;
+
+        const getPinchDistance = () => {
+            const pts = Array.from(activePointers.values());
+            if (pts.length < 2) return null;
+            return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        };
 
         domEl.addEventListener('pointerdown', (e) => {
-            if (e.button !== 0 && e.pointerType === 'mouse') return;
-            downX = e.clientX;
-            downY = e.clientY;
-            pointerMoved = false;
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
+            activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            try {
+                domEl.setPointerCapture(e.pointerId);
+            } catch {
+                // Ignore synthetic or non-capturable pointers
+            }
+
+            if (activePointers.size === 1) {
+                primaryPointerId = e.pointerId;
+                downX = e.clientX;
+                downY = e.clientY;
+                pointerMoved = false;
+                wasMultiTouch = false;
+                lastPinchDist = null;
+            } else if (activePointers.size === 2) {
+                wasMultiTouch = true;
+                pointerMoved = true;
+                lastPinchDist = getPinchDistance();
+            }
         });
 
         domEl.addEventListener('pointermove', (e) => {
-            if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) {
-                pointerMoved = true;
+            if (!activePointers.has(e.pointerId)) return;
+            const prev = activePointers.get(e.pointerId);
+            const dx = e.clientX - prev.x;
+            const dy = e.clientY - prev.y;
+            activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+            if (activePointers.size === 2) {
+                const dist = getPinchDistance();
+                if (dist !== null && lastPinchDist !== null) {
+                    const cfg = OPTICAL_MODES[this.opticalMode] || OPTICAL_MODES.naked;
+                    const factor = this.opticalMode === 'naked' ? 0.14 : (cfg.defaultFov / 58) * 0.14;
+                    this.slew = null;
+                    this.setFov(this.tfovDeg + (lastPinchDist - dist) * factor);
+                }
+                lastPinchDist = dist;
+                return;
+            }
+
+            if (activePointers.size === 1 && e.pointerId === primaryPointerId && !wasMultiTouch) {
+                if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) {
+                    pointerMoved = true;
+                }
+                if (dx !== 0 || dy !== 0) {
+                    this.slew = null;
+                    const cfg = OPTICAL_MODES[this.opticalMode] || OPTICAL_MODES.naked;
+                    const height = this.container.clientHeight || window.innerHeight || 1;
+                    const fovRad = this.camera.fov * DEG_TO_RAD;
+                    const radPerPx = (2 * Math.tan(fovRad * 0.5)) / height;
+
+                    // Intuitive screen drag compensates for eyepiece rotation/mirroring.
+                    // Real Mount Drag uses uncompensated mount motion (+1, +1).
+                    const dragSignX = this.realMountDrag ? 1 : cfg.scaleX;
+                    const dragSignY = this.realMountDrag ? 1 : cfg.scaleY;
+
+                    this._spherical.setFromVector3(this.camera.position);
+                    const poleFactor = Math.max(0.28, Math.sin(this._spherical.phi));
+
+                    this._deltaTheta += (dx * radPerPx * dragSignX) / poleFactor;
+                    this._deltaPhi += dy * radPerPx * dragSignY;
+                }
             }
         });
 
-        domEl.addEventListener('pointerup', (e) => {
-            if (e.button !== 0 && e.pointerType === 'mouse') return;
-            if (pointerMoved) return;
-            const hit = this.pickObjectAtClientPos(e.clientX, e.clientY);
-            if (this.onObjectClick) {
-                this.onObjectClick(hit);
+        const handlePointerEnd = (e, allowClick) => {
+            if (!activePointers.has(e.pointerId)) return;
+            activePointers.delete(e.pointerId);
+            try {
+                if (domEl.hasPointerCapture && domEl.hasPointerCapture(e.pointerId)) {
+                    domEl.releasePointerCapture(e.pointerId);
+                }
+            } catch {
+                // Ignore release errors
             }
+
+            if (activePointers.size < 2) {
+                lastPinchDist = null;
+            }
+
+            if (allowClick && e.pointerId === primaryPointerId && !pointerMoved && !wasMultiTouch) {
+                const hit = this.pickObjectAtClientPos(e.clientX, e.clientY);
+                if (this.onObjectClick) {
+                    this.onObjectClick(hit);
+                }
+            }
+
+            if (activePointers.size === 0) {
+                primaryPointerId = null;
+                wasMultiTouch = false;
+                pointerMoved = false;
+            }
+        };
+
+        domEl.addEventListener('pointerup', (e) => {
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
+            handlePointerEnd(e, true);
         });
+        domEl.addEventListener('pointercancel', (e) => handlePointerEnd(e, false));
     }
 
     loadCatalogIntoScene(catalog) {
@@ -394,35 +526,58 @@ export class PlanetariumEngine {
         }
     }
 
-    setFov(nextFov) {
-        const clamped = Math.max(8, Math.min(85, nextFov));
-        this.camera.fov = clamped;
+    setFov(nextTfov) {
+        const cfg = OPTICAL_MODES[this.opticalMode] || OPTICAL_MODES.naked;
+        const clamped = Math.max(cfg.minFov, Math.min(cfg.maxFov, nextTfov));
+        this.tfovDeg = clamped;
+        if (this.opticalMode === 'naked') {
+            this._nakedSavedFov = clamped;
+        }
+
+        const width = this.container.clientWidth || window.innerWidth;
+        const height = this.container.clientHeight || window.innerHeight;
+        const camFov = this._computeCameraFovForTfov(clamped, cfg, width, height);
+
+        this.camera.fov = camFov;
         this.camera.updateProjectionMatrix();
         if (this.starMaterial) {
             // Gently boost star crispness when zoomed in
-            this.starMaterial.uniforms.uFovFactor.value = Math.min(1.55, Math.max(0.75, 58 / clamped * 0.45 + 0.55));
+            this.starMaterial.uniforms.uFovFactor.value = Math.min(1.55, Math.max(0.75, 58 / Math.max(1, camFov) * 0.45 + 0.55));
         }
-        if (this.onViewChange) this.onViewChange(clamped);
+        if (this.onViewChange) this.onViewChange(clamped, this.opticalMode);
     }
 
     zoomBy(deltaFov) {
         this.slew = null;
-        this.setFov(this.camera.fov + deltaFov);
+        const cfg = OPTICAL_MODES[this.opticalMode] || OPTICAL_MODES.naked;
+        const scaledDelta = this.opticalMode === 'naked'
+            ? deltaFov
+            : deltaFov * (cfg.defaultFov / 40);
+        this.setFov(this.tfovDeg + scaledDelta);
     }
 
     /**
      * Smoothly slew the 3D observatory camera to (raHours, decDeg) with optional target FOV.
+     * In eyepiece optical modes (finder / newtonian / refractor), preserves the active optical TFOV.
      */
     slewToRaDec(raHours, decDeg, targetFov = null, durationMs = 680) {
         const destLook = raDecToCartesian(raHours, decDeg, 1);
         const endCamDir = new THREE.Vector3(-destLook.x, -destLook.y, -destLook.z).normalize();
         const startCamDir = this.camera.position.clone().normalize();
 
+        this._deltaTheta = 0;
+        this._deltaPhi = 0;
+
+        const cfg = OPTICAL_MODES[this.opticalMode] || OPTICAL_MODES.naked;
+        const endFov = (this.opticalMode === 'naked' && targetFov !== null)
+            ? Math.max(cfg.minFov, Math.min(cfg.maxFov, targetFov))
+            : this.tfovDeg;
+
         this.slew = {
             startCamDir,
             endCamDir,
-            startFov: this.camera.fov,
-            endFov: targetFov !== null ? Math.max(8, Math.min(85, targetFov)) : this.camera.fov,
+            startFov: this.tfovDeg,
+            endFov,
             startTime: performance.now(),
             duration: durationMs
         };
@@ -494,22 +649,36 @@ export class PlanetariumEngine {
     }
 
     /**
-     * Exact angular spherical picking of the nearest visible star or DSO under (clientX, clientY).
+     * Exact angular spherical picking of the nearest visible star or DSO under (clientX, clientY),
+     * inverting any active O2 optical flip/mirror transform and respecting the eyepiece field stop.
      */
     pickObjectAtClientPos(clientX, clientY) {
         if (!this.catalog || this.unitVectors.length === 0) return null;
 
         const rect = this.renderer.domElement.getBoundingClientRect();
-        const ndcX = ((clientX - rect.left) / rect.width) * 2 - 1;
-        const ndcY = -((clientY - rect.top) / rect.height) * 2 + 1;
+        const localX = clientX - rect.left;
+        const localY = clientY - rect.top;
+        const optical = this.getOpticalState();
+
+        // Ignore clicks on the dark field-stop mask outside the eyepiece aperture
+        if (optical.hasMask) {
+            const ep = getEyepieceGeometry(rect.width, rect.height, optical);
+            if (Math.hypot(localX - ep.cx, localY - ep.cy) > ep.radius) {
+                return null;
+            }
+        }
+
+        const ndcX = ((localX / rect.width) * 2 - 1) * optical.scaleX;
+        const ndcY = (-(localY / rect.height) * 2 + 1) * optical.scaleY;
 
         const raycaster = new THREE.Raycaster();
         raycaster.setFromCamera({ x: ndcX, y: ndcY }, this.camera);
         const rayDir = raycaster.ray.direction.clone().normalize();
 
-        // Adaptive angular threshold based on current FOV
-        const maxAngleDeg = Math.max(0.45, Math.min(2.6, this.camera.fov * 0.032));
+        // Adaptive angular threshold scaled down cleanly for narrow 1.2° / 5.0° eyepiece FOVs
+        const maxAngleDeg = Math.max(0.06, Math.min(2.6, this.camera.fov * 0.036));
         const minCos = Math.cos(maxAngleDeg * DEG_TO_RAD);
+        const bonusScale = Math.min(1, maxAngleDeg / 1.5);
 
         const magLimit = this.settings.magLimit;
         const dsoVisible = this.settings.dsoPointVisible;
@@ -530,9 +699,9 @@ export class PlanetariumEngine {
             if (dot < minCos) continue;
 
             const angDeg = Math.acos(Math.min(1, dot)) * RAD_TO_DEG;
-            // Small brightness bonus so bright stars/iconic DSOs win overlapping hits
-            const magBonus = obj.isDSO ? -0.18 : Math.max(-0.28, (obj.mag - 4.0) * 0.05);
-            const score = angDeg + magBonus;
+            // Small brightness bonus scaled with FOV so bright stars/iconic DSOs win overlapping hits
+            const rawBonus = obj.isDSO ? -0.18 : Math.max(-0.28, (obj.mag - 4.0) * 0.05);
+            const score = angDeg + rawBonus * bonusScale;
             if (score < bestScore) {
                 bestScore = score;
                 bestObj = obj;
@@ -567,19 +736,33 @@ export class PlanetariumEngine {
                 if (rawT >= 1) {
                     this.slew = null;
                 }
+            } else if (Math.abs(this._deltaTheta) > 1e-7 || Math.abs(this._deltaPhi) > 1e-7) {
+                // Smooth exponential damping for spherical sky panning
+                const damp = 0.22;
+                const stepTheta = this._deltaTheta * damp;
+                const stepPhi = this._deltaPhi * damp;
+                this._deltaTheta -= stepTheta;
+                this._deltaPhi -= stepPhi;
+
+                this._spherical.setFromVector3(this.camera.position);
+                this._spherical.theta += stepTheta;
+                this._spherical.phi = Math.max(0.015, Math.min(Math.PI - 0.015, this._spherical.phi + stepPhi));
+                this._spherical.radius = CAMERA_RADIUS;
+                this.camera.position.setFromSpherical(this._spherical);
             }
 
-            this.controls.update();
+            this.camera.lookAt(0, 0, 0);
+            this.camera.updateMatrixWorld();
             this.syncAltAzGrid(false);
 
-            // Scale reticle rings gracefully with FOV so they remain crisp zoomed in or out
-            const ringScale = Math.max(0.32, Math.min(1.45, this.camera.fov / 52));
+            // Scale reticle rings gracefully with FOV so they remain crisp even at 1.2° eyepiece zoom
+            const ringScale = Math.max(0.02, Math.min(1.45, this.camera.fov / 52));
             if (this.primaryRing.visible) this.primaryRing.scale.setScalar(ringScale);
             if (this.secondaryRing.visible) this.secondaryRing.scale.setScalar(ringScale);
 
             this.renderer.render(this.scene, this.camera);
 
-            if (this.overlayCtx && this.catalog) {
+            if (this.overlayCtx) {
                 const width = this.container.clientWidth || window.innerWidth;
                 const height = this.container.clientHeight || window.innerHeight;
                 renderSkyOverlay2D(
@@ -590,7 +773,8 @@ export class PlanetariumEngine {
                     this.catalog,
                     this.settings,
                     this.observer,
-                    this.selection
+                    this.selection,
+                    this.getOpticalState()
                 );
             }
         };
@@ -604,3 +788,4 @@ export class PlanetariumEngine {
         this.renderer.dispose();
     }
 }
+
