@@ -1,0 +1,3305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Supernova Guide — In This Town (3D R6 Reel Renderer)</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230A0A0C'/%3E%3Cpath d='M16 4 L19 13 L28 16 L19 19 L16 28 L13 19 L4 16 L13 13 Z' fill='%2335E6FF'/%3E%3C/svg%3E">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #0A0A0C;
+      overflow: hidden;
+      font-family: 'Montserrat', 'Inter', 'Liberation Sans', sans-serif;
+      color: #FFFFFF;
+    }
+    body.preview-mode {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px;
+    }
+    #stage-wrap {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      background: #0A0A0C;
+      overflow: hidden;
+    }
+    body.preview-mode #stage-wrap {
+      width: min(94vw, calc(88vh * 9 / 16));
+      height: min(88vh, calc(94vw * 16 / 9));
+      border-radius: 18px;
+      border: 1px solid rgba(53, 230, 255, 0.25);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85);
+    }
+    #gl-canvas, #fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #fx-canvas { pointer-events: none; }
+    #preview-bar {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      width: min(94vw, 520px);
+      background: #14161D;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 13px;
+    }
+    body.preview-mode #preview-bar { display: flex; }
+    #preview-bar button {
+      background: #35E6FF;
+      color: #0A0A0C;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    #preview-bar input[type="range"] { flex: 1; accent-color: #35E6FF; }
+    #time-label { font-variant-numeric: tabular-nums; min-width: 68px; text-align: right; color: #35E6FF; font-weight: 700; }
+  </style>
+  <script src="./vendor/three.min.js"></script>
+</head>
+<body>
+  <div id="stage-wrap">
+    <canvas id="gl-canvas" width="1080" height="1920"></canvas>
+    <canvas id="fx-canvas" width="1080" height="1920"></canvas>
+  </div>
+  <div id="preview-bar">
+    <button id="play-btn" type="button">Play</button>
+    <input id="scrub" type="range" min="0" max="67.1" step="0.033" value="0">
+    <span id="time-label">0.00s</span>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  const WIDTH = 1080;
+  const HEIGHT = 1920;
+  const params = new URLSearchParams(window.location.search);
+  const RENDER_MODE = params.get('render') === '1';
+  if (!RENDER_MODE) {
+    document.body.classList.add('preview-mode');
+  }
+
+  // Fallback cue timestamps for standalone interactive preview;
+  // render_reel.py always passes exact edge-tts cueTimestamps into window.renderFrame().
+  const DEFAULT_CUES = {
+    scene1_start: 0.0,
+    cue_moon_photo: 4.83,
+    cue_except_me: 8.99,
+    scene2_start: 9.77,
+    cue_not_me: 16.29,
+    cue_midnight: 17.05,
+    cue_door_slam: 17.95,
+    cue_lights_off: 18.92,
+    cue_open_supernova: 19.88,
+    huss_1: [21.15, 21.91, 22.68],
+    scene3_start: 23.45,
+    cue_3am: 26.84,
+    cue_betelgeuse: 32.53,
+    huss_2: [34.20, 34.96, 35.73],
+    scene4_duels: 36.50,
+    scene4_vault: 39.04,
+    scene4_modules: 41.42,
+    huss_3: [46.00, 46.77, 47.54],
+    scene5_start: 48.31,
+    cue_question_drops: 50.62,
+    cue_kid_cries: 53.15,
+    cue_gold_podium: 55.08,
+    cue_intl_gold: 57.14,
+    scene6_start: 58.30,
+    cue_whisper: 61.65,
+    cue_title_card: 62.51,
+    huss_4: [63.90, 64.67, 65.43],
+    all_huss: [21.15, 21.91, 22.68, 34.20, 34.96, 35.73, 46.00, 46.77, 47.54, 63.90, 64.67, 65.43],
+    voice_duration: 66.19,
+    total_duration: 67.09,
+  };
+
+  // =========================================================================
+  // MATH & EASING HELPERS
+  // =========================================================================
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smoothstep = (a, b, x) => {
+    const t = clamp((x - a) / (b - a || 1e-6), 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+  const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+  const easeOutBack = (t) => {
+    const x = clamp(t, 0, 1);
+    const c1 = 1.70158;
+    const c3 = c1 + 1;
+    return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+  };
+  const seededRand = (seed) => {
+    let s = seed >>> 0;
+    return () => {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+  };
+
+  function pulseAt(timeSec, triggers, decay = 0.28) {
+    let best = 0;
+    for (let i = 0; i < triggers.length; i++) {
+      const dt = timeSec - triggers[i];
+      if (dt >= 0 && dt < decay) {
+        const p = Math.exp(-dt * (7.5 / decay * 0.28));
+        if (p > best) best = p;
+      }
+    }
+    return best;
+  }
+
+  // =========================================================================
+  // THREE.JS RENDERER & MAIN SCENE
+  // =========================================================================
+  const glCanvas = document.getElementById('gl-canvas');
+  const fxCanvas = document.getElementById('fx-canvas');
+  const fxCtx = fxCanvas.getContext('2d');
+
+  const renderer = new THREE.WebGLRenderer({
+    canvas: glCanvas,
+    antialias: true,
+    alpha: false,
+    preserveDrawingBuffer: true,
+    powerPreference: 'high-performance',
+  });
+  renderer.setPixelRatio(1);
+  renderer.setSize(WIDTH, HEIGHT, false);
+  renderer.shadowMap.enabled = false;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0a0c);
+
+  const camera = new THREE.PerspectiveCamera(46, WIDTH / HEIGHT, 0.1, 240);
+
+  // =========================================================================
+  // PROCEDURAL 2D CANVAS TEXTURES (FACES, PROPS, STUDS, UI SCREENS)
+  // =========================================================================
+  function makeCanvasTex(w, h, drawFn, opts = {}) {
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext('2d');
+    drawFn(ctx, w, h);
+    const tex = new THREE.CanvasTexture(c);
+    if (opts.repeat) {
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(opts.repeat[0], opts.repeat[1]);
+    }
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  function makeStudTexture(baseHex, studHex, repeatX = 12, repeatY = 12) {
+    return makeCanvasTex(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = baseHex;
+      ctx.fillRect(0, 0, w, h);
+      const step = 64;
+      for (let y = 0; y < h; y += step) {
+        for (let x = 0; x < w; x += step) {
+          // Subtle tile seam
+          ctx.strokeStyle = 'rgba(0,0,0,0.22)';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x + 1, y + 1, step - 2, step - 2);
+          // Stud shadow
+          ctx.beginPath();
+          ctx.arc(x + step / 2 + 2, y + step / 2 + 3, 16, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(0,0,0,0.30)';
+          ctx.fill();
+          // Stud cap
+          ctx.beginPath();
+          ctx.arc(x + step / 2, y + step / 2, 15, 0, Math.PI * 2);
+          ctx.fillStyle = studHex;
+          ctx.fill();
+          // Highlight rim
+          ctx.beginPath();
+          ctx.arc(x + step / 2 - 3, y + step / 2 - 3, 10, Math.PI * 1.0, Math.PI * 1.85);
+          ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        }
+      }
+    }, { repeat: [repeatX, repeatY] });
+  }
+
+  // Expressive Roblox-style Meme Faces (512x512)
+  const FACE_CACHE = {};
+  function getFaceTexture(mood, skinHex = '#f4cf9b') {
+    const key = `${mood}_${skinHex}`;
+    if (FACE_CACHE[key]) return FACE_CACHE[key];
+    const tex = makeCanvasTex(512, 512, (ctx, w, h) => {
+      // Base skin with subtle soft vertical shading
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, skinHex);
+      grad.addColorStop(1, '#dfb17a');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle chin & cheek contour for meme dimensionality
+      ctx.fillStyle = 'rgba(130, 75, 35, 0.08)';
+      ctx.fillRect(0, h - 65, w, 65);
+
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (mood === 'deadpan' || mood === 'smirk') {
+        // Iconic deadpan Roblox stare
+        // Heavy flat upper brows
+        ctx.fillStyle = '#18181f';
+        ctx.fillRect(102, 166, 112, 22);
+        ctx.fillRect(298, 166, 112, 22);
+
+        // Half-lidded unimpressed eyes
+        for (const ex of [158, 354]) {
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.ellipse(ex, 228, 42, 32, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#141418';
+          ctx.lineWidth = 8;
+          ctx.stroke();
+
+          // Dark deadpan pupil
+          ctx.fillStyle = '#111217';
+          ctx.beginPath();
+          ctx.arc(ex, 232, 17, 0, Math.PI * 2);
+          ctx.fill();
+          // Tiny highlight
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(ex - 6, 225, 5, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Heavy flat eyelid cutting top 40%
+          ctx.fillStyle = skinHex;
+          ctx.fillRect(ex - 48, 188, 96, 30);
+          ctx.strokeStyle = '#141418';
+          ctx.lineWidth = 9;
+          ctx.beginPath();
+          ctx.moveTo(ex - 46, 218);
+          ctx.lineTo(ex + 46, 218);
+          ctx.stroke();
+        }
+
+        // Sharp stoic nose shadow
+        ctx.strokeStyle = 'rgba(70, 45, 25, 0.42)';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(256, 255);
+        ctx.lineTo(250, 302);
+        ctx.lineTo(266, 306);
+        ctx.stroke();
+
+        // Deadpan mouth or subtle confident smirk
+        ctx.strokeStyle = '#15151a';
+        ctx.lineWidth = 11;
+        ctx.beginPath();
+        if (mood === 'deadpan') {
+          ctx.moveTo(192, 372);
+          ctx.lineTo(320, 372);
+        } else {
+          ctx.moveTo(192, 376);
+          ctx.quadraticCurveTo(268, 378, 326, 352);
+        }
+        ctx.stroke();
+      } else if (mood === 'locked_in') {
+        // Darkened face shadow + glowing #35E6FF cyan eyes!
+        ctx.fillStyle = 'rgba(8, 12, 22, 0.34)';
+        ctx.fillRect(0, 0, w, h);
+
+        // Fierce angled brows
+        ctx.strokeStyle = '#0d0f16';
+        ctx.lineWidth = 22;
+        ctx.beginPath();
+        ctx.moveTo(92, 165); ctx.lineTo(214, 196);
+        ctx.moveTo(420, 165); ctx.lineTo(298, 196);
+        ctx.stroke();
+
+        // Cyan bloom halo around both eyes
+        for (const ex of [156, 356]) {
+          const glow = ctx.createRadialGradient(ex, 232, 8, ex, 232, 92);
+          glow.addColorStop(0, 'rgba(53, 230, 255, 1.0)');
+          glow.addColorStop(0.35, 'rgba(53, 230, 255, 0.72)');
+          glow.addColorStop(1, 'rgba(53, 230, 255, 0.0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(ex, 232, 92, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Sharp cyan glowing eye slit
+          ctx.fillStyle = '#071622';
+          ctx.beginPath();
+          ctx.ellipse(ex, 232, 46, 28, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#35E6FF';
+          ctx.beginPath();
+          ctx.ellipse(ex, 232, 38, 20, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.ellipse(ex, 232, 22, 11, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Stone cold locked-in mouth
+        ctx.strokeStyle = '#121318';
+        ctx.lineWidth = 11;
+        ctx.beginPath();
+        ctx.moveTo(195, 374);
+        ctx.lineTo(317, 374);
+        ctx.stroke();
+      } else if (mood === 'party') {
+        // Goofy excited Roblox party face
+        ctx.fillStyle = 'rgba(255, 110, 145, 0.30)';
+        ctx.beginPath(); ctx.ellipse(105, 295, 38, 22, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(407, 295, 38, 22, 0, 0, Math.PI * 2); ctx.fill();
+
+        for (const ex of [162, 350]) {
+          ctx.fillStyle = '#111216';
+          ctx.beginPath();
+          ctx.ellipse(ex, 206, 26, 36, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(ex - 7, 192, 10, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Raised playful brows
+        ctx.strokeStyle = '#18181f';
+        ctx.lineWidth = 12;
+        ctx.beginPath();
+        ctx.arc(162, 168, 38, Math.PI * 1.15, Math.PI * 1.85);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(350, 168, 38, Math.PI * 1.15, Math.PI * 1.85);
+        ctx.stroke();
+
+        // Big goofy open grin :D
+        ctx.fillStyle = '#220b12';
+        ctx.beginPath();
+        ctx.arc(256, 318, 86, 0, Math.PI, false);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(178, 318, 156, 26);
+        ctx.fillStyle = '#ff6b8b';
+        ctx.beginPath();
+        ctx.arc(256, 392, 42, Math.PI, 0, false);
+        ctx.fill();
+        ctx.strokeStyle = '#141418';
+        ctx.lineWidth = 9;
+        ctx.beginPath();
+        ctx.arc(256, 318, 86, 0, Math.PI, false);
+        ctx.closePath();
+        ctx.stroke();
+      } else if (mood === 'exhausted') {
+        // Dark under-eye circles + dizzy overwhelmed expression
+        for (const ex of [160, 352]) {
+          // Heavy purple-brown eyebags
+          ctx.fillStyle = 'rgba(72, 46, 86, 0.45)';
+          ctx.beginPath();
+          ctx.ellipse(ex, 256, 52, 24, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Tired half-shut eyes
+          ctx.fillStyle = '#f8f0f0';
+          ctx.beginPath();
+          ctx.ellipse(ex, 224, 42, 30, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#141418';
+          ctx.lineWidth = 8;
+          ctx.stroke();
+
+          // Tiny stressed bloodshot pupils
+          ctx.fillStyle = '#141418';
+          ctx.beginPath();
+          ctx.arc(ex + (ex < 256 ? 8 : -8), 230, 12, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Drooping heavy lid
+          ctx.fillStyle = skinHex;
+          ctx.beginPath();
+          ctx.moveTo(ex - 48, 186);
+          ctx.lineTo(ex + 48, 186);
+          ctx.lineTo(ex + 48, 222);
+          ctx.lineTo(ex - 48, 206);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = '#141418';
+          ctx.lineWidth = 8;
+          ctx.beginPath();
+          ctx.moveTo(ex - 46, 206);
+          ctx.lineTo(ex + 46, 222);
+          ctx.stroke();
+        }
+        // Sweat drop
+        ctx.fillStyle = '#55d6ff';
+        ctx.beginPath();
+        ctx.moveTo(432, 118);
+        ctx.quadraticCurveTo(458, 165, 432, 182);
+        ctx.quadraticCurveTo(406, 165, 432, 118);
+        ctx.fill();
+        ctx.strokeStyle = '#144c6b';
+        ctx.lineWidth = 5;
+        ctx.stroke();
+
+        // Wavy stressed mouth
+        ctx.strokeStyle = '#15151a';
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.moveTo(166, 366);
+        ctx.bezierCurveTo(200, 336, 232, 392, 256, 362);
+        ctx.bezierCurveTo(280, 332, 312, 392, 346, 362);
+        ctx.stroke();
+      } else if (mood === 'panicked') {
+        // HUGE wide meme eyes + pinpoint pupils + screaming O mouth
+        for (const ex of [154, 358]) {
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.ellipse(ex, 214, 58, 66, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#111216';
+          ctx.lineWidth = 10;
+          ctx.stroke();
+
+          // Shocked tiny pinpoint pupil
+          ctx.fillStyle = '#111216';
+          ctx.beginPath();
+          ctx.arc(ex, 216, 11, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Sky-high terrified brows
+        ctx.strokeStyle = '#111216';
+        ctx.lineWidth = 14;
+        ctx.beginPath();
+        ctx.moveTo(96, 134); ctx.quadraticCurveTo(154, 96, 212, 132);
+        ctx.moveTo(300, 132); ctx.quadraticCurveTo(358, 96, 416, 134);
+        ctx.stroke();
+
+        // Sweat drops
+        for (const [sx, sy] of [[78, 195], [440, 165]]) {
+          ctx.fillStyle = '#62dcff';
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.quadraticCurveTo(sx + 20, sy + 36, sx, sy + 48);
+          ctx.quadraticCurveTo(sx - 20, sy + 36, sx, sy);
+          ctx.fill();
+        }
+
+        // Screaming meme mouth
+        ctx.fillStyle = '#24090e';
+        ctx.beginPath();
+        ctx.ellipse(256, 372, 62, 74, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#111216';
+        ctx.lineWidth = 10;
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(212, 305, 88, 22);
+      } else if (mood === 'crying') {
+        // Squeezed-shut > < eyes with gushing cyan waterfall tears!
+        // Waterfall tear streams
+        for (const ex of [154, 358]) {
+          const tearGrad = ctx.createLinearGradient(0, 220, 0, h);
+          tearGrad.addColorStop(0, '#5be3ff');
+          tearGrad.addColorStop(1, '#1a9be8');
+          ctx.fillStyle = tearGrad;
+          ctx.fillRect(ex - 36, 222, 72, h - 222);
+
+          // Bright glossy tear highlights
+          ctx.fillStyle = 'rgba(255,255,255,0.55)';
+          ctx.fillRect(ex - 22, 232, 14, h - 245);
+          ctx.fillRect(ex + 10, 260, 8, h - 280);
+        }
+        // Squeezed-shut > < eyes
+        ctx.strokeStyle = '#121318';
+        ctx.lineWidth = 16;
+        ctx.beginPath();
+        ctx.moveTo(108, 182); ctx.lineTo(196, 214); ctx.lineTo(108, 246);
+        ctx.moveTo(404, 182); ctx.lineTo(316, 214); ctx.lineTo(404, 246);
+        ctx.stroke();
+
+        // Sad angled brows
+        ctx.lineWidth = 13;
+        ctx.beginPath();
+        ctx.moveTo(100, 162); ctx.lineTo(205, 134);
+        ctx.moveTo(412, 162); ctx.lineTo(307, 134);
+        ctx.stroke();
+
+        // Trembling wailing mouth
+        ctx.fillStyle = '#250910';
+        ctx.beginPath();
+        ctx.moveTo(174, 396);
+        ctx.quadraticCurveTo(256, 305, 338, 396);
+        ctx.quadraticCurveTo(256, 434, 174, 396);
+        ctx.fill();
+        ctx.strokeStyle = '#121318';
+        ctx.lineWidth = 10;
+        ctx.stroke();
+      } else if (mood === 'confused') {
+        // Bewildered chasing crowd face
+        for (const ex of [160, 352]) {
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.ellipse(ex, 224, 42, 42, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#111216';
+          ctx.lineWidth = 8;
+          ctx.stroke();
+          ctx.fillStyle = '#111216';
+          ctx.beginPath();
+          ctx.arc(ex, 226, 15, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Asymmetrical "?" brows
+        ctx.strokeStyle = '#111216';
+        ctx.lineWidth = 14;
+        ctx.beginPath();
+        ctx.moveTo(110, 174); ctx.lineTo(206, 178);
+        ctx.moveTo(304, 154); ctx.quadraticCurveTo(356, 118, 408, 152);
+        ctx.stroke();
+
+        // Open begging/confused mouth
+        ctx.fillStyle = '#220b12';
+        ctx.beginPath();
+        ctx.ellipse(256, 366, 44, 36, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#111216';
+        ctx.lineWidth = 9;
+        ctx.stroke();
+      }
+    });
+    FACE_CACHE[key] = tex;
+    return tex;
+  }
+
+  function makeMoonTexture() {
+    return makeCanvasTex(512, 512, (ctx, w, h) => {
+      ctx.fillStyle = '#e7edf7';
+      ctx.fillRect(0, 0, w, h);
+      const rand = seededRand(2026);
+      // Maria dark patches
+      for (let i = 0; i < 16; i++) {
+        const x = rand() * w, y = rand() * h, r = 35 + rand() * 75;
+        const g = ctx.createRadialGradient(x, y, 4, x, y, r);
+        g.addColorStop(0, 'rgba(130, 144, 168, 0.55)');
+        g.addColorStop(1, 'rgba(130, 144, 168, 0.0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Crisp craters
+      for (let i = 0; i < 42; i++) {
+        const x = rand() * w, y = rand() * h, r = 6 + rand() * 24;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(112, 124, 146, 0.42)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    });
+  }
+
+  function makeBlurryMoonPicTexture() {
+    return makeCanvasTex(256, 384, (ctx, w, h) => {
+      // Dark phone frame
+      ctx.fillStyle = '#090b10';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#333b4d';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(5, 5, w - 10, h - 10);
+
+      // Night photo area
+      ctx.fillStyle = '#060812';
+      ctx.fillRect(16, 40, w - 32, 240);
+
+      // Hilariously blurry tiny smudged white Moon blob
+      const g = ctx.createRadialGradient(w / 2 + 8, 148, 3, w / 2 + 8, 148, 42);
+      g.addColorStop(0, 'rgba(255,255,255,0.95)');
+      g.addColorStop(0.25, 'rgba(235,240,255,0.55)');
+      g.addColorStop(0.6, 'rgba(180,200,255,0.16)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(w / 2 + 8, 148, 42, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Caption bar
+      ctx.fillStyle = '#151924';
+      ctx.fillRect(16, 290, w - 32, 74);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 18px Montserrat, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('OMG SPACE!!', w / 2, 322);
+      ctx.fillStyle = '#35E6FF';
+      ctx.font = '700 14px Montserrat, sans-serif';
+      ctx.fillText('#Astrophysicist', w / 2, 348);
+    });
+  }
+
+  function makePdfPaperTexture() {
+    return makeCanvasTex(512, 512, (ctx, w, h) => {
+      // Dusty yellowed scanned paper
+      ctx.fillStyle = '#dfd4b5';
+      ctx.fillRect(0, 0, w, h);
+      // Paper lines / grain
+      ctx.fillStyle = 'rgba(120, 96, 62, 0.16)';
+      for (let y = 16; y < h; y += 18) {
+        ctx.fillRect(24, y, w - 48, 3);
+      }
+      // Fake blurry scanned paragraphs
+      ctx.fillStyle = 'rgba(52, 46, 38, 0.55)';
+      for (let i = 0; i < 6; i++) {
+        ctx.fillRect(42, 190 + i * 24, 340 + (i % 3) * 32, 10);
+      }
+      // Bold dusty "2012 PDF" stamp
+      ctx.fillStyle = '#25211c';
+      ctx.font = '900 84px Montserrat, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('2012 PDF', w / 2, 128);
+
+      // Tilted red stamp
+      ctx.save();
+      ctx.translate(w / 2, 390);
+      ctx.rotate(-0.14);
+      ctx.strokeStyle = '#b91c1c';
+      ctx.lineWidth = 9;
+      ctx.strokeRect(-188, -42, 376, 84);
+      ctx.fillStyle = '#b91c1c';
+      ctx.font = '900 32px Montserrat, sans-serif';
+      ctx.fillText('NO ANSWER KEY', 0, 12);
+      ctx.restore();
+    });
+  }
+
+  function make404ScreenTexture() {
+    return makeCanvasTex(512, 320, (ctx, w, h) => {
+      ctx.fillStyle = '#eef2f6';
+      ctx.fillRect(0, 0, w, h);
+      // Old browser header bar
+      ctx.fillStyle = '#b8c0cc';
+      ctx.fillRect(0, 0, w, 40);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(18, 8, w - 36, 24);
+      ctx.fillStyle = '#555';
+      ctx.font = '700 14px monospace';
+      ctx.fillText('http://old-astro-notes-2011.net/404', 26, 25);
+
+      ctx.fillStyle = '#dc2626';
+      ctx.font = '900 108px Montserrat, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('404', w / 2, 178);
+      ctx.fillStyle = '#1f2937';
+      ctx.font = '800 30px Montserrat, sans-serif';
+      ctx.fillText('DEAD WEBSITE', w / 2, 234);
+
+      // Cracked screen spiderweb lines
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 4;
+      const cx = 370, cy = 115;
+      const rays = [
+        [10, 20], [500, 40], [480, 310], [210, 315], [140, 180], [330, 10], [495, 195],
+      ];
+      for (const [rx, ry] of rays) {
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo((cx + rx) / 2 + 12, (cy + ry) / 2 - 8);
+        ctx.lineTo(rx, ry);
+        ctx.stroke();
+      }
+    });
+  }
+
+  function makeSupernovaScreenTexture() {
+    return makeCanvasTex(768, 432, (ctx, w, h) => {
+      ctx.fillStyle = '#0A0A0C';
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle cyan radial glow
+      const bg = ctx.createRadialGradient(w * 0.58, h * 0.5, 20, w * 0.58, h * 0.5, 360);
+      bg.addColorStop(0, 'rgba(53, 230, 255, 0.28)');
+      bg.addColorStop(1, 'rgba(10, 10, 12, 0)');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Sidebar
+      ctx.fillStyle = '#101218';
+      ctx.fillRect(0, 0, 178, h);
+      ctx.strokeStyle = 'rgba(53, 230, 255, 0.35)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      ctx.beginPath(); ctx.moveTo(178, 0); ctx.lineTo(178, h); ctx.stroke();
+
+      // Brand header
+      ctx.fillStyle = '#35E6FF';
+      ctx.font = '900 22px Montserrat, sans-serif';
+      ctx.fillText('SUPERNOVA', 18, 48);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 16px Montserrat, sans-serif';
+      ctx.fillText('GUIDE', 18, 72);
+
+      // Sidebar nav items
+      const nav = ['3D Planetarium', '1v1 Sky Duels', 'Mistake Vault', '16 Modules', 'Olympiad Prep'];
+      nav.forEach((label, idx) => {
+        ctx.fillStyle = idx === 0 ? 'rgba(53, 230, 255, 0.18)' : 'transparent';
+        ctx.fillRect(12, 104 + idx * 46, 154, 34);
+        ctx.fillStyle = idx === 0 ? '#35E6FF' : '#94a3b8';
+        ctx.font = '700 14px Inter, sans-serif';
+        ctx.fillText(label, 22, 126 + idx * 46);
+      });
+
+      // Main center hero text
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 48px Montserrat, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('SUPERNOVA GUIDE', 474, 148);
+
+      ctx.fillStyle = '#35E6FF';
+      ctx.font = '700 20px monospace';
+      ctx.fillText('BLIND MAP · RA/DEC · 1v1 DUELS · VAULT', 474, 188);
+
+      // Mini star sphere graphic on monitor
+      ctx.beginPath();
+      ctx.arc(474, 304, 84, 0, Math.PI * 2);
+      ctx.fillStyle = '#05070d';
+      ctx.fill();
+      ctx.strokeStyle = '#35E6FF';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      // Golden arc & dots inside mini sphere
+      ctx.strokeStyle = '#FFCF5C';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(474, 304, 72, 28, -0.35, 0, Math.PI * 2);
+      ctx.stroke();
+
+      const rand = seededRand(99);
+      for (let i = 0; i < 40; i++) {
+        const a = rand() * Math.PI * 2, r = Math.sqrt(rand()) * 76;
+        ctx.fillStyle = i % 6 === 0 ? '#FFCF5C' : '#ffffff';
+        ctx.fillRect(474 + Math.cos(a) * r, 304 + Math.sin(a) * r, 3, 3);
+      }
+    });
+  }
+
+  function makeClockTexture(colonOn = true) {
+    return makeCanvasTex(384, 160, (ctx, w, h) => {
+      ctx.fillStyle = '#08090d';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#252b3b';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(4, 4, w - 8, h - 8);
+      ctx.shadowColor = '#ff2a4b';
+      ctx.shadowBlur = 24;
+      ctx.fillStyle = '#ff3859';
+      ctx.font = '900 104px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(colonOn ? '03:00' : '03 00', w / 2, h / 2 + 4);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#35E6FF';
+      ctx.font = '800 18px Montserrat, sans-serif';
+      ctx.fillText('AM', w - 34, 30);
+    });
+  }
+
+  function makeSignErrorTexture(isLocked) {
+    return makeCanvasTex(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = isLocked ? '#0b2230' : '#3a0b14';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = isLocked ? '#35E6FF' : '#ff3b5c';
+      ctx.lineWidth = 14;
+      ctx.strokeRect(8, 8, w - 16, h - 16);
+
+      ctx.fillStyle = isLocked ? '#35E6FF' : '#ff4d6d';
+      ctx.font = '900 44px Montserrat, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(isLocked ? 'VAULTED' : 'SIGN', w / 2, 108);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 44px Montserrat, sans-serif';
+      ctx.fillText(isLocked ? 'LOCKED' : 'ERROR', w / 2, 158);
+      ctx.fillStyle = isLocked ? '#FFCF5C' : '#fda4af';
+      ctx.font = '700 26px monospace';
+      ctx.fillText(isLocked ? 'SRS SYNC ✓' : '−cos(δ) ≠ +', w / 2, 208);
+    });
+  }
+
+  function makeVaultLabelTexture(title, subtitle, accent = '#35E6FF') {
+    return makeCanvasTex(512, 144, (ctx, w, h) => {
+      ctx.fillStyle = '#0d111a';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 7;
+      ctx.strokeRect(5, 5, w - 10, h - 10);
+      ctx.fillStyle = accent;
+      ctx.font = '900 54px Montserrat, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(title, w / 2, 74, w - 42);
+      if (subtitle) {
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '700 24px monospace';
+        ctx.fillText(subtitle, w / 2, 118, w - 42);
+      }
+    });
+  }
+
+  function makeModuleTexture(num, name, sub, accent) {
+    return makeCanvasTex(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = '#0c0f18';
+      ctx.fillRect(0, 0, w, h);
+      const g = ctx.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, 150);
+      g.addColorStop(0, accent + '44');
+      g.addColorStop(1, 'rgba(12,15,24,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 12;
+      ctx.strokeRect(8, 8, w - 16, h - 16);
+
+      ctx.fillStyle = accent;
+      ctx.font = '900 42px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(String(num).padStart(2, '0'), w / 2, 68);
+
+      // Orbit ring glyph
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.ellipse(w / 2, 128, 52, 20, -0.35, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = accent;
+      ctx.beginPath();
+      ctx.arc(w / 2, 128, 12, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 24px Montserrat, sans-serif';
+      ctx.fillText(name, w / 2, 192);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '700 18px monospace';
+      ctx.fillText(sub, w / 2, 224);
+    });
+  }
+
+  function makeChalkboardTexture() {
+    return makeCanvasTex(1024, 576, (ctx, w, h) => {
+      // Deep slate green-black chalkboard
+      ctx.fillStyle = '#12211b';
+      ctx.fillRect(0, 0, w, h);
+      // Subtle chalk dust smudges
+      const rand = seededRand(505);
+      for (let i = 0; i < 65; i++) {
+        ctx.fillStyle = 'rgba(255,255,255,0.025)';
+        ctx.beginPath();
+        ctx.arc(rand() * w, rand() * h, 18 + rand() * 55, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Wooden frame border
+      ctx.strokeStyle = '#6b4423';
+      ctx.lineWidth = 22;
+      ctx.strokeRect(11, 11, w - 22, h - 22);
+
+      // Title
+      ctx.fillStyle = '#FFCF5C';
+      ctx.font = '900 50px Montserrat, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('OLYMPIAD — QUESTION 1', w / 2, 86);
+
+      ctx.strokeStyle = 'rgba(255,207,92,0.5)';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(90, 108); ctx.lineTo(w - 90, 108); ctx.stroke();
+
+      // Dense intimidating astrophysics equations
+      const eqs = [
+        'cos(z) = sin(φ) sin(δ) + cos(φ) cos(δ) cos(H)',
+        'v² = GM ( 2/r − 1/a )    ;    T² = 4π²a³ / G(M₁ + M₂)',
+        'L = 4πR²σT⁴    ;    m − M = 5 log₁₀(d / 10 pc) + A_V',
+        'H² = (ȧ/a)² = (8πG/3)ρ − kc²/a² + Λc²/3',
+        '∮ (∇Φ · dA) = 4πGM_enc   ⇒   Find Δα(t), e, i, Ω',
+      ];
+      ctx.textAlign = 'left';
+      eqs.forEach((line, idx) => {
+        ctx.fillStyle = idx % 2 === 0 ? '#f1f5f9' : '#bae6fd';
+        ctx.font = '700 30px monospace';
+        ctx.fillText(line, 66, 178 + idx * 72);
+      });
+    });
+  }
+
+  function makeCalculatorTexture() {
+    return makeCanvasTex(384, 512, (ctx, w, h) => {
+      ctx.fillStyle = '#202632';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(5, 5, w - 10, h - 10);
+
+      // LCD Display
+      ctx.fillStyle = '#9bb89d';
+      ctx.fillRect(32, 34, w - 64, 118);
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(32, 34, w - 64, 118);
+
+      ctx.fillStyle = '#142419';
+      ctx.font = '900 42px monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText('MATH ERR', w - 48, 108);
+      ctx.font = '700 20px monospace';
+      ctx.fillText('SYNTAX ERROR ???', w - 48, 140);
+
+      // Grid of buttons
+      const labels = [
+        ['SIN', 'COS', 'TAN', 'LOG'],
+        ['7', '8', '9', '÷'],
+        ['4', '5', '6', '×'],
+        ['1', '2', '3', '−'],
+        ['0', '.', 'π', '='],
+      ];
+      labels.forEach((row, r) => {
+        row.forEach((lbl, c) => {
+          const bx = 34 + c * 82;
+          const by = 182 + r * 60;
+          ctx.fillStyle = lbl === '=' ? '#ef4444' : (r === 0 ? '#334155' : '#475569');
+          ctx.fillRect(bx, by, 70, 48);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 22px Montserrat, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(lbl, bx + 35, by + 32);
+        });
+      });
+    });
+  }
+
+  function makeQuestionMarkTexture() {
+    return makeCanvasTex(192, 192, (ctx, w, h) => {
+      ctx.clearRect(0, 0, w, h);
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2, 76, 0, Math.PI * 2);
+      ctx.fillStyle = '#0A0A0C';
+      ctx.fill();
+      ctx.strokeStyle = '#FFCF5C';
+      ctx.lineWidth = 10;
+      ctx.stroke();
+
+      ctx.fillStyle = '#FFCF5C';
+      ctx.font = '900 108px Montserrat, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('?', w / 2, h / 2 + 6);
+    });
+  }
+
+  function makeBannerTexture(text, sub) {
+    return makeCanvasTex(1024, 192, (ctx, w, h) => {
+      ctx.fillStyle = '#0c101b';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#FFCF5C';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(8, 8, w - 16, h - 16);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 56px Montserrat, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(text, w / 2, 92);
+      ctx.fillStyle = '#FFCF5C';
+      ctx.font = '800 28px monospace';
+      ctx.fillText(sub, w / 2, 146);
+    });
+  }
+
+  // Dynamic 1v1 Duel Scoreboard Canvas
+  const duelBoardCanvas = document.createElement('canvas');
+  duelBoardCanvas.width = 768;
+  duelBoardCanvas.height = 420;
+  const duelBoardCtx = duelBoardCanvas.getContext('2d');
+  const duelBoardTex = new THREE.CanvasTexture(duelBoardCanvas);
+
+  function updateDuelBoard(eloYou, eloOpp, pct) {
+    const ctx = duelBoardCtx;
+    const w = 768, h = 420;
+    ctx.fillStyle = '#090c14';
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#35E6FF';
+    ctx.lineWidth = 8;
+    ctx.strokeRect(4, 4, w - 8, h - 8);
+
+    // Header
+    ctx.fillStyle = '#35E6FF';
+    ctx.font = '900 36px Montserrat, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('1v1 RANKED SKY DUEL', w / 2, 58);
+
+    // Left: YOU
+    ctx.fillStyle = 'rgba(53, 230, 255, 0.14)';
+    ctx.fillRect(28, 92, 338, 224);
+    ctx.strokeStyle = '#35E6FF';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(28, 92, 338, 224);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '800 24px Montserrat, sans-serif';
+    ctx.fillText('YOU  (GRANDMASTER)', 197, 134);
+    ctx.fillStyle = '#35E6FF';
+    ctx.font = '900 84px monospace';
+    ctx.fillText(String(Math.round(eloYou)), 197, 234);
+    ctx.fillStyle = '#2BE38A';
+    ctx.font = '900 32px Montserrat, sans-serif';
+    ctx.fillText(`▲ +${Math.round(eloYou - 1200)} ELO`, 197, 286);
+
+    // Right: OPPONENT
+    ctx.fillStyle = 'rgba(255, 77, 109, 0.12)';
+    ctx.fillRect(402, 92, 338, 224);
+    ctx.strokeStyle = '#ff4d6d';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(402, 92, 338, 224);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '800 24px Montserrat, sans-serif';
+    ctx.fillText('RIVAL', 571, 134);
+    ctx.fillStyle = '#ff4d6d';
+    ctx.font = '900 84px monospace';
+    ctx.fillText(String(Math.round(eloOpp)), 571, 234);
+    ctx.fillStyle = '#fda4af';
+    ctx.font = '900 30px Montserrat, sans-serif';
+    ctx.fillText(`▼ ${Math.round(eloOpp - 1540)} ELO`, 571, 286);
+
+    // Bottom progress bar comparing ELO dominance
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(28, 344, w - 56, 42);
+    const fillW = (w - 56) * clamp(0.45 + 0.50 * pct, 0, 0.96);
+    const barGrad = ctx.createLinearGradient(28, 0, 28 + fillW, 0);
+    barGrad.addColorStop(0, '#35E6FF');
+    barGrad.addColorStop(1, '#2BE38A');
+    ctx.fillStyle = barGrad;
+    ctx.fillRect(28, 344, fillW, 42);
+
+    ctx.fillStyle = '#0A0A0C';
+    ctx.font = '900 24px Montserrat, sans-serif';
+    ctx.fillText('STREAK: 47 WINS', 28 + fillW / 2, 374);
+
+    duelBoardTex.needsUpdate = true;
+  }
+
+  // =========================================================================
+  // ARTICULATED BLOCKY 3D R6 ROBLOX CHARACTER FACTORY
+  // =========================================================================
+  function createR6Character(opts = {}) {
+    const {
+      torsoColor = 0x161922,
+      legColor = 0x11131a,
+      armColor = null,
+      skinHex = '#f4cf9b',
+      mood = 'deadpan',
+      isProtagonist = false,
+      hairColor = 0x1e1b18,
+      hasGlasses = false,
+      hasGoldMedal = false,
+      hasPhone = false,
+      hasQuestionMark = false,
+    } = opts;
+
+    const root = new THREE.Group();
+    const skinColor = new THREE.Color(skinHex);
+    const skinMat = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.55, metalness: 0.04 });
+    const torsoMat = new THREE.MeshStandardMaterial({
+      color: torsoColor,
+      roughness: isProtagonist ? 0.72 : 0.52,
+      metalness: 0.08,
+    });
+    const armMat = new THREE.MeshStandardMaterial({
+      color: armColor !== null ? armColor : torsoColor,
+      roughness: 0.62,
+      metalness: 0.06,
+    });
+    const legMat = new THREE.MeshStandardMaterial({ color: legColor, roughness: 0.7, metalness: 0.05 });
+
+    // Body pivot at waist (y = 2.0 above ground)
+    const body = new THREE.Group();
+    body.position.y = 2.0;
+    root.add(body);
+
+    // Torso (classic R6 1.8 x 2.0 x 1.0)
+    const torsoMesh = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.0, 1.0), torsoMat);
+    torsoMesh.position.y = 1.0;
+    torsoMesh.castShadow = true;
+    torsoMesh.receiveShadow = true;
+    body.add(torsoMesh);
+
+    if (isProtagonist) {
+      // Hoodie front kangaroo pocket
+      const pocket = new THREE.Mesh(
+        new THREE.BoxGeometry(1.18, 0.58, 0.14),
+        new THREE.MeshStandardMaterial({ color: 0x0d0f15, roughness: 0.8 })
+      );
+      pocket.position.set(0, 0.52, 0.50);
+      body.add(pocket);
+
+      // Glowing cyan hoodie drawstrings
+      const strMat = new THREE.MeshStandardMaterial({
+        color: 0x35e6ff,
+        emissive: 0x35e6ff,
+        emissiveIntensity: 0.55,
+        roughness: 0.3,
+      });
+      for (const sx of [-0.24, 0.24]) {
+        const cord = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.68, 0.06), strMat);
+        cord.position.set(sx, 1.56, 0.53);
+        body.add(cord);
+      }
+
+      // Subtle cyan chest star badge
+      const badge = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.11, 0),
+        new THREE.MeshStandardMaterial({ color: 0x35e6ff, emissive: 0x35e6ff, emissiveIntensity: 1.1 })
+      );
+      badge.position.set(0.48, 1.58, 0.54);
+      body.add(badge);
+    }
+
+    // Gold Medal accessory (toggleable)
+    let medalGroup = null;
+    if (hasGoldMedal || isProtagonist) {
+      medalGroup = new THREE.Group();
+      medalGroup.position.set(0, 1.52, 0.55);
+      const ribbonMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.5 });
+      const ribL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.72, 0.05), ribbonMat);
+      ribL.position.set(-0.22, 0.24, 0);
+      ribL.rotation.z = -0.34;
+      const ribR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.72, 0.05), ribbonMat);
+      ribR.position.set(0.22, 0.24, 0);
+      ribR.rotation.z = 0.34;
+      medalGroup.add(ribL, ribR);
+
+      const goldMat = new THREE.MeshStandardMaterial({
+        color: 0xffcf5c,
+        emissive: 0x8a5a00,
+        emissiveIntensity: 0.45,
+        metalness: 0.92,
+        roughness: 0.16,
+      });
+      const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.09, 24), goldMat);
+      disc.rotation.x = Math.PI / 2;
+      disc.position.set(0, -0.16, 0.05);
+      medalGroup.add(disc);
+
+      // Raised star on medal
+      const mStar = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.14, 0),
+        new THREE.MeshStandardMaterial({ color: 0xfff3b0, emissive: 0xffcf5c, emissiveIntensity: 0.9, metalness: 0.8 })
+      );
+      mStar.position.set(0, -0.16, 0.11);
+      mStar.scale.set(1, 1, 0.3);
+      medalGroup.add(mStar);
+
+      medalGroup.visible = !!hasGoldMedal;
+      body.add(medalGroup);
+    }
+
+    // Head Pivot (sits atop torso at y = 2.0)
+    const headPivot = new THREE.Group();
+    headPivot.position.y = 2.02;
+    body.add(headPivot);
+
+    const faceMat = new THREE.MeshStandardMaterial({
+      map: getFaceTexture(mood, skinHex),
+      roughness: 0.48,
+      metalness: 0.04,
+    });
+    const headMats = [skinMat, skinMat, skinMat, skinMat, faceMat, skinMat];
+    const headMesh = new THREE.Mesh(new THREE.BoxGeometry(1.18, 1.18, 1.18), headMats);
+    headMesh.position.y = 0.62;
+    headMesh.castShadow = true;
+    headPivot.add(headMesh);
+
+    // Physical glowing cyan eyes overlay (for Scene 4C power-up!)
+    const glowEyesGroup = new THREE.Group();
+    glowEyesGroup.position.set(0, 0.66, 0.605);
+    const eyeGlowMat = new THREE.MeshBasicMaterial({ color: 0x35e6ff });
+    const eyeCoreMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    for (const ex of [-0.23, 0.23]) {
+      const eBar = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.09, 0.04), eyeGlowMat);
+      eBar.position.set(ex, 0, 0);
+      const eCore = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.045, 0.05), eyeCoreMat);
+      eCore.position.set(ex, 0, 0.01);
+      glowEyesGroup.add(eBar, eCore);
+    }
+    glowEyesGroup.visible = false;
+    headPivot.add(glowEyesGroup);
+
+    if (isProtagonist) {
+      // Dark hoodie hood shell framing the blocky head cleanly (open front)
+      const hoodMat = new THREE.MeshStandardMaterial({ color: 0x10131a, roughness: 0.78 });
+      const hoodTop = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.22, 1.38), hoodMat);
+      hoodTop.position.set(0, 1.24, -0.02);
+      const hoodBack = new THREE.Mesh(new THREE.BoxGeometry(1.38, 1.32, 0.22), hoodMat);
+      hoodBack.position.set(0, 0.64, -0.62);
+      const hoodL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.30, 1.34), hoodMat);
+      hoodL.position.set(-0.66, 0.64, -0.02);
+      const hoodR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.30, 1.34), hoodMat);
+      hoodR.position.set(0.66, 0.64, -0.02);
+      const hoodCollar = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.22, 1.34), hoodMat);
+      hoodCollar.position.set(0, 0.06, -0.02);
+      headPivot.add(hoodTop, hoodBack, hoodL, hoodR, hoodCollar);
+    } else {
+      // Blocky Roblox hair cap
+      const hairMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.65 });
+      const hairTop = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.28, 1.26), hairMat);
+      hairTop.position.set(0, 1.24, -0.02);
+      const hairBack = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.72, 0.22), hairMat);
+      hairBack.position.set(0, 0.88, -0.56);
+      headPivot.add(hairTop, hairBack);
+    }
+
+    if (hasGlasses) {
+      const frameMat = new THREE.MeshStandardMaterial({ color: 0x111318, roughness: 0.35 });
+      const lensMat = new THREE.MeshStandardMaterial({
+        color: 0xdbeafe,
+        transparent: true,
+        opacity: 0.38,
+        roughness: 0.1,
+      });
+      for (const gx of [-0.25, 0.25]) {
+        const rim = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.28, 0.06), frameMat);
+        rim.position.set(gx, 0.66, 0.61);
+        const glass = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.20, 0.07), lensMat);
+        glass.position.set(gx, 0.66, 0.615);
+        headPivot.add(rim, glass);
+      }
+      const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.06, 0.06), frameMat);
+      bridge.position.set(0, 0.68, 0.61);
+      headPivot.add(bridge);
+    }
+
+    // Arms pivoted at shoulders
+    function makeArm(sideSign) {
+      const pivot = new THREE.Group();
+      pivot.position.set(sideSign * 1.34, 1.85, 0);
+      const sleeve = new THREE.Mesh(new THREE.BoxGeometry(0.84, 1.48, 0.84), armMat);
+      sleeve.position.y = -0.58;
+      sleeve.castShadow = true;
+      const hand = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.50, 0.82), skinMat);
+      hand.position.y = -1.56;
+      hand.castShadow = true;
+      pivot.add(sleeve, hand);
+      body.add(pivot);
+      return pivot;
+    }
+    const leftArm = makeArm(-1);
+    const rightArm = makeArm(1);
+
+    // Optional smartphone held in right hand
+    let phoneFlash = null;
+    if (hasPhone) {
+      const phoneBody = new THREE.Mesh(
+        new THREE.BoxGeometry(0.38, 0.68, 0.07),
+        new THREE.MeshStandardMaterial({ color: 0x11131a, roughness: 0.3, metalness: 0.6 })
+      );
+      phoneBody.position.set(0, -1.78, 0.34);
+      phoneBody.rotation.x = -0.35;
+      const phoneScreen = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.32, 0.58),
+        new THREE.MeshBasicMaterial({ map: makeBlurryMoonPicTexture() })
+      );
+      phoneScreen.position.set(0, 0, -0.04);
+      phoneScreen.rotation.y = Math.PI;
+      phoneBody.add(phoneScreen);
+
+      phoneFlash = new THREE.Mesh(
+        new THREE.SphereGeometry(0.18, 10, 10),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 })
+      );
+      phoneFlash.position.set(0, 0.24, 0.12);
+      phoneBody.add(phoneFlash);
+      rightArm.add(phoneBody);
+    }
+
+    // Legs pivoted at hips
+    function makeLeg(sideSign) {
+      const pivot = new THREE.Group();
+      pivot.position.set(sideSign * 0.46, 2.0, 0);
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.86, 1.72, 0.90), legMat);
+      leg.position.y = -0.86;
+      leg.castShadow = true;
+      leg.receiveShadow = true;
+      const shoe = new THREE.Mesh(
+        new THREE.BoxGeometry(0.88, 0.28, 1.02),
+        new THREE.MeshStandardMaterial({ color: isProtagonist ? 0x202533 : 0xe2e8f0, roughness: 0.5 })
+      );
+      shoe.position.set(0, -1.86, 0.06);
+      pivot.add(leg, shoe);
+      root.add(pivot);
+      return pivot;
+    }
+    const leftLeg = makeLeg(-1);
+    const rightLeg = makeLeg(1);
+
+    // Optional floating "?" billboard above head
+    let qSprite = null;
+    if (hasQuestionMark) {
+      const sMat = new THREE.SpriteMaterial({
+        map: makeQuestionMarkTexture(),
+        transparent: true,
+        depthTest: true,
+      });
+      qSprite = new THREE.Sprite(sMat);
+      qSprite.scale.set(1.15, 1.15, 1);
+      qSprite.position.set(0, 4.85, 0);
+      root.add(qSprite);
+    }
+
+    let currentMood = mood;
+    function setMood(newMood) {
+      if (newMood === currentMood) return;
+      currentMood = newMood;
+      faceMat.map = getFaceTexture(newMood, skinHex);
+      faceMat.needsUpdate = true;
+      glowEyesGroup.visible = (newMood === 'locked_in');
+    }
+
+    return {
+      root,
+      body,
+      headPivot,
+      leftArm,
+      rightArm,
+      leftLeg,
+      rightLeg,
+      medalGroup,
+      glowEyesGroup,
+      phoneFlash,
+      qSprite,
+      setMood,
+    };
+  }
+
+  // Helper to create reusable protagonist clones per scene (clean isolated transforms!)
+  function makeProtagonist(extra = {}) {
+    return createR6Character({
+      torsoColor: 0x12151e,
+      legColor: 0x0d0f16,
+      skinHex: '#f4cf9b',
+      mood: 'deadpan',
+      isProtagonist: true,
+      ...extra,
+    });
+  }
+
+  // =========================================================================
+  // SCENE 1: NEON TOWN PARTY + GIANT MOON + EXCEPT ME SMASH CUT
+  // =========================================================================
+  const s1Group = new THREE.Group();
+  scene.add(s1Group);
+
+  const s1Amb = new THREE.HemisphereLight(0x4c4099, 0x10131e, 0.95);
+  const s1MoonLight = new THREE.DirectionalLight(0xcbe2ff, 1.25);
+  s1MoonLight.position.set(6, 20, -14);
+  s1MoonLight.castShadow = true;
+  const s1NeonPink = new THREE.PointLight(0xff2e97, 2.8, 26);
+  s1NeonPink.position.set(-6, 5.5, 2);
+  const s1NeonCyan = new THREE.PointLight(0x35e6ff, 2.8, 26);
+  s1NeonCyan.position.set(6, 5.5, 2);
+  const s1FlashLight = new THREE.PointLight(0xffffff, 0, 22);
+  s1FlashLight.position.set(0, 4.2, 4);
+  s1Group.add(s1Amb, s1MoonLight, s1NeonPink, s1NeonCyan, s1FlashLight);
+
+  // Studded plaza floor
+  const s1Floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(60, 60),
+    new THREE.MeshStandardMaterial({
+      map: makeStudTexture('#111420', '#1b2033', 24, 24),
+      roughness: 0.65,
+      metalness: 0.15,
+    })
+  );
+  s1Floor.rotation.x = -Math.PI / 2;
+  s1Floor.receiveShadow = true;
+  s1Group.add(s1Floor);
+
+  // Night sky stars behind town
+  const s1StarGeo = new THREE.BufferGeometry();
+  const s1StarPos = [];
+  const rand1 = seededRand(101);
+  for (let i = 0; i < 420; i++) {
+    s1StarPos.push((rand1() - 0.5) * 90, 8 + rand1() * 44, -22 - rand1() * 35);
+  }
+  s1StarGeo.setAttribute('position', new THREE.Float32BufferAttribute(s1StarPos, 3));
+  s1Group.add(new THREE.Points(s1StarGeo, new THREE.PointsMaterial({ color: 0xe2ecff, size: 0.24 })));
+
+  // GIANT Glowing Cratered Moon
+  const s1Moon = new THREE.Mesh(
+    new THREE.SphereGeometry(5.6, 36, 36),
+    new THREE.MeshStandardMaterial({
+      map: makeMoonTexture(),
+      emissive: 0xdbeafe,
+      emissiveMap: makeMoonTexture(),
+      emissiveIntensity: 0.78,
+      roughness: 0.9,
+    })
+  );
+  s1Moon.position.set(0, 12.6, -22);
+  s1Group.add(s1Moon);
+
+  // Soft outer Moon Halo
+  const s1MoonHalo = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: makeCanvasTex(256, 256, (ctx, w, h) => {
+        const g = ctx.createRadialGradient(w / 2, h / 2, 35, w / 2, h / 2, 128);
+        g.addColorStop(0, 'rgba(200, 228, 255, 0.52)');
+        g.addColorStop(0.55, 'rgba(130, 175, 255, 0.16)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+      }),
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+    })
+  );
+  s1MoonHalo.position.copy(s1Moon.position);
+  s1MoonHalo.scale.set(20, 20, 1);
+  s1Group.add(s1MoonHalo);
+
+  // Neon town square buildings flanking left & right
+  const bldgConfigs = [
+    [-8.5, 11, -9, 5.5, 0x191c2b, 0xff2e97],
+    [8.5, 12, -9, 5.5, 0x161b2a, 0x35e6ff],
+    [-9.2, 9.5, -1, 5.0, 0x1d1a2e, 0xa855f7],
+    [9.2, 10.5, -1, 5.0, 0x152230, 0x2be38a],
+    [-8.8, 13, -17, 6.0, 0x141724, 0x35e6ff],
+    [8.8, 13, -17, 6.0, 0x1a1529, 0xffcf5c],
+  ];
+  bldgConfigs.forEach(([x, h, z, w, col, neonCol]) => {
+    const b = new THREE.Mesh(
+      new THREE.BoxGeometry(w, h, 5.2),
+      new THREE.MeshStandardMaterial({ color: col, roughness: 0.72 })
+    );
+    b.position.set(x, h / 2, z);
+    s1Group.add(b);
+
+    // Neon accent strip along roofline
+    const strip = new THREE.Mesh(
+      new THREE.BoxGeometry(w + 0.16, 0.24, 5.36),
+      new THREE.MeshBasicMaterial({ color: neonCol })
+    );
+    strip.position.set(x, h - 0.5, z);
+    s1Group.add(strip);
+
+    // Glowing square windows
+    const winMat = new THREE.MeshBasicMaterial({ color: neonCol });
+    const faceSign = x < 0 ? 1 : -1;
+    for (let wy = 2.4; wy < h - 1.5; wy += 2.2) {
+      for (let wz = -1.4; wz <= 1.4; wz += 1.4) {
+        const win = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.0, 0.85), winMat);
+        win.position.set(x + faceSign * (w / 2 + 0.02), wy, z + wz);
+        s1Group.add(win);
+      }
+    }
+  });
+
+  // Party string lights overhead
+  const bulbColors = [0xff2e97, 0x35e6ff, 0xffcf5c, 0x2be38a, 0xb39cd0];
+  for (let i = 0; i < 9; i++) {
+    const t = i / 8;
+    const bx = lerp(-6.2, 6.2, t);
+    const by = 6.8 - Math.sin(t * Math.PI) * 1.1;
+    const bulb = new THREE.Mesh(
+      new THREE.SphereGeometry(0.18, 10, 10),
+      new THREE.MeshBasicMaterial({ color: bulbColors[i % bulbColors.length] })
+    );
+    bulb.position.set(bx, by, -4.5);
+    s1Group.add(bulb);
+  }
+
+  // Party NPCs holding phones up toward Moon (angled 3/4 so goofy party faces & raised phones are clearly visible!)
+  const partyNpcs = [];
+  const partySpecs = [
+    { x: -2.2, z: -0.6, ry: 0.48, torso: 0xff2e97, leg: 0x1e293b, hair: 0xfacc15, phase: 0.0 },
+    { x: 0.0, z: -1.4, ry: -0.18, torso: 0x2be38a, leg: 0x0f172a, hair: 0x3b2314, phase: 1.3 },
+    { x: 2.2, z: -0.4, ry: -0.52, torso: 0xa855f7, leg: 0x1e1b4b, hair: 0x18181b, phase: 2.4 },
+    { x: -1.4, z: -3.4, ry: 0.28, torso: 0xf97316, leg: 0x1e293b, hair: 0x7c2d12, phase: 0.8 },
+    { x: 1.5, z: -3.2, ry: -0.32, torso: 0x38bdf8, leg: 0x172554, hair: 0xfef08a, phase: 1.9 },
+  ];
+  partySpecs.forEach((sp) => {
+    const npc = createR6Character({
+      torsoColor: sp.torso,
+      legColor: sp.leg,
+      hairColor: sp.hair,
+      mood: 'party',
+      hasPhone: true,
+    });
+    npc.root.position.set(sp.x, 0, sp.z);
+    npc.root.rotation.y = sp.ry;
+    s1Group.add(npc.root);
+    partyNpcs.push({ npc, sp });
+  });
+
+  // Floating "Blurry Moon Photo" holographic popup cards (pop cleanly above NPCs on cue_moon_photo)
+  const blurryCardTex = makeBlurryMoonPicTexture();
+  const blurryCards = [];
+  for (let i = 0; i < 3; i++) {
+    const card = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.42, 2.10),
+      new THREE.MeshBasicMaterial({ map: blurryCardTex, side: THREE.DoubleSide })
+    );
+    card.position.set([-1.85, 0.0, 1.85][i], 6.45 + (i === 1 ? 0.55 : 0), -0.6);
+    card.visible = false;
+    s1Group.add(card);
+    blurryCards.push(card);
+  }
+
+  // Scene 1B: Protagonist Smash Cut Stage (isolated dark foreground corner at z = +24)
+  const s1bGroup = new THREE.Group();
+  s1bGroup.position.set(0, 0, 26);
+  s1Group.add(s1bGroup);
+
+  const s1bProtag = makeProtagonist({ mood: 'deadpan' });
+  s1bProtag.root.position.set(0, 0, 0);
+  s1bGroup.add(s1bProtag.root);
+
+  const s1bKey = new THREE.SpotLight(0xdbeafe, 2.2, 20, Math.PI / 4, 0.5);
+  s1bKey.position.set(-2.5, 6.2, 5.5);
+  s1bKey.target.position.set(0, 3.3, 0);
+  const s1bRim = new THREE.PointLight(0x35e6ff, 3.8, 12);
+  s1bRim.position.set(2.4, 4.4, -1.8);
+  const s1bRimL = new THREE.PointLight(0x8b5cf6, 1.8, 10);
+  s1bRimL.position.set(-2.6, 3.8, -1.6);
+  s1bGroup.add(s1bKey, s1bKey.target, s1bRim, s1bRimL);
+
+  // Dark alleyway back wall with distant bokeh neon squares behind protagonist
+  const alleyWall = new THREE.Mesh(
+    new THREE.PlaneGeometry(24, 20),
+    new THREE.MeshStandardMaterial({ color: 0x07080d, roughness: 0.95 })
+  );
+  alleyWall.position.set(0, 7, -6);
+  s1bGroup.add(alleyWall);
+  for (let i = 0; i < 14; i++) {
+    const bMat = new THREE.MeshBasicMaterial({
+      color: bulbColors[i % bulbColors.length],
+      transparent: true,
+      opacity: 0.35,
+    });
+    const dot = new THREE.Mesh(new THREE.CircleGeometry(0.28 + (i % 3) * 0.14, 16), bMat);
+    dot.position.set(-4.5 + (i * 0.72), 1.8 + ((i * 1.9) % 6.2), -5.8);
+    s1bGroup.add(dot);
+  }
+
+  // =========================================================================
+  // SCENE 2: 2012 PDF STRUGGLE (2A) + MIDNIGHT ROOM SLAM & MONITOR (2B)
+  // =========================================================================
+  const s2aGroup = new THREE.Group();
+  scene.add(s2aGroup);
+
+  const s2aFluor = new THREE.PointLight(0xeeffd9, 2.4, 28);
+  s2aFluor.position.set(0, 8.5, 3);
+  const s2aAmb = new THREE.HemisphereLight(0xc7ccba, 0x302c22, 0.9);
+  s2aGroup.add(s2aFluor, s2aAmb);
+
+  // Sickly cluttered study room
+  const s2aFloor = new THREE.Mesh(
+    new THREE.PlaneGeometry(32, 32),
+    new THREE.MeshStandardMaterial({ map: makeStudTexture('#292722', '#35322b', 14, 14), roughness: 0.85 })
+  );
+  s2aFloor.rotation.x = -Math.PI / 2;
+  const s2aBack = new THREE.Mesh(
+    new THREE.PlaneGeometry(32, 18),
+    new THREE.MeshStandardMaterial({ color: 0x26251f, roughness: 0.92 })
+  );
+  s2aBack.position.set(0, 8, -5.5);
+  s2aGroup.add(s2aFloor, s2aBack);
+
+  // Study desk
+  const deskMat = new THREE.MeshStandardMaterial({ color: 0x5c432b, roughness: 0.75 });
+  const s2aDesk = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.28, 3.2), deskMat);
+  s2aDesk.position.set(0, 2.2, 0.3);
+  s2aGroup.add(s2aDesk);
+  for (const lx of [-4.4, 4.4]) {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.32, 2.2, 2.6), deskMat);
+    leg.position.set(lx, 1.1, 0.3);
+    s2aGroup.add(leg);
+  }
+
+  // 3 Study kids buried under towering "2012 PDF" stacks & cracked "404" laptops
+  const pdfTex = makePdfPaperTexture();
+  const pdfMat = new THREE.MeshStandardMaterial({ map: pdfTex, roughness: 0.9 });
+  const screen404Mat = new THREE.MeshBasicMaterial({ map: make404ScreenTexture() });
+  const laptopBodyMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5, metalness: 0.4 });
+
+  const studyNpcs = [];
+  const studyPositions = [
+    { x: -2.5, torso: 0x475569, hair: 0x292524, mood: 'exhausted' },
+    { x: 0.0, torso: 0x3f6212, hair: 0x451a03, mood: 'panicked' },
+    { x: 2.5, torso: 0x6b21a8, hair: 0x1e1b4b, mood: 'exhausted' },
+  ];
+  studyPositions.forEach((sp, idx) => {
+    const kid = createR6Character({
+      torsoColor: sp.torso,
+      legColor: 0x1e293b,
+      hairColor: sp.hair,
+      mood: sp.mood,
+      hasGlasses: true,
+    });
+    kid.root.position.set(sp.x, 0.25, -1.05);
+    s2aGroup.add(kid.root);
+    studyNpcs.push(kid);
+  });
+
+  // Prominent foreground cracked "404 DEAD WEBSITE" laptops facing viewer cleanly on desk!
+  [-1.65, 1.65].forEach((lx, idx) => {
+    const lapBase = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.10, 1.15), laptopBodyMat);
+    lapBase.position.set(lx, 2.39, 1.25);
+    const lapLid = new THREE.Mesh(new THREE.BoxGeometry(1.85, 1.22, 0.09), laptopBodyMat);
+    lapLid.position.set(0, 0.62, -0.52);
+    lapLid.rotation.x = -0.14;
+    const lapScr = new THREE.Mesh(new THREE.PlaneGeometry(1.70, 1.06), screen404Mat);
+    lapScr.position.set(0, 0, 0.055);
+    lapLid.add(lapScr);
+    lapBase.add(lapLid);
+    lapBase.rotation.y = idx === 0 ? 0.22 : -0.22;
+    s2aGroup.add(lapBase);
+  });
+
+  // Towering crooked piles of "2012 PDF" papers burying the study kids
+  const pileCoords = [
+    [-3.6, 2.34, 0.35, 6], [-1.35, 2.34, 0.25, 5], [1.35, 2.34, 0.25, 5], [3.6, 2.34, 0.35, 6],
+    [0.0, 2.34, 1.25, 3],
+  ];
+  const rand2 = seededRand(2012);
+  pileCoords.forEach(([px, py, pz, layers]) => {
+    for (let l = 0; l < layers; l++) {
+      const box = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.42, 1.05), pdfMat);
+      box.position.set(px + (rand2() - 0.5) * 0.14, py + 0.21 + l * 0.42, pz + (rand2() - 0.5) * 0.12);
+      box.rotation.y = (rand2() - 0.5) * 0.36;
+      s2aGroup.add(box);
+    }
+  });
+
+  // Falling loose PDF sheets fluttering through air
+  const fallingPapers = [];
+  for (let i = 0; i < 16; i++) {
+    const sheet = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.95, 1.2),
+      new THREE.MeshStandardMaterial({ map: pdfTex, side: THREE.DoubleSide, roughness: 0.9 })
+    );
+    sheet.userData = {
+      x0: (rand2() - 0.5) * 8.5,
+      y0: 4.5 + rand2() * 6.0,
+      z0: -1.5 + rand2() * 3.8,
+      speed: 0.9 + rand2() * 1.1,
+      phase: rand2() * Math.PI * 2,
+    };
+    s2aGroup.add(sheet);
+    fallingPapers.push(sheet);
+  }
+
+  // --- SCENE 2B: MIDNIGHT BEDROOM DOOR SLAM -> LIGHTS OFF -> SUPERNOVA MONITOR ---
+  const s2bGroup = new THREE.Group();
+  scene.add(s2bGroup);
+
+  const s2bRoomLight = new THREE.PointLight(0xffebc2, 2.2, 22);
+  s2bRoomLight.position.set(0, 7.8, 2.5);
+  const s2bAmb = new THREE.AmbientLight(0x161b29, 0.45);
+  const s2bCyanGlow = new THREE.PointLight(0x35e6ff, 0, 14);
+  s2bCyanGlow.position.set(0, 3.6, 1.2);
+  const s2bFaceCyan = new THREE.SpotLight(0x35e6ff, 0, 16, Math.PI / 3, 0.65);
+  s2bFaceCyan.position.set(0, 3.6, 2.2);
+  s2bFaceCyan.target.position.set(0, 4.4, -1.2);
+  s2bGroup.add(s2bRoomLight, s2bAmb, s2bCyanGlow, s2bFaceCyan, s2bFaceCyan.target);
+
+  // Dark minimalist bedroom box
+  const roomWallMat = new THREE.MeshStandardMaterial({ color: 0x0e1017, roughness: 0.88 });
+  const s2bFloor = new THREE.Mesh(
+    new THREE.PlaneGeometry(18, 18),
+    new THREE.MeshStandardMaterial({ map: makeStudTexture('#0b0d14', '#131724', 10, 10), roughness: 0.8 })
+  );
+  s2bFloor.rotation.x = -Math.PI / 2;
+  const s2bBackWall = new THREE.Mesh(new THREE.PlaneGeometry(18, 14), roomWallMat);
+  s2bBackWall.position.set(0, 7, -4.2);
+  const s2bLeftWall = new THREE.Mesh(new THREE.PlaneGeometry(18, 14), roomWallMat);
+  s2bLeftWall.rotation.y = Math.PI / 2;
+  s2bLeftWall.position.set(-5.2, 7, 1);
+  const s2bRightWall = new THREE.Mesh(new THREE.PlaneGeometry(18, 14), roomWallMat);
+  s2bRightWall.rotation.y = -Math.PI / 2;
+  s2bRightWall.position.set(5.2, 7, 1);
+  s2bGroup.add(s2bFloor, s2bBackWall, s2bLeftWall, s2bRightWall);
+
+  // Heavy bedroom door & deadbolt lock on right-back side
+  const doorPivot = new THREE.Group();
+  doorPivot.position.set(2.4, 0, -4.0);
+  const doorPanel = new THREE.Mesh(
+    new THREE.BoxGeometry(2.6, 5.4, 0.24),
+    new THREE.MeshStandardMaterial({ color: 0x262936, roughness: 0.65 })
+  );
+  doorPanel.position.set(-1.3, 2.7, 0);
+  const doorKnob = new THREE.Mesh(
+    new THREE.SphereGeometry(0.16, 12, 12),
+    new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.2 })
+  );
+  doorKnob.position.set(-2.25, 2.55, 0.2);
+  const deadbolt = new THREE.Mesh(
+    new THREE.BoxGeometry(0.55, 0.16, 0.18),
+    new THREE.MeshStandardMaterial({ color: 0x35e6ff, emissive: 0x35e6ff, emissiveIntensity: 1.4 })
+  );
+  deadbolt.position.set(-2.1, 3.05, 0.18);
+  doorPivot.add(doorPanel, doorKnob, deadbolt);
+  s2bGroup.add(doorPivot);
+
+  // Sleek dark desk & widescreen Supernova Guide monitor (framed cleanly below protagonist's face!)
+  const s2bDesk = new THREE.Mesh(
+    new THREE.BoxGeometry(5.6, 0.24, 2.4),
+    new THREE.MeshStandardMaterial({ color: 0x141722, roughness: 0.55, metalness: 0.25 })
+  );
+  s2bDesk.position.set(0, 1.55, 0.9);
+  s2bGroup.add(s2bDesk);
+
+  const monGroup = new THREE.Group();
+  monGroup.position.set(0, 2.72, 0.82);
+  monGroup.rotation.x = -0.10;
+  const monFrame = new THREE.Mesh(
+    new THREE.BoxGeometry(3.55, 2.02, 0.16),
+    new THREE.MeshStandardMaterial({ color: 0x0b0d14, roughness: 0.4, metalness: 0.6 })
+  );
+  const monStand = new THREE.Mesh(
+    new THREE.BoxGeometry(0.28, 0.95, 0.16),
+    new THREE.MeshStandardMaterial({ color: 0x161b26, metalness: 0.6 })
+  );
+  monStand.position.set(0, -1.02, -0.12);
+  const sgScreenMat = new THREE.MeshBasicMaterial({ map: makeSupernovaScreenTexture(), color: 0x000000 });
+  const monFront = new THREE.Mesh(new THREE.PlaneGeometry(3.38, 1.88), sgScreenMat);
+  monFront.position.set(0, 0, 0.095);
+  const monBack = new THREE.Mesh(new THREE.PlaneGeometry(3.38, 1.88), sgScreenMat);
+  monBack.position.set(0, 0, -0.095);
+  monBack.rotation.y = Math.PI;
+  monGroup.add(monFrame, monStand, monFront, monBack);
+  s2bGroup.add(monGroup);
+
+  const s2bProtag = makeProtagonist({ mood: 'deadpan' });
+  s2bProtag.root.position.set(0, 0.72, -1.05);
+  s2bGroup.add(s2bProtag.root);
+
+  // =========================================================================
+  // SCENE 3: 3 AM BLIND MAP — PITCH-BLACK ROOM, 03:00 CLOCK, 3D CELESTIAL SPHERE
+  // =========================================================================
+  const s3Group = new THREE.Group();
+  scene.add(s3Group);
+
+  const s3Amb = new THREE.AmbientLight(0x0f1a2e, 0.62);
+  const s3CyanLight = new THREE.PointLight(0x35e6ff, 3.2, 18);
+  s3CyanLight.position.set(0.4, 4.1, 2.2);
+  const s3GoldLight = new THREE.PointLight(0xffcf5c, 1.5, 16);
+  s3GoldLight.position.set(2.4, 5.4, 2.0);
+  const s3ClockLight = new THREE.PointLight(0xff3050, 1.3, 12);
+  s3ClockLight.position.set(-1.3, 6.7, -1.0);
+  s3Group.add(s3Amb, s3CyanLight, s3GoldLight, s3ClockLight);
+
+  // Glowing 03:00 digital clock clearly visible in upper-left background
+  const clockTexOn = makeClockTexture(true);
+  const clockTexOff = makeClockTexture(false);
+  const clockMat = new THREE.MeshBasicMaterial({ map: clockTexOn });
+  const clockMesh = new THREE.Mesh(new THREE.BoxGeometry(2.25, 0.94, 0.24), [
+    new THREE.MeshStandardMaterial({ color: 0x11131a }),
+    new THREE.MeshStandardMaterial({ color: 0x11131a }),
+    new THREE.MeshStandardMaterial({ color: 0x11131a }),
+    new THREE.MeshStandardMaterial({ color: 0x11131a }),
+    clockMat,
+    new THREE.MeshStandardMaterial({ color: 0x11131a }),
+  ]);
+  clockMesh.position.set(-1.15, 6.95, -2.0);
+  clockMesh.rotation.y = 0.14;
+  s3Group.add(clockMesh);
+
+  // Protagonist leaning 4 inches from the spinning 3D black celestial sphere!
+  const s3Protag = makeProtagonist({ mood: 'deadpan' });
+  s3Protag.root.position.set(-1.55, 0.0, 0.25);
+  s3Protag.root.rotation.y = 0.92;
+  s3Group.add(s3Protag.root);
+
+  // Spinning GRIDLESS 3D Black Celestial Sphere
+  const celSphereGroup = new THREE.Group();
+  celSphereGroup.position.set(0.95, 3.95, 0.35);
+  s3Group.add(celSphereGroup);
+
+  const sphereRadius = 1.48;
+  const blackCore = new THREE.Mesh(
+    new THREE.SphereGeometry(sphereRadius * 0.97, 36, 36),
+    new THREE.MeshStandardMaterial({
+      color: 0x050914,
+      roughness: 0.38,
+      metalness: 0.42,
+    })
+  );
+  const outerRim = new THREE.Mesh(
+    new THREE.SphereGeometry(sphereRadius * 1.045, 32, 32),
+    new THREE.MeshBasicMaterial({
+      color: 0x35e6ff,
+      transparent: true,
+      opacity: 0.22,
+      side: THREE.BackSide,
+    })
+  );
+  celSphereGroup.add(blackCore, outerRim);
+
+  // Pure gridless white/blue-white/amber star dots on sphere surface (NO grids, NO constellation lines!)
+  const starCount = 520;
+  const sPos = new Float32Array(starCount * 3);
+  const sCol = new Float32Array(starCount * 3);
+  const rand3 = seededRand(300);
+  for (let i = 0; i < starCount; i++) {
+    const u = rand3();
+    const v = rand3();
+    const theta = 2 * Math.PI * u;
+    const phi = Math.acos(2 * v - 1);
+    const r = sphereRadius * 1.018;
+    sPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+    sPos[i * 3 + 1] = r * Math.cos(phi);
+    sPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+
+    const cPick = rand3();
+    const c = cPick < 0.14 ? new THREE.Color(0xffcf5c) : cPick < 0.32 ? new THREE.Color(0xa5f3fc) : new THREE.Color(0xffffff);
+    sCol[i * 3] = c.r; sCol[i * 3 + 1] = c.g; sCol[i * 3 + 2] = c.b;
+  }
+  const celStarsGeo = new THREE.BufferGeometry();
+  celStarsGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
+  celStarsGeo.setAttribute('color', new THREE.BufferAttribute(sCol, 3));
+  const celStars = new THREE.Points(
+    celStarsGeo,
+    new THREE.PointsMaterial({ size: 0.075, vertexColors: true, sizeAttenuation: true })
+  );
+  celSphereGroup.add(celStars);
+
+  // Featured Betelgeuse (warm orange-gold) & Bellatrix (icy blue-white) four-pixel dots
+  const betelStar = new THREE.Mesh(
+    new THREE.SphereGeometry(0.068, 12, 12),
+    new THREE.MeshBasicMaterial({ color: 0xff9f43 })
+  );
+  betelStar.position.set(0.26, 0.44, Math.sqrt(sphereRadius * sphereRadius - 0.26 * 0.26 - 0.44 * 0.44) * 1.02);
+  const bellaStar = new THREE.Mesh(
+    new THREE.SphereGeometry(0.058, 12, 12),
+    new THREE.MeshBasicMaterial({ color: 0x7dd3fc })
+  );
+  bellaStar.position.set(-0.38, 0.35, Math.sqrt(sphereRadius * sphereRadius - 0.38 * 0.38 - 0.35 * 0.35) * 1.02);
+  celSphereGroup.add(betelStar, bellaStar);
+
+  // Golden & Cyan Spherical-Trig Great-Circle Arcs (appear cleanly on Right Ascension / Betelgeuse cue!)
+  const trigArcsGroup = new THREE.Group();
+  const goldArcMat = new THREE.MeshBasicMaterial({ color: 0xffcf5c, transparent: true, opacity: 0.94 });
+  const cyanArcMat = new THREE.MeshBasicMaterial({ color: 0x35e6ff, transparent: true, opacity: 0.94 });
+  const arc1 = new THREE.Mesh(new THREE.TorusGeometry(sphereRadius * 1.06, 0.025, 10, 64, Math.PI * 0.72), goldArcMat);
+  arc1.rotation.set(0.55, 0.35, 0.2);
+  const arc2 = new THREE.Mesh(new THREE.TorusGeometry(sphereRadius * 1.07, 0.025, 10, 64, Math.PI * 0.68), cyanArcMat);
+  arc2.rotation.set(-0.48, 1.15, 0.6);
+  const arc3 = new THREE.Mesh(new THREE.TorusGeometry(sphereRadius * 1.06, 0.022, 10, 64, Math.PI * 0.52), goldArcMat);
+  arc3.rotation.set(1.22, -0.4, 0.1);
+  // Target reticle ring around Betelgeuse
+  const reticle = new THREE.Mesh(new THREE.RingGeometry(0.14, 0.20, 24), cyanArcMat);
+  reticle.position.copy(betelStar.position).multiplyScalar(1.03);
+  reticle.lookAt(betelStar.position.clone().multiplyScalar(2));
+  trigArcsGroup.add(arc1, arc2, arc3, reticle);
+  celSphereGroup.add(trigArcsGroup);
+
+  // Dark room desk surface underneath
+  const s3Desk = new THREE.Mesh(
+    new THREE.BoxGeometry(8, 0.25, 4),
+    new THREE.MeshStandardMaterial({ color: 0x0a0d15, roughness: 0.6 })
+  );
+  s3Desk.position.set(0, 1.85, 0.4);
+  s3Group.add(s3Desk);
+
+  // =========================================================================
+  // SCENE 4A: 1v1 RANKED SKY DUELS (SKYROCKETING ELO COUNTER)
+  // =========================================================================
+  const s4aGroup = new THREE.Group();
+  scene.add(s4aGroup);
+
+  const s4aAmb = new THREE.HemisphereLight(0x35e6ff, 0x160a1c, 0.85);
+  const s4aCyan = new THREE.PointLight(0x35e6ff, 3.2, 20);
+  s4aCyan.position.set(-2.5, 5.5, 3);
+  const s4aRed = new THREE.PointLight(0xff3b5c, 2.6, 20);
+  s4aRed.position.set(2.5, 5.5, 3);
+  s4aGroup.add(s4aAmb, s4aCyan, s4aRed);
+
+  const s4aFloor = new THREE.Mesh(
+    new THREE.PlaneGeometry(36, 36),
+    new THREE.MeshStandardMaterial({ map: makeStudTexture('#090b12', '#141a2b', 18, 18), roughness: 0.55, metalness: 0.3 })
+  );
+  s4aFloor.rotation.x = -Math.PI / 2;
+  s4aGroup.add(s4aFloor);
+
+  // Protagonist pedestal (left, rising cyan glow!)
+  const pPed = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.45, 1.65, 0.55, 24),
+    new THREE.MeshStandardMaterial({ color: 0x0e1c2b, emissive: 0x35e6ff, emissiveIntensity: 0.35, metalness: 0.6 })
+  );
+  pPed.position.set(-1.75, 0.28, 0);
+  const oPed = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.45, 1.65, 0.55, 24),
+    new THREE.MeshStandardMaterial({ color: 0x260c14, emissive: 0xff3b5c, emissiveIntensity: 0.35, metalness: 0.6 })
+  );
+  oPed.position.set(1.75, 0.28, 0);
+  s4aGroup.add(pPed, oPed);
+
+  const s4aProtag = makeProtagonist({ mood: 'locked_in' });
+  s4aProtag.root.position.set(-1.75, 0.55, 0);
+  s4aProtag.root.rotation.y = 0.42;
+  const s4aOpp = createR6Character({
+    torsoColor: 0x991b1b,
+    legColor: 0x1e293b,
+    hairColor: 0x451a03,
+    mood: 'panicked',
+  });
+  s4aOpp.root.position.set(1.75, 0.55, 0);
+  s4aOpp.root.rotation.y = -0.42;
+  s4aGroup.add(s4aProtag.root, s4aOpp.root);
+
+  // Massive holographic 1v1 ELO Scoreboard overhead (raised cleanly above characters!)
+  const duelBoard = new THREE.Mesh(
+    new THREE.PlaneGeometry(5.6, 3.05),
+    new THREE.MeshBasicMaterial({ map: duelBoardTex, side: THREE.DoubleSide })
+  );
+  duelBoard.position.set(0, 7.15, -1.2);
+  s4aGroup.add(duelBoard);
+
+  // Rising ELO cyan energy pillar behind protagonist
+  const eloBeam = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.95, 1.35, 12, 20, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0x35e6ff, transparent: true, opacity: 0.16, side: THREE.DoubleSide })
+  );
+  eloBeam.position.set(-1.75, 6, 0);
+  s4aGroup.add(eloBeam);
+
+  // =========================================================================
+  // SCENE 4B: MISTAKE VAULT (RED "SIGN ERROR" BLOCKS -> 1d / 7d / 30d VAULT)
+  // =========================================================================
+  const s4bGroup = new THREE.Group();
+  scene.add(s4bGroup);
+
+  const s4bAmb = new THREE.HemisphereLight(0x35e6ff, 0x180a10, 0.85);
+  const s4bKey = new THREE.PointLight(0x35e6ff, 2.8, 22);
+  s4bKey.position.set(0, 6.5, 5.5);
+  const s4bRed = new THREE.PointLight(0xff3b5c, 2.2, 16);
+  s4bRed.position.set(0, 3.5, 4.5);
+  s4bGroup.add(s4bAmb, s4bKey, s4bRed);
+
+  const s4bFloor = new THREE.Mesh(
+    new THREE.PlaneGeometry(34, 34),
+    new THREE.MeshStandardMaterial({ map: makeStudTexture('#0b0e16', '#161d2e', 16, 16), roughness: 0.5, metalness: 0.45 })
+  );
+  s4bFloor.rotation.x = -Math.PI / 2;
+  s4bGroup.add(s4bFloor);
+
+  // Metallic Mistake Vault chassis with 3 illuminated slots: 1d, 7d, 30d
+  const vaultBody = new THREE.Mesh(
+    new THREE.BoxGeometry(6.8, 6.2, 2.4),
+    new THREE.MeshStandardMaterial({ color: 0x1a2234, metalness: 0.78, roughness: 0.28 })
+  );
+  vaultBody.position.set(0, 3.6, -1.6);
+  s4bGroup.add(vaultBody);
+
+  // Vault Header Plate
+  const vaultHeader = new THREE.Mesh(
+    new THREE.PlaneGeometry(5.6, 1.15),
+    new THREE.MeshBasicMaterial({ map: makeVaultLabelTexture('MISTAKE VAULT', 'SPACED REPETITION LOCK', '#35E6FF') })
+  );
+  vaultHeader.position.set(0, 6.0, -0.36);
+  s4bGroup.add(vaultHeader);
+
+  const slotLabels = [
+    { x: -2.05, lbl: '1d', sub: 'REVIEW 1', col: '#FFCF5C' },
+    { x: 0.0, lbl: '7d', sub: 'REVIEW 2', col: '#35E6FF' },
+    { x: 2.05, lbl: '30d', sub: 'MASTERED', col: '#2BE38A' },
+  ];
+  const vaultDoors = [];
+  slotLabels.forEach((sl) => {
+    // Dark recessed bay
+    const bay = new THREE.Mesh(
+      new THREE.BoxGeometry(1.65, 1.75, 0.45),
+      new THREE.MeshStandardMaterial({ color: 0x070a10, roughness: 0.8 })
+    );
+    bay.position.set(sl.x, 3.7, -0.52);
+    s4bGroup.add(bay);
+
+    // Label below bay
+    const lblMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.72, 0.72),
+      new THREE.MeshBasicMaterial({ map: makeVaultLabelTexture(sl.lbl, sl.sub, sl.col) })
+    );
+    lblMesh.position.set(sl.x, 2.25, -0.36);
+    s4bGroup.add(lblMesh);
+
+    // Heavy metallic locking shutter bar that slams down once block enters
+    const shutter = new THREE.Mesh(
+      new THREE.BoxGeometry(1.72, 0.22, 0.24),
+      new THREE.MeshStandardMaterial({ color: 0x35e6ff, emissive: 0x35e6ff, emissiveIntensity: 0.8, metalness: 0.8 })
+    );
+    shutter.position.set(sl.x, 4.65, -0.25);
+    s4bGroup.add(shutter);
+    vaultDoors.push(shutter);
+  });
+
+  // 3 Red "SIGN ERROR" blocks that fly in and lock into 1d / 7d / 30d!
+  const errTexRed = makeSignErrorTexture(false);
+  const errTexLocked = makeSignErrorTexture(true);
+  const signErrorBlocks = [];
+  for (let i = 0; i < 3; i++) {
+    const mat = new THREE.MeshStandardMaterial({
+      map: errTexRed,
+      emissive: 0x550814,
+      emissiveIntensity: 0.65,
+      roughness: 0.35,
+    });
+    const blk = new THREE.Mesh(new THREE.BoxGeometry(1.22, 1.22, 1.22), mat);
+    s4bGroup.add(blk);
+    signErrorBlocks.push({ mesh: blk, mat, targetX: slotLabels[i].x, idx: i });
+  }
+
+  // =========================================================================
+  // SCENE 4C: 16 GLOWING MODULES ORBITING PROTAGONIST + GLOWING #35E6FF EYES
+  // =========================================================================
+  const s4cGroup = new THREE.Group();
+  scene.add(s4cGroup);
+
+  const s4cAmb = new THREE.AmbientLight(0x142038, 0.65);
+  const s4cCyan = new THREE.PointLight(0x35e6ff, 4.0, 24);
+  s4cCyan.position.set(0, 4.2, 3.2);
+  const s4cGold = new THREE.PointLight(0xffcf5c, 2.2, 24);
+  s4cGold.position.set(-3.5, 6.2, -2.5);
+  s4cGroup.add(s4cAmb, s4cCyan, s4cGold);
+
+  // Deep cosmic starfield surrounding protagonist
+  const s4cStarGeo = new THREE.BufferGeometry();
+  const s4cStarPos = [];
+  const rand4 = seededRand(416);
+  for (let i = 0; i < 650; i++) {
+    s4cStarPos.push((rand4() - 0.5) * 45, (rand4() - 0.5) * 45, (rand4() - 0.5) * 45 - 6);
+  }
+  s4cStarGeo.setAttribute('position', new THREE.Float32BufferAttribute(s4cStarPos, 3));
+  const s4cStars = new THREE.Points(s4cStarGeo, new THREE.PointsMaterial({ color: 0xcbeeff, size: 0.16 }));
+  s4cGroup.add(s4cStars);
+
+  // Glowing orbital floor ring
+  const s4cFloorRing = new THREE.Mesh(
+    new THREE.TorusGeometry(3.4, 0.05, 12, 64),
+    new THREE.MeshBasicMaterial({ color: 0x35e6ff })
+  );
+  s4cFloorRing.rotation.x = Math.PI / 2;
+  s4cFloorRing.position.y = 0.1;
+  s4cGroup.add(s4cFloorRing);
+
+  const s4cProtag = makeProtagonist({ mood: 'locked_in' });
+  s4cProtag.root.position.set(0, 0.1, 0);
+  s4cGroup.add(s4cProtag.root);
+
+  // 16 Glowing Orbital/Galaxy Module Cubes!
+  const MODULE_DEFS = [
+    ['SPHERICAL', 'TRIG', '#35E6FF'],
+    ['ORBITAL', 'MECHANICS', '#FFCF5C'],
+    ['COSMOLOGY', 'ΛCDM', '#B39CD0'],
+    ['STELLAR', 'EVOLUTION', '#2BE38A'],
+    ['RADIATION', 'FLUX / BB', '#35E6FF'],
+    ['TELESCOPES', 'OPTICS', '#FFCF5C'],
+    ['EXOPLANETS', 'TRANSITS', '#2BE38A'],
+    ['GALAXIES', 'ROTATION', '#B39CD0'],
+    ['COORDINATES', 'RA / DEC', '#35E6FF'],
+    ['KEPLER', 'LAWS', '#FFCF5C'],
+    ['BLACK HOLES', 'SCHWARZSCHILD', '#B39CD0'],
+    ['PHOTOMETRY', 'MAGNITUDE', '#2BE38A'],
+    ['SPECTRA', 'DOPPLER', '#35E6FF'],
+    ['RELATIVITY', 'LENSING', '#FFCF5C'],
+    ['BINARIES', 'MASS FUNC', '#2BE38A'],
+    ['DATA', 'REDUCTION', '#35E6FF'],
+  ];
+
+  const moduleCubes = [];
+  MODULE_DEFS.forEach(([title, sub, acc], idx) => {
+    const tex = makeModuleTexture(idx + 1, title, sub, acc);
+    const cube = new THREE.Mesh(
+      new THREE.BoxGeometry(0.86, 0.86, 0.86),
+      new THREE.MeshStandardMaterial({
+        map: tex,
+        emissive: new THREE.Color(acc),
+        emissiveIntensity: 0.35,
+        roughness: 0.3,
+        metalness: 0.35,
+      })
+    );
+    if (idx % 2 === 0) {
+      const mRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.72, 0.024, 8, 32),
+        new THREE.MeshBasicMaterial({ color: acc })
+      );
+      mRing.rotation.x = Math.PI * 0.42;
+      cube.add(mRing);
+    }
+    const ringIdx = idx < 8 ? 0 : 1;
+    cube.userData = {
+      baseAngle: ((idx % 8) / 8) * Math.PI * 2 + ringIdx * 0.4,
+      radius: ringIdx === 0 ? 3.15 : 4.05,
+      yBase: ringIdx === 0 ? 2.55 : 5.35,
+      tiltX: ringIdx === 0 ? 0.24 : -0.26,
+      tiltZ: ringIdx === 0 ? 0.16 : -0.18,
+      dir: ringIdx === 0 ? 1 : -1.25,
+    };
+    s4cGroup.add(cube);
+    moduleCubes.push(cube);
+  });
+
+  // =========================================================================
+  // SCENE 5: OLYMPIAD EXAM HALL (5A), CRYING KID + CALCULATOR (5B), GOLD PODIUM (5C)
+  // =========================================================================
+  const s5aGroup = new THREE.Group();
+  scene.add(s5aGroup);
+
+  const s5aAmb = new THREE.HemisphereLight(0xeef5ff, 0x262936, 1.05);
+  const s5aDir = new THREE.DirectionalLight(0xffffff, 1.15);
+  s5aDir.position.set(4, 16, 8);
+  s5aGroup.add(s5aAmb, s5aDir);
+
+  // Huge Olympiad Hall floor & walls
+  const s5aFloor = new THREE.Mesh(
+    new THREE.PlaneGeometry(42, 42),
+    new THREE.MeshStandardMaterial({ map: makeStudTexture('#1a1f2e', '#232a3d', 20, 20), roughness: 0.65 })
+  );
+  s5aFloor.rotation.x = -Math.PI / 2;
+  const s5aWall = new THREE.Mesh(
+    new THREE.PlaneGeometry(42, 22),
+    new THREE.MeshStandardMaterial({ color: 0x161a26, roughness: 0.85 })
+  );
+  s5aWall.position.set(0, 10, -8.5);
+  s5aGroup.add(s5aFloor, s5aWall);
+
+  // Olympiad overhead banner
+  const olyBanner = new THREE.Mesh(
+    new THREE.PlaneGeometry(8.8, 1.65),
+    new THREE.MeshBasicMaterial({ map: makeBannerTexture('ASTRONOMY OLYMPIAD', 'THEORETICAL EXAM · 5 HOURS') })
+  );
+  olyBanner.position.set(0, 10.6, -7.8);
+  s5aGroup.add(olyBanner);
+
+  // Giant Dropping Chalkboard with dense equations!
+  const chalkboard = new THREE.Mesh(
+    new THREE.BoxGeometry(7.8, 4.35, 0.26),
+    [
+      new THREE.MeshStandardMaterial({ color: 0x5c3a1e }),
+      new THREE.MeshStandardMaterial({ color: 0x5c3a1e }),
+      new THREE.MeshStandardMaterial({ color: 0x5c3a1e }),
+      new THREE.MeshStandardMaterial({ color: 0x5c3a1e }),
+      new THREE.MeshBasicMaterial({ map: makeChalkboardTexture() }),
+      new THREE.MeshStandardMaterial({ color: 0x1a1e28 }),
+    ]
+  );
+  chalkboard.position.set(0, 15.0, -5.8);
+  s5aGroup.add(chalkboard);
+
+  // Rows of Olympiad contestants seated at desks
+  const examNpcs = [];
+  const examColors = [0x2563eb, 0xdc2626, 0x059669, 0x9333ea, 0xd97706, 0x0284c7];
+  const examCoords = [
+    [-2.7, -1.6], [0.0, -1.6], [2.7, -1.6],
+    [-2.7, 1.4], [0.0, 1.4], [2.7, 1.4],
+  ];
+  examCoords.forEach(([ex, ez], idx) => {
+    const desk = new THREE.Mesh(
+      new THREE.BoxGeometry(2.0, 0.16, 1.2),
+      new THREE.MeshStandardMaterial({ color: 0x7c5836, roughness: 0.7 })
+    );
+    desk.position.set(ex, 1.9, ez - 0.65);
+    const paper = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.85, 0.95),
+      new THREE.MeshStandardMaterial({ color: 0xf8fafc })
+    );
+    paper.rotation.x = -Math.PI / 2;
+    paper.position.set(ex, 2.0, ez - 0.65);
+    s5aGroup.add(desk, paper);
+
+    const npc = createR6Character({
+      torsoColor: examColors[idx % examColors.length],
+      legColor: 0x1e293b,
+      hairColor: idx % 2 === 0 ? 0x1e1b18 : 0x5c3418,
+      mood: 'exhausted',
+      hasGlasses: idx % 2 === 1,
+    });
+    npc.root.position.set(ex, 0, ez);
+    npc.root.rotation.y = Math.PI; // Facing front chalkboard initially, then snaps to camera/shock
+    s5aGroup.add(npc.root);
+    examNpcs.push(npc);
+  });
+
+  // --- SCENE 5B: CRYING KID + GIANT BLOCKY CALCULATOR ---
+  const s5bGroup = new THREE.Group();
+  scene.add(s5bGroup);
+
+  const s5bAmb = new THREE.HemisphereLight(0xdbeafe, 0x1e2230, 1.0);
+  const s5bSpot = new THREE.SpotLight(0x93c5fd, 2.4, 20, Math.PI / 3, 0.5);
+  s5bSpot.position.set(1.5, 8.5, 5.5);
+  s5bGroup.add(s5bAmb, s5bSpot);
+
+  const s5bBack = new THREE.Mesh(
+    new THREE.PlaneGeometry(24, 20),
+    new THREE.MeshStandardMaterial({ color: 0x131722, roughness: 0.9 })
+  );
+  s5bBack.position.set(0, 6, -4.5);
+  const s5bDesk = new THREE.Mesh(
+    new THREE.BoxGeometry(9, 0.3, 4),
+    new THREE.MeshStandardMaterial({ color: 0x6b4c30, roughness: 0.75 })
+  );
+  s5bDesk.position.set(0, 1.9, 0.6);
+  s5bGroup.add(s5bBack, s5bDesk);
+
+  const cryingKid = createR6Character({
+    torsoColor: 0x2563eb,
+    legColor: 0x1e293b,
+    hairColor: 0x3b2314,
+    mood: 'crying',
+    hasGlasses: true,
+  });
+  cryingKid.root.position.set(0, 0.0, -0.7);
+  s5bGroup.add(cryingKid.root);
+
+  // GIANT oversized blocky scientific calculator on desk
+  const calcMatSide = new THREE.MeshStandardMaterial({ color: 0x1e2533, roughness: 0.4 });
+  const calcMatTop = new THREE.MeshBasicMaterial({ map: makeCalculatorTexture() });
+  const giantCalc = new THREE.Mesh(
+    new THREE.BoxGeometry(2.55, 0.38, 3.25),
+    [calcMatSide, calcMatSide, calcMatTop, calcMatSide, calcMatSide, calcMatSide]
+  );
+  giantCalc.position.set(0, 2.26, 1.15);
+  giantCalc.rotation.x = 0.28;
+  s5bGroup.add(giantCalc);
+
+  // Animated 3D blocky cyan tears pouring from eyes onto calculator!
+  const tearDrops = [];
+  const tearMat = new THREE.MeshStandardMaterial({
+    color: 0x5be3ff,
+    emissive: 0x35e6ff,
+    emissiveIntensity: 0.7,
+    roughness: 0.15,
+  });
+  for (let i = 0; i < 16; i++) {
+    const td = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.24, 0.14), tearMat);
+    td.userData = { side: i % 2 === 0 ? -0.26 : 0.26, phase: (i / 16) };
+    s5bGroup.add(td);
+    tearDrops.push(td);
+  }
+
+  // --- SCENE 5C: 1ST-PLACE PODIUM & GLEAMING INTERNATIONAL GOLD MEDAL ---
+  const s5cGroup = new THREE.Group();
+  scene.add(s5cGroup);
+
+  const s5cAmb = new THREE.HemisphereLight(0xffe8a3, 0x101320, 0.75);
+  const s5cGoldSpot = new THREE.SpotLight(0xffcf5c, 4.2, 28, Math.PI / 4, 0.45);
+  s5cGoldSpot.position.set(0, 12.5, 4.5);
+  s5cGoldSpot.target.position.set(0, 3.8, 0);
+  const s5cCyanRim = new THREE.PointLight(0x35e6ff, 2.5, 18);
+  s5cCyanRim.position.set(-4.2, 5.5, -2.5);
+  s5cGroup.add(s5cAmb, s5cGoldSpot, s5cGoldSpot.target, s5cCyanRim);
+
+  const s5cFloor = new THREE.Mesh(
+    new THREE.PlaneGeometry(36, 36),
+    new THREE.MeshStandardMaterial({ map: makeStudTexture('#0a0c14', '#141929', 16, 16), roughness: 0.4, metalness: 0.35 })
+  );
+  s5cFloor.rotation.x = -Math.PI / 2;
+  s5cGroup.add(s5cFloor);
+
+  // Volumetric golden spotlight cone
+  const spotCone = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.1, 3.6, 12, 24, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0xffcf5c, transparent: true, opacity: 0.11, side: THREE.DoubleSide })
+  );
+  spotCone.position.set(0, 6.2, 0);
+  s5cGroup.add(spotCone);
+
+  // Podium blocks: 1st center, 2nd left, 3rd right
+  function makePodiumBlock(x, h, rankStr, accentHex) {
+    const faceTex = makeCanvasTex(256, 256, (ctx, w, h2) => {
+      ctx.fillStyle = '#141824';
+      ctx.fillRect(0, 0, w, h2);
+      ctx.strokeStyle = accentHex;
+      ctx.lineWidth = 14;
+      ctx.strokeRect(8, 8, w - 16, h2 - 16);
+      ctx.fillStyle = accentHex;
+      ctx.font = '900 132px Montserrat, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(rankStr, w / 2, h2 / 2 + 8);
+    });
+    const sideMat = new THREE.MeshStandardMaterial({ color: 0x161b29, metalness: 0.55, roughness: 0.35 });
+    const topMat = new THREE.MeshStandardMaterial({ color: accentHex, metalness: 0.75, roughness: 0.25 });
+    const fMat = new THREE.MeshStandardMaterial({ map: faceTex, roughness: 0.35, metalness: 0.4 });
+    const blk = new THREE.Mesh(new THREE.BoxGeometry(2.35, h, 2.2), [sideMat, sideMat, topMat, sideMat, fMat, sideMat]);
+    blk.position.set(x, h / 2, 0);
+    s5cGroup.add(blk);
+  }
+  makePodiumBlock(0, 2.1, '1', '#FFCF5C');
+  makePodiumBlock(-2.45, 1.35, '2', '#94A3B8');
+  makePodiumBlock(2.45, 0.95, '3', '#B45309');
+
+  const s5cProtag = makeProtagonist({ mood: 'smirk', hasGoldMedal: true });
+  s5cProtag.root.position.set(0, 2.1, 0);
+  s5cGroup.add(s5cProtag.root);
+
+  // Floating gleaming gold sparkles around podium
+  const goldSparkles = [];
+  const rand5 = seededRand(777);
+  const sparkMat = new THREE.MeshBasicMaterial({ color: 0xffcf5c });
+  for (let i = 0; i < 42; i++) {
+    const sp = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), sparkMat);
+    sp.userData = {
+      angle: rand5() * Math.PI * 2,
+      rad: 1.4 + rand5() * 2.8,
+      y0: 1.2 + rand5() * 6.5,
+      spd: 0.6 + rand5() * 1.4,
+    };
+    s5cGroup.add(sp);
+    goldSparkles.push(sp);
+  }
+
+  // =========================================================================
+  // SCENE 6A: DAYLIGHT TOWN STREET CHASE (CROWD WITH "?" CHASING PROTAGONIST)
+  // =========================================================================
+  const s6aGroup = new THREE.Group();
+  scene.add(s6aGroup);
+
+  const s6Amb = new THREE.HemisphereLight(0xbde2ff, 0x6b7280, 1.18);
+  const s6Sun = new THREE.DirectionalLight(0xfff6e5, 1.65);
+  s6Sun.position.set(10, 22, 12);
+  s6Sun.castShadow = true;
+  s6aGroup.add(s6Amb, s6Sun);
+
+  // Daylight road + sidewalks + green grass strips
+  const s6Road = new THREE.Mesh(
+    new THREE.PlaneGeometry(8.5, 90),
+    new THREE.MeshStandardMaterial({ map: makeStudTexture('#333945', '#3e4654', 6, 48), roughness: 0.85 })
+  );
+  s6Road.rotation.x = -Math.PI / 2;
+  s6Road.receiveShadow = true;
+  s6aGroup.add(s6Road);
+
+  // Yellow dashed road lines
+  for (let z = -34; z <= 34; z += 4.2) {
+    const dash = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.28, 2.0),
+      new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+    );
+    dash.rotation.x = -Math.PI / 2;
+    dash.position.set(0, 0.02, z);
+    s6aGroup.add(dash);
+  }
+
+  // Sidewalks & cheerful daylight town buildings + blocky trees
+  const swMat = new THREE.MeshStandardMaterial({ map: makeStudTexture('#cbd5e1', '#e2e8f0', 4, 48), roughness: 0.8 });
+  for (const sx of [-6.4, 6.4]) {
+    const sw = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.22, 90), swMat);
+    sw.position.set(sx, 0.11, 0);
+    s6aGroup.add(sw);
+  }
+
+  const dayColors = [0xfef3c7, 0xe0f2fe, 0xfce7f3, 0xdcfce7, 0xfde68a, 0xe2e8f0];
+  for (let i = 0; i < 8; i++) {
+    const bz = -28 + i * 8.5;
+    for (const side of [-1, 1]) {
+      const bh = 7.5 + ((i * 2.3 + (side > 0 ? 1.5 : 0)) % 5.5);
+      const b = new THREE.Mesh(
+        new THREE.BoxGeometry(5.6, bh, 6.4),
+        new THREE.MeshStandardMaterial({ color: dayColors[(i + (side > 0 ? 2 : 0)) % dayColors.length], roughness: 0.72 })
+      );
+      b.position.set(side * 10.6, bh / 2, bz);
+      s6aGroup.add(b);
+
+      // Clean blue-tinted daylight windows
+      const wMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.2, metalness: 0.4 });
+      for (let wy = 2.4; wy < bh - 1.2; wy += 2.2) {
+        for (let wz = -1.6; wz <= 1.6; wz += 1.6) {
+          const win = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.1, 0.95), wMat);
+          win.position.set(side * 7.75, wy, bz + wz);
+          s6aGroup.add(win);
+        }
+      }
+
+      // Blocky Roblox street tree
+      if (i % 2 === 0) {
+        const trunk = new THREE.Mesh(
+          new THREE.BoxGeometry(0.55, 2.2, 0.55),
+          new THREE.MeshStandardMaterial({ color: 0x78350f })
+        );
+        trunk.position.set(side * 5.6, 1.2, bz + 3.8);
+        const foliage = new THREE.Mesh(
+          new THREE.BoxGeometry(2.1, 2.1, 2.1),
+          new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.75 })
+        );
+        foliage.position.set(side * 5.6, 3.1, bz + 3.8);
+        s6aGroup.add(trunk, foliage);
+      }
+    }
+  }
+
+  // Protagonist walking calmly forward with gold medal, NEVER looking back!
+  const s6Protag = makeProtagonist({ mood: 'deadpan', hasGoldMedal: true });
+  s6aGroup.add(s6Protag.root);
+
+  // Crowd of 7 town NPCs chasing behind with "?" floating over their heads!
+  const chaseNpcs = [];
+  const chaseSpecs = [
+    { x: -1.85, zOff: -4.2, col: 0xff2e97, hair: 0xfacc15, phase: 0.0 },
+    { x: 0.25, zOff: -4.8, col: 0x2be38a, hair: 0x292524, phase: 1.1 },
+    { x: 1.95, zOff: -4.4, col: 0xa855f7, hair: 0x1e1b4b, phase: 2.2 },
+    { x: -2.4, zOff: -6.8, col: 0xf97316, hair: 0x7c2d12, phase: 0.7 },
+    { x: -0.6, zOff: -7.1, col: 0x3b82f6, hair: 0x451a03, phase: 1.8 },
+    { x: 1.15, zOff: -6.9, col: 0xeab308, hair: 0x18181b, phase: 2.9 },
+    { x: 2.55, zOff: -7.5, col: 0xef4444, hair: 0x5c3418, phase: 0.4 },
+  ];
+  chaseSpecs.forEach((sp) => {
+    const npc = createR6Character({
+      torsoColor: sp.col,
+      legColor: 0x1e293b,
+      hairColor: sp.hair,
+      mood: 'confused',
+      hasQuestionMark: true,
+    });
+    s6aGroup.add(npc.root);
+    chaseNpcs.push({ npc, sp });
+  });
+
+  // =========================================================================
+  // SCENE VISIBILITY HELPER
+  // =========================================================================
+  const ALL_GROUPS = [s1Group, s2aGroup, s2bGroup, s3Group, s4aGroup, s4bGroup, s4cGroup, s5aGroup, s5bGroup, s5cGroup, s6aGroup];
+  function activateOnly(targetGroup) {
+    for (let i = 0; i < ALL_GROUPS.length; i++) {
+      ALL_GROUPS[i].visible = (ALL_GROUPS[i] === targetGroup);
+    }
+  }
+
+  // =========================================================================
+  // 2D FX OVERLAY & TITLE CARD RENDERER
+  // =========================================================================
+  const titleStars = [];
+  const randTitle = seededRand(999);
+  for (let i = 0; i < 110; i++) {
+    titleStars.push({
+      x: randTitle() * WIDTH,
+      y: randTitle() * HEIGHT,
+      r: 1.1 + randTitle() * 2.4,
+      speed: 8 + randTitle() * 20,
+      phase: randTitle() * Math.PI * 2,
+      tint: randTitle() < 0.25 ? '#35E6FF' : randTitle() < 0.4 ? '#FFCF5C' : '#FFFFFF',
+    });
+  }
+
+  function drawOverlayFX(t, cues, mode, hussPulse, impactFlash) {
+    const ctx = fxCtx;
+    ctx.clearRect(0, 0, WIDTH, HEIGHT);
+
+    if (mode === 'title_card') {
+      const dt = Math.max(0, t - cues.cue_title_card);
+      const fade = easeOutCubic(dt / 0.35);
+      const pulse = pulseAt(t, cues.huss_4 || [], 0.34);
+
+      // Clean Supernova Guide dark mode #0A0A0C
+      ctx.fillStyle = '#0A0A0C';
+      ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+      // Ambient deep-space cyan radial glow behind logo
+      const auraR = 390 + pulse * 130;
+      const g = ctx.createRadialGradient(WIDTH / 2, 740, 20, WIDTH / 2, 740, auraR);
+      g.addColorStop(0, `rgba(53, 230, 255, ${(0.22 + pulse * 0.22) * fade})`);
+      g.addColorStop(0.55, `rgba(53, 230, 255, ${(0.06 + pulse * 0.06) * fade})`);
+      g.addColorStop(1, 'rgba(10, 10, 12, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+      // Subtle drifting stars
+      titleStars.forEach((st) => {
+        const sy = (st.y - dt * st.speed + HEIGHT * 4) % HEIGHT;
+        const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 2.4 + st.phase));
+        ctx.globalAlpha = tw * fade * 0.85;
+        ctx.fillStyle = st.tint;
+        ctx.beginPath();
+        ctx.arc(st.x, sy, st.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1.0;
+
+      // Pulsing geometric Supernova 4-point starburst emblem
+      ctx.save();
+      ctx.translate(WIDTH / 2, 650);
+      const emScale = (0.88 + 0.12 * easeOutBack(dt / 0.45)) * (1.0 + pulse * 0.14);
+      ctx.scale(emScale, emScale);
+
+      // Shockwave ring on final Huss hits
+      if (pulse > 0.02) {
+        ctx.beginPath();
+        ctx.arc(0, 0, 110 + (1 - pulse) * 190, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(53, 230, 255, ${pulse * 0.7})`;
+        ctx.lineWidth = 4;
+        ctx.stroke();
+      }
+
+      // Outer orbit ring
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 124, 46, -0.35, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(53, 230, 255, 0.72)';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      // 4-point Supernova star
+      ctx.shadowColor = '#35E6FF';
+      ctx.shadowBlur = 32 + pulse * 24;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.moveTo(0, -92);
+      ctx.quadraticCurveTo(14, -14, 92, 0);
+      ctx.quadraticCurveTo(14, 14, 0, 92);
+      ctx.quadraticCurveTo(-14, 14, -92, 0);
+      ctx.quadraticCurveTo(-14, -14, 0, -92);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // Main domain URL in bold white + #35E6FF cyan (upper-center, clear of lower caption zone!)
+      ctx.save();
+      ctx.translate(WIDTH / 2, 875);
+      const txtScale = (0.94 + 0.06 * easeOutCubic(dt / 0.4)) * (1.0 + pulse * 0.06);
+      ctx.scale(txtScale, txtScale);
+      ctx.globalAlpha = fade;
+
+      ctx.font = '900 76px Montserrat, Inter, Liberation Sans, sans-serif';
+      ctx.textBaseline = 'middle';
+      const part1 = 'supernova';
+      const part2 = 'guide.com';
+      const w1 = ctx.measureText(part1).width;
+      const w2 = ctx.measureText(part2).width;
+      const startX = -(w1 + w2) / 2;
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.shadowColor = 'rgba(255, 255, 255, 0.25)';
+      ctx.shadowBlur = 18;
+      ctx.fillText(part1, startX, 0);
+
+      ctx.fillStyle = '#35E6FF';
+      ctx.shadowColor = 'rgba(53, 230, 255, 0.75)';
+      ctx.shadowBlur = 28 + pulse * 22;
+      ctx.fillText(part2, startX + w1, 0);
+
+      // Sleek cyan divider rule
+      ctx.shadowBlur = 0;
+      const lineW = (380 + pulse * 70) * fade;
+      const lg = ctx.createLinearGradient(-lineW / 2, 0, lineW / 2, 0);
+      lg.addColorStop(0, 'rgba(53, 230, 255, 0)');
+      lg.addColorStop(0.5, 'rgba(53, 230, 255, 0.95)');
+      lg.addColorStop(1, 'rgba(53, 230, 255, 0)');
+      ctx.fillStyle = lg;
+      ctx.fillRect(-lineW / 2, 62, lineW, 4);
+
+      // Clean academic tagline
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '700 24px Montserrat, Inter, Liberation Sans, sans-serif';
+      ctx.fillText('BLIND SKY MAPS  ·  1v1 DUELS  ·  16 MODULES', 0, 114);
+      ctx.restore();
+      return;
+    }
+
+    // Subtle cinematic vignette on all 3D scenes (lighter on daylight Scene 6A)
+    const vigAlpha = mode === 'daylight' ? 0.28 : 0.56;
+    const vg = ctx.createRadialGradient(WIDTH / 2, HEIGHT * 0.44, 280, WIDTH / 2, HEIGHT * 0.5, 1140);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, `rgba(4,6,12,${vigAlpha})`);
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+    // Scene 3 Tactical Right Ascension / Betelgeuse vs Bellatrix HUD callout
+    if (mode === 'scene3_hud') {
+      const alpha = smoothstep(cues.cue_3am, cues.cue_3am + 0.6, t);
+      if (alpha > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = alpha * 0.92;
+        ctx.strokeStyle = 'rgba(53, 230, 255, 0.65)';
+        ctx.lineWidth = 2.5;
+        // Top-right crisp telemetry pill (stays completely above focal subjects & captions)
+        ctx.fillStyle = 'rgba(10, 12, 20, 0.72)';
+        ctx.fillRect(580, 112, 430, 128);
+        ctx.strokeRect(580, 112, 430, 128);
+
+        ctx.fillStyle = '#35E6FF';
+        ctx.font = '800 22px monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText('BLIND SKY MODE // NO GRIDS', 604, 150);
+
+        const isBetel = t >= cues.cue_betelgeuse;
+        ctx.fillStyle = isBetel ? '#FFCF5C' : '#E2E8F0';
+        ctx.font = '900 24px monospace';
+        ctx.fillText(isBetel ? 'α = 05h 55m  δ = +07°24′' : 'RA/DEC: COMPUTING...', 604, 188);
+        ctx.fillStyle = isBetel ? '#35E6FF' : '#94A3B8';
+        ctx.font = '800 21px Montserrat, sans-serif';
+        ctx.fillText(isBetel ? 'BETELGEUSE  vs  BELLATRIX' : '4-PIXEL TARGET LOCK', 604, 222);
+        ctx.restore();
+      }
+    }
+
+    // Crisp cyan border/glow pulse on "Huss. Huss. Huss." hits
+    if (hussPulse > 0.04) {
+      ctx.save();
+      ctx.strokeStyle = `rgba(53, 230, 255, ${hussPulse * 0.72})`;
+      ctx.lineWidth = 18 * hussPulse;
+      ctx.strokeRect(9, 9, WIDTH - 18, HEIGHT - 18);
+      const hg = ctx.createRadialGradient(WIDTH / 2, HEIGHT * 0.45, 220, WIDTH / 2, HEIGHT * 0.45, 980);
+      hg.addColorStop(0, 'rgba(53, 230, 255, 0)');
+      hg.addColorStop(1, `rgba(53, 230, 255, ${hussPulse * 0.24})`);
+      ctx.fillStyle = hg;
+      ctx.fillRect(0, 0, WIDTH, HEIGHT);
+      ctx.restore();
+    }
+
+    // Crisp white/cyan smash-cut impact flash (2-3 frames)
+    if (impactFlash > 0.02) {
+      ctx.fillStyle = `rgba(210, 248, 255, ${impactFlash * 0.42})`;
+      ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    }
+  }
+
+  // =========================================================================
+  // DETERMINISTIC FRAME RENDERER: window.renderFrame(timeSec, cueTimestamps)
+  // =========================================================================
+  function renderFrame(timeSec, cueTimestamps) {
+    const c = Object.assign({}, DEFAULT_CUES, cueTimestamps || {});
+    const t = Math.max(0, Number(timeSec) || 0);
+    const allHuss = c.all_huss || [...(c.huss_1 || []), ...(c.huss_2 || []), ...(c.huss_3 || []), ...(c.huss_4 || [])];
+    const hussPulse = pulseAt(t, allHuss, 0.30);
+
+    // Brief 2-frame impact flash on smash cuts
+    const cutFlashes = [c.cue_except_me, c.cue_open_supernova, c.scene4_duels, c.scene4_vault, c.scene4_modules, c.cue_gold_podium];
+    const impactFlash = pulseAt(t, cutFlashes, 0.14);
+
+    let overlayMode = 'dark';
+
+    // -----------------------------------------------------------------------
+    // SCENE 6B: CLEAN DARK-MODE TITLE CARD (supernovaguide.com)
+    // -----------------------------------------------------------------------
+    if (t >= c.cue_title_card) {
+      activateOnly(null);
+      scene.background.setHex(0x0a0a0c);
+      scene.fog = null;
+      renderer.render(scene, camera);
+      drawOverlayFX(t, c, 'title_card', hussPulse, 0);
+      return;
+    }
+
+    // -----------------------------------------------------------------------
+    // SCENE 1A: NEON TOWN PARTY + MOON PHOTOS (0 -> cue_except_me)
+    // -----------------------------------------------------------------------
+    if (t < c.cue_except_me) {
+      activateOnly(s1Group);
+      s1bGroup.visible = false;
+      scene.background.setHex(0x090b16);
+      scene.fog = new THREE.FogExp2(0x090b16, 0.015);
+
+      const p = clamp(t / c.cue_except_me, 0, 1);
+
+      // Animate dancing NPCs holding phones up toward the Moon
+      partyNpcs.forEach(({ npc, sp }, idx) => {
+        const bounce = Math.abs(Math.sin(t * 7.2 + sp.phase));
+        npc.root.position.y = bounce * 0.34;
+        npc.body.rotation.z = Math.sin(t * 3.6 + sp.phase) * 0.08;
+        // Right arm holding phone high up at the Moon
+        npc.rightArm.rotation.x = -2.45 + Math.sin(t * 5.0 + idx) * 0.14;
+        npc.rightArm.rotation.z = -0.15;
+        // Left arm fist-pumping
+        npc.leftArm.rotation.x = -1.6 + Math.sin(t * 7.2 + sp.phase) * 0.55;
+        npc.leftLeg.rotation.x = Math.sin(t * 7.2 + sp.phase) * 0.22;
+        npc.rightLeg.rotation.x = -Math.sin(t * 7.2 + sp.phase) * 0.22;
+        npc.headPivot.rotation.x = -0.35 + Math.sin(t * 3.6 + sp.phase) * 0.06;
+
+        // Camera flash burst around cue_moon_photo
+        const flashDt = t - (c.cue_moon_photo + idx * 0.22);
+        const fOp = (flashDt >= 0 && flashDt < 0.18) ? Math.pow(1 - flashDt / 0.18, 2) : 0;
+        if (npc.phoneFlash) npc.phoneFlash.material.opacity = fOp;
+      });
+
+      // Global camera flash burst & floating blurry Moon pic popups
+      const moonPicAlpha = smoothstep(c.cue_moon_photo, c.cue_moon_photo + 0.35, t);
+      const flashWave = pulseAt(t, [c.cue_moon_photo + 0.05, c.cue_moon_photo + 0.45, c.cue_moon_photo + 0.9], 0.20);
+      s1FlashLight.intensity = flashWave * 7.5;
+
+      blurryCards.forEach((card, i) => {
+        const localPop = smoothstep(c.cue_moon_photo + i * 0.18, c.cue_moon_photo + 0.45 + i * 0.18, t);
+        card.visible = localPop > 0.01;
+        const sc = easeOutBack(localPop) * 0.92;
+        card.scale.set(sc, sc, 1);
+        card.position.y = 5.45 + (i === 1 ? 0.55 : 0) + Math.sin(t * 3.0 + i * 1.5) * 0.16;
+        card.rotation.z = Math.sin(t * 2.2 + i) * 0.07;
+      });
+
+      // Subtle Moon pulse
+      s1Moon.rotation.y = t * 0.08;
+      // Camera sweeps smoothly across neon plaza and tilts upward to frame NPCs + raised phones + Giant Moon
+      camera.fov = 50 - p * 3;
+      camera.updateProjectionMatrix();
+      camera.position.set(Math.sin(t * 0.42) * 1.45, 4.15 + p * 0.55, 12.6 - p * 1.3);
+      camera.lookAt(0, 4.75 + moonPicAlpha * 0.75, -6.5);
+
+    // -----------------------------------------------------------------------
+    // SCENE 1B: SMASH CUT TO PROTAGONIST DEADPAN STARE (cue_except_me -> scene2_start)
+    // -----------------------------------------------------------------------
+    } else if (t < c.scene2_start) {
+      activateOnly(s1Group);
+      s1bGroup.visible = true;
+      scene.background.setHex(0x06070b);
+      scene.fog = new THREE.FogExp2(0x06070b, 0.04);
+
+      const dt = t - c.cue_except_me;
+      const p = clamp(dt / Math.max(0.1, c.scene2_start - c.cue_except_me), 0, 1);
+      s1bProtag.setMood('deadpan');
+      s1bProtag.leftArm.rotation.set(0.08, 0, 0.08);
+      s1bProtag.rightArm.rotation.set(0.08, 0, -0.08);
+      s1bProtag.headPivot.rotation.set(0, 0, 0);
+
+      // Dramatic rapid punch-in onto deadpan face (full dark hood + shoulders cleanly framed)
+      camera.fov = lerp(45, 36, easeOutCubic(p));
+      camera.updateProjectionMatrix();
+      const shake = Math.exp(-dt * 12) * 0.16;
+      camera.position.set(
+        Math.sin(t * 58) * shake,
+        4.35 + Math.cos(t * 47) * shake,
+        26 + lerp(6.9, 5.5, easeOutCubic(p))
+      );
+      camera.lookAt(0, 3.85, 26);
+
+    // -----------------------------------------------------------------------
+    // SCENE 2A: 2012 PDF STRUGGLE (scene2_start -> cue_not_me)
+    // -----------------------------------------------------------------------
+    } else if (t < c.cue_not_me) {
+      activateOnly(s2aGroup);
+      scene.background.setHex(0x191813);
+      scene.fog = new THREE.FogExp2(0x191813, 0.025);
+
+      const dt = t - c.scene2_start;
+      const p = clamp(dt / Math.max(0.1, c.cue_not_me - c.scene2_start), 0, 1);
+
+      // Sickly fluorescent flicker
+      s2aFluor.intensity = 2.1 + (Math.sin(t * 37) > 0.85 ? -0.85 : 0.15 * Math.sin(t * 11));
+
+      studyNpcs.forEach((kid, idx) => {
+        kid.headPivot.rotation.z = Math.sin(t * 6.5 + idx * 2.1) * 0.14;
+        kid.headPivot.rotation.x = 0.18 + Math.sin(t * 4.0 + idx) * 0.08;
+        // Flailing stressed arms over keyboards / paper towers
+        kid.leftArm.rotation.x = -1.25 + Math.sin(t * 9.5 + idx) * 0.45;
+        kid.rightArm.rotation.x = -1.25 + Math.cos(t * 9.5 + idx) * 0.45;
+        kid.leftArm.rotation.z = 0.25;
+        kid.rightArm.rotation.z = -0.25;
+      });
+
+      // Loose yellowed 2012 PDF papers drifting downward
+      fallingPapers.forEach((sheet) => {
+        const ud = sheet.userData;
+        const yRange = 9.0;
+        const y = ((ud.y0 - dt * ud.speed) % yRange + yRange) % yRange + 1.4;
+        sheet.position.set(ud.x0 + Math.sin(t * 1.8 + ud.phase) * 0.55, y, ud.z0);
+        sheet.rotation.set(t * 1.1 + ud.phase, t * 1.4, Math.sin(t * 2 + ud.phase) * 0.6);
+      });
+
+      camera.fov = 48;
+      camera.updateProjectionMatrix();
+      camera.position.set(lerp(-1.1, 1.0, p), 4.85 - p * 0.2, lerp(10.6, 9.1, p));
+      camera.lookAt(lerp(-0.3, 0.2, p), 3.25, 0.2);
+
+    // -----------------------------------------------------------------------
+    // SCENE 2B: MIDNIGHT DOOR SLAM -> LIGHTS OFF -> SUPERNOVA MONITOR + HUSS 1
+    // -----------------------------------------------------------------------
+    } else if (t < c.scene3_start) {
+      activateOnly(s2bGroup);
+      scene.background.setHex(0x040508);
+      scene.fog = new THREE.FogExp2(0x040508, 0.035);
+
+      const huss1 = c.huss_1 || [];
+      const h1Pulse = pulseAt(t, huss1, 0.32);
+
+      // Door slams shut smoothly right on cue_door_slam
+      const doorP = smoothstep(c.cue_not_me, c.cue_door_slam + 0.22, t);
+      doorPivot.rotation.y = lerp(-1.25, 0.0, easeOutCubic(doorP));
+      const slamShake = pulseAt(t, [c.cue_door_slam + 0.12], 0.22) * 0.24;
+      deadbolt.position.x = lerp(-1.85, -2.28, smoothstep(c.cue_door_slam, c.cue_door_slam + 0.2, t));
+
+      // Room light snaps completely OFF on cue_lights_off
+      const lightsOn = t < c.cue_lights_off ? 1.0 : 0.0;
+      s2bRoomLight.intensity = lightsOn * 2.2;
+      s2bAmb.intensity = lightsOn ? 0.45 : 0.16;
+
+      // Supernova Guide monitor powers on bright #35E6FF on cue_open_supernova
+      const monPower = smoothstep(c.cue_open_supernova, c.cue_open_supernova + 0.26, t);
+      const monBoost = monPower * (1.0 + h1Pulse * 0.55);
+      sgScreenMat.color.setScalar(monPower);
+      s2bCyanGlow.intensity = monBoost * 3.8;
+      s2bFaceCyan.intensity = monBoost * 4.5;
+
+      // Protagonist sits locked in behind dark desk, face clearly visible above glowing monitor
+      s2bProtag.setMood(t >= (huss1[0] || 99) ? 'locked_in' : 'deadpan');
+      s2bProtag.root.position.set(0, 0.72, -1.05);
+      s2bProtag.leftArm.rotation.set(-1.05, 0, 0.12);
+      s2bProtag.rightArm.rotation.set(-1.05, 0, -0.12);
+      s2bProtag.headPivot.rotation.set(0.10, 0, 0);
+
+      if (t < c.cue_open_supernova - 0.1) {
+        const camP = smoothstep(c.cue_not_me, c.cue_lights_off, t);
+        camera.fov = 50;
+        camera.updateProjectionMatrix();
+        camera.position.set(
+          lerp(-1.2, -0.3, camP) + Math.sin(t * 70) * slamShake,
+          4.15 + Math.cos(t * 62) * slamShake,
+          lerp(8.2, 7.0, camP)
+        );
+        camera.lookAt(lerp(0.8, 0.0, camP), 3.4, -1.5);
+      } else {
+        // Count Huss beats so each Huss zooms sharply while keeping full SUPERNOVA GUIDE monitor + face in frame!
+        let hStep = 0;
+        for (let i = 0; i < huss1.length; i++) if (t >= huss1[i]) hStep++;
+        const zoomFov = 48 - hStep * 3.6 - h1Pulse * 4.8;
+        camera.fov = clamp(zoomFov, 31, 50);
+        camera.updateProjectionMatrix();
+        const dutch = hStep > 0 ? (hStep % 2 === 1 ? 0.038 : -0.038) * (0.4 + 0.6 * h1Pulse) : 0;
+        camera.position.set(
+          lerp(0.8, 0.15, hStep / 3) + Math.sin(t * 50) * h1Pulse * 0.12,
+          4.45 - hStep * 0.05,
+          lerp(8.2, 6.2, hStep / 3)
+        );
+        camera.lookAt(0, 3.62, -0.1);
+        camera.rotation.z += dutch;
+      }
+
+    // -----------------------------------------------------------------------
+    // SCENE 3: 3 AM BLIND MAP (scene3_start -> scene4_duels)
+    // -----------------------------------------------------------------------
+    } else if (t < c.scene4_duels) {
+      activateOnly(s3Group);
+      scene.background.setHex(0x020306);
+      scene.fog = new THREE.FogExp2(0x020306, 0.022);
+      overlayMode = 'scene3_hud';
+
+      const dt = t - c.scene3_start;
+      const huss2 = c.huss_2 || [];
+      const h2Pulse = pulseAt(t, huss2, 0.30);
+
+      // Blinking 03:00 clock colon
+      clockMat.map = Math.floor(t * 2) % 2 === 0 ? clockTexOn : clockTexOff;
+      clockMat.needsUpdate = true;
+
+      // Protagonist leans closer ("four inches from a 3D planetarium")
+      const lean = smoothstep(c.cue_3am - 0.3, c.cue_3am + 1.1, t);
+      s3Protag.root.position.set(lerp(-1.62, -1.18, lean), 0.0, lerp(0.1, 0.25, lean));
+      s3Protag.body.rotation.x = lerp(0.06, 0.24, lean);
+      s3Protag.headPivot.rotation.set(lerp(-0.02, -0.14, lean), 0.14, 0);
+      s3Protag.leftArm.rotation.set(-0.95, 0, 0.15);
+      s3Protag.rightArm.rotation.set(-1.12, 0, -0.18);
+      s3Protag.setMood(t >= c.cue_betelgeuse ? 'locked_in' : 'deadpan');
+
+      // Spin the gridless 3D black celestial sphere slowly; slow down & lock on Betelgeuse cue
+      const betelMix = smoothstep(c.cue_betelgeuse - 0.6, c.cue_betelgeuse + 0.5, t);
+      celSphereGroup.rotation.y = dt * 0.38 * (1 - betelMix * 0.85) - betelMix * 0.22;
+      celSphereGroup.rotation.x = Math.sin(dt * 0.35) * 0.16;
+
+      // Golden & cyan spherical-trig arcs fade in as he calculates Right Ascension
+      const arcVis = smoothstep(c.cue_3am + 1.2, c.cue_betelgeuse + 0.15, t);
+      trigArcsGroup.visible = arcVis > 0.01;
+      goldArcMat.opacity = arcVis * (0.88 + h2Pulse * 0.12);
+      cyanArcMat.opacity = arcVis * (0.88 + h2Pulse * 0.12);
+      arc1.rotation.z = t * 0.45;
+      arc2.rotation.z = -t * 0.52;
+      reticle.scale.setScalar(1.0 + Math.sin(t * 8) * 0.14 + h2Pulse * 0.35);
+
+      let h2Step = 0;
+      for (let i = 0; i < huss2.length; i++) if (t >= huss2[i]) h2Step++;
+
+      // Frame 03:00 clock + leaning protagonist + spinning gridless 3D black celestial sphere cleanly in 9:16!
+      camera.fov = clamp(48 - betelMix * 5.0 - h2Step * 3.0 - h2Pulse * 4.8, 30, 50);
+      camera.updateProjectionMatrix();
+      camera.position.set(
+        lerp(-0.15, 0.15, betelMix) + Math.sin(dt * 0.35) * 0.35 + Math.sin(t * 55) * h2Pulse * 0.12,
+        lerp(4.75, 4.45, betelMix),
+        lerp(11.0, 9.2, betelMix) - h2Step * 0.45
+      );
+      camera.lookAt(lerp(-0.1, 0.15, betelMix), 4.25, 0.15);
+
+    // -----------------------------------------------------------------------
+    // SCENE 4A: 1v1 RANKED SKY DUELS (scene4_duels -> scene4_vault)
+    // -----------------------------------------------------------------------
+    } else if (t < c.scene4_vault) {
+      activateOnly(s4aGroup);
+      scene.background.setHex(0x060812);
+      scene.fog = new THREE.FogExp2(0x060812, 0.020);
+
+      const dt = t - c.scene4_duels;
+      const p = clamp(dt / Math.max(0.1, c.scene4_vault - c.scene4_duels), 0, 1);
+      const easeP = easeOutCubic(p);
+
+      // Skyrocketing ELO counter on dynamic 3D canvas scoreboard
+      const eloYou = lerp(1200, 2480, easeP);
+      const eloOpp = lerp(1540, 1290, easeP);
+      updateDuelBoard(eloYou, eloOpp, easeP);
+
+      // Protagonist rises triumphantly on glowing cyan pedestal; opponent panics & recoils
+      s4aProtag.root.position.y = 0.55 + easeP * 0.65;
+      pPed.scale.y = 1 + easeP * 2.2;
+      pPed.position.y = 0.28 * pPed.scale.y;
+      s4aProtag.leftArm.rotation.set(-0.3, 0, 0.22);
+      s4aProtag.rightArm.rotation.set(-1.35 * easeP, 0, -0.18);
+
+      s4aOpp.root.position.y = 0.55;
+      s4aOpp.body.rotation.x = -0.12 - easeP * 0.18;
+      s4aOpp.leftArm.rotation.set(-2.3 + Math.sin(t * 16) * 0.35, 0, 0.35);
+      s4aOpp.rightArm.rotation.set(-2.3 - Math.sin(t * 16) * 0.35, 0, -0.35);
+      eloBeam.material.opacity = 0.12 + easeP * 0.22;
+
+      camera.fov = 49 - easeP * 3;
+      camera.updateProjectionMatrix();
+      camera.position.set(lerp(0.5, -0.4, easeP), 4.75 + easeP * 0.3, lerp(13.8, 12.6, easeP));
+      camera.lookAt(0, 4.45, -0.5);
+
+    // -----------------------------------------------------------------------
+    // SCENE 4B: MISTAKE VAULT (scene4_vault -> scene4_modules)
+    // -----------------------------------------------------------------------
+    } else if (t < c.scene4_modules) {
+      activateOnly(s4bGroup);
+      scene.background.setHex(0x070a12);
+      scene.fog = new THREE.FogExp2(0x070a12, 0.020);
+
+      const dt = t - c.scene4_vault;
+      const dur = Math.max(0.1, c.scene4_modules - c.scene4_vault);
+      const p = clamp(dt / dur, 0, 1);
+
+      let slamShake = 0;
+      signErrorBlocks.forEach((item, i) => {
+        // Staggered launch into 1d, 7d, 30d bays
+        const startP = i * 0.22;
+        const fly = clamp((p - startP) / 0.34, 0, 1);
+        const locked = fly >= 0.96;
+
+        item.mesh.position.set(
+          lerp((i - 1) * 2.8, item.targetX, easeOutCubic(fly)),
+          lerp(1.4 + i * 0.7, 3.7, easeOutCubic(fly)) + Math.sin(fly * Math.PI) * 1.1,
+          lerp(6.8, -0.55, easeOutCubic(fly))
+        );
+        item.mesh.rotation.set(
+          lerp(1.2, 0, easeOutCubic(fly)),
+          lerp(1.8 * (i % 2 === 0 ? 1 : -1), 0, easeOutCubic(fly)),
+          0
+        );
+
+        const desiredTex = locked ? errTexLocked : errTexRed;
+        if (item.mat.map !== desiredTex) {
+          item.mat.map = desiredTex;
+          item.mat.emissive.setHex(locked ? 0x0b3a4a : 0x550814);
+          item.mat.needsUpdate = true;
+        }
+
+        vaultDoors[i].position.y = lerp(4.65, 3.7, clamp((fly - 0.85) / 0.15, 0, 1));
+        if (fly > 0.90 && fly < 1.0) slamShake = Math.max(slamShake, 0.16);
+      });
+
+      camera.fov = 48;
+      camera.updateProjectionMatrix();
+      camera.position.set(
+        lerp(-0.7, 0.6, p) + Math.sin(t * 75) * slamShake,
+        4.45 + Math.cos(t * 68) * slamShake,
+        lerp(14.8, 13.0, p)
+      );
+      camera.lookAt(0, 3.85, -1.2);
+
+    // -----------------------------------------------------------------------
+    // SCENE 4C: 16 GLOWING MODULES ORBITING + GLOWING #35E6FF EYES + HUSS 3
+    // -----------------------------------------------------------------------
+    } else if (t < c.scene5_start) {
+      activateOnly(s4cGroup);
+      scene.background.setHex(0x04060d);
+      scene.fog = new THREE.FogExp2(0x04060d, 0.016);
+
+      const dt = t - c.scene4_modules;
+      const dur = Math.max(0.1, c.scene5_start - c.scene4_modules);
+      const p = clamp(dt / dur, 0, 1);
+      const huss3 = c.huss_3 || [];
+      const h3Pulse = pulseAt(t, huss3, 0.30);
+
+      // Protagonist hovering slightly with intense glowing cyan eyes
+      s4cProtag.setMood('locked_in');
+      s4cProtag.root.position.y = 0.25 + Math.sin(t * 2.8) * 0.14;
+      s4cProtag.leftArm.rotation.set(-0.22, 0, 0.32 + p * 0.18);
+      s4cProtag.rightArm.rotation.set(-0.22, 0, -0.32 - p * 0.18);
+      s4cProtag.headPivot.rotation.set(-0.08, 0, 0);
+
+      // 16 glowing cubes accelerate faster and faster around protagonist!
+      const spinAccum = dt * (1.2 + p * 3.8);
+      moduleCubes.forEach((cube) => {
+        const u = cube.userData;
+        const ang = u.baseAngle + spinAccum * u.dir;
+        const r = u.radius * (1.0 - p * 0.08 + h3Pulse * 0.14);
+        const x = Math.cos(ang) * r;
+        const z = Math.sin(ang) * r;
+        const y = u.yBase + Math.sin(ang) * u.tiltX * r + Math.cos(ang) * u.tiltZ * r;
+        cube.position.set(x, y, z);
+        cube.rotation.set(t * 1.4 + u.baseAngle, t * 1.9, 0);
+      });
+
+      s4cStars.rotation.y = dt * 0.16;
+      s4cCyan.intensity = 3.8 + p * 2.2 + h3Pulse * 3.2;
+
+      let h3Step = 0;
+      for (let i = 0; i < huss3.length; i++) if (t >= huss3[i]) h3Step++;
+
+      camera.fov = clamp(49 - h3Step * 5.2 - h3Pulse * 5.5, 25, 50);
+      camera.updateProjectionMatrix();
+      const camZ = h3Step === 0 ? lerp(12.6, 10.6, p) : lerp(9.0, 5.6, h3Step / 3);
+      camera.position.set(
+        Math.sin(dt * 0.65) * (h3Step === 0 ? 1.3 : 0.3),
+        lerp(4.45, 4.65, h3Step / 3),
+        camZ
+      );
+      camera.lookAt(0, h3Step > 0 ? 4.28 : 3.85, 0);
+
+    // -----------------------------------------------------------------------
+    // SCENE 5A: OLYMPIAD EXAM HALL + GIANT CHALKBOARD DROPS (scene5_start -> cue_kid_cries)
+    // -----------------------------------------------------------------------
+    } else if (t < c.cue_kid_cries) {
+      activateOnly(s5aGroup);
+      scene.background.setHex(0x111521);
+      scene.fog = new THREE.FogExp2(0x111521, 0.016);
+
+      // Giant chalkboard slams down from ceiling at cue_question_drops!
+      const dropP = clamp((t - c.cue_question_drops) / 0.38, 0, 1);
+      const dropEase = dropP * dropP;
+      chalkboard.position.y = lerp(15.5, 6.45, dropEase);
+
+      const impactDt = t - (c.cue_question_drops + 0.38);
+      const boardShake = (impactDt >= 0 && impactDt < 0.45) ? Math.exp(-impactDt * 8.5) * 0.35 : 0;
+
+      const frozen = t >= c.cue_question_drops + 0.32;
+      examNpcs.forEach((npc, idx) => {
+        if (!frozen) {
+          npc.setMood('exhausted');
+          npc.root.rotation.y = Math.PI;
+          npc.leftArm.rotation.set(-0.9, 0, 0.1);
+          npc.rightArm.rotation.set(-0.9 + Math.sin(t * 7 + idx) * 0.12, 0, -0.1);
+          npc.headPivot.rotation.set(0.15, 0, 0);
+        } else {
+          npc.setMood('panicked');
+          const snap = smoothstep(c.cue_question_drops + 0.32, c.cue_question_drops + 0.52, t);
+          npc.root.rotation.y = lerp(Math.PI, idx % 2 === 0 ? 0.35 : -0.35, snap);
+          npc.leftArm.rotation.set(-2.65, 0, 0.28);
+          npc.rightArm.rotation.set(-2.65, 0, -0.28);
+          npc.headPivot.rotation.set(-0.22, 0, 0);
+        }
+      });
+
+      const p = clamp((t - c.scene5_start) / Math.max(0.1, c.cue_kid_cries - c.scene5_start), 0, 1);
+      camera.fov = 50;
+      camera.updateProjectionMatrix();
+      camera.position.set(
+        lerp(-1.2, 0.5, p) + Math.sin(t * 82) * boardShake,
+        6.1 + Math.cos(t * 74) * boardShake,
+        lerp(13.6, 12.2, p)
+      );
+      camera.lookAt(0, 4.95, -4.5);
+
+    // -----------------------------------------------------------------------
+    // SCENE 5B: KID CRIES INTO GIANT BLOCKY CALCULATOR (cue_kid_cries -> cue_gold_podium)
+    // -----------------------------------------------------------------------
+    } else if (t < c.cue_gold_podium) {
+      activateOnly(s5bGroup);
+      scene.background.setHex(0x0f131d);
+      scene.fog = new THREE.FogExp2(0x0f131d, 0.026);
+
+      const dt = t - c.cue_kid_cries;
+      // Kid sobbing violently over the giant calculator (arms angled out so MATH ERR reads crystal clear!)
+      cryingKid.setMood('crying');
+      cryingKid.body.rotation.x = 0.20 + Math.sin(t * 18) * 0.05;
+      cryingKid.headPivot.rotation.x = 0.24 + Math.sin(t * 22) * 0.08;
+      cryingKid.leftArm.rotation.set(-1.15 + Math.sin(t * 16) * 0.14, 0, 0.48);
+      cryingKid.rightArm.rotation.set(-1.15 - Math.sin(t * 16) * 0.14, 0, -0.48);
+
+      // Falling 3D cyan tear streams splashing onto calculator keys!
+      tearDrops.forEach((td) => {
+        const u = td.userData;
+        const cyc = (dt * 2.2 + u.phase) % 1.0;
+        td.position.set(
+          u.side + Math.sin(cyc * 4 + u.phase * 10) * 0.12,
+          lerp(4.45, 2.35, cyc * cyc),
+          lerp(0.05, 1.05, cyc)
+        );
+      });
+
+      camera.fov = 45 - dt * 1.4;
+      camera.updateProjectionMatrix();
+      camera.position.set(0.65 - dt * 0.2, 5.25, 7.6 - dt * 0.35);
+      camera.lookAt(0, 3.15, 0.55);
+
+    // -----------------------------------------------------------------------
+    // SCENE 5C: EARLY FINISH & INTERNATIONAL GOLD PODIUM (cue_gold_podium -> scene6_start)
+    // -----------------------------------------------------------------------
+    } else if (t < c.scene6_start) {
+      activateOnly(s5cGroup);
+      scene.background.setHex(0x080a12);
+      scene.fog = new THREE.FogExp2(0x080a12, 0.018);
+
+      const dt = t - c.cue_gold_podium;
+      const dur = Math.max(0.1, c.scene6_start - c.cue_gold_podium);
+      const p = clamp(dt / dur, 0, 1);
+
+      // Protagonist steps confidently onto 1st-place podium!
+      const stepUp = easeOutCubic(clamp(dt / 0.95, 0, 1));
+      s5cProtag.root.position.set(lerp(-2.2, 0.0, stepUp), lerp(1.35, 2.1, stepUp), lerp(-0.8, 0.0, stepUp));
+      const walkSwing = (1 - stepUp) * Math.sin(dt * 12) * 0.65;
+      s5cProtag.leftLeg.rotation.x = walkSwing;
+      s5cProtag.rightLeg.rotation.x = -walkSwing;
+      s5cProtag.leftArm.rotation.set(-walkSwing * 0.7, 0, 0.12);
+      const medalRaise = smoothstep(c.cue_intl_gold - 0.3, c.cue_intl_gold + 0.35, t);
+      s5cProtag.rightArm.rotation.set(lerp(walkSwing * 0.7, -0.55, medalRaise), 0, -0.18);
+      s5cProtag.setMood('smirk');
+      if (s5cProtag.medalGroup) {
+        s5cProtag.medalGroup.visible = true;
+        s5cProtag.medalGroup.rotation.y = Math.sin(t * 3.5) * 0.14;
+      }
+
+      goldSparkles.forEach((sp) => {
+        const u = sp.userData;
+        const a = u.angle + dt * u.spd;
+        sp.position.set(Math.cos(a) * u.rad, ((u.y0 + dt * 1.1) % 7.5) + 0.8, Math.sin(a) * u.rad);
+        sp.rotation.set(t * 2, t * 3, 0);
+      });
+
+      // Full heroic 9:16 sweep showing 1st-place podium ("1"), full protagonist hood/smirk, and gleaming gold medal!
+      camera.fov = 48 - medalRaise * 3.5;
+      camera.updateProjectionMatrix();
+      camera.position.set(lerp(2.2, -0.5, easeOutCubic(p)), lerp(4.4, 4.9, p), lerp(12.6, 10.6, easeOutCubic(p)));
+      camera.lookAt(0, 3.85, 0);
+
+    // -----------------------------------------------------------------------
+    // SCENE 6A: DAYLIGHT TOWN STREET CHASE (scene6_start -> cue_title_card)
+    // -----------------------------------------------------------------------
+    } else {
+      activateOnly(s6aGroup);
+      overlayMode = 'daylight';
+
+      const dt = t - c.scene6_start;
+      const dur = Math.max(0.1, c.cue_title_card - c.scene6_start);
+      const p = clamp(dt / dur, 0, 1);
+
+      const whisperDim = smoothstep(c.cue_whisper, c.cue_title_card, t);
+      const skyCol = new THREE.Color(0x7cc4ff).lerp(new THREE.Color(0x1e293b), whisperDim * 0.72);
+      scene.background.copy(skyCol);
+      scene.fog = new THREE.FogExp2(skyCol.getHex(), 0.012);
+
+      // Protagonist walks smoothly forward down sunlit street, NEVER looking back!
+      const protagZ = -6.0 + dt * 3.6;
+      s6Protag.root.position.set(0, 0, protagZ);
+      s6Protag.root.rotation.y = 0;
+      const stride = Math.sin(dt * 6.8);
+      s6Protag.leftLeg.rotation.x = stride * 0.52;
+      s6Protag.rightLeg.rotation.x = -stride * 0.52;
+      s6Protag.leftArm.rotation.set(-stride * 0.35, 0, 0.08);
+      s6Protag.rightArm.rotation.set(stride * 0.35, 0, -0.08);
+      s6Protag.headPivot.rotation.set(0, 0, 0);
+      s6Protag.setMood('deadpan');
+
+      // Crowd of 7 town NPCs frantically sprinting after him with bobbing "?" bubbles behind him!
+      chaseNpcs.forEach(({ npc, sp }) => {
+        const nz = protagZ + sp.zOff + Math.sin(dt * 2.2 + sp.phase) * 0.4;
+        const run = Math.sin(dt * 12.5 + sp.phase);
+        npc.root.position.set(sp.x, Math.abs(run) * 0.25, nz);
+        npc.root.rotation.y = 0;
+        npc.leftLeg.rotation.x = run * 0.85;
+        npc.rightLeg.rotation.x = -run * 0.85;
+        npc.leftArm.rotation.set(-2.1 + run * 0.55, 0, 0.28);
+        npc.rightArm.rotation.set(-2.1 - run * 0.55, 0, -0.28);
+        if (npc.qSprite) {
+          npc.qSprite.position.y = 6.15 + Math.sin(dt * 8.0 + sp.phase) * 0.24;
+        }
+      });
+
+      // Elevated tracking camera so chasing crowd & "?" bubbles show clearly behind protagonist
+      camera.fov = lerp(49, 36, whisperDim);
+      camera.updateProjectionMatrix();
+      camera.position.set(
+        lerp(1.25, 0.18, whisperDim),
+        lerp(4.75, 4.45, whisperDim),
+        protagZ + lerp(10.2, 6.2, whisperDim)
+      );
+      camera.lookAt(0, lerp(3.45, 4.05, whisperDim), protagZ - lerp(2.2, 0.0, whisperDim));
+    }
+
+    renderer.render(scene, camera);
+    drawOverlayFX(t, c, overlayMode, hussPulse, impactFlash);
+  }
+
+  // Expose deterministic frame API for headless Playwright renderer
+  window.renderFrame = renderFrame;
+  window.DEFAULT_CUES = DEFAULT_CUES;
+  window.__SCENE_READY__ = true;
+
+  // Render initial frame at t = 0
+  renderFrame(0, DEFAULT_CUES);
+
+  // Interactive preview controls (when opened manually outside ?render=1)
+  if (!RENDER_MODE) {
+    const playBtn = document.getElementById('play-btn');
+    const scrub = document.getElementById('scrub');
+    const timeLabel = document.getElementById('time-label');
+    let playing = false;
+    let curT = 0;
+    let lastTs = 0;
+
+    function syncPreview(t) {
+      curT = clamp(t, 0, DEFAULT_CUES.total_duration);
+      scrub.value = curT.toFixed(3);
+      timeLabel.textContent = curT.toFixed(2) + 's';
+      renderFrame(curT, DEFAULT_CUES);
+    }
+
+    playBtn.addEventListener('click', () => {
+      playing = !playing;
+      playBtn.textContent = playing ? 'Pause' : 'Play';
+      lastTs = performance.now();
+    });
+    scrub.addEventListener('input', () => {
+      playing = false;
+      playBtn.textContent = 'Play';
+      syncPreview(parseFloat(scrub.value));
+    });
+
+    function tick(now) {
+      if (playing) {
+        const dt = (now - lastTs) / 1000;
+        lastTs = now;
+        curT += dt;
+        if (curT > DEFAULT_CUES.total_duration) curT = 0;
+        syncPreview(curT);
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+})();
+</script>
+</body>
+</html>
