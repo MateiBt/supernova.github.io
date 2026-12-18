@@ -1,0 +1,2625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Supernova Guide — The Astronomy Girl (3D R6 Reel Renderer)</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230A0A0C'/%3E%3Cpath d='M16 4 L19 13 L28 16 L19 19 L16 28 L13 19 L4 16 L13 13 Z' fill='%2335E6FF'/%3E%3C/svg%3E">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #0A0A0C;
+      overflow: hidden;
+      font-family: 'Montserrat', 'Inter', 'Liberation Sans', sans-serif;
+      color: #FFFFFF;
+    }
+    body.preview-mode {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px;
+    }
+    #stage-wrap {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      background: #0A0A0C;
+      overflow: hidden;
+    }
+    body.preview-mode #stage-wrap {
+      width: min(94vw, calc(84vh * 9 / 16));
+      height: min(84vh, calc(94vw * 16 / 9));
+      border-radius: 18px;
+      border: 1px solid rgba(53, 230, 255, 0.28);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85);
+    }
+    #gl-canvas, #fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #fx-canvas { pointer-events: none; }
+    #preview-bar {
+      display: none;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      width: min(94vw, 520px);
+      background: #12141c;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+    body.preview-mode #preview-bar { display: flex; }
+    #preview-bar button {
+      background: #35E6FF;
+      color: #0A0A0C;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    #preview-bar button.scene-btn {
+      background: rgba(53, 230, 255, 0.14);
+      color: #e2e8f0;
+      border: 1px solid rgba(53, 230, 255, 0.32);
+      padding: 4px 8px;
+      font-weight: 700;
+    }
+    #preview-bar input[type="range"] { flex: 1; min-width: 140px; accent-color: #35E6FF; }
+    #time-label { font-variant-numeric: tabular-nums; min-width: 62px; text-align: right; color: #35E6FF; font-weight: 700; }
+    #scene-jumps { display: flex; gap: 6px; width: 100%; justify-content: space-between; }
+  </style>
+  <script src="./vendor/three.min.js"></script>
+</head>
+<body>
+  <div id="stage-wrap">
+    <canvas id="gl-canvas" width="1080" height="1920"></canvas>
+    <canvas id="fx-canvas" width="1080" height="1920"></canvas>
+  </div>
+  <div id="preview-bar">
+    <button id="play-btn" type="button">Play</button>
+    <input id="scrub" type="range" min="0" max="48.531" step="0.033" value="0">
+    <span id="time-label">0.00s</span>
+    <div id="scene-jumps">
+      <button class="scene-btn" data-scene="scene1_start" type="button">S1 Courtyard</button>
+      <button class="scene-btn" data-scene="scene2_kevin" type="button">S2 Kevin</button>
+      <button class="scene-btn" data-scene="scene3_lockin" type="button">S3 Lock-In</button>
+      <button class="scene-btn" data-scene="scene4_hillside" type="button">S4 Stars</button>
+      <button class="scene-btn" data-scene="scene5_kevin_callback" type="button">S5 End</button>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  const WIDTH = 1080;
+  const HEIGHT = 1920;
+  const params = new URLSearchParams(window.location.search);
+  const RENDER_MODE = params.get('render') === '1';
+  if (!RENDER_MODE) document.body.classList.add('preview-mode');
+
+  // Default fallback cues matching real-voice Whisper timestamps; render_reel.py passes exact timeline.json.
+  const DEFAULT_CUES = {
+    scene1_start: 0.0,
+    cue_telescope: 4.6,
+    cue_poem: 7.14,
+    cue_ignored: 9.16,
+    scene2_kevin: 10.52,
+    cue_kevin_jupiter: 12.46,
+    cue_walked_away: 13.94,
+    scene3_lockin: 15.58,
+    cue_opened_sg: 21.28,
+    cue_pizza_bang: 27.4,
+    cue_didnt_get_up: 29.74,
+    scene4_hillside: 31.08,
+    cue_clouds_cleared: 32.31,
+    cue_dead_silent: 35.08,
+    cue_six_constellations: 36.09,
+    cue_orion_shoulder: 39.08,
+    cue_she_smiled: 42.78,
+    cue_bus_home: 44.98,
+    scene5_kevin_callback: 45.64,
+    cue_end_card: 47.5,
+    last_word_end: 47.34,
+    total_duration: 48.531,
+  };
+
+  // =========================================================================
+  // MATH & DETERMINISTIC HELPERS
+  // =========================================================================
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const at = (obj, x, y, z) => { obj.position.set(x, y, z); return obj; };
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smoothstep = (a, b, x) => {
+    const t = clamp((x - a) / (b - a || 1e-6), 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+  const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+  const easeOutBack = (t) => {
+    const x = clamp(t, 0, 1);
+    const c1 = 1.70158, c3 = c1 + 1;
+    return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+  };
+  const seededRand = (seed) => {
+    let s = seed >>> 0;
+    return () => {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+  };
+  function pulseAt(timeSec, triggers, decay = 0.14) {
+    let best = 0;
+    for (let i = 0; i < triggers.length; i++) {
+      const dt = timeSec - triggers[i];
+      if (dt >= 0 && dt < decay) {
+        const p = Math.exp(-dt * (6.2 / decay * 0.24));
+        if (p > best) best = p;
+      }
+    }
+    return best;
+  }
+
+  // =========================================================================
+  // THREE.JS RENDERER & MAIN SCENE
+  // =========================================================================
+  const glCanvas = document.getElementById('gl-canvas');
+  const fxCanvas = document.getElementById('fx-canvas');
+  const fxCtx = fxCanvas.getContext('2d');
+
+  const renderer = new THREE.WebGLRenderer({
+    canvas: glCanvas,
+    antialias: true,
+    alpha: false,
+    preserveDrawingBuffer: true,
+    powerPreference: 'high-performance',
+  });
+  renderer.setPixelRatio(1);
+  renderer.setSize(WIDTH, HEIGHT, false);
+  renderer.shadowMap.enabled = false;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.16;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0a0c);
+  const camera = new THREE.PerspectiveCamera(48, WIDTH / HEIGHT, 0.1, 280);
+
+  // =========================================================================
+  // PROCEDURAL 2D CANVAS TEXTURES
+  // =========================================================================
+  function makeCanvasTex(w, h, drawFn, opts = {}) {
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext('2d');
+    drawFn(ctx, w, h);
+    const tex = new THREE.CanvasTexture(c);
+    if (opts.repeat) {
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(opts.repeat[0], opts.repeat[1]);
+    }
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  function makeStudTexture(baseHex, studHex, rx = 12, ry = 12) {
+    return makeCanvasTex(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = baseHex;
+      ctx.fillRect(0, 0, w, h);
+      const step = 64;
+      for (let y = 0; y < h; y += step) {
+        for (let x = 0; x < w; x += step) {
+          ctx.strokeStyle = 'rgba(0,0,0,0.20)';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x + 1, y + 1, step - 2, step - 2);
+          ctx.beginPath();
+          ctx.arc(x + 34, y + 35, 16, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(0,0,0,0.25)';
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(x + 32, y + 32, 15, 0, Math.PI * 2);
+          ctx.fillStyle = studHex;
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(x + 29, y + 29, 10, Math.PI, Math.PI * 1.85);
+          ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        }
+      }
+    }, { repeat: [rx, ry] });
+  }
+
+  function makeStarryJacketTexture() {
+    return makeCanvasTex(256, 256, (ctx, w, h) => {
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, '#162144');
+      g.addColorStop(1, '#0d142c');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+      // Center jacket zipper & subtle collar trim
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(w / 2 - 4, 0, 8, h);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(w / 2 - 1, 14, 2, h - 20);
+      // Tiny starry sparkles across navy jacket
+      const rand = seededRand(707);
+      for (let i = 0; i < 42; i++) {
+        const x = 14 + rand() * (w - 28);
+        const y = 14 + rand() * (h - 28);
+        if (Math.abs(x - w / 2) < 16) continue;
+        const r = 1.6 + rand() * 3.2;
+        ctx.fillStyle = i % 3 === 0 ? '#FFCF5C' : (i % 4 === 0 ? '#35E6FF' : '#e2e8f0');
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Small golden crescent & star lapel pin
+      ctx.fillStyle = '#FFCF5C';
+      ctx.beginPath();
+      ctx.arc(192, 64, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#141e3f';
+      ctx.beginPath();
+      ctx.arc(199, 60, 12, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  const FACE_CACHE = {};
+  function getFaceTexture(mood, skinHex = '#f4cf9b') {
+    const key = `${mood}_${skinHex}`;
+    if (FACE_CACHE[key]) return FACE_CACHE[key];
+    const tex = makeCanvasTex(512, 512, (ctx, w, h) => {
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, skinHex);
+      grad.addColorStop(1, '#e1b582');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(130, 75, 35, 0.07)';
+      ctx.fillRect(0, h - 65, w, 65);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (mood === 'deadpan' || mood === 'smirk') {
+        ctx.fillStyle = '#18181f';
+        ctx.fillRect(102, 166, 112, 22);
+        ctx.fillRect(298, 166, 112, 22);
+        for (const ex of [158, 354]) {
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.ellipse(ex, 228, 42, 32, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#141418'; ctx.lineWidth = 8; ctx.stroke();
+          ctx.fillStyle = '#111217';
+          ctx.beginPath(); ctx.arc(ex, 232, 17, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(ex - 6, 225, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = skinHex;
+          ctx.fillRect(ex - 48, 188, 96, 30);
+          ctx.strokeStyle = '#141418'; ctx.lineWidth = 9;
+          ctx.beginPath(); ctx.moveTo(ex - 46, 218); ctx.lineTo(ex + 46, 218); ctx.stroke();
+        }
+        ctx.strokeStyle = '#15151a'; ctx.lineWidth = 11;
+        ctx.beginPath();
+        if (mood === 'deadpan') {
+          ctx.moveTo(192, 372); ctx.lineTo(320, 372);
+        } else {
+          ctx.moveTo(192, 376); ctx.quadraticCurveTo(268, 378, 326, 350);
+        }
+        ctx.stroke();
+
+      } else if (mood === 'girl_deadpan') {
+        // Calm, unimpressed Astronomy Girl face with sleek lashes & subtle brows
+        ctx.strokeStyle = '#1c1926'; ctx.lineWidth = 12;
+        ctx.beginPath();
+        ctx.moveTo(106, 166); ctx.quadraticCurveTo(158, 158, 212, 168);
+        ctx.moveTo(300, 168); ctx.quadraticCurveTo(354, 158, 406, 166);
+        ctx.stroke();
+        for (const [ex, dir] of [[158, -1], [354, 1]]) {
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.ellipse(ex, 234, 44, 34, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#181822'; ctx.lineWidth = 8; ctx.stroke();
+          ctx.fillStyle = '#1d2b53';
+          ctx.beginPath(); ctx.arc(ex, 238, 22, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0c1020';
+          ctx.beginPath(); ctx.arc(ex, 238, 11, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(ex - 7, 230, 6, 0, Math.PI * 2); ctx.fill();
+          // Calm half-lidded upper lid
+          ctx.fillStyle = skinHex;
+          ctx.fillRect(ex - 50, 188, 100, 34);
+          ctx.strokeStyle = '#14141c'; ctx.lineWidth = 10;
+          ctx.beginPath();
+          ctx.moveTo(ex - 48, 222); ctx.lineTo(ex + 48, 222);
+          // Winged lash
+          ctx.moveTo(ex + dir * 44, 222); ctx.lineTo(ex + dir * 60, 206);
+          ctx.stroke();
+        }
+        // Subtle calm flat mouth
+        ctx.strokeStyle = '#7c3f4d'; ctx.lineWidth = 10;
+        ctx.beginPath(); ctx.moveTo(206, 368); ctx.quadraticCurveTo(256, 372, 306, 368); ctx.stroke();
+
+      } else if (mood === 'girl_warm_smile') {
+        // First genuine warm smile of the story! Sparkling starry eyes + soft rose blush
+        ctx.fillStyle = 'rgba(255, 145, 175, 0.34)';
+        ctx.beginPath(); ctx.ellipse(104, 302, 44, 24, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(408, 302, 44, 24, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#1c1926'; ctx.lineWidth = 11;
+        ctx.beginPath();
+        ctx.moveTo(108, 152); ctx.quadraticCurveTo(158, 134, 210, 152);
+        ctx.moveTo(302, 152); ctx.quadraticCurveTo(354, 134, 404, 152);
+        ctx.stroke();
+        for (const [ex, dir] of [[158, -1], [354, 1]]) {
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.ellipse(ex, 226, 46, 44, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#181822'; ctx.lineWidth = 9; ctx.stroke();
+          ctx.fillStyle = '#1e3a6e';
+          ctx.beginPath(); ctx.arc(ex, 226, 26, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0a1024';
+          ctx.beginPath(); ctx.arc(ex, 226, 13, 0, Math.PI * 2); ctx.fill();
+          // Golden star sparkle in eyes!
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(ex - 10, 214, 9, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#FFCF5C';
+          ctx.beginPath(); ctx.arc(ex + 10, 236, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#14141c'; ctx.lineWidth = 10;
+          ctx.beginPath(); ctx.moveTo(ex + dir * 42, 204); ctx.lineTo(ex + dir * 60, 190); ctx.stroke();
+        }
+        // Warm bright happy smile
+        ctx.fillStyle = '#a83c56';
+        ctx.beginPath();
+        ctx.moveTo(176, 344);
+        ctx.quadraticCurveTo(256, 426, 336, 344);
+        ctx.quadraticCurveTo(256, 360, 176, 344);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(192, 350);
+        ctx.quadraticCurveTo(256, 368, 320, 350);
+        ctx.quadraticCurveTo(256, 382, 192, 350);
+        ctx.fill();
+        ctx.strokeStyle = '#5c1f30'; ctx.lineWidth = 9;
+        ctx.beginPath();
+        ctx.moveTo(174, 344); ctx.quadraticCurveTo(256, 426, 338, 344);
+        ctx.stroke();
+
+      } else if (mood === 'locked_in') {
+        ctx.fillStyle = 'rgba(8, 12, 22, 0.30)';
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = '#0d0f16'; ctx.lineWidth = 22;
+        ctx.beginPath();
+        ctx.moveTo(92, 165); ctx.lineTo(214, 196);
+        ctx.moveTo(420, 165); ctx.lineTo(298, 196);
+        ctx.stroke();
+        for (const ex of [156, 356]) {
+          const glow = ctx.createRadialGradient(ex, 232, 8, ex, 232, 92);
+          glow.addColorStop(0, 'rgba(53, 230, 255, 1.0)');
+          glow.addColorStop(0.35, 'rgba(53, 230, 255, 0.72)');
+          glow.addColorStop(1, 'rgba(53, 230, 255, 0.0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath(); ctx.arc(ex, 232, 92, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#071622';
+          ctx.beginPath(); ctx.ellipse(ex, 232, 46, 28, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#35E6FF';
+          ctx.beginPath(); ctx.ellipse(ex, 232, 38, 20, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath(); ctx.ellipse(ex, 232, 22, 11, 0, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.strokeStyle = '#121318'; ctx.lineWidth = 11;
+        ctx.beginPath(); ctx.moveTo(195, 374); ctx.lineTo(317, 374); ctx.stroke();
+
+      } else if (mood === 'kevin_proud') {
+        // Confidently clueless goofy proud grin!
+        ctx.fillStyle = 'rgba(255, 125, 125, 0.28)';
+        ctx.beginPath(); ctx.ellipse(106, 294, 38, 22, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(406, 294, 38, 22, 0, 0, Math.PI * 2); ctx.fill();
+        // Confident raised eyebrows
+        ctx.strokeStyle = '#141418'; ctx.lineWidth = 16;
+        ctx.beginPath();
+        ctx.moveTo(100, 152); ctx.quadraticCurveTo(158, 122, 214, 150);
+        ctx.moveTo(298, 150); ctx.quadraticCurveTo(354, 122, 412, 152);
+        ctx.stroke();
+        // Goofy slightly asymmetric bright eyes
+        for (const [ex, py] of [[158, 216], [354, 210]]) {
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.ellipse(ex, 220, 44, 42, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#141418'; ctx.lineWidth = 9; ctx.stroke();
+          ctx.fillStyle = '#111216';
+          ctx.beginPath(); ctx.arc(ex + 6, py, 16, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(ex + 1, py - 6, 6, 0, Math.PI * 2); ctx.fill();
+        }
+        // Huge proud goofy toothy grin!
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(256, 326, 98, 0.08 * Math.PI, 0.92 * Math.PI, false);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#141418'; ctx.lineWidth = 10; ctx.stroke();
+        // Goofy tooth lines
+        ctx.lineWidth = 5;
+        for (const tx of [214, 256, 298]) {
+          ctx.beginPath(); ctx.moveTo(tx, 348); ctx.lineTo(tx, 416); ctx.stroke();
+        }
+
+      } else if (mood === 'poem_dramatic') {
+        // Closed dreamy eyes + passionate singing mouth
+        ctx.fillStyle = 'rgba(255, 110, 155, 0.34)';
+        ctx.beginPath(); ctx.ellipse(104, 290, 40, 24, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(408, 290, 40, 24, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#141418'; ctx.lineWidth = 14;
+        ctx.beginPath();
+        ctx.arc(158, 232, 42, Math.PI * 1.12, Math.PI * 1.88);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(354, 232, 42, Math.PI * 1.12, Math.PI * 1.88);
+        ctx.stroke();
+        ctx.lineWidth = 12;
+        ctx.beginPath();
+        ctx.moveTo(106, 158); ctx.quadraticCurveTo(158, 128, 212, 154);
+        ctx.moveTo(300, 154); ctx.quadraticCurveTo(354, 128, 406, 158);
+        ctx.stroke();
+        ctx.fillStyle = '#300b15';
+        ctx.beginPath(); ctx.ellipse(256, 366, 48, 56, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#141418'; ctx.lineWidth = 10; ctx.stroke();
+        ctx.fillStyle = '#ff6b8b';
+        ctx.beginPath(); ctx.arc(256, 404, 28, Math.PI, 0, false); ctx.fill();
+
+      } else if (mood === 'party') {
+        ctx.fillStyle = 'rgba(255, 110, 145, 0.30)';
+        ctx.beginPath(); ctx.ellipse(105, 295, 38, 22, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(407, 295, 38, 22, 0, 0, Math.PI * 2); ctx.fill();
+        for (const ex of [162, 350]) {
+          ctx.fillStyle = '#111216';
+          ctx.beginPath(); ctx.ellipse(ex, 206, 26, 36, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(ex - 7, 192, 10, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.strokeStyle = '#18181f'; ctx.lineWidth = 12;
+        ctx.beginPath(); ctx.arc(162, 168, 38, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+        ctx.beginPath(); ctx.arc(350, 168, 38, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+        ctx.fillStyle = '#220b12';
+        ctx.beginPath(); ctx.arc(256, 318, 86, 0, Math.PI, false); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(178, 318, 156, 26);
+        ctx.fillStyle = '#ff6b8b';
+        ctx.beginPath(); ctx.arc(256, 392, 42, Math.PI, 0, false); ctx.fill();
+        ctx.strokeStyle = '#141418'; ctx.lineWidth = 9;
+        ctx.beginPath(); ctx.arc(256, 318, 86, 0, Math.PI, false); ctx.closePath(); ctx.stroke();
+
+      } else if (mood === 'confused') {
+        for (const ex of [160, 352]) {
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.ellipse(ex, 222, 46, 48, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#111216'; ctx.lineWidth = 9; ctx.stroke();
+          ctx.fillStyle = '#111216';
+          ctx.beginPath(); ctx.arc(ex, 214, 13, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.strokeStyle = '#111216'; ctx.lineWidth = 14;
+        ctx.beginPath();
+        ctx.moveTo(104, 168); ctx.lineTo(208, 174);
+        ctx.moveTo(302, 150); ctx.quadraticCurveTo(356, 114, 410, 148); ctx.stroke();
+        ctx.fillStyle = '#220b12';
+        ctx.beginPath(); ctx.ellipse(256, 368, 34, 30, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#111216'; ctx.lineWidth = 9; ctx.stroke();
+      }
+    });
+    FACE_CACHE[key] = tex;
+    return tex;
+  }
+
+  function makeBadgeSprite(text, borderHex = '#FFCF5C', textHex = '#FFFFFF', subText = '') {
+    const tex = makeCanvasTex(420, subText ? 156 : 120, (ctx, w, h) => {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(10, 12, 20, 0.90)';
+      ctx.fillRect(12, 12, w - 24, h - 24);
+      ctx.strokeStyle = borderHex;
+      ctx.lineWidth = 8;
+      ctx.strokeRect(12, 12, w - 24, h - 24);
+      ctx.fillStyle = textHex;
+      ctx.font = '900 54px Montserrat, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, w / 2, subText ? h * 0.40 : h / 2 + 2, w - 56);
+      if (subText) {
+        ctx.fillStyle = borderHex;
+        ctx.font = '800 24px Montserrat, sans-serif';
+        ctx.fillText(subText, w / 2, h * 0.74, w - 56);
+      }
+    });
+    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
+    return new THREE.Sprite(mat);
+  }
+
+  function makeQuestionIconSprite() {
+    const tex = makeCanvasTex(192, 192, (ctx, w, h) => {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(12, 16, 28, 0.92)';
+      ctx.beginPath(); ctx.arc(w / 2, h / 2, 76, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#FFCF5C'; ctx.lineWidth = 10; ctx.stroke();
+      ctx.fillStyle = '#FFCF5C';
+      ctx.font = '900 108px Montserrat, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('?', w / 2, h / 2 + 6);
+    });
+    return new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+  }
+
+  function makeMoonPoemTexture() {
+    return makeCanvasTex(448, 576, (ctx, w, h) => {
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, '#fff7dc');
+      g.addColorStop(1, '#f3dfa8');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#b45309';
+      ctx.lineWidth = 14;
+      ctx.strokeRect(12, 12, w - 24, h - 24);
+      ctx.fillStyle = '#be185d';
+      ctx.font = '900 54px Montserrat, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('MOON POEM', w / 2, 92);
+      ctx.strokeStyle = '#db2777'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(54, 118); ctx.lineTo(w - 54, 118); ctx.stroke();
+      const lines = [
+        'O shiny big rock',
+        'up high in the sky,',
+        'you look like a',
+        'giant cheese pie...',
+        '♥  ♥  ♥',
+      ];
+      ctx.fillStyle = '#451a03';
+      ctx.font = 'italic 700 32px Georgia, serif';
+      lines.forEach((ln, idx) => {
+        if (idx === 4) {
+          ctx.fillStyle = '#e11d48';
+          ctx.font = '900 44px Montserrat, sans-serif';
+        }
+        ctx.fillText(ln, w / 2, 198 + idx * 72);
+      });
+    });
+  }
+
+  function makeCalendarTexture(daysNum = 7) {
+    return makeCanvasTex(384, 448, (ctx, w, h) => {
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#e11d48';
+      ctx.fillRect(0, 0, w, 108);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 30px Montserrat, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('STARGAZING TRIP', w / 2, 66);
+      // Spiral rings
+      ctx.fillStyle = '#0f172a';
+      for (let rx = 44; rx <= w - 44; rx += 58) {
+        ctx.fillRect(rx - 7, 10, 14, 30);
+      }
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '900 205px Montserrat, sans-serif';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(daysNum), w / 2, 245);
+      ctx.fillStyle = '#e11d48';
+      ctx.font = '900 46px Montserrat, sans-serif';
+      ctx.fillText(daysNum === 1 ? 'DAY LEFT' : 'DAYS LEFT', w / 2, 392);
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 10;
+      ctx.strokeRect(5, 5, w - 10, h - 10);
+    });
+  }
+
+  function makeSupernovaScreenTexture() {
+    return makeCanvasTex(896, 512, (ctx, w, h) => {
+      ctx.fillStyle = '#0A0A0C';
+      ctx.fillRect(0, 0, w, h);
+      const bg = ctx.createRadialGradient(w * 0.56, h * 0.45, 24, w * 0.56, h * 0.45, 420);
+      bg.addColorStop(0, 'rgba(53, 230, 255, 0.24)');
+      bg.addColorStop(1, 'rgba(10, 10, 12, 0)');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+
+      // Left sidebar
+      ctx.fillStyle = '#11141d';
+      ctx.fillRect(0, 0, 210, h);
+      ctx.strokeStyle = 'rgba(53, 230, 255, 0.50)';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      ctx.beginPath(); ctx.moveTo(210, 0); ctx.lineTo(210, h); ctx.stroke();
+
+      ctx.fillStyle = '#35E6FF';
+      ctx.font = '900 25px Montserrat, sans-serif';
+      ctx.fillText('SUPERNOVA', 20, 52);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 18px Montserrat, sans-serif';
+      ctx.fillText('GUIDE', 20, 78);
+
+      const navItems = ['Star Maps', 'Astro Notes', 'Daily Problem', 'Constellations'];
+      navItems.forEach((lbl, idx) => {
+        ctx.fillStyle = idx === 0 ? 'rgba(53, 230, 255, 0.22)' : 'rgba(255,255,255,0.03)';
+        ctx.fillRect(14, 114 + idx * 58, 182, 44);
+        if (idx === 0) {
+          ctx.fillStyle = '#35E6FF'; ctx.fillRect(14, 114 + idx * 58, 5, 44);
+        }
+        ctx.fillStyle = idx === 0 ? '#35E6FF' : '#cbd5e1';
+        ctx.font = '700 18px Montserrat, sans-serif';
+        ctx.fillText(lbl, 28, 142 + idx * 58);
+      });
+
+      // Top header badge
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 44px Montserrat, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('SUPERNOVA GUIDE', 238, 68);
+      // Free pill
+      ctx.fillStyle = 'rgba(43, 227, 138, 0.18)';
+      ctx.fillRect(722, 34, 146, 40);
+      ctx.strokeStyle = '#2BE38A'; ctx.lineWidth = 3;
+      ctx.strokeRect(722, 34, 146, 40);
+      ctx.fillStyle = '#2BE38A';
+      ctx.font = '900 20px Montserrat, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('100% FREE', 795, 61);
+
+      // Left-center card: Star Map panel
+      ctx.fillStyle = '#070a14';
+      ctx.fillRect(238, 102, 316, 378);
+      ctx.strokeStyle = '#35E6FF'; ctx.lineWidth = 3;
+      ctx.strokeRect(238, 102, 316, 378);
+      ctx.fillStyle = '#35E6FF'; ctx.font = '800 18px monospace'; ctx.textAlign = 'left';
+      ctx.fillText('REAL STAR MAP · LIVE', 256, 134);
+      // Star globe preview inside UI
+      ctx.beginPath(); ctx.arc(396, 294, 112, 0, Math.PI * 2);
+      ctx.fillStyle = '#04060d'; ctx.fill();
+      ctx.strokeStyle = 'rgba(53, 230, 255, 0.8)'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.strokeStyle = 'rgba(255, 207, 92, 0.65)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(396, 294, 104, 38, -0.35, 0, Math.PI * 2); ctx.stroke();
+      // Mini Orion inside map
+      const oPts = [[365, 235], [428, 244], [386, 292], [398, 295], [410, 298], [362, 355], [430, 350]];
+      ctx.strokeStyle = '#35E6FF'; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(oPts[0][0], oPts[0][1]); ctx.lineTo(oPts[2][0], oPts[2][1]);
+      ctx.moveTo(oPts[1][0], oPts[1][1]); ctx.lineTo(oPts[4][0], oPts[4][1]);
+      ctx.moveTo(oPts[2][0], oPts[2][1]); ctx.lineTo(oPts[4][0], oPts[4][1]);
+      ctx.moveTo(oPts[2][0], oPts[2][1]); ctx.lineTo(oPts[5][0], oPts[5][1]);
+      ctx.moveTo(oPts[4][0], oPts[4][1]); ctx.lineTo(oPts[6][0], oPts[6][1]);
+      ctx.stroke();
+      oPts.forEach(([px, py], i) => {
+        ctx.fillStyle = i === 0 ? '#ff5533' : '#ffffff';
+        ctx.beginPath(); ctx.arc(px, py, i === 0 ? 7 : 4, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // Right top card: Clear Astronomy Notes
+      ctx.fillStyle = '#111622';
+      ctx.fillRect(574, 102, 294, 178);
+      ctx.strokeStyle = 'rgba(53, 230, 255, 0.45)'; ctx.lineWidth = 3;
+      ctx.strokeRect(574, 102, 294, 178);
+      ctx.fillStyle = '#FFCF5C'; ctx.font = '900 18px Montserrat, sans-serif';
+      ctx.fillText('CLEAR ASTRO NOTES', 592, 134);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '700 17px monospace';
+      ctx.fillText('• Betelgeuse (α Ori)', 592, 172);
+      ctx.fillText('• Red Supergiant', 592, 202);
+      ctx.fillText('• Core Collapse SN', 592, 232);
+      ctx.fillStyle = '#35E6FF';
+      ctx.fillText('• 6 Key Constellations', 592, 262);
+
+      // Right bottom card: Daily Problem
+      ctx.fillStyle = '#111622';
+      ctx.fillRect(574, 298, 294, 182);
+      ctx.strokeStyle = '#2BE38A'; ctx.lineWidth = 3;
+      ctx.strokeRect(574, 298, 294, 182);
+      ctx.fillStyle = '#2BE38A'; ctx.font = '900 18px Montserrat, sans-serif';
+      ctx.fillText('DAILY PROBLEM  ✓', 592, 330);
+      ctx.fillStyle = '#cbd5e1'; ctx.font = '700 16px monospace';
+      ctx.fillText('Identify α Ori &', 592, 366);
+      ctx.fillText('explain luminosity:', 592, 392);
+      ctx.fillStyle = '#35E6FF'; ctx.font = '800 18px monospace';
+      ctx.fillText('L = 4πR²σT⁴', 592, 434);
+      ctx.fillStyle = '#2BE38A'; ctx.font = '800 16px Montserrat, sans-serif';
+      ctx.fillText('SOLVED · STREAK 7d', 592, 464);
+    });
+  }
+
+  function makePizzaBoxTopTexture() {
+    return makeCanvasTex(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = '#e8d8be';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 14;
+      ctx.strokeRect(14, 14, w - 28, h - 28);
+      ctx.fillStyle = '#dc2626';
+      ctx.font = '900 44px Montserrat, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('HOT', w / 2, 108);
+      ctx.fillStyle = '#15803d';
+      ctx.fillText('PIZZA!', w / 2, 166);
+    });
+  }
+
+  function makePizzaInsideTexture() {
+    return makeCanvasTex(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = '#d4c3a3';
+      ctx.fillRect(0, 0, w, h);
+      // Crust
+      ctx.fillStyle = '#c88a3b';
+      ctx.beginPath(); ctx.arc(w / 2, h / 2, 106, 0, Math.PI * 2); ctx.fill();
+      // Melty cheese
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.arc(w / 2, h / 2, 92, 0, Math.PI * 2); ctx.fill();
+      // Slice cut lines
+      ctx.strokeStyle = '#a16207'; ctx.lineWidth = 4;
+      for (let a = 0; a < 4; a++) {
+        const ang = a * Math.PI / 4;
+        ctx.beginPath();
+        ctx.moveTo(w / 2 - Math.cos(ang) * 95, h / 2 - Math.sin(ang) * 95);
+        ctx.lineTo(w / 2 + Math.cos(ang) * 95, h / 2 + Math.sin(ang) * 95);
+        ctx.stroke();
+      }
+      // Pepperonis
+      ctx.fillStyle = '#b91c1c';
+      const peps = [[92, 90], [164, 92], [128, 70], [82, 148], [174, 150], [128, 174], [116, 126], [150, 128]];
+      peps.forEach(([px, py]) => {
+        ctx.beginPath(); ctx.arc(px, py, 14, 0, Math.PI * 2); ctx.fill();
+      });
+    });
+  }
+
+  // =========================================================================
+  // ARTICULATED BLOCKY 3D R6 ROBLOX CHARACTER FACTORY
+  // =========================================================================
+  function createR6Character(opts = {}) {
+    const {
+      torsoColor = 0x161922,
+      torsoTexture = null,
+      legColor = 0x11131a,
+      armColor = null,
+      skinHex = '#f4cf9b',
+      mood = 'deadpan',
+      isProtagonist = false,
+      isAstroGirl = false,
+      hairColor = 0x1e1b18,
+      hasRedCap = false,
+      nameTag = null,
+      nameTagColor = '#ef4444',
+    } = opts;
+
+    const root = new THREE.Group();
+    const skinMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(skinHex), roughness: 0.52 });
+    const torsoMat = torsoTexture
+      ? new THREE.MeshStandardMaterial({ map: torsoTexture, roughness: 0.55 })
+      : new THREE.MeshStandardMaterial({ color: torsoColor, roughness: isProtagonist ? 0.72 : 0.55 });
+    const armMat = new THREE.MeshStandardMaterial({ color: armColor !== null ? armColor : torsoColor, roughness: 0.60 });
+    const legMat = new THREE.MeshStandardMaterial({ color: legColor, roughness: 0.68 });
+
+    const body = new THREE.Group();
+    body.position.y = 2.0;
+    root.add(body);
+
+    const torsoMesh = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.0, 1.0), torsoMat);
+    torsoMesh.position.y = 1.0;
+    body.add(torsoMesh);
+
+    if (isProtagonist) {
+      const pocket = new THREE.Mesh(
+        new THREE.BoxGeometry(1.18, 0.56, 0.14),
+        new THREE.MeshStandardMaterial({ color: 0x0d0f15, roughness: 0.8 })
+      );
+      pocket.position.set(0, 0.50, 0.50);
+      body.add(pocket);
+      const strMat = new THREE.MeshStandardMaterial({ color: 0x35e6ff, emissive: 0x35e6ff, emissiveIntensity: 0.55 });
+      for (const sx of [-0.24, 0.24]) {
+        const cord = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.68, 0.06), strMat);
+        cord.position.set(sx, 1.56, 0.53);
+        body.add(cord);
+      }
+      const badge = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.11, 0),
+        new THREE.MeshStandardMaterial({ color: 0x35e6ff, emissive: 0x35e6ff, emissiveIntensity: 1.1 })
+      );
+      badge.position.set(0.48, 1.58, 0.54);
+      body.add(badge);
+    }
+
+    if (isAstroGirl) {
+      // Crisp starry navy jacket collar + subtle glowing golden star pin
+      const collar = new THREE.Mesh(
+        new THREE.BoxGeometry(1.86, 0.22, 1.08),
+        new THREE.MeshStandardMaterial({ color: 0x1e2b52, roughness: 0.5 })
+      );
+      collar.position.set(0, 1.94, 0);
+      const starPin = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.11, 0),
+        new THREE.MeshStandardMaterial({ color: 0xffcf5c, emissive: 0xffcf5c, emissiveIntensity: 1.0 })
+      );
+      starPin.position.set(0.50, 1.56, 0.55);
+      body.add(collar, starPin);
+    }
+
+    const headPivot = new THREE.Group();
+    headPivot.position.y = 2.02;
+    body.add(headPivot);
+
+    const faceMat = new THREE.MeshStandardMaterial({ map: getFaceTexture(mood, skinHex), roughness: 0.48 });
+    const headMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(1.18, 1.18, 1.18),
+      [skinMat, skinMat, skinMat, skinMat, faceMat, skinMat]
+    );
+    headMesh.position.y = 0.62;
+    headPivot.add(headMesh);
+
+    const glowEyesGroup = new THREE.Group();
+    glowEyesGroup.position.set(0, 0.66, 0.605);
+    const eyeGlowMat = new THREE.MeshBasicMaterial({ color: 0x35e6ff });
+    const eyeCoreMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    for (const ex of [-0.23, 0.23]) {
+      const eBar = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.09, 0.04), eyeGlowMat);
+      eBar.position.set(ex, 0, 0);
+      const eCore = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.045, 0.05), eyeCoreMat);
+      eCore.position.set(ex, 0, 0.01);
+      glowEyesGroup.add(eBar, eCore);
+    }
+    glowEyesGroup.visible = (mood === 'locked_in');
+    headPivot.add(glowEyesGroup);
+
+    if (isProtagonist) {
+      const hoodMat = new THREE.MeshStandardMaterial({ color: 0x10131a, roughness: 0.78 });
+      headPivot.add(
+        at(new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.22, 1.38), hoodMat), 0, 1.24, -0.02),
+        at(new THREE.Mesh(new THREE.BoxGeometry(1.38, 1.32, 0.22), hoodMat), 0, 0.64, -0.62),
+        at(new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.30, 1.34), hoodMat), -0.66, 0.64, -0.02),
+        at(new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.30, 1.34), hoodMat), 0.66, 0.64, -0.02),
+        at(new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.22, 1.34), hoodMat), 0, 0.06, -0.02)
+      );
+    } else if (isAstroGirl) {
+      // Sleek long blocky midnight-dark hair with bangs & tiny glowing golden star hairclip!
+      const hMat = new THREE.MeshStandardMaterial({ color: 0x161426, roughness: 0.55 });
+      headPivot.add(
+        at(new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.30, 1.32), hMat), 0, 1.24, -0.02),
+        at(new THREE.Mesh(new THREE.BoxGeometry(1.32, 2.25, 0.28), hMat), 0, 0.16, -0.64),
+        at(new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.85, 0.78), hMat), -0.64, 0.34, -0.22),
+        at(new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.85, 0.78), hMat), 0.64, 0.34, -0.22),
+        // Cute side-swept front bangs
+        at(new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.22, 0.14), hMat), -0.34, 1.12, 0.58),
+        at(new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.18, 0.14), hMat), 0.38, 1.14, 0.58)
+      );
+      const hairClip = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.11, 0),
+        new THREE.MeshStandardMaterial({ color: 0xffcf5c, emissive: 0xffcf5c, emissiveIntensity: 1.2 })
+      );
+      hairClip.position.set(0.44, 1.10, 0.64);
+      headPivot.add(hairClip);
+    } else if (hasRedCap) {
+      const capMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.52 });
+      const brimMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.50 });
+      headPivot.add(
+        at(new THREE.Mesh(new THREE.BoxGeometry(1.28, 0.44, 1.28), capMat), 0, 1.28, -0.02),
+        at(new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.11, 0.72), brimMat), 0, 1.12, 0.80),
+        at(new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.20, 0.06), new THREE.MeshBasicMaterial({ color: 0xffffff })), 0, 1.26, 0.64)
+      );
+    } else {
+      const hMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.65 });
+      headPivot.add(
+        at(new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.34, 1.26), hMat), 0, 1.24, -0.02),
+        at(new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.84, 0.20), hMat), 0, 0.78, -0.58),
+        at(new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.60, 0.44), hMat), -0.58, 0.88, -0.35),
+        at(new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.60, 0.44), hMat), 0.58, 0.88, -0.35)
+      );
+    }
+
+    // Articulated arms (pivot at shoulder)
+    const leftArm = new THREE.Group();
+    leftArm.position.set(-1.32, 1.92, 0);
+    const lUpper = new THREE.Mesh(new THREE.BoxGeometry(0.76, 1.56, 0.80), armMat);
+    lUpper.position.y = -0.78;
+    const lHand = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.40, 0.76), skinMat);
+    lHand.position.y = -1.72;
+    leftArm.add(lUpper, lHand);
+    body.add(leftArm);
+
+    const rightArm = new THREE.Group();
+    rightArm.position.set(1.32, 1.92, 0);
+    const rUpper = new THREE.Mesh(new THREE.BoxGeometry(0.76, 1.56, 0.80), armMat);
+    rUpper.position.y = -0.78;
+    const rHand = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.40, 0.76), skinMat);
+    rHand.position.y = -1.72;
+    rightArm.add(rUpper, rHand);
+    body.add(rightArm);
+
+    // Articulated legs (pivot at hip)
+    const leftLeg = new THREE.Group();
+    leftLeg.position.set(-0.46, 2.0, 0);
+    const lLegM = new THREE.Mesh(new THREE.BoxGeometry(0.84, 2.0, 0.88), legMat);
+    lLegM.position.y = -1.0;
+    leftLeg.add(lLegM);
+    root.add(leftLeg);
+
+    const rightLeg = new THREE.Group();
+    rightLeg.position.set(0.46, 2.0, 0);
+    const rLegM = new THREE.Mesh(new THREE.BoxGeometry(0.84, 2.0, 0.88), legMat);
+    rLegM.position.y = -1.0;
+    rightLeg.add(rLegM);
+    root.add(rightLeg);
+
+    let tagSprite = null;
+    if (nameTag) {
+      tagSprite = makeBadgeSprite(nameTag, nameTagColor, '#FFFFFF');
+      tagSprite.scale.set(2.3, 0.68, 1);
+      tagSprite.position.set(0, 6.25, 0);
+      root.add(tagSprite);
+    }
+
+    let currentMood = mood;
+    function setMood(newMood) {
+      if (newMood === currentMood) return;
+      currentMood = newMood;
+      faceMat.map = getFaceTexture(newMood, skinHex);
+      faceMat.needsUpdate = true;
+      glowEyesGroup.visible = (newMood === 'locked_in');
+    }
+
+    return { root, body, headPivot, leftArm, rightArm, leftLeg, rightLeg, tagSprite, setMood };
+  }
+
+  const starryJacketTex = makeStarryJacketTexture();
+  const makeAstronomyGirl = (mood = 'girl_deadpan') => createR6Character({
+    torsoColor: 0x162144,
+    torsoTexture: starryJacketTex,
+    armColor: 0x141d3c,
+    legColor: 0x0f1526,
+    skinHex: '#f6d5ad',
+    mood,
+    isAstroGirl: true,
+  });
+
+  const makeProtagonist = (mood = 'deadpan') => createR6Character({
+    torsoColor: 0x161922,
+    legColor: 0x0e1017,
+    skinHex: '#f4cf9b',
+    mood,
+    isProtagonist: true,
+  });
+
+  const makeKevin = (mood = 'kevin_proud', withTag = true) => createR6Character({
+    torsoColor: 0xef4444,
+    legColor: 0x1e293b,
+    skinHex: '#f5cfa0',
+    mood,
+    hasRedCap: true,
+    nameTag: withTag ? 'KEVIN' : null,
+    nameTagColor: '#ef4444',
+  });
+
+  // =========================================================================
+  // SCENE 1: TWILIGHT SCHOOL COURTYARD & FAILED SUITORS
+  // =========================================================================
+  const s1Group = new THREE.Group();
+  scene.add(s1Group);
+
+  s1Group.add(
+    new THREE.HemisphereLight(0x8899ee, 0x261d3a, 1.25),
+    at(new THREE.DirectionalLight(0xffddb8, 1.35), 7, 14, 11),
+    at(new THREE.PointLight(0xffb86c, 2.2, 18), -4.5, 5.8, 3.0),
+    at(new THREE.PointLight(0x35e6ff, 1.2, 16), 4.0, 5.5, 4.0)
+  );
+
+  // Twilight courtyard studded stone ground
+  const s1Ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(54, 54),
+    new THREE.MeshStandardMaterial({ map: makeStudTexture('#33384a', '#43495e', 20, 20), roughness: 0.78 })
+  );
+  s1Ground.rotation.x = -Math.PI / 2;
+  s1Group.add(s1Ground);
+
+  // School brick building backdrop with glowing arched/rectangular windows
+  const schoolFacade = new THREE.Mesh(
+    new THREE.BoxGeometry(28, 13, 3),
+    new THREE.MeshStandardMaterial({ color: 0x3b2636, roughness: 0.85 })
+  );
+  schoolFacade.position.set(0, 6.5, -10.5);
+  const roofTrim = new THREE.Mesh(
+    new THREE.BoxGeometry(29, 0.9, 3.6),
+    new THREE.MeshStandardMaterial({ color: 0x1e1b2e, roughness: 0.6 })
+  );
+  roofTrim.position.set(0, 13.1, -10.5);
+  s1Group.add(schoolFacade, roofTrim);
+
+  // School banner sign above doorway
+  const schoolSign = new THREE.Mesh(
+    new THREE.PlaneGeometry(6.8, 1.1),
+    new THREE.MeshBasicMaterial({
+      map: makeCanvasTex(512, 96, (ctx, w, h) => {
+        ctx.fillStyle = '#141724'; ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = '#FFCF5C'; ctx.lineWidth = 6; ctx.strokeRect(4, 4, w - 8, h - 8);
+        ctx.fillStyle = '#FFFFFF'; ctx.font = '900 36px Montserrat, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('OBSERVATORY HIGH', w / 2, h / 2 + 2);
+      }),
+    })
+  );
+  schoolSign.position.set(0, 11.45, -8.92);
+  s1Group.add(schoolSign);
+
+  const winMat = new THREE.MeshBasicMaterial({ color: 0xffe29a });
+  const winFrameMat = new THREE.MeshStandardMaterial({ color: 0x1a1a28 });
+  for (let wx = -10; wx <= 10; wx += 4) {
+    for (const wy of [4.2, 8.2]) {
+      if (wx === 0) continue;
+      const fr = new THREE.Mesh(new THREE.BoxGeometry(2.1, 2.5, 0.28), winFrameMat);
+      fr.position.set(wx, wy, -8.96);
+      const gl = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 2.15), winMat);
+      gl.position.set(wx, wy, -8.81);
+      s1Group.add(fr, gl);
+    }
+  }
+  // Double school entrance doors
+  const doorArch = new THREE.Mesh(new THREE.BoxGeometry(3.8, 5.2, 0.4), winFrameMat);
+  doorArch.position.set(0, 2.6, -8.9);
+  const doorPane = new THREE.Mesh(new THREE.BoxGeometry(3.2, 4.6, 0.45), new THREE.MeshStandardMaterial({ color: 0x5c3a28 }));
+  doorPane.position.set(0, 2.3, -8.86);
+  s1Group.add(doorArch, doorPane);
+
+  // Stylized blocky twilight trees + warm courtyard lamps
+  for (const [tx, tz] of [[-7.2, -5.8], [7.2, -5.8], [-9.2, 1.5], [9.2, 1.5]]) {
+    const trunk = new THREE.Mesh(new THREE.BoxGeometry(0.9, 3.6, 0.9), new THREE.MeshStandardMaterial({ color: 0x4a3122 }));
+    trunk.position.set(tx, 1.8, tz);
+    const leaves = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.2, 3.2), new THREE.MeshStandardMaterial({ color: 0x1e3a38 }));
+    leaves.position.set(tx, 4.7, tz);
+    s1Group.add(trunk, leaves);
+  }
+  for (const lx of [-5.2, 5.2]) {
+    const pole = new THREE.Mesh(new THREE.BoxGeometry(0.24, 5.8, 0.24), new THREE.MeshStandardMaterial({ color: 0x1c202e }));
+    pole.position.set(lx, 2.9, -4.5);
+    const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.82, 0.68), new THREE.MeshBasicMaterial({ color: 0xffd27d }));
+    lamp.position.set(lx, 6.0, -4.5);
+    s1Group.add(pole, lamp);
+  }
+
+  // Twilight sky stars & crescent Moon backdrop
+  const s1StarsGeo = new THREE.BufferGeometry();
+  const s1StarPos = [];
+  const randS1 = seededRand(101);
+  for (let i = 0; i < 240; i++) {
+    s1StarPos.push((randS1() - 0.5) * 90, 12 + randS1() * 38, -28 - randS1() * 30);
+  }
+  s1StarsGeo.setAttribute('position', new THREE.Float32BufferAttribute(s1StarPos, 3));
+  s1Group.add(new THREE.Points(s1StarsGeo, new THREE.PointsMaterial({ color: 0xe2ecff, size: 0.24 })));
+
+  const s1Moon = new THREE.Mesh(
+    new THREE.SphereGeometry(2.3, 24, 24),
+    new THREE.MeshBasicMaterial({ color: 0xfff5d6 })
+  );
+  s1Moon.position.set(5.5, 16.5, -34);
+  s1Group.add(s1Moon);
+
+  // Characters in Scene 1:
+  const s1Girl = makeAstronomyGirl('girl_deadpan');
+  s1Girl.root.position.set(0.0, 0, 1.2);
+  s1Group.add(s1Girl.root);
+
+  // Subtle floating stars around Astronomy Girl on opening beat
+  const s1GirlAuraStars = [];
+  for (let i = 0; i < 8; i++) {
+    const st = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.12, 0),
+      new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xffcf5c : 0x35e6ff })
+    );
+    st.userData = { ang: (i / 8) * Math.PI * 2, rad: 1.55 + (i % 2) * 0.4, y0: 3.4 + (i % 3) * 0.7 };
+    s1Group.add(st);
+    s1GirlAuraStars.push(st);
+  }
+
+  // Failed Suitor 1: Guy with comically HUGE BACKWARD BRASS TELESCOPE!
+  const s1TeleGuy = createR6Character({
+    torsoColor: 0x0f766e,
+    legColor: 0x1e293b,
+    hairColor: 0x5b3a29,
+    mood: 'confused',
+  });
+  s1TeleGuy.root.position.set(-1.55, 0, 1.45);
+  s1TeleGuy.root.rotation.y = 0.28;
+  s1Group.add(s1TeleGuy.root);
+
+  const giantTelescope = new THREE.Group();
+  giantTelescope.position.set(-1.25, 2.85, 2.65);
+  const brassMat = new THREE.MeshStandardMaterial({ color: 0xd9a13b, metalness: 0.78, roughness: 0.24 });
+  const brassDark = new THREE.MeshStandardMaterial({ color: 0x8a5e1a, metalness: 0.72, roughness: 0.35 });
+  const lensMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.65, roughness: 0.15 });
+  const tripodMat = new THREE.MeshStandardMaterial({ color: 0x3f2e21, roughness: 0.7 });
+
+  const teleTubeGroup = new THREE.Group();
+  // Comically HUGE main barrel pointing BACKWARD into his face!
+  const bigBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.34, 3.1, 18), brassMat);
+  bigBarrel.rotation.z = Math.PI / 2;
+  // Giant objective glass lens pointing straight at Telescope Guy (-X side!)
+  const giantRim = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.24, 18), brassDark);
+  giantRim.rotation.z = Math.PI / 2;
+  giantRim.position.x = -1.58;
+  const giantLens = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.10, 18), lensMat);
+  giantLens.rotation.z = Math.PI / 2;
+  giantLens.position.x = -1.68;
+  // Tiny comical eyepiece sticking out uselessly on the FAR (+X) end!
+  const tinyEnd = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.68, 12), brassDark);
+  tinyEnd.rotation.z = Math.PI / 2;
+  tinyEnd.position.x = 1.78;
+  const finder = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.95, 10), brassDark);
+  finder.rotation.z = Math.PI / 2;
+  finder.position.set(-0.2, 0.66, 0);
+  teleTubeGroup.add(bigBarrel, giantRim, giantLens, tinyEnd, finder);
+  teleTubeGroup.position.y = 0.25;
+  giantTelescope.add(teleTubeGroup);
+
+  // Wooden tripod legs anchored neatly below barrel mount
+  for (let i = 0; i < 3; i++) {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.1, 0.14), tripodMat);
+    const a = (i / 3) * Math.PI * 2 + 0.55;
+    leg.position.set(Math.cos(a) * 0.52, -1.35, Math.sin(a) * 0.52);
+    leg.rotation.set(Math.sin(a) * 0.30, 0, -Math.cos(a) * 0.30);
+    giantTelescope.add(leg);
+  }
+  s1Group.add(giantTelescope);
+
+  // Failed Suitor 2: Dramatic Guy with glowing "MOON POEM" scroll!
+  const s1PoemGuy = createR6Character({
+    torsoColor: 0x9f1239,
+    legColor: 0x1c1917,
+    hairColor: 0x2b1d14,
+    mood: 'poem_dramatic',
+  });
+  s1PoemGuy.root.position.set(1.55, 0, 1.45);
+  s1PoemGuy.root.rotation.y = -0.22;
+  s1Group.add(s1PoemGuy.root);
+
+  const poemScrollGroup = new THREE.Group();
+  const scrollPaper = new THREE.Mesh(
+    new THREE.BoxGeometry(1.75, 2.15, 0.08),
+    new THREE.MeshBasicMaterial({ map: makeMoonPoemTexture() })
+  );
+  const rodMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.4, metalness: 0.3 });
+  const topRod = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 2.08, 12), rodMat);
+  topRod.rotation.z = Math.PI / 2; topRod.position.y = 1.10;
+  const botRod = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 2.08, 12), rodMat);
+  botRod.rotation.z = Math.PI / 2; botRod.position.y = -1.10;
+  poemScrollGroup.add(scrollPaper, topRod, botRod);
+  poemScrollGroup.position.set(1.42, 2.90, 2.95);
+  poemScrollGroup.rotation.y = -0.14;
+  s1Group.add(poemScrollGroup);
+
+  // Floating rosy cheesy hearts above Poem Guy
+  const poemHearts = [];
+  const heartTex = makeCanvasTex(128, 128, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#fb7185';
+    ctx.font = '900 92px sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('♥', w / 2, h / 2 + 4);
+  });
+  for (let i = 0; i < 4; i++) {
+    const hs = new THREE.Sprite(new THREE.SpriteMaterial({ map: heartTex, transparent: true }));
+    hs.scale.set(0.65, 0.65, 1);
+    hs.userData = { x0: 1.55 + (i - 1.5) * 0.55, ph: i * 1.4 };
+    s1Group.add(hs);
+    poemHearts.push(hs);
+  }
+
+  // =========================================================================
+  // SCENE 2 & SCENE 5A: NIGHTTIME SIDEWALK — KEVIN VS. THE STREETLAMP
+  // =========================================================================
+  const s2Group = new THREE.Group();
+  scene.add(s2Group);
+
+  s2Group.add(
+    new THREE.HemisphereLight(0x3a4d7a, 0x121521, 0.95),
+    at(new THREE.DirectionalLight(0x88a8ff, 0.55), -6, 12, 8)
+  );
+  const streetlampLight = new THREE.PointLight(0xff9d2e, 5.2, 26, 1.3);
+  streetlampLight.position.set(1.85, 8.2, -0.5);
+  s2Group.add(streetlampLight);
+
+  // Sidewalk + asphalt street
+  const sidewalk = new THREE.Mesh(
+    new THREE.BoxGeometry(36, 0.36, 8),
+    new THREE.MeshStandardMaterial({ map: makeStudTexture('#64748b', '#75859b', 16, 4), roughness: 0.78 })
+  );
+  sidewalk.position.set(0, -0.18, 0.2);
+  const road = new THREE.Mesh(
+    new THREE.PlaneGeometry(40, 18),
+    new THREE.MeshStandardMaterial({ color: 0x161922, roughness: 0.9 })
+  );
+  road.rotation.x = -Math.PI / 2;
+  road.position.set(0, -0.35, 9.5);
+  const grass = new THREE.Mesh(
+    new THREE.PlaneGeometry(40, 26),
+    new THREE.MeshStandardMaterial({ map: makeStudTexture('#152920', '#1d372b', 16, 10), roughness: 0.88 })
+  );
+  grass.rotation.x = -Math.PI / 2;
+  grass.position.set(0, -0.34, -14);
+  s2Group.add(sidewalk, road, grass);
+
+  // Yellow dashed road stripe + blocky neighborhood fence & hedges behind sidewalk
+  const stripeMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+  for (let sx = -14; sx <= 14; sx += 3.8) {
+    s2Group.add(at(new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.04, 0.28), stripeMat), sx, -0.33, 6.2));
+  }
+  const hedgeMat = new THREE.MeshStandardMaterial({ color: 0x173324, roughness: 0.85 });
+  for (let hx = -14; hx <= 14; hx += 3.6) {
+    s2Group.add(at(new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.2, 1.4), hedgeMat), hx, 1.1, -4.4));
+  }
+  // Distant night houses silhouettes with warm windows
+  const houseMat = new THREE.MeshStandardMaterial({ color: 0x1b2030, roughness: 0.9 });
+  for (const hx of [-9.5, -1.5, 8.5]) {
+    s2Group.add(at(new THREE.Mesh(new THREE.BoxGeometry(5.5, 5.2, 4.0), houseMat), hx, 2.6, -12.5));
+    s2Group.add(at(new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.2), new THREE.MeshBasicMaterial({ color: 0xffd27d })), hx - 1.1, 3.2, -10.45));
+    s2Group.add(at(new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.2), new THREE.MeshBasicMaterial({ color: 0xffd27d })), hx + 1.1, 3.2, -10.45));
+  }
+
+  // Night sky stars behind streetlamp
+  const s2StarsGeo = new THREE.BufferGeometry();
+  const s2StarPos = [];
+  const randS2 = seededRand(202);
+  for (let i = 0; i < 200; i++) {
+    s2StarPos.push((randS2() - 0.5) * 70, 9 + randS2() * 36, -24 - randS2() * 22);
+  }
+  s2StarsGeo.setAttribute('position', new THREE.Float32BufferAttribute(s2StarPos, 3));
+  s2Group.add(new THREE.Points(s2StarsGeo, new THREE.PointsMaterial({ color: 0xdbeafe, size: 0.20 })));
+
+  // THE ICONIC ORANGE STREETLAMP ("JUPITER?")
+  const lampGroup = new THREE.Group();
+  lampGroup.position.set(1.85, 0, -1.2);
+  const ironMat = new THREE.MeshStandardMaterial({ color: 0x1c212e, metalness: 0.65, roughness: 0.42 });
+  lampGroup.add(
+    at(new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.5, 0.9), ironMat), 0, 0.25, 0),
+    at(new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.26, 8.5, 10), ironMat), 0, 4.5, 0),
+    at(new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.22, 0.24), ironMat), -0.58, 8.75, 0),
+    at(new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.72, 0.34, 12), ironMat), -1.18, 8.65, 0)
+  );
+  // Glowing orange sodium bulb (looks hilariously ordinary — yet Kevin swears it's Jupiter!)
+  const lampBulb = new THREE.Mesh(
+    new THREE.SphereGeometry(0.58, 20, 20),
+    new THREE.MeshBasicMaterial({ color: 0xffa638 })
+  );
+  lampBulb.position.set(-1.18, 8.15, 0);
+  const lampHalo = new THREE.Mesh(
+    new THREE.SphereGeometry(1.18, 20, 20),
+    new THREE.MeshBasicMaterial({ color: 0xff8c1a, transparent: true, opacity: 0.30, depthWrite: false })
+  );
+  lampHalo.position.set(-1.18, 8.15, 0);
+  const lampCone = new THREE.Mesh(
+    new THREE.ConeGeometry(3.4, 8.2, 20, 1, true),
+    new THREE.MeshBasicMaterial({
+      color: 0xffa030, transparent: true, opacity: 0.09, side: THREE.DoubleSide, depthWrite: false,
+    })
+  );
+  lampCone.position.set(-1.18, 4.1, 0);
+  lampGroup.add(lampBulb, lampHalo, lampCone);
+  s2Group.add(lampGroup);
+
+  // Subtle floating "JUPITER?" sign right beside the streetlamp bulb!
+  const jupiterSign = makeBadgeSprite('JUPITER?', '#FFCF5C', '#FFCF5C');
+  jupiterSign.scale.set(2.65, 0.78, 1);
+  jupiterSign.position.set(1.55, 9.65, -0.5);
+  s2Group.add(jupiterSign);
+
+  // Characters on Sidewalk
+  const s2Kevin = makeKevin('kevin_proud', true);
+  s2Kevin.root.position.set(0.85, 0, 1.35);
+  s2Kevin.root.rotation.y = -0.25;
+  s2Group.add(s2Kevin.root);
+
+  const s2Girl = makeAstronomyGirl('girl_deadpan');
+  s2Girl.root.position.set(-1.35, 0, 1.55);
+  s2Girl.root.rotation.y = 0.45;
+  s2Group.add(s2Girl.root);
+
+  // =========================================================================
+  // SCENE 3A: DARK BEDROOM — 7-DAY LOCK-IN ON SUPERNOVA GUIDE
+  // =========================================================================
+  const s3DeskGroup = new THREE.Group();
+  scene.add(s3DeskGroup);
+
+  s3DeskGroup.add(new THREE.HemisphereLight(0x2a3b58, 0x090a10, 0.65));
+  const s3RoomLamp = new THREE.PointLight(0xffdcb0, 1.9, 18);
+  s3RoomLamp.position.set(-3.2, 7.2, 3.0);
+  const s3CyanGlow = new THREE.PointLight(0x35e6ff, 0.4, 18);
+  s3CyanGlow.position.set(0, 4.1, 0.8);
+  const s3FaceLight = new THREE.PointLight(0x35e6ff, 0.3, 10);
+  s3FaceLight.position.set(0, 4.3, 2.2);
+  s3DeskGroup.add(s3RoomLamp, s3CyanGlow, s3FaceLight);
+
+  // Dark room floor + back wall + side walls
+  const roomFloor = new THREE.Mesh(
+    new THREE.PlaneGeometry(24, 24),
+    new THREE.MeshStandardMaterial({ map: makeStudTexture('#11131b', '#171a24', 12, 12), roughness: 0.85 })
+  );
+  roomFloor.rotation.x = -Math.PI / 2;
+  const backWall = new THREE.Mesh(
+    new THREE.PlaneGeometry(24, 15),
+    new THREE.MeshStandardMaterial({ color: 0x0e1018, roughness: 0.92 })
+  );
+  backWall.position.set(0, 7.5, -4.6);
+  const leftWall = new THREE.Mesh(
+    new THREE.PlaneGeometry(20, 15),
+    new THREE.MeshStandardMaterial({ color: 0x0b0d14, roughness: 0.92 })
+  );
+  leftWall.rotation.y = Math.PI / 2;
+  leftWall.position.set(-6.2, 7.5, 2);
+  s3DeskGroup.add(roomFloor, backWall, leftWall);
+
+  // Sleek Dark Desk + Keyboard + Mouse
+  const deskMat = new THREE.MeshStandardMaterial({ color: 0x161925, roughness: 0.5, metalness: 0.25 });
+  s3DeskGroup.add(
+    at(new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.28, 3.0), deskMat), 0, 2.45, -1.6),
+    at(new THREE.Mesh(new THREE.BoxGeometry(0.28, 2.45, 2.6), deskMat), -3.3, 1.22, -1.6),
+    at(new THREE.Mesh(new THREE.BoxGeometry(0.28, 2.45, 2.6), deskMat), 3.3, 1.22, -1.6),
+    // Glowing cyan LED desk strip
+    at(new THREE.Mesh(new THREE.BoxGeometry(7.1, 0.08, 0.08), new THREE.MeshBasicMaterial({ color: 0x35e6ff })), 0, 2.34, -0.09),
+    // Keyboard
+    at(new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.10, 0.72), new THREE.MeshStandardMaterial({ color: 0x1e293b, emissive: 0x0d3a4a, emissiveIntensity: 0.8 })), 0, 2.64, -0.85)
+  );
+
+  // Wide Monitor displaying SUPERNOVA GUIDE!
+  const monitorFrame = new THREE.Mesh(
+    new THREE.BoxGeometry(5.1, 3.05, 0.24),
+    new THREE.MeshStandardMaterial({ color: 0x0a0d14, roughness: 0.4, metalness: 0.4 })
+  );
+  monitorFrame.position.set(0, 4.45, -2.55);
+  const monitorStand = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.95, 0.35), deskMat);
+  monitorStand.position.set(0, 2.95, -2.6);
+  const sgScreenMat = new THREE.MeshBasicMaterial({ map: makeSupernovaScreenTexture(), color: new THREE.Color(0x222633) });
+  const monitorScreen = new THREE.Mesh(new THREE.PlaneGeometry(4.82, 2.75), sgScreenMat);
+  monitorScreen.position.set(0, 4.45, -2.41);
+  s3DeskGroup.add(monitorFrame, monitorStand, monitorScreen);
+
+  // Wall Calendar ("7 DAYS LEFT" -> ticks down during lock-in!)
+  const calTextures = {};
+  for (let d = 7; d >= 1; d--) calTextures[d] = makeCalendarTexture(d);
+  const calMat = new THREE.MeshBasicMaterial({ map: calTextures[7] });
+  const calMesh = new THREE.Mesh(new THREE.BoxGeometry(1.95, 2.28, 0.12), calMat);
+  calMesh.position.set(-2.35, 7.65, -4.45);
+  s3DeskGroup.add(calMesh);
+
+  // Floating holographic 3D rotating star sphere rising above the Supernova Guide monitor!
+  const holoSphereGroup = new THREE.Group();
+  holoSphereGroup.position.set(1.55, 7.25, -1.75);
+  const holoCore = new THREE.Mesh(
+    new THREE.SphereGeometry(1.22, 20, 16),
+    new THREE.MeshBasicMaterial({ color: 0x35e6ff, wireframe: true, transparent: true, opacity: 0.32 })
+  );
+  const holoEqRing = new THREE.Mesh(
+    new THREE.TorusGeometry(1.48, 0.035, 10, 48),
+    new THREE.MeshBasicMaterial({ color: 0x35e6ff, transparent: true, opacity: 0.85 })
+  );
+  holoEqRing.rotation.x = Math.PI / 2 - 0.35;
+  const holoEclRing = new THREE.Mesh(
+    new THREE.TorusGeometry(1.36, 0.025, 10, 48),
+    new THREE.MeshBasicMaterial({ color: 0xffcf5c, transparent: true, opacity: 0.78 })
+  );
+  holoEclRing.rotation.set(0.95, 0.4, 0);
+  const holoPtsGeo = new THREE.BufferGeometry();
+  const holoPts = [];
+  const randHolo = seededRand(303);
+  for (let i = 0; i < 90; i++) {
+    const u = randHolo() * 2 - 1;
+    const th = randHolo() * Math.PI * 2;
+    const r = 1.18 * Math.sqrt(1 - u * u);
+    holoPts.push(r * Math.cos(th), 1.18 * u, r * Math.sin(th));
+  }
+  holoPtsGeo.setAttribute('position', new THREE.Float32BufferAttribute(holoPts, 3));
+  const holoStars = new THREE.Points(holoPtsGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.09 }));
+  holoSphereGroup.add(holoCore, holoEqRing, holoEclRing, holoStars);
+  s3DeskGroup.add(holoSphereGroup);
+
+  // Desk chair & Protagonist sitting focused at desk
+  const chairBack = new THREE.Mesh(new THREE.BoxGeometry(1.9, 2.6, 0.28), new THREE.MeshStandardMaterial({ color: 0x181c28 }));
+  chairBack.position.set(0, 3.0, 2.35);
+  const chairSeat = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.28, 1.8), new THREE.MeshStandardMaterial({ color: 0x181c28 }));
+  chairSeat.position.set(0, 1.75, 1.45);
+  s3DeskGroup.add(chairBack, chairSeat);
+
+  const s3Protag = makeProtagonist('deadpan');
+  s3Protag.root.position.set(0, 0.55, 1.35);
+  s3Protag.root.rotation.y = Math.PI; // Facing desk/monitor; we shoot front-3/4 or over-monitor angle!
+  // Actually let's seat protagonist cleanly facing CAMERA (+Z) behind the monitor? Wait — even better:
+  // Put camera at front-3/4 angle so we see BOTH his glowing cyan face AND the readable SUPERNOVA GUIDE monitor!
+  // Let's position desk at z = 0 facing slightly toward +X/-Z, OR keep desk at z = -2.0 facing +Z (monitor screen visible to camera!),
+  // and place Protagonist slightly off-center (x = -1.65, z = 0.65, rotation.y = 0.58) turned 3/4 toward the monitor so BOTH his face AND the full SUPERNOVA GUIDE screen are 100% readable at once!!
+  s3Protag.root.position.set(-1.55, 0.45, 0.72);
+  s3Protag.root.rotation.y = 0.62;
+  chairBack.position.set(-2.35, 2.8, 1.35);
+  chairBack.rotation.y = 0.62;
+  chairSeat.position.set(-1.62, 1.68, 0.78);
+  chairSeat.rotation.y = 0.62;
+  monitorFrame.position.set(0.55, 4.42, -2.35);
+  monitorStand.position.set(0.55, 2.95, -2.42);
+  monitorScreen.position.set(0.55, 4.42, -2.21);
+  s3DeskGroup.add(s3Protag.root);
+
+  // =========================================================================
+  // SCENE 3B: BEDROOM DOOR — FRIENDS BANGING WAVING STEAMING PIZZA BOXES
+  // =========================================================================
+  const s3PizzaGroup = new THREE.Group();
+  scene.add(s3PizzaGroup);
+
+  s3PizzaGroup.add(
+    new THREE.HemisphereLight(0xffe8cc, 0x241d29, 1.35),
+    at(new THREE.DirectionalLight(0xfff1d6, 1.3), 5, 10, 9),
+    at(new THREE.PointLight(0xffb454, 2.4, 18), 0, 6.5, 4.5)
+  );
+
+  // Hallway outside protagonist's bedroom door
+  const hallFloor3 = new THREE.Mesh(
+    new THREE.PlaneGeometry(24, 24),
+    new THREE.MeshStandardMaterial({ map: makeStudTexture('#4a3a2f', '#5a473a', 12, 12), roughness: 0.75 })
+  );
+  hallFloor3.rotation.x = -Math.PI / 2;
+  const hallWall3 = new THREE.Mesh(
+    new THREE.PlaneGeometry(24, 15),
+    new THREE.MeshStandardMaterial({ color: 0x262938, roughness: 0.85 })
+  );
+  hallWall3.position.set(0, 7.5, -2.6);
+  s3PizzaGroup.add(hallFloor3, hallWall3);
+
+  // Bedroom Door (shakes when friends bang on it!)
+  const doorGroup = new THREE.Group();
+  doorGroup.position.set(0, 0, -2.35);
+  const doorFrame = new THREE.Mesh(
+    new THREE.BoxGeometry(4.4, 7.8, 0.36),
+    new THREE.MeshStandardMaterial({ color: 0x1e2230 })
+  );
+  doorFrame.position.set(0, 3.9, -0.08);
+  const doorLeaf = new THREE.Mesh(
+    new THREE.BoxGeometry(3.8, 7.4, 0.28),
+    new THREE.MeshStandardMaterial({ color: 0x6b4428, roughness: 0.65 })
+  );
+  doorLeaf.position.set(0, 3.7, 0.04);
+  const doorKnob = new THREE.Mesh(
+    new THREE.SphereGeometry(0.18, 12, 12),
+    new THREE.MeshStandardMaterial({ color: 0xffcf5c, metalness: 0.8, roughness: 0.2 })
+  );
+  doorKnob.position.set(1.45, 3.4, 0.28);
+  const doorSign = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.3, 0.72),
+    new THREE.MeshBasicMaterial({
+      map: makeCanvasTex(320, 96, (ctx, w, h) => {
+        ctx.fillStyle = '#0A0A0C'; ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = '#35E6FF'; ctx.lineWidth = 8; ctx.strokeRect(4, 4, w - 8, h - 8);
+        ctx.fillStyle = '#35E6FF'; ctx.font = '900 32px Montserrat, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('DO NOT DISTURB', w / 2, h / 2 + 2);
+      }),
+    })
+  );
+  doorSign.position.set(0, 5.75, 0.20);
+  doorGroup.add(doorFrame, doorLeaf, doorKnob, doorSign);
+  s3PizzaGroup.add(doorGroup);
+
+  // Two excited R6 friends banging on the door waving steaming blocky PIZZA BOXES!
+  const pizzaFriendL = createR6Character({
+    torsoColor: 0x16a34a,
+    legColor: 0x1e293b,
+    hairColor: 0x3b2618,
+    mood: 'party',
+  });
+  pizzaFriendL.root.position.set(-1.55, 0, 1.35);
+  pizzaFriendL.root.rotation.y = 0.45;
+  s3PizzaGroup.add(pizzaFriendL.root);
+
+  const pizzaFriendR = createR6Character({
+    torsoColor: 0xd97706,
+    legColor: 0x1e293b,
+    hairColor: 0x1c1917,
+    mood: 'party',
+  });
+  pizzaFriendR.root.position.set(1.55, 0, 1.35);
+  pizzaFriendR.root.rotation.y = -0.45;
+  s3PizzaGroup.add(pizzaFriendR.root);
+
+  // Stack of blocky Pizza Boxes with open steaming pepperoni pizza on top!
+  const pizzaBoxGroup = new THREE.Group();
+  const boxSideMat = new THREE.MeshStandardMaterial({ color: 0xe6d5b8, roughness: 0.78 });
+  const boxTopMat = new THREE.MeshBasicMaterial({ map: makePizzaBoxTopTexture() });
+  const boxInsideMat = new THREE.MeshBasicMaterial({ map: makePizzaInsideTexture() });
+
+  const box1 = new THREE.Mesh(
+    new THREE.BoxGeometry(1.95, 0.28, 1.95),
+    [boxSideMat, boxSideMat, boxTopMat, boxSideMat, boxSideMat, boxSideMat]
+  );
+  const box2 = new THREE.Mesh(
+    new THREE.BoxGeometry(1.95, 0.28, 1.95),
+    [boxSideMat, boxSideMat, boxInsideMat, boxSideMat, boxSideMat, boxSideMat]
+  );
+  box2.position.y = 0.30;
+  // Hinged open top lid showing HOT PIZZA!
+  const openLid = new THREE.Mesh(
+    new THREE.BoxGeometry(1.95, 0.08, 1.95),
+    [boxSideMat, boxSideMat, boxTopMat, boxSideMat, boxSideMat, boxSideMat]
+  );
+  openLid.position.set(0, 1.12, -0.82);
+  openLid.rotation.x = 1.05;
+  pizzaBoxGroup.add(box1, box2, openLid);
+  pizzaBoxGroup.position.set(0.0, 2.82, 2.55);
+  pizzaBoxGroup.rotation.set(0.24, 0.0, 0.0);
+  s3PizzaGroup.add(pizzaBoxGroup);
+
+  // Blocky animated white steam puffs rising off the hot pizza!
+  const pizzaSteam = [];
+  const steamMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.72 });
+  for (let i = 0; i < 6; i++) {
+    const puff = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 0.24), steamMat);
+    puff.userData = { x0: (i % 3 - 1) * 0.45, z0: 2.55 + (i % 2 - 0.5) * 0.4, ph: i * 0.17 };
+    s3PizzaGroup.add(puff);
+    pizzaSteam.push(puff);
+  }
+
+  // Floating "COME OUT!" badge above friends
+  const comeOutSign = makeBadgeSprite('COME OUT!', '#FFCF5C', '#FFFFFF', 'WE BROUGHT PIZZA!');
+  comeOutSign.scale.set(3.5, 1.28, 1);
+  comeOutSign.position.set(0, 7.15, 1.2);
+  s3PizzaGroup.add(comeOutSign);
+
+  // =========================================================================
+  // SCENE 4: FRIDAY NIGHT STARGAZING HILLSIDE, 6 CONSTELLATIONS, ORION & BUS
+  // =========================================================================
+  const s4Group = new THREE.Group();
+  scene.add(s4Group);
+
+  const s4Hemi = new THREE.HemisphereLight(0x5272b8, 0x101c18, 1.05);
+  const s4MoonLight = at(new THREE.DirectionalLight(0xcbe2ff, 0.95), -8, 16, 12);
+  const s4WarmBusLight = at(new THREE.PointLight(0xffcb5c, 2.2, 22), 3.6, 3.8, -5.2);
+  const s4GirlWarmLight = at(new THREE.PointLight(0xffd28a, 0.0, 12), 0.5, 4.6, 5.2);
+  s4Group.add(s4Hemi, s4MoonLight, s4WarmBusLight, s4GirlWarmLight);
+
+  // Scenic starry hillside ground
+  const hillGround = new THREE.Mesh(
+    new THREE.PlaneGeometry(80, 70),
+    new THREE.MeshStandardMaterial({ map: makeStudTexture('#14281f', '#1c362a', 26, 22), roughness: 0.88 })
+  );
+  hillGround.rotation.x = -Math.PI / 2;
+  s4Group.add(hillGround);
+
+  // Gentle rolling hill silhouette ridges + blocky pine trees
+  const ridgeMat = new THREE.MeshStandardMaterial({ color: 0x0d1d18, roughness: 0.92 });
+  for (const [rx, ry, rz, sx, sy, sz] of [[-12, 1.8, -18, 18, 5, 8], [13, 2.2, -20, 20, 6, 8], [0, 1.0, -24, 34, 4, 8]]) {
+    s4Group.add(at(new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), ridgeMat), rx, ry, rz));
+  }
+  const pineMat = new THREE.MeshStandardMaterial({ color: 0x102a22, roughness: 0.85 });
+  for (const [px, pz, sc] of [[-8.2, -9.5, 1.2], [-6.0, -11.5, 0.95], [8.5, -10.5, 1.15], [10.4, -8.5, 0.9]]) {
+    s4Group.add(
+      at(new THREE.Mesh(new THREE.BoxGeometry(0.6 * sc, 2.2 * sc, 0.6 * sc), new THREE.MeshStandardMaterial({ color: 0x3b2618 })), px, 1.1 * sc, pz),
+      at(new THREE.Mesh(new THREE.ConeGeometry(1.7 * sc, 4.6 * sc, 4), pineMat), px, 4.0 * sc, pz)
+    );
+  }
+
+  // GLOWING YELLOW SCHOOL BUS parked in background!
+  const busGroup = new THREE.Group();
+  busGroup.position.set(3.2, 0, -9.5);
+  busGroup.rotation.y = -0.32;
+  const busYellow = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.42, metalness: 0.12 });
+  const busDark = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.6 });
+  const busWinGlow = new THREE.MeshBasicMaterial({ color: 0xfff0b3 });
+  busGroup.add(
+    at(new THREE.Mesh(new THREE.BoxGeometry(8.6, 3.0, 2.9), busYellow), 0, 2.35, 0),
+    at(new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.7, 2.6), busYellow), -5.0, 1.70, 0),
+    at(new THREE.Mesh(new THREE.BoxGeometry(8.7, 0.22, 2.96), busDark), 0, 1.95, 0),
+    // Glowing headlights
+    at(new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.42, 0.48), new THREE.MeshBasicMaterial({ color: 0xfff8dc })), -5.88, 1.45, 0.88),
+    at(new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.42, 0.48), new THREE.MeshBasicMaterial({ color: 0xfff8dc })), -5.88, 1.45, -0.88),
+    // Windshield
+    at(new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.15, 2.35), busWinGlow), -4.32, 3.0, 0)
+  );
+  // Warm glowing side windows
+  for (let bx = -3.0; bx <= 3.2; bx += 1.24) {
+    busGroup.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.05, 2.96), busWinGlow), bx, 2.95, 0));
+  }
+  // Wheels
+  for (const wx of [-3.3, 2.6]) {
+    for (const wz of [-1.42, 1.42]) {
+      const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.76, 0.44, 16), busDark);
+      wh.rotation.x = Math.PI / 2;
+      wh.position.set(wx, 0.76, wz);
+      busGroup.add(wh);
+    }
+  }
+  s4Group.add(busGroup);
+
+  // Rich Deep Starry Night Sky dome
+  const s4StarGeo = new THREE.BufferGeometry();
+  const s4StarPos = [];
+  const s4StarCols = [];
+  const randS4 = seededRand(404);
+  for (let i = 0; i < 650; i++) {
+    s4StarPos.push((randS4() - 0.5) * 110, 8 + randS4() * 58, -38 - randS4() * 24);
+    const cPick = randS4();
+    const col = cPick < 0.15 ? new THREE.Color(0x93c5fd) : (cPick < 0.25 ? new THREE.Color(0xffe4a0) : new THREE.Color(0xffffff));
+    s4StarCols.push(col.r, col.g, col.b);
+  }
+  s4StarGeo.setAttribute('position', new THREE.Float32BufferAttribute(s4StarPos, 3));
+  s4StarGeo.setAttribute('color', new THREE.Float32BufferAttribute(s4StarCols, 3));
+  s4Group.add(new THREE.Points(s4StarGeo, new THREE.PointsMaterial({ size: 0.26, vertexColors: true })));
+
+  // Parting Blocky Night Clouds (left & right groups separate smoothly on cue_clouds_cleared!)
+  const cloudsLeft = new THREE.Group();
+  const cloudsRight = new THREE.Group();
+  const cloudMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.95, transparent: true, opacity: 0.92 });
+  const cloudSpecsL = [[-6.5, 15.5, -24, 8.5, 2.8, 3.2], [-2.0, 17.5, -22, 7.8, 2.6, 3.0], [-4.8, 12.8, -23, 7.2, 2.4, 2.8]];
+  const cloudSpecsR = [[6.5, 15.8, -24, 8.5, 2.8, 3.2], [2.2, 17.2, -22, 7.8, 2.6, 3.0], [4.5, 13.0, -23, 7.2, 2.4, 2.8]];
+  cloudSpecsL.forEach(([x, y, z, w, h, d]) => cloudsLeft.add(at(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), cloudMat), x, y, z)));
+  cloudSpecsR.forEach(([x, y, z, w, h, d]) => cloudsRight.add(at(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), cloudMat), x, y, z)));
+  s4Group.add(cloudsLeft, cloudsRight);
+
+  // =========================================================================
+  // 6 CRISP GLOWING CYAN CONSTELLATION STICK-FIGURES IN THE SKY!
+  // Arranged across the upper sky plane (z = -30) for clean 9:16 framing
+  // =========================================================================
+  const CONSTELLATION_DEFS = [
+    {
+      name: 'URSA MAJOR',
+      cx: -6.8, cy: 21.0, cz: -30, scale: 1.05,
+      stars: [[-2.6, 0.9], [-1.5, 0.7], [-0.5, 0.3], [0.4, -0.1], [0.6, -1.2], [2.1, -1.1], [2.2, 0.1]],
+      edges: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]],
+    },
+    {
+      name: 'CASSIOPEIA',
+      cx: 6.4, cy: 21.5, cz: -30, scale: 1.05,
+      stars: [[-2.3, 0.7], [-1.1, -0.7], [0.0, 0.2], [1.2, -0.8], [2.4, 0.6]],
+      edges: [[0,1],[1,2],[2,3],[3,4]],
+    },
+    {
+      name: 'CYGNUS',
+      cx: -6.4, cy: 13.6, cz: -30, scale: 1.0,
+      stars: [[0.0, 2.0], [0.0, 0.4], [0.0, -1.8], [-2.1, 0.5], [2.1, 0.3]],
+      edges: [[0,1],[1,2],[3,1],[1,4]],
+    },
+    {
+      name: 'LEO',
+      cx: 6.4, cy: 13.8, cz: -30, scale: 0.95,
+      stars: [[-2.2, -0.6], [-0.8, -0.5], [0.2, 0.3], [0.7, 1.3], [1.6, 1.5], [2.0, 0.9], [1.3, -0.6]],
+      edges: [[0,1],[1,2],[2,3],[3,4],[4,5],[1,6],[6,2]],
+    },
+    {
+      name: 'LYRA',
+      cx: -0.6, cy: 26.2, cz: -30, scale: 0.92,
+      stars: [[-1.2, 1.0], [-0.1, 0.5], [0.9, 0.1], [0.3, -1.1], [-0.8, -0.7]],
+      edges: [[0,1],[1,2],[2,3],[3,4],[4,1]],
+    },
+    {
+      // 6th Hero Constellation: ORION (centered prominently with Betelgeuse on his shoulder!)
+      name: 'ORION',
+      cx: 0.2, cy: 15.8, cz: -29, scale: 1.32,
+      // Star 0 is BETELGEUSE (Orion's red supergiant shoulder!)
+      stars: [
+        [-1.35, 1.85], // 0: Betelgeuse (red shoulder!)
+        [1.25, 1.55],  // 1: Bellatrix
+        [-0.55, 0.08], // 2: Mintaka (belt)
+        [0.0, 0.0],    // 3: Alnilam (belt)
+        [0.55, -0.08], // 4: Alnitak (belt)
+        [-1.15, -2.05],// 5: Saiph
+        [1.30, -1.95], // 6: Rigel
+      ],
+      edges: [[0,1],[0,2],[1,4],[2,3],[3,4],[2,5],[4,6],[5,6]],
+      betelIndex: 0,
+    },
+  ];
+
+  const constellationObjs = [];
+  let betelWorldPos = new THREE.Vector3(0, 18, -29);
+  let betelCoreMesh = null;
+  let betelCorona1 = null;
+  let betelCorona2 = null;
+  let betelShockRing = null;
+
+  CONSTELLATION_DEFS.forEach((def) => {
+    const grp = new THREE.Group();
+    const pts3 = def.stars.map(([sx, sy]) => new THREE.Vector3(def.cx + sx * def.scale, def.cy + sy * def.scale, def.cz));
+    const starMeshes = [];
+    const edgeObjs = [];
+
+    pts3.forEach((p3, sIdx) => {
+      const isBetel = def.betelIndex === sIdx;
+      if (isBetel) {
+        betelWorldPos.copy(p3);
+        betelCoreMesh = new THREE.Mesh(
+          new THREE.SphereGeometry(0.46, 20, 20),
+          new THREE.MeshBasicMaterial({ color: 0xff4518 })
+        );
+        betelCoreMesh.position.copy(p3);
+        betelCorona1 = new THREE.Mesh(
+          new THREE.SphereGeometry(0.92, 20, 20),
+          new THREE.MeshBasicMaterial({
+            color: 0xff2200, transparent: true, opacity: 0.58, depthWrite: false, blending: THREE.AdditiveBlending,
+          })
+        );
+        betelCorona1.position.copy(p3);
+        betelCorona2 = new THREE.Mesh(
+          new THREE.SphereGeometry(1.52, 20, 20),
+          new THREE.MeshBasicMaterial({
+            color: 0xff7718, transparent: true, opacity: 0.34, depthWrite: false, blending: THREE.AdditiveBlending,
+          })
+        );
+        betelCorona2.position.copy(p3);
+        betelShockRing = new THREE.Mesh(
+          new THREE.TorusGeometry(1.15, 0.065, 12, 48),
+          new THREE.MeshBasicMaterial({
+            color: 0xffcf5c, transparent: true, opacity: 0.0, depthWrite: false, blending: THREE.AdditiveBlending,
+          })
+        );
+        betelShockRing.position.copy(p3);
+        grp.add(betelCoreMesh, betelCorona1, betelCorona2, betelShockRing);
+        starMeshes.push(betelCoreMesh);
+      } else {
+        const sm = new THREE.Mesh(
+          new THREE.SphereGeometry(0.20, 12, 12),
+          new THREE.MeshBasicMaterial({ color: 0xe6fbff })
+        );
+        sm.position.copy(p3);
+        grp.add(sm);
+        starMeshes.push(sm);
+      }
+    });
+
+    // Crisp glowing cyan stick-figure tubes (progressive reveal via scale.y!)
+    def.edges.forEach(([a, b]) => {
+      const pA = pts3[a];
+      const pB = pts3[b];
+      const dir = new THREE.Vector3().subVectors(pB, pA);
+      const len = dir.length();
+      const geom = new THREE.CylinderGeometry(0.065, 0.065, len, 8);
+      geom.translate(0, len / 2, 0);
+      const mat = new THREE.MeshBasicMaterial({ color: 0x35e6ff, transparent: true, opacity: 0.95 });
+      const cyl = new THREE.Mesh(geom, mat);
+      cyl.position.copy(pA);
+      cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+      grp.add(cyl);
+      edgeObjs.push(cyl);
+    });
+
+    // Clean subtle constellation label sprite
+    const lbl = makeBadgeSprite(def.name, def.betelIndex !== undefined ? '#FFCF5C' : '#35E6FF', '#FFFFFF');
+    lbl.scale.set(3.2, 0.88, 1);
+    lbl.position.set(def.cx, def.cy - 2.6 * def.scale, def.cz + 0.5);
+    grp.add(lbl);
+
+    s4Group.add(grp);
+    constellationObjs.push({ def, grp, starMeshes, edgeObjs, lbl });
+  });
+
+  // Hillside Characters:
+  // 3 Bragging Guys staring blankly with '?' icons!
+  const bragGuys = [];
+  const bragSpecs = [
+    { x: -2.4, z: -0.6, torso: 0x0f766e, hair: 0x5b3a29 },
+    { x: 0.0, z: -1.6, torso: 0x9f1239, hair: 0x2b1d14 },
+    { x: 2.4, z: -0.6, torso: 0x3b82f6, hair: 0x451a03 },
+  ];
+  bragSpecs.forEach((bs, idx) => {
+    const guy = createR6Character({
+      torsoColor: bs.torso,
+      legColor: 0x1e293b,
+      hairColor: bs.hair,
+      mood: 'confused',
+    });
+    guy.root.position.set(bs.x, 0, bs.z);
+    guy.root.rotation.y = (idx - 1) * -0.18;
+    const qIcon = makeQuestionIconSprite();
+    qIcon.scale.set(1.15, 1.15, 1);
+    qIcon.position.set(0, 6.25, 0);
+    qIcon.visible = false;
+    guy.root.add(qIcon);
+    s4Group.add(guy.root);
+    bragGuys.push({ guy, qIcon });
+  });
+
+  // Protagonist & Astronomy Girl on the hillside foreground!
+  const s4Protag = makeProtagonist('smirk');
+  s4Protag.root.position.set(-1.15, 0, 2.8);
+  s4Protag.root.rotation.y = 0.25;
+  s4Group.add(s4Protag.root);
+
+  const s4Girl = makeAstronomyGirl('girl_deadpan');
+  s4Girl.root.position.set(1.15, 0, 2.8);
+  s4Girl.root.rotation.y = -0.22;
+  s4Group.add(s4Girl.root);
+
+  // Subtle golden star sparkles for Astronomy Girl's warm smile payoff!
+  const smileSparkles = [];
+  for (let i = 0; i < 14; i++) {
+    const sp = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.11, 0),
+      new THREE.MeshBasicMaterial({ color: i % 3 === 0 ? 0xffc1cc : 0xffcf5c })
+    );
+    sp.userData = {
+      ang: (i / 14) * Math.PI * 2,
+      rad: 1.15 + (i % 3) * 0.45,
+      y0: 3.0 + (i % 4) * 0.65,
+      spd: 0.7 + (i % 3) * 0.35,
+    };
+    sp.visible = false;
+    s4Group.add(sp);
+    smileSparkles.push(sp);
+  }
+
+  // =========================================================================
+  // SCENE VISIBILITY HELPER
+  // =========================================================================
+  const ALL_GROUPS = [s1Group, s2Group, s3DeskGroup, s3PizzaGroup, s4Group];
+  function activateOnly(target) {
+    for (let i = 0; i < ALL_GROUPS.length; i++) {
+      ALL_GROUPS[i].visible = (ALL_GROUPS[i] === target);
+    }
+  }
+
+  // =========================================================================
+  // 2D OVERLAY FX: ORION RETICLE, VIGNETTE, DARK-MODE END CARD
+  // =========================================================================
+  const endStars = [];
+  const randEnd = seededRand(2026);
+  for (let i = 0; i < 110; i++) {
+    endStars.push({
+      x: randEnd() * WIDTH,
+      y: randEnd() * HEIGHT,
+      r: 1.1 + randEnd() * 2.4,
+      speed: 10 + randEnd() * 22,
+      phase: randEnd() * Math.PI * 2,
+      tint: randEnd() < 0.28 ? '#35E6FF' : randEnd() < 0.46 ? '#FFCF5C' : '#FFFFFF',
+    });
+  }
+
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function drawOverlayFX(t, cues, mode, impactFlash) {
+    const ctx = fxCtx;
+    ctx.clearRect(0, 0, WIDTH, HEIGHT);
+
+    // -----------------------------------------------------------------------
+    // SCENE 5B: CLEAN #0A0A0C DARK-MODE END CARD
+    // SUPERNOVA GUIDE · supernovaguide.com · subtle green pill FREE · LINK IN BIO
+    // -----------------------------------------------------------------------
+    if (mode === 'end_card') {
+      const dt = Math.max(0, t - cues.cue_end_card);
+      const fade = easeOutCubic(dt / 0.24);
+
+      ctx.fillStyle = '#0A0A0C';
+      ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+      // Clean radial deep-space cyan aura
+      const aura = ctx.createRadialGradient(WIDTH / 2, 760, 24, WIDTH / 2, 760, 440);
+      aura.addColorStop(0, `rgba(53, 230, 255, ${0.22 * fade})`);
+      aura.addColorStop(0.55, `rgba(53, 230, 255, ${0.06 * fade})`);
+      aura.addColorStop(1, 'rgba(10, 10, 12, 0)');
+      ctx.fillStyle = aura;
+      ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+      // Subtle drifting stars
+      endStars.forEach((st) => {
+        const sy = (st.y - dt * st.speed + HEIGHT * 4) % HEIGHT;
+        const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 2.8 + st.phase));
+        ctx.globalAlpha = tw * fade * 0.82;
+        ctx.fillStyle = st.tint;
+        ctx.beginPath(); ctx.arc(st.x, sy, st.r, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.globalAlpha = 1.0;
+
+      // Supernova 4-point star + orbital ring emblem
+      ctx.save();
+      ctx.translate(WIDTH / 2, 600);
+      const emScale = 0.86 + 0.14 * easeOutBack(dt / 0.32);
+      ctx.scale(emScale, emScale);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 126, 46, -0.34, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(53, 230, 255, 0.80)';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.shadowColor = '#35E6FF';
+      ctx.shadowBlur = 32;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.moveTo(0, -90); ctx.quadraticCurveTo(14, -14, 90, 0);
+      ctx.quadraticCurveTo(14, 14, 0, 90); ctx.quadraticCurveTo(-14, 14, -90, 0);
+      ctx.quadraticCurveTo(-14, -14, 0, -90); ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // Main brand typography: SUPERNOVA GUIDE
+      ctx.save();
+      ctx.translate(WIDTH / 2, 815);
+      const txtScale = 0.94 + 0.06 * easeOutCubic(dt / 0.28);
+      ctx.scale(txtScale, txtScale);
+      ctx.globalAlpha = fade;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.shadowColor = 'rgba(255,255,255,0.22)';
+      ctx.shadowBlur = 16;
+      ctx.font = '900 76px Montserrat, Inter, Liberation Sans, sans-serif';
+      ctx.fillText('SUPERNOVA GUIDE', 0, 0);
+
+      // Subtle cyan divider
+      ctx.shadowBlur = 0;
+      const lineW = 420 * fade;
+      const lg = ctx.createLinearGradient(-lineW / 2, 0, lineW / 2, 0);
+      lg.addColorStop(0, 'rgba(53,230,255,0)');
+      lg.addColorStop(0.5, 'rgba(53,230,255,0.92)');
+      lg.addColorStop(1, 'rgba(53,230,255,0)');
+      ctx.fillStyle = lg;
+      ctx.fillRect(-lineW / 2, 54, lineW, 3);
+
+      // Domain subtitle: supernovaguide.com
+      ctx.fillStyle = '#35E6FF';
+      ctx.shadowColor = 'rgba(53,230,255,0.65)';
+      ctx.shadowBlur = 18;
+      ctx.font = '800 40px Montserrat, Inter, Liberation Sans, sans-serif';
+      ctx.fillText('supernovaguide.com', 0, 108);
+
+      // Subtle green pill: FREE · LINK IN BIO
+      ctx.shadowBlur = 0;
+      const pillW = 390, pillH = 62;
+      drawRoundedRect(ctx, -pillW / 2, 162, pillW, pillH, 31);
+      ctx.fillStyle = 'rgba(43, 227, 138, 0.14)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(43, 227, 138, 0.72)';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.fillStyle = '#4ADE80';
+      ctx.font = '900 26px Montserrat, Inter, Liberation Sans, sans-serif';
+      ctx.fillText('FREE · LINK IN BIO', 0, 194);
+      ctx.restore();
+      return;
+    }
+
+    // Subtle cinematic vignette
+    const vigAlpha = mode === 'warm' ? 0.34 : 0.48;
+    const vg = ctx.createRadialGradient(WIDTH / 2, HEIGHT * 0.44, 280, WIDTH / 2, HEIGHT * 0.5, 1140);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, `rgba(4,6,12,${vigAlpha})`);
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+    // Scene 4C: Clean Orion Red Supergiant HUD readout
+    if (mode === 'orion_hud') {
+      const a = smoothstep(cues.cue_orion_shoulder, cues.cue_orion_shoulder + 0.45, t);
+      if (a > 0.02) {
+        ctx.save();
+        ctx.globalAlpha = a * 0.94;
+        drawRoundedRect(ctx, 64, 116, 535, 132, 16);
+        ctx.fillStyle = 'rgba(10, 12, 20, 0.84)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 110, 64, 0.88)';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.fillStyle = '#FF7A45';
+        ctx.font = '900 24px Montserrat, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('α ORIONIS · BETELGEUSE', 92, 156);
+        ctx.fillStyle = '#E2E8F0';
+        ctx.font = '700 20px monospace';
+        ctx.fillText('CLASS: RED SUPERGIANT (M1-2)', 92, 192);
+        ctx.fillStyle = '#FFCF5C';
+        ctx.font = '800 20px monospace';
+        ctx.fillText('STATUS: CORE COLLAPSE CANDIDATE', 92, 224);
+        ctx.restore();
+      }
+    }
+
+    // Warm golden glow frame on Astronomy Girl's first smile!
+    if (mode === 'warm') {
+      const wg = ctx.createRadialGradient(WIDTH / 2, HEIGHT * 0.38, 140, WIDTH / 2, HEIGHT * 0.42, 760);
+      wg.addColorStop(0, 'rgba(255, 207, 92, 0.14)');
+      wg.addColorStop(0.6, 'rgba(255, 193, 204, 0.07)');
+      wg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = wg;
+      ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    }
+
+    if (impactFlash > 0.02) {
+      ctx.fillStyle = `rgba(215, 248, 255, ${impactFlash * 0.30})`;
+      ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    }
+  }
+
+  // =========================================================================
+  // DETERMINISTIC 5-SCENE FRAME RENDERER (LOCKED TO TIMELINE.JSON)
+  // =========================================================================
+  function renderFrame(timeSec, timelineOrCues) {
+    const incoming = (timelineOrCues && timelineOrCues.cues) ? timelineOrCues.cues : (timelineOrCues || {});
+    const c = Object.assign({}, DEFAULT_CUES, incoming);
+    const t = Math.max(0, Number(timeSec) || 0);
+
+    const cutFlashes = [
+      c.scene2_kevin, c.cue_walked_away, c.scene3_lockin, c.cue_pizza_bang,
+      c.cue_didnt_get_up, c.scene4_hillside, c.cue_she_smiled, c.scene5_kevin_callback,
+    ];
+    const impactFlash = pulseAt(t, cutFlashes, 0.11);
+    let overlayMode = 'dark';
+
+    // -----------------------------------------------------------------------
+    // SCENE 5B: DARK-MODE SUPERNOVA GUIDE END CARD (cue_end_card -> end)
+    // -----------------------------------------------------------------------
+    if (t >= c.cue_end_card) {
+      activateOnly(null);
+      scene.background.setHex(0x0a0a0c);
+      scene.fog = null;
+      renderer.render(scene, camera);
+      drawOverlayFX(t, c, 'end_card', 0);
+      return;
+    }
+
+    // -----------------------------------------------------------------------
+    // SCENE 1: TWILIGHT SCHOOL COURTYARD & FAILED SUITORS (0 -> scene2_kevin)
+    // -----------------------------------------------------------------------
+    if (t < c.scene2_kevin) {
+      activateOnly(s1Group);
+      scene.background.setHex(0x181533);
+      scene.fog = new THREE.FogExp2(0x181533, 0.015);
+
+      s1Girl.setMood('girl_deadpan');
+      s1Girl.headPivot.rotation.set(0, 0, 0);
+      s1Girl.leftArm.rotation.set(-0.20, 0, 0.16);
+      s1Girl.rightArm.rotation.set(-0.20, 0, -0.16);
+
+      // Orbiting starry aura around Astronomy Girl on opening beat
+      s1GirlAuraStars.forEach((st) => {
+        const d = st.userData;
+        const a = d.ang + t * 0.9;
+        st.position.set(Math.cos(a) * d.rad, d.y0 + Math.sin(t * 2.2 + d.ang) * 0.2, 1.2 + Math.sin(a) * d.rad);
+        st.rotation.y = t * 2.5;
+        st.visible = t < c.cue_telescope;
+      });
+
+      // Animate Telescope Guy fumbling awkwardly with backward brass telescope
+      const wobble = Math.sin(t * 7.5) * 0.22;
+      s1TeleGuy.leftArm.rotation.set(-0.95 + wobble * 0.5, 0, 0.34);
+      s1TeleGuy.rightArm.rotation.set(-0.95 - wobble * 0.5, 0, -0.34);
+      s1TeleGuy.headPivot.rotation.set(0.08, 0.18 + Math.sin(t * 5) * 0.10, wobble * 0.30);
+      teleTubeGroup.rotation.set(Math.sin(t * 6.0) * 0.14, Math.cos(t * 4.4) * 0.12, 0.18 + wobble * 0.55);
+
+      // Animate Poem Guy reciting dramatically with hands gripping outer sides of scroll
+      s1PoemGuy.body.rotation.x = 0.06 + Math.sin(t * 4.2) * 0.04;
+      s1PoemGuy.leftArm.rotation.set(-0.85 + Math.sin(t * 5.0) * 0.08, 0, -0.30);
+      s1PoemGuy.rightArm.rotation.set(-0.85 - Math.sin(t * 5.0) * 0.08, 0, 0.30);
+      poemScrollGroup.position.set(1.28, 2.75 + Math.sin(t * 4.5) * 0.08, 3.12);
+      poemHearts.forEach((hs) => {
+        const cyc = (t * 0.65 + hs.userData.ph) % 1.0;
+        hs.position.set(hs.userData.x0 + Math.sin(cyc * 6) * 0.18, 5.2 + cyc * 2.0, 2.0);
+        hs.material.opacity = (t >= c.cue_poem - 0.1 && t < c.cue_ignored) ? Math.sin(cyc * Math.PI) : 0.0;
+      });
+
+      if (t < c.cue_telescope) {
+        // Beat 1A: Clean iconic hero intro of the Astronomy Girl in twilight school courtyard
+        const p = clamp(t / Math.max(0.1, c.cue_telescope), 0, 1);
+        s1Girl.root.position.set(0.0, 0, 1.2);
+        s1Girl.root.rotation.y = Math.sin(t * 0.7) * 0.10;
+        s1TeleGuy.root.visible = false;
+        giantTelescope.visible = false;
+        s1PoemGuy.root.visible = false;
+        poemScrollGroup.visible = false;
+        camera.fov = lerp(49, 44, easeOutCubic(p));
+        camera.updateProjectionMatrix();
+        camera.position.set(Math.sin(p * 1.1) * 0.35, 4.55, lerp(11.8, 9.6, easeOutCubic(p)));
+        camera.lookAt(0, 4.15, 1.0);
+      } else if (t < c.cue_poem) {
+        // Beat 1B: Telescope Guy fumbling huge backward brass telescope + unimpressed Astronomy Girl
+        const p = clamp((t - c.cue_telescope) / Math.max(0.1, c.cue_poem - c.cue_telescope), 0, 1);
+        s1Girl.root.position.set(1.22, 0, 1.25);
+        s1Girl.root.rotation.y = -0.32;
+        s1TeleGuy.root.visible = true;
+        s1TeleGuy.root.position.set(-1.35, 0, 1.45);
+        giantTelescope.visible = true;
+        giantTelescope.position.set(-1.12, 2.75, 2.68);
+        s1PoemGuy.root.visible = false;
+        poemScrollGroup.visible = false;
+        camera.fov = 47;
+        camera.updateProjectionMatrix();
+        camera.position.set(lerp(-0.25, 0.05, p), 4.35, lerp(12.2, 11.2, p));
+        camera.lookAt(-0.10, 3.85, 1.4);
+      } else if (t < c.cue_ignored) {
+        // Beat 1C: Poem Guy dramatically reciting glowing MOON POEM scroll + deadpan Astronomy Girl
+        const p = clamp((t - c.cue_poem) / Math.max(0.1, c.cue_ignored - c.cue_poem), 0, 1);
+        s1Girl.root.position.set(-1.22, 0, 1.25);
+        s1Girl.root.rotation.y = 0.32;
+        s1TeleGuy.root.visible = false;
+        giantTelescope.visible = false;
+        s1PoemGuy.root.visible = true;
+        s1PoemGuy.root.position.set(1.28, 0, 1.45);
+        poemScrollGroup.visible = true;
+        poemScrollGroup.position.set(1.28, 2.75 + Math.sin(t * 4.5) * 0.08, 3.12);
+        camera.fov = 47;
+        camera.updateProjectionMatrix();
+        camera.position.set(lerp(0.25, -0.05, p), 4.35, lerp(12.2, 11.2, p));
+        camera.lookAt(0.10, 3.85, 1.4);
+      } else {
+        // Beat 1D: "She ignored both of them." — unbothered close-up turning away calmly
+        const p = clamp((t - c.cue_ignored) / Math.max(0.1, c.scene2_kevin - c.cue_ignored), 0, 1);
+        s1Girl.root.position.set(0.0, 0, 1.5);
+        s1Girl.root.rotation.y = lerp(0.12, -0.30, easeOutCubic(p));
+        s1Girl.headPivot.rotation.y = lerp(0.0, -0.22, easeOutCubic(p));
+        s1TeleGuy.root.visible = true;
+        s1TeleGuy.root.position.set(-2.45, 0, -1.6);
+        giantTelescope.visible = false;
+        s1PoemGuy.root.visible = true;
+        s1PoemGuy.root.position.set(2.45, 0, -1.6);
+        poemScrollGroup.visible = false;
+        camera.fov = lerp(43, 39, easeOutCubic(p));
+        camera.updateProjectionMatrix();
+        camera.position.set(0.0, 4.45, lerp(9.4, 8.2, easeOutCubic(p)));
+        camera.lookAt(0.0, 4.10, 1.4);
+      }
+
+    // -----------------------------------------------------------------------
+    // SCENE 2: KEVIN VS. THE STREETLAMP (scene2_kevin -> scene3_lockin)
+    // -----------------------------------------------------------------------
+    } else if (t < c.scene3_lockin) {
+      activateOnly(s2Group);
+      scene.background.setHex(0x090e20);
+      scene.fog = new THREE.FogExp2(0x090e20, 0.015);
+
+      s2Kevin.setMood('kevin_proud');
+      s2Kevin.root.position.set(0.95, 0, 1.35);
+      s2Kevin.root.rotation.y = -0.24;
+      // Kevin points grandly straight UP at the streetlamp!
+      s2Kevin.rightArm.rotation.set(-2.55 + Math.sin(t * 5.2) * 0.08, 0, -0.18);
+      s2Kevin.leftArm.rotation.set(-0.25, 0, 0.25);
+      s2Kevin.headPivot.rotation.set(-0.34, 0.12, 0);
+      if (s2Kevin.tagSprite) s2Kevin.tagSprite.position.y = 6.25 + Math.sin(t * 5) * 0.07;
+
+      // Subtle glowing orange pulse on the streetlamp & JUPITER? sign
+      const jupMix = smoothstep(c.cue_kevin_jupiter - 0.35, c.cue_kevin_jupiter + 0.25, t);
+      jupiterSign.visible = jupMix > 0.02;
+      jupiterSign.scale.set(2.65 * easeOutBack(jupMix), 0.78 * easeOutBack(jupMix), 1);
+      jupiterSign.position.y = 9.55 + Math.sin(t * 4.5) * 0.10;
+      lampHalo.scale.setScalar(1.0 + Math.sin(t * 6) * 0.06 + jupMix * 0.14);
+
+      if (t < c.cue_walked_away) {
+        // Beat 2A: Kevin proudly pointing at streetlamp -> tilts up to "JUPITER?"
+        const p = clamp((t - c.scene2_kevin) / Math.max(0.1, c.cue_walked_away - c.scene2_kevin), 0, 1);
+        s2Girl.setMood('girl_deadpan');
+        s2Girl.root.visible = true;
+        s2Girl.root.position.set(-1.15, 0, 1.55);
+        s2Girl.root.rotation.y = 0.42;
+        s2Girl.leftLeg.rotation.x = 0;
+        s2Girl.rightLeg.rotation.x = 0;
+        s2Girl.leftArm.rotation.set(-0.18, 0, 0.14);
+        s2Girl.rightArm.rotation.set(-0.18, 0, -0.14);
+
+        camera.fov = lerp(50, 48, jupMix);
+        camera.updateProjectionMatrix();
+        camera.position.set(lerp(-0.15, 0.10, p), lerp(4.55, 5.45, jupMix), lerp(13.2, 12.6, p));
+        camera.lookAt(lerp(0.0, 0.25, jupMix), lerp(4.45, 6.20, jupMix), 0.2);
+      } else {
+        // Beat 2B: SMASH CUT — Astronomy Girl pivots 180° and walks briskly out of frame mid-sentence!
+        const dt = t - c.cue_walked_away;
+        const dur = Math.max(0.1, c.scene3_lockin - c.cue_walked_away);
+        const p = clamp(dt / dur, 0, 1);
+
+        s2Girl.setMood('girl_deadpan');
+        s2Girl.root.visible = true;
+        const turnP = easeOutCubic(clamp(dt / 0.24, 0, 1));
+        s2Girl.root.rotation.y = lerp(0.42, -Math.PI * 0.56, turnP);
+        // Smooth, clearly readable R6 walk-off to the left across the full beat!
+        const walkDist = Math.max(0, dt - 0.16) * 1.95;
+        s2Girl.root.position.set(-0.85 - walkDist, Math.abs(Math.sin(dt * 10.5)) * 0.12, 1.65 + walkDist * 0.12);
+        const stride = Math.sin(dt * 10.5) * 0.72;
+        s2Girl.leftLeg.rotation.x = stride;
+        s2Girl.rightLeg.rotation.x = -stride;
+        s2Girl.leftArm.rotation.set(-stride * 0.65, 0, 0.12);
+        s2Girl.rightArm.rotation.set(stride * 0.65, 0, -0.12);
+
+        camera.fov = 48;
+        camera.updateProjectionMatrix();
+        camera.position.set(lerp(-0.45, -1.15, p), 4.45, 11.8);
+        camera.lookAt(lerp(-0.35, -0.95, p), 4.10, 1.1);
+      }
+
+    // -----------------------------------------------------------------------
+    // SCENE 3: THE 7-DAY LOCK-IN ON SUPERNOVA GUIDE (scene3_lockin -> scene4_hillside)
+    // -----------------------------------------------------------------------
+    } else if (t < c.scene4_hillside) {
+      if (t >= c.cue_pizza_bang && t < c.cue_didnt_get_up) {
+        // Beat 3C: Quick cut to friends banging on door waving steaming blocky PIZZA BOXES!
+        activateOnly(s3PizzaGroup);
+        scene.background.setHex(0x1c1e2a);
+        scene.fog = new THREE.FogExp2(0x1c1e2a, 0.022);
+
+        const dt = t - c.cue_pizza_bang;
+        const dur = Math.max(0.1, c.cue_didnt_get_up - c.cue_pizza_bang);
+        const p = clamp(dt / dur, 0, 1);
+
+        // Rhythmic banging impacts on bedroom door!
+        const bangWave = Math.abs(Math.sin(dt * 14.0));
+        const doorShake = Math.pow(bangWave, 3) * 0.18;
+        doorGroup.position.x = Math.sin(dt * 55) * doorShake;
+        doorGroup.position.z = -2.35 - doorShake * 0.4;
+
+        // Friends bouncing & knocking while cradling hot pizza boxes cleanly from below
+        pizzaFriendL.root.position.set(-1.55, Math.abs(Math.sin(dt * 9)) * 0.20, 1.25);
+        pizzaFriendL.leftArm.rotation.set(-1.95 + Math.sin(dt * 14) * 0.48, 0, -0.22);
+        pizzaFriendL.rightArm.rotation.set(-0.55, 0, -0.10);
+        pizzaFriendR.root.position.set(1.55, Math.abs(Math.sin(dt * 9 + 1.4)) * 0.20, 1.25);
+        pizzaFriendR.rightArm.rotation.set(-1.95 - Math.sin(dt * 14) * 0.48, 0, 0.22);
+        pizzaFriendR.leftArm.rotation.set(-0.55, 0, 0.10);
+
+        pizzaBoxGroup.position.set(0.0, 2.75 + Math.sin(dt * 11) * 0.18, 2.65);
+        pizzaBoxGroup.rotation.set(0.24, 0.0, Math.sin(dt * 9) * 0.08);
+
+        pizzaSteam.forEach((pf) => {
+          const cyc = (dt * 1.15 + pf.userData.ph) % 1.0;
+          pf.position.set(pf.userData.x0 + Math.sin(cyc * 5 + pf.userData.ph * 8) * 0.20, 3.25 + cyc * 1.8, pf.userData.z0);
+          const sc = 0.72 + cyc * 0.80;
+          pf.scale.setScalar(sc);
+        });
+
+        comeOutSign.scale.set(3.5 * (1 + doorShake * 0.4), 1.28 * (1 + doorShake * 0.4), 1);
+
+        camera.fov = 48 - p * 2.0;
+        camera.updateProjectionMatrix();
+        camera.position.set(Math.sin(dt * 50) * doorShake * 0.5, 4.55 + Math.cos(dt * 45) * doorShake * 0.4, lerp(12.6, 11.6, p));
+        camera.lookAt(0, 4.15, 0.4);
+      } else {
+        // Beat 3A (7 days left), Beat 3B (Supernova Guide cyan lock-in), Beat 3D (Didn't even get up!)
+        activateOnly(s3DeskGroup);
+        scene.background.setHex(0x06080f);
+        scene.fog = new THREE.FogExp2(0x06080f, 0.024);
+
+        const isSG = t >= c.cue_opened_sg;
+        const isStill = t >= c.cue_didnt_get_up;
+        const sgMix = smoothstep(c.cue_opened_sg - 0.15, c.cue_opened_sg + 0.45, t);
+
+        // Room dims while cyan Supernova Guide monitor ignites!
+        s3RoomLamp.intensity = lerp(2.1, 0.25, sgMix);
+        s3CyanGlow.intensity = lerp(0.25, 4.6, sgMix);
+        s3FaceLight.intensity = lerp(0.15, 3.4, sgMix);
+        sgScreenMat.color.setRGB(lerp(0.14, 1.0, sgMix), lerp(0.16, 1.0, sgMix), lerp(0.22, 1.0, sgMix));
+
+        // Wall calendar ticks down 7 -> 6 -> ... -> 2 during the 7-day study grind!
+        let dayVal = 7;
+        if (isStill) {
+          dayVal = 1;
+        } else if (t >= c.cue_opened_sg) {
+          const studyProg = clamp((t - c.cue_opened_sg) / Math.max(0.1, c.cue_pizza_bang - c.cue_opened_sg), 0, 1);
+          dayVal = Math.max(2, 7 - Math.floor(studyProg * 5.2));
+        }
+        if (calMat.map !== calTextures[dayVal]) {
+          calMat.map = calTextures[dayVal];
+          calMat.needsUpdate = true;
+        }
+
+        // Holographic 3D star sphere rises & rotates cleanly above the monitor!
+        holoSphereGroup.visible = sgMix > 0.04;
+        holoSphereGroup.scale.setScalar(easeOutBack(sgMix));
+        holoSphereGroup.rotation.y = t * 0.65;
+        holoEqRing.rotation.z = t * 0.42;
+        holoEclRing.rotation.y = -t * 0.55;
+
+        // Protagonist pose: focused typing -> completely motionless on "I didn't even get up."
+        s3Protag.setMood(isSG ? 'locked_in' : 'deadpan');
+        if (isStill) {
+          s3Protag.headPivot.rotation.set(0.04, 0.06, 0);
+          s3Protag.leftArm.rotation.set(-0.78, 0, 0.12);
+          s3Protag.rightArm.rotation.set(-0.78, 0, -0.12);
+        } else if (isSG) {
+          s3Protag.headPivot.rotation.set(0.04 + Math.sin(t * 2.4) * 0.03, 0.10, 0);
+          s3Protag.leftArm.rotation.set(-0.80 + Math.sin(t * 10) * 0.05, 0, 0.14);
+          s3Protag.rightArm.rotation.set(-0.80 - Math.sin(t * 10) * 0.05, 0, -0.14);
+        } else {
+          // Looking slightly up at the "7 DAYS LEFT" calendar
+          s3Protag.headPivot.rotation.set(-0.22, -0.15, 0);
+          s3Protag.leftArm.rotation.set(-0.55, 0, 0.12);
+          s3Protag.rightArm.rotation.set(-0.55, 0, -0.12);
+        }
+
+        if (isStill) {
+          // Beat 3D: Dead-still intense push-in on locked-in protagonist at cyan desk
+          const p = clamp((t - c.cue_didnt_get_up) / Math.max(0.1, c.scene4_hillside - c.cue_didnt_get_up), 0, 1);
+          camera.fov = lerp(45, 40, easeOutCubic(p));
+          camera.updateProjectionMatrix();
+          camera.position.set(lerp(-0.40, -0.65, p), 4.55, lerp(9.4, 8.2, easeOutCubic(p)));
+          camera.lookAt(-0.70, 4.35, -0.45);
+        } else if (isSG) {
+          // Beat 3B: Sleek showcase of SUPERNOVA GUIDE screen, 3D star sphere, calendar & focused hero
+          const p = clamp((t - c.cue_opened_sg) / Math.max(0.1, c.cue_pizza_bang - c.cue_opened_sg), 0, 1);
+          camera.fov = lerp(49, 46, p);
+          camera.updateProjectionMatrix();
+          camera.position.set(lerp(0.35, -0.25, p), lerp(5.20, 4.95, p), lerp(11.3, 10.4, p));
+          camera.lookAt(-0.15, 4.80, -1.6);
+        } else {
+          // Beat 3A: Establish dark bedroom + 7 DAYS LEFT calendar
+          const p = clamp((t - c.scene3_lockin) / Math.max(0.1, c.cue_opened_sg - c.scene3_lockin), 0, 1);
+          camera.fov = 50 - p * 2;
+          camera.updateProjectionMatrix();
+          camera.position.set(lerp(-0.75, 0.35, p), lerp(5.60, 5.20, p), lerp(11.6, 10.8, p));
+          camera.lookAt(-0.45, 5.20, -2.2);
+        }
+      }
+
+    // -----------------------------------------------------------------------
+    // SCENE 4: FRIDAY NIGHT STARGAZING TRIP & BUS PAYOFF (scene4_hillside -> scene5_kevin_callback)
+    // -----------------------------------------------------------------------
+    } else if (t < c.scene5_kevin_callback) {
+      activateOnly(s4Group);
+      scene.background.setHex(0x050918);
+      scene.fog = new THREE.FogExp2(0x050918, 0.008);
+
+      // Smooth cloud parting on cue_clouds_cleared!
+      const cloudPart = smoothstep(c.cue_clouds_cleared - 0.1, c.cue_clouds_cleared + 2.1, t);
+      cloudsLeft.position.x = -cloudPart * 26;
+      cloudsRight.position.x = cloudPart * 26;
+      cloudMat.opacity = lerp(0.92, 0.0, clamp(cloudPart * 1.15, 0, 1));
+      cloudsLeft.visible = cloudPart < 0.98;
+      cloudsRight.visible = cloudPart < 0.98;
+
+      // Bragging guys stare blankly upward with bobbing '?' icons (hidden during constellation sky pan!)
+      const showQ = t >= c.cue_dead_silent - 0.35 && t < c.cue_six_constellations;
+      bragGuys.forEach(({ guy, qIcon }, idx) => {
+        guy.headPivot.rotation.set(-0.42, Math.sin(t * 1.5 + idx) * 0.14, 0);
+        guy.leftArm.rotation.set(-0.15, 0, 0.12);
+        guy.rightArm.rotation.set(-0.15, 0, -0.12);
+        qIcon.visible = showQ;
+        if (showQ) {
+          const qPop = easeOutBack(clamp((t - (c.cue_dead_silent - 0.35 + idx * 0.12)) / 0.25, 0, 1));
+          qIcon.scale.set(1.15 * qPop, 1.15 * qPop, 1);
+          qIcon.position.y = 6.25 + Math.sin(t * 5.2 + idx * 1.6) * 0.14;
+        }
+      });
+
+      // 6 glowing cyan constellations trace themselves sequentially on cue_six_constellations!
+      const constDur = Math.max(0.5, (c.cue_orion_shoulder - c.cue_six_constellations) * 0.88);
+      const slot = constDur / 6.0;
+      constellationObjs.forEach((cObj, cIdx) => {
+        const startT = c.cue_six_constellations + cIdx * slot;
+        const prog = clamp((t - startT) / (slot * 0.90), 0, 1);
+        cObj.grp.visible = prog > 0.005;
+        if (cObj.grp.visible) {
+          cObj.starMeshes.forEach((sm, sIdx) => {
+            const sp = clamp(prog * 1.6 - sIdx * 0.08, 0, 1);
+            sm.scale.setScalar(easeOutBack(sp));
+          });
+          const nEdges = cObj.edgeObjs.length;
+          cObj.edgeObjs.forEach((cyl, eIdx) => {
+            const ep = clamp((prog * nEdges) - eIdx, 0, 1);
+            cyl.visible = ep > 0.01;
+            cyl.scale.set(1, Math.max(0.001, ep), 1);
+          });
+          const lblPop = easeOutCubic(clamp((prog - 0.40) / 0.40, 0, 1));
+          cObj.lbl.material.opacity = lblPop;
+        }
+      });
+
+      // Pulsing Red Supergiant on Orion's shoulder (Betelgeuse)!
+      if (betelCoreMesh && betelCorona1 && betelCorona2 && betelShockRing) {
+        const isOrionFocus = t >= c.cue_orion_shoulder - 0.1;
+        const pulse = 1.0 + Math.sin(t * 9.5) * 0.14 + (isOrionFocus ? 0.32 : 0);
+        betelCoreMesh.scale.setScalar(pulse);
+        betelCorona1.scale.setScalar(pulse * 1.18 + Math.sin(t * 7.2) * 0.15);
+        betelCorona2.scale.setScalar(pulse * 1.35 + Math.cos(t * 5.5) * 0.22);
+        if (isOrionFocus) {
+          const shockCyc = ((t - c.cue_orion_shoulder) * 1.25) % 1.0;
+          betelShockRing.scale.setScalar(0.8 + shockCyc * 2.8);
+          betelShockRing.material.opacity = (1.0 - shockCyc) * 0.88;
+        } else {
+          betelShockRing.material.opacity = 0.0;
+        }
+      }
+
+      if (t < c.cue_six_constellations) {
+        // Beat 4A: Hillside establishing shot, clouds part, bragging guys freeze with '?' icons + yellow bus glowing behind!
+        const p = clamp((t - c.scene4_hillside) / Math.max(0.1, c.cue_six_constellations - c.scene4_hillside), 0, 1);
+        s4Protag.root.visible = true;
+        s4Protag.root.position.set(-1.75, 0, 2.8);
+        s4Protag.root.rotation.y = 0.25;
+        s4Girl.root.visible = true;
+        s4Girl.root.position.set(1.75, 0, 2.8);
+        s4Girl.root.rotation.y = -0.22;
+        s4Girl.setMood('girl_deadpan');
+        s4GirlWarmLight.intensity = 0.0;
+        smileSparkles.forEach((sp) => { sp.visible = false; });
+
+        s4Protag.rightArm.rotation.set(-0.15, 0, -0.10);
+        s4Protag.leftArm.rotation.set(-0.15, 0, 0.10);
+        busGroup.position.set(3.4, 0, -9.2);
+        busGroup.rotation.y = -0.32;
+
+        camera.fov = 53;
+        camera.updateProjectionMatrix();
+        camera.position.set(lerp(-0.6, 0.4, p), lerp(5.6, 6.1, p), lerp(14.2, 13.4, p));
+        camera.lookAt(0, lerp(7.8, 5.6, smoothstep(c.cue_dead_silent - 0.5, c.cue_dead_silent + 0.4, t)), -4.5);
+
+      } else if (t < c.cue_orion_shoulder) {
+        // Beat 4B: Protagonist points smoothly upward as ALL 6 glowing cyan constellations trace across the sky!
+        const p = clamp((t - c.cue_six_constellations) / Math.max(0.1, c.cue_orion_shoulder - c.cue_six_constellations), 0, 1);
+        s4Protag.root.visible = true;
+        s4Protag.root.position.set(-1.35, 0, 2.8);
+        s4Girl.root.visible = true;
+        s4Girl.root.position.set(1.45, 0, 2.8);
+        s4Girl.setMood('girl_deadpan');
+        s4GirlWarmLight.intensity = 0.0;
+        smileSparkles.forEach((sp) => { sp.visible = false; });
+
+        // Protagonist turns cleanly and raises right arm pointing up toward the constellations!
+        s4Protag.root.rotation.y = lerp(0.25, 0.72, easeOutCubic(clamp(p * 3.0, 0, 1)));
+        s4Protag.headPivot.rotation.set(-0.48, 0, 0);
+        s4Protag.rightArm.rotation.set(-2.45, Math.sin(p * Math.PI * 2) * 0.28, -0.25);
+        s4Protag.leftArm.rotation.set(-0.12, 0, 0.12);
+        s4Girl.headPivot.rotation.set(-0.45, -0.18, 0);
+
+        camera.fov = 55;
+        camera.updateProjectionMatrix();
+        camera.position.set(lerp(-0.2, 0.2, p), lerp(5.0, 5.8, p), lerp(13.2, 12.2, p));
+        camera.lookAt(0.0, lerp(12.2, 15.6, easeOutCubic(p)), -20.0);
+
+      } else if (t < c.cue_she_smiled) {
+        // Beat 4C: Camera tilts & zooms directly onto Orion's pulsing red supergiant shoulder star!
+        overlayMode = 'orion_hud';
+        const p = clamp((t - c.cue_orion_shoulder) / Math.max(0.1, c.cue_she_smiled - c.cue_orion_shoulder), 0, 1);
+        s4GirlWarmLight.intensity = 0.0;
+        smileSparkles.forEach((sp) => { sp.visible = false; });
+
+        camera.fov = lerp(46, 30, easeOutCubic(p));
+        camera.updateProjectionMatrix();
+        camera.position.set(lerp(0.2, betelWorldPos.x * 0.42, easeOutCubic(p)), lerp(7.2, 11.8, easeOutCubic(p)), lerp(6.0, -5.5, easeOutCubic(p)));
+        camera.lookAt(
+          lerp(0.2, betelWorldPos.x, easeOutCubic(p)),
+          lerp(15.2, betelWorldPos.y, easeOutCubic(p)),
+          betelWorldPos.z
+        );
+
+      } else {
+        // Beat 4D: WARM CLOSE-UP — Astronomy Girl smiles warmly for the first time + motions outward toward glowing yellow bus!
+        overlayMode = 'warm';
+        const dt = t - c.cue_she_smiled;
+        const dur = Math.max(0.1, c.scene5_kevin_callback - c.cue_she_smiled);
+        const p = clamp(dt / dur, 0, 1);
+
+        s4Protag.root.visible = false;
+        bragGuys.forEach(({ guy, qIcon }) => { guy.root.visible = false; qIcon.visible = false; });
+
+        s4Girl.root.visible = true;
+        s4Girl.root.position.set(-0.75, 0, 2.8);
+        s4Girl.root.rotation.y = 0.16;
+        s4Girl.headPivot.rotation.set(0.02, -0.04, Math.sin(dt * 2.2) * 0.03);
+        s4Girl.setMood('girl_warm_smile');
+        s4GirlWarmLight.intensity = 2.6 * easeOutCubic(clamp(dt / 0.4, 0, 1));
+
+        // On cue_bus_home, she warmly gestures OUTWARD right toward the glowing yellow school bus!
+        const busGesture = smoothstep(c.cue_bus_home - 0.95, c.cue_bus_home + 0.05, t);
+        s4Girl.rightArm.rotation.set(lerp(-0.18, -0.52, busGesture), 0, lerp(0.12, 0.92, busGesture));
+        s4Girl.leftArm.rotation.set(-0.18, 0, -0.10);
+
+        // Golden star sparkles gently framing her silhouette (clear of her face!)
+        smileSparkles.forEach((sp, idx) => {
+          sp.visible = true;
+          const d = sp.userData;
+          const a = d.ang + dt * d.spd;
+          const rad = 1.45 + (idx % 3) * 0.45;
+          sp.position.set(-0.75 + Math.cos(a) * rad, d.y0 + Math.sin(dt * 2.5 + d.ang) * 0.22, 1.9 + Math.sin(a) * 0.45);
+          sp.rotation.y = dt * 3.0;
+          const tw = 0.65 + 0.45 * Math.sin(dt * 6 + d.ang * 3);
+          sp.scale.setScalar(tw * easeOutCubic(clamp(dt / 0.35, 0, 1)));
+        });
+
+        // Glowing yellow school bus clearly visible behind her right shoulder!
+        busGroup.position.set(2.55, 0.3, -6.6);
+        busGroup.rotation.y = -0.45;
+
+        camera.fov = lerp(45, 41, easeOutCubic(p));
+        camera.updateProjectionMatrix();
+        camera.position.set(lerp(-0.45, -0.20, p), 4.55, lerp(10.8, 9.7, easeOutCubic(p)));
+        camera.lookAt(lerp(-0.15, 0.15, busGesture), 4.10, 1.4);
+      }
+
+    // -----------------------------------------------------------------------
+    // SCENE 5A: FINAL KEVIN CALLBACK (scene5_kevin_callback -> cue_end_card)
+    // -----------------------------------------------------------------------
+    } else {
+      activateOnly(s2Group);
+      scene.background.setHex(0x090e20);
+      scene.fog = new THREE.FogExp2(0x090e20, 0.015);
+
+      const dt = t - c.scene5_kevin_callback;
+      const dur = Math.max(0.1, c.cue_end_card - c.scene5_kevin_callback);
+      const p = clamp(dt / dur, 0, 1);
+
+      // Astronomy Girl is long gone; Kevin is STILL beaming proudly at his streetlamp!
+      s2Girl.root.visible = false;
+      s2Kevin.setMood('kevin_proud');
+      s2Kevin.root.position.set(0.35, 0, 1.35);
+      s2Kevin.root.rotation.y = -0.15;
+      s2Kevin.rightArm.rotation.set(-2.55 + Math.sin(t * 4.5) * 0.06, 0, -0.18);
+      s2Kevin.leftArm.rotation.set(-0.22, 0, 0.22);
+      s2Kevin.headPivot.rotation.set(-0.32, 0.08, Math.sin(t * 3.2) * 0.04);
+      if (s2Kevin.tagSprite) s2Kevin.tagSprite.position.y = 6.25 + Math.sin(t * 5) * 0.07;
+
+      jupiterSign.visible = true;
+      jupiterSign.scale.set(2.65, 0.78, 1);
+      jupiterSign.position.set(1.45, 9.55 + Math.sin(t * 5) * 0.12, -0.5);
+      lampHalo.scale.setScalar(1.12 + Math.sin(t * 7) * 0.08);
+
+      camera.fov = lerp(48, 44, easeOutCubic(p));
+      camera.updateProjectionMatrix();
+      camera.position.set(lerp(0.15, 0.40, p), lerp(5.2, 5.5, p), lerp(12.2, 11.1, easeOutCubic(p)));
+      camera.lookAt(0.45, 5.85, 0.15);
+    }
+
+    // Restore Scene 4 visibility/bus position if needed on non-4D frames
+    if (t < c.cue_she_smiled) {
+      bragGuys.forEach(({ guy }) => { guy.root.visible = true; });
+      busGroup.position.set(3.2, 0, -9.5);
+      busGroup.rotation.y = -0.32;
+    }
+
+    renderer.render(scene, camera);
+    drawOverlayFX(t, c, overlayMode, impactFlash);
+  }
+
+  window.renderFrame = renderFrame;
+  window.DEFAULT_CUES = DEFAULT_CUES;
+  window.__SCENE_READY__ = true;
+  renderFrame(0, DEFAULT_CUES);
+
+  if (!RENDER_MODE) {
+    const playBtn = document.getElementById('play-btn');
+    const scrub = document.getElementById('scrub');
+    const timeLabel = document.getElementById('time-label');
+    let playing = false, curT = 0, lastTs = 0;
+
+    function syncPreview(t) {
+      curT = clamp(t, 0, DEFAULT_CUES.total_duration);
+      scrub.value = curT.toFixed(3);
+      timeLabel.textContent = curT.toFixed(2) + 's';
+      renderFrame(curT, DEFAULT_CUES);
+    }
+
+    playBtn.addEventListener('click', () => {
+      playing = !playing;
+      playBtn.textContent = playing ? 'Pause' : 'Play';
+      lastTs = performance.now();
+    });
+
+    scrub.addEventListener('input', () => {
+      playing = false;
+      playBtn.textContent = 'Play';
+      syncPreview(parseFloat(scrub.value));
+    });
+
+    document.querySelectorAll('.scene-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        playing = false;
+        playBtn.textContent = 'Play';
+        const key = btn.getAttribute('data-scene');
+        syncPreview(DEFAULT_CUES[key] || 0);
+      });
+    });
+
+    function tick(now) {
+      if (playing) {
+        const dt = (now - lastTs) / 1000;
+        lastTs = now;
+        curT += dt;
+        if (curT > DEFAULT_CUES.total_duration) curT = 0;
+        syncPreview(curT);
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+})();
+</script>
+</body>
+</html>
