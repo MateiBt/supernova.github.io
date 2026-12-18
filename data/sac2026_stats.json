@@ -1,0 +1,714 @@
+{
+  "schema_version": "1.0.0",
+  "privacy_policy": "Public Candidate Bib Codes, official callsigns, country codes, and aggregate statistics only. No student legal names or contact emails.",
+  "event": {
+    "id": "SAC-2026",
+    "title": "Supernova Astrophysics Cup — Autumn 2026 (SAC 2026)",
+    "short_title": "SAC 2026",
+    "dates": "14–21 November 2026",
+    "status": "Completed · Official Results Validated",
+    "website": "supernovaguide.com/competitions.html",
+    "prize_pool_usd_display": "$2,300+",
+    "official_sponsors_count": 9,
+    "next_season": {
+      "title": "Supernova Winter Cup 2027",
+      "date": "February 2027",
+      "status": "Registration Opening Soon"
+    },
+    "structure": [
+      {
+        "stage": "Phase 1: Open Qualifier",
+        "date": "14 Nov 2026",
+        "status": "Completed",
+        "questions": 30,
+        "format": "30 MCQs",
+        "duration_minutes": 60,
+        "windows": [
+          {
+            "label": "Window A",
+            "time_ut": "10:00–11:00 UT"
+          },
+          {
+            "label": "Window B",
+            "time_ut": "18:00–19:00 UT"
+          }
+        ]
+      },
+      {
+        "stage": "Phase 2: Semifinals",
+        "date": "Merged",
+        "status": "Skipped · Merged into Grand Final"
+      },
+      {
+        "stage": "Official Warm-Up Mock",
+        "date": "19 Nov 2026",
+        "status": "Completed"
+      },
+      {
+        "stage": "Grand Final: The POTD War",
+        "date": "21 Nov 2026",
+        "status": "Completed",
+        "questions": 45,
+        "breakdown": {
+          "easy": 10,
+          "medium": 20,
+          "hard": 15
+        },
+        "duration_minutes": 90,
+        "scoring": "+1.0 pt/correct, 0 negative marking",
+        "tie_breaker_rule": "Average difficulty weight (TB) of solved problems"
+      }
+    ]
+  },
+  "cohort": {
+    "unique_verified_competitors": 43,
+    "raw_registrations": 52,
+    "duplicates_merged": 9,
+    "countries_count": 12,
+    "inhabited_continents": 6,
+    "cities_worldwide": 28,
+    "country_distribution_stats": {
+      "mean": 3.58,
+      "median": 2.0,
+      "sd_sample": 3.85
+    },
+    "countries": [
+      {
+        "country": "Romania",
+        "code": "RO",
+        "region": "Europe",
+        "count": 13,
+        "share_pct": 30.2
+      },
+      {
+        "country": "Indonesia",
+        "code": "ID",
+        "region": "Asia",
+        "count": 9,
+        "share_pct": 20.9
+      },
+      {
+        "country": "India",
+        "code": "IN",
+        "region": "Asia",
+        "count": 6,
+        "share_pct": 14.0
+      },
+      {
+        "country": "USA",
+        "code": "US",
+        "region": "North America",
+        "count": 3,
+        "share_pct": 7.0
+      },
+      {
+        "country": "Türkiye",
+        "code": "TR",
+        "region": "Europe / West Asia (Türkiye)",
+        "count": 3,
+        "share_pct": 7.0
+      },
+      {
+        "country": "Australia",
+        "code": "AU",
+        "region": "Oceania",
+        "count": 2,
+        "share_pct": 4.7
+      },
+      {
+        "country": "Ethiopia",
+        "code": "ET",
+        "region": "Africa",
+        "count": 2,
+        "share_pct": 4.7
+      },
+      {
+        "country": "Moldova",
+        "code": "MD",
+        "region": "Europe",
+        "count": 1,
+        "share_pct": 2.3
+      },
+      {
+        "country": "Philippines",
+        "code": "PH",
+        "region": "Asia",
+        "count": 1,
+        "share_pct": 2.3
+      },
+      {
+        "country": "Algeria",
+        "code": "DZ",
+        "region": "Africa",
+        "count": 1,
+        "share_pct": 2.3
+      },
+      {
+        "country": "Mongolia",
+        "code": "MN",
+        "region": "Asia",
+        "count": 1,
+        "share_pct": 2.3
+      },
+      {
+        "country": "Brazil",
+        "code": "BR",
+        "region": "South America",
+        "count": 1,
+        "share_pct": 2.3
+      }
+    ],
+    "regions": [
+      {
+        "region": "Asia",
+        "count": 17,
+        "share_pct": 39.5
+      },
+      {
+        "region": "Europe",
+        "count": 14,
+        "share_pct": 32.6
+      },
+      {
+        "region": "Africa",
+        "count": 3,
+        "share_pct": 7.0
+      },
+      {
+        "region": "North America",
+        "count": 3,
+        "share_pct": 7.0
+      },
+      {
+        "region": "Europe / West Asia (Türkiye)",
+        "count": 3,
+        "share_pct": 7.0
+      },
+      {
+        "region": "Oceania",
+        "count": 2,
+        "share_pct": 4.7
+      },
+      {
+        "region": "South America",
+        "count": 1,
+        "share_pct": 2.3
+      }
+    ],
+    "largest_school_delegations": [
+      {
+        "school": "C.N. \"Ion C. Brătianu\" Pitești",
+        "country": "Romania",
+        "code": "RO",
+        "count": 4
+      },
+      {
+        "school": "MAN 2 Pekanbaru",
+        "country": "Indonesia",
+        "code": "ID",
+        "count": 3
+      },
+      {
+        "school": "SMAN 1 Tanjungpinang",
+        "country": "Indonesia",
+        "code": "ID",
+        "count": 3
+      },
+      {
+        "school": "TÜBİTAK Science High School",
+        "country": "Türkiye",
+        "code": "TR",
+        "count": 3
+      },
+      {
+        "school": "DAV Public School Bhubaneswar",
+        "country": "India",
+        "code": "IN",
+        "count": 2
+      }
+    ],
+    "grade_breakdown": [
+      {
+        "label": "Grade 11",
+        "count": 12
+      },
+      {
+        "label": "Grade 10",
+        "count": 12
+      },
+      {
+        "label": "Grade 12",
+        "count": 9
+      },
+      {
+        "label": "Grade 9",
+        "count": 4
+      },
+      {
+        "label": "Middle School (5–8)",
+        "count": 3
+      },
+      {
+        "label": "University Undergrad",
+        "count": 2
+      },
+      {
+        "label": "Gap Year",
+        "count": 1
+      }
+    ]
+  },
+  "funnel": {
+    "registered_entries": 38,
+    "registered_solo_entries": 33,
+    "registered_duo_teams": 5,
+    "registered_students": 43,
+    "qualified_grand_final_entries": 16,
+    "qualified_grand_final_bibs": 20,
+    "placed_grand_final_entries": 15,
+    "placed_grand_final_students": 18,
+    "placed_grand_final_solo": 12,
+    "placed_grand_final_duo": 3,
+    "placed_grand_final_countries_count": 7,
+    "placed_grand_final_country_codes": [
+      "DZ",
+      "ID",
+      "IN",
+      "MN",
+      "RO",
+      "TR",
+      "US"
+    ]
+  },
+  "exam_statistics": {
+    "phase1": {
+      "max_score": 30.0,
+      "top_score": 30.0,
+      "top_score_display": "30.0 / 30.0",
+      "top_scorer_bib": "SNG-2026-1011",
+      "top_scorer_tb": 4.52
+    },
+    "grand_final": {
+      "entries_count": 15,
+      "max_score": 45.0,
+      "top_score": 37.0,
+      "top_score_pct": 82.2,
+      "top_score_tie_count": 2,
+      "championship_tb_margin": 0.12,
+      "mean_score": 29.13,
+      "mean_score_pct": 64.7,
+      "median_score": 28.0,
+      "median_score_pct": 62.2,
+      "sd_score": 5.55,
+      "min_score": 20.0,
+      "max_score_achieved": 37.0,
+      "score_range_display": "20.0 – 37.0 / 45",
+      "highest_tie_breaker": {
+        "value": 4.8,
+        "bib": "SNG-2026-1033",
+        "rank": 11,
+        "country": "Indonesia"
+      },
+      "medal_counts": {
+        "gold": 1,
+        "silver": 4,
+        "bronze": 5,
+        "honorable_mention": 5
+      }
+    }
+  },
+  "grand_final_standings": [
+    {
+      "rank": 1,
+      "bibs": [
+        "SNG-2026-1039"
+      ],
+      "bib_display": "SNG-2026-1039",
+      "entry_type": "solo",
+      "callsign": "Monoatomic Molecule",
+      "country": "Romania",
+      "country_codes": [
+        "RO"
+      ],
+      "score": 37.0,
+      "max_score": 45.0,
+      "score_pct": 82.2,
+      "tie_breaker": 4.43,
+      "medal": "Gold Medal",
+      "tier": "gold",
+      "note": "Won 37-37 tie for 1st by +0.12 TB"
+    },
+    {
+      "rank": 2,
+      "bibs": [
+        "SNG-2026-1025",
+        "SNG-2026-1030"
+      ],
+      "bib_display": "SNG-2026-1025 & 1030",
+      "bib_display_full": "SNG-2026-1025 & SNG-2026-1030",
+      "entry_type": "duo",
+      "callsign": "Team Tefla",
+      "country": "Türkiye",
+      "country_codes": [
+        "TR"
+      ],
+      "score": 37.0,
+      "max_score": 45.0,
+      "score_pct": 82.2,
+      "tie_breaker": 4.31,
+      "medal": "Silver Medal",
+      "tier": "silver"
+    },
+    {
+      "rank": 3,
+      "bibs": [
+        "SNG-2026-1001",
+        "SNG-2026-1019"
+      ],
+      "bib_display": "SNG-2026-1001 & 1019",
+      "bib_display_full": "SNG-2026-1001 & SNG-2026-1019",
+      "entry_type": "duo",
+      "callsign": "Team λεμμα",
+      "subtitle": "Eurasia Duo",
+      "country": "Romania / Mongolia",
+      "country_codes": [
+        "RO",
+        "MN"
+      ],
+      "score": 35.0,
+      "max_score": 45.0,
+      "score_pct": 77.8,
+      "tie_breaker": 4.5,
+      "medal": "Silver Medal",
+      "tier": "silver"
+    },
+    {
+      "rank": 4,
+      "bibs": [
+        "SNG-2026-1010"
+      ],
+      "bib_display": "SNG-2026-1010",
+      "entry_type": "solo",
+      "callsign": "Solo",
+      "country": "Romania",
+      "country_codes": [
+        "RO"
+      ],
+      "score": 34.0,
+      "max_score": 45.0,
+      "score_pct": 75.6,
+      "tie_breaker": 4.28,
+      "medal": "Silver Medal",
+      "tier": "silver"
+    },
+    {
+      "rank": 5,
+      "bibs": [
+        "SNG-2026-1013"
+      ],
+      "bib_display": "SNG-2026-1013",
+      "entry_type": "solo",
+      "callsign": "Patei",
+      "country": "Romania",
+      "country_codes": [
+        "RO"
+      ],
+      "score": 33.0,
+      "max_score": 45.0,
+      "score_pct": 73.3,
+      "tie_breaker": 4.55,
+      "medal": "Silver Medal",
+      "tier": "silver"
+    },
+    {
+      "rank": 6,
+      "bibs": [
+        "SNG-2026-1008"
+      ],
+      "bib_display": "SNG-2026-1008",
+      "entry_type": "solo",
+      "callsign": "Solo",
+      "country": "Romania",
+      "country_codes": [
+        "RO"
+      ],
+      "score": 33.0,
+      "max_score": 45.0,
+      "score_pct": 73.3,
+      "tie_breaker": 4.08,
+      "medal": "Bronze Medal",
+      "tier": "bronze"
+    },
+    {
+      "rank": 7,
+      "bibs": [
+        "SNG-2026-1003"
+      ],
+      "bib_display": "SNG-2026-1003",
+      "entry_type": "solo",
+      "callsign": "Astrobros (Solo)",
+      "country": "Romania",
+      "country_codes": [
+        "RO"
+      ],
+      "score": 31.0,
+      "max_score": 45.0,
+      "score_pct": 68.9,
+      "tie_breaker": 3.84,
+      "medal": "Bronze Medal",
+      "tier": "bronze"
+    },
+    {
+      "rank": 8,
+      "bibs": [
+        "SNG-2026-1023"
+      ],
+      "bib_display": "SNG-2026-1023",
+      "entry_type": "solo",
+      "callsign": "Solo",
+      "country": "Türkiye",
+      "country_codes": [
+        "TR"
+      ],
+      "score": 28.0,
+      "max_score": 45.0,
+      "score_pct": 62.2,
+      "tie_breaker": 3.23,
+      "medal": "Bronze Medal",
+      "tier": "bronze"
+    },
+    {
+      "rank": 9,
+      "bibs": [
+        "SNG-2026-1006"
+      ],
+      "bib_display": "SNG-2026-1006",
+      "entry_type": "solo",
+      "callsign": "Solo",
+      "country": "India",
+      "country_codes": [
+        "IN"
+      ],
+      "score": 27.0,
+      "max_score": 45.0,
+      "score_pct": 60.0,
+      "tie_breaker": 3.59,
+      "medal": "Bronze Medal",
+      "tier": "bronze"
+    },
+    {
+      "rank": 10,
+      "bibs": [
+        "SNG-2026-1011"
+      ],
+      "bib_display": "SNG-2026-1011",
+      "entry_type": "solo",
+      "callsign": "Solo",
+      "country": "Indonesia",
+      "country_codes": [
+        "ID"
+      ],
+      "score": 26.0,
+      "max_score": 45.0,
+      "score_pct": 57.8,
+      "tie_breaker": 3.62,
+      "medal": "Bronze Medal",
+      "tier": "bronze"
+    },
+    {
+      "rank": 11,
+      "bibs": [
+        "SNG-2026-1033"
+      ],
+      "bib_display": "SNG-2026-1033",
+      "entry_type": "solo",
+      "callsign": "Solo",
+      "country": "Indonesia",
+      "country_codes": [
+        "ID"
+      ],
+      "score": 25.0,
+      "max_score": 45.0,
+      "score_pct": 55.6,
+      "tie_breaker": 4.8,
+      "medal": "Honorable Mention",
+      "tier": "honorable",
+      "highest_tb": true
+    },
+    {
+      "rank": 12,
+      "bibs": [
+        "SNG-2026-1038",
+        "SNG-2026-1041"
+      ],
+      "bib_display": "SNG-2026-1038 & 1041",
+      "bib_display_full": "SNG-2026-1038 & SNG-2026-1041",
+      "entry_type": "duo",
+      "callsign": "Team Alternosteaua",
+      "country": "Romania",
+      "country_codes": [
+        "RO"
+      ],
+      "score": 25.0,
+      "max_score": 45.0,
+      "score_pct": 55.6,
+      "tie_breaker": 4.58,
+      "medal": "Honorable Mention",
+      "tier": "honorable"
+    },
+    {
+      "rank": 13,
+      "bibs": [
+        "SNG-2026-1029"
+      ],
+      "bib_display": "SNG-2026-1029",
+      "entry_type": "solo",
+      "callsign": "Geltner",
+      "country": "USA",
+      "country_codes": [
+        "US"
+      ],
+      "score": 25.0,
+      "max_score": 45.0,
+      "score_pct": 55.6,
+      "tie_breaker": 4.02,
+      "medal": "Honorable Mention",
+      "tier": "honorable"
+    },
+    {
+      "rank": 14,
+      "bibs": [
+        "SNG-2026-1012"
+      ],
+      "bib_display": "SNG-2026-1012",
+      "entry_type": "solo",
+      "callsign": "Amine",
+      "country": "Algeria",
+      "country_codes": [
+        "DZ"
+      ],
+      "score": 21.0,
+      "max_score": 45.0,
+      "score_pct": 46.7,
+      "tie_breaker": 3.67,
+      "medal": "Honorable Mention",
+      "tier": "honorable"
+    },
+    {
+      "rank": 15,
+      "bibs": [
+        "SNG-2026-1015"
+      ],
+      "bib_display": "SNG-2026-1015",
+      "entry_type": "solo",
+      "callsign": "Solo",
+      "country": "USA",
+      "country_codes": [
+        "US"
+      ],
+      "score": 20.0,
+      "max_score": 45.0,
+      "score_pct": 44.4,
+      "tie_breaker": 4.2,
+      "medal": "Honorable Mention",
+      "tier": "honorable"
+    }
+  ],
+  "ambassador_challenge": [
+    {
+      "rank": 1,
+      "handle": "@user_41612",
+      "bib": "SNG-2026-1011",
+      "verified_referrals": 5,
+      "note": "5 verified referrals"
+    },
+    {
+      "rank": 2,
+      "handle": "@kerem_45.sjk_37712",
+      "bib": "SNG-2026-1025",
+      "note": "Verified referrer"
+    },
+    {
+      "rank": 3,
+      "handle": "@selmama.h",
+      "bib": "SNG-2026-1032",
+      "note": "Verified referrer"
+    }
+  ],
+  "sponsors": [
+    {
+      "id": "software_bisque",
+      "name": "Software Bisque",
+      "logo_files": [
+        "assets/img/sponsors/software_bisque.png"
+      ],
+      "prize_summary": "TheSky™ Imaging Bundle · $695"
+    },
+    {
+      "id": "aries_productions",
+      "name": "Aries Productions",
+      "logo_files": [
+        "assets/img/sponsors/aries_productions.png"
+      ],
+      "prize_summary": "3× Astro Pixel Processor Lifetime Licenses"
+    },
+    {
+      "id": "axilone_siril",
+      "name": "Axilone & Siril",
+      "logo_files": [
+        "assets/img/sponsors/axilone.png",
+        "assets/img/sponsors/siril.png"
+      ],
+      "prize_summary": "Mastering image processing with Siril Books"
+    },
+    {
+      "id": "pavonis",
+      "name": "Pavonis Interactive",
+      "logo_files": [
+        "assets/img/sponsors/pavonis.png"
+      ],
+      "prize_summary": "Terra Invicta Steam Keys"
+    },
+    {
+      "id": "universe_sandbox",
+      "name": "Giant Army",
+      "logo_files": [
+        "assets/img/sponsors/universe_sandbox.png"
+      ],
+      "prize_summary": "Universe Sandbox Steam Keys"
+    },
+    {
+      "id": "ksp",
+      "name": "Kerbal Space Program",
+      "logo_files": [
+        "assets/img/sponsors/ksp.png"
+      ],
+      "prize_summary": "KSP Steam Keys"
+    },
+    {
+      "id": "jundroo",
+      "name": "Jundroo Games",
+      "logo_files": [
+        "assets/img/sponsors/jundroo.png"
+      ],
+      "prize_summary": "Juno: New Origins Steam Keys"
+    },
+    {
+      "id": "aops",
+      "name": "Art of Problem Solving",
+      "logo_files": [
+        "assets/img/sponsors/aops.png"
+      ],
+      "prize_summary": "AoPS $25 Vouchers"
+    },
+    {
+      "id": "photopills",
+      "name": "PhotoPills",
+      "logo_files": [
+        "assets/img/sponsors/photopills.png"
+      ],
+      "prize_summary": "Podium iOS / Android Licenses",
+      "icon_with_wordmark": true
+    }
+  ]
+}
