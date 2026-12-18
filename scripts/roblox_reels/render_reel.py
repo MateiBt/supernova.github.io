@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
-"""End-to-end v2 9:16 vertical Instagram Reel renderer for Supernova Guide.
+"""End-to-end v3 9:16 vertical Instagram Reel renderer for Supernova Guide.
 
 Pipeline:
-  1. Builds v2 narration, breathless athletic HUSS exhale SFX, warm dreamcore
-     lo-fi Rhodes bed, and dual audio masters via build_audio.py.
-  2. Generates exact word-synced bold centered Montserrat Black kinetic .ass
-     captions (MarginV=420, thick black outline, cyan/gold highlights).
+  1. Builds v3 stitched real Fish Audio voice + real custom_music.mp3 masters,
+     faster-whisper word-level canonical timestamps, and enforces the mandatory
+     volumedetect loudness gate via build_audio.py.
+  2. Generates bold centered word-by-word Montserrat Black kinetic .ass captions
+     (MarginV=420, thick black outline, cyan/gold highlights) synced to the
+     reconciled Whisper timestamps.
   3. Renders 1080x1920 frames deterministically at 30 FPS across parallel
      headless Playwright Chromium workers (with worker recycling every 150
      frames, --disable-dev-shm-usage, and --resume support).
   4. Compiles BOTH finished MP4 deliverables from a single H.264 video encode:
-       * exports/reels/in_this_town_02_full.mp4      (voice + HUSS SFX + dreamcore lo-fi bed)
-       * exports/reels/in_this_town_02_ig_music.mp4  (voice + HUSS SFX only, for native IG music)
+       * exports/reels/in_this_town_03_full.mp4      (real Fish Audio voice + real custom_music.mp3)
+       * exports/reels/in_this_town_03_ig_music.mp4  (real Fish Audio voice only, stream-copied video)
   5. Cleans up temporary frames and intermediate build artifacts.
 """
 
@@ -36,8 +38,8 @@ from typing import Any
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parent.parent
-DEFAULT_FULL_MP4 = REPO_ROOT / "exports" / "reels" / "in_this_town_02_full.mp4"
-DEFAULT_IG_MP4 = REPO_ROOT / "exports" / "reels" / "in_this_town_02_ig_music.mp4"
+DEFAULT_FULL_MP4 = REPO_ROOT / "exports" / "reels" / "in_this_town_03_full.mp4"
+DEFAULT_IG_MP4 = REPO_ROOT / "exports" / "reels" / "in_this_town_03_ig_music.mp4"
 
 FPS = 30
 WIDTH = 1080
@@ -51,18 +53,24 @@ ASS_CYAN = r"{\c&HFFE635&}"
 ASS_GOLD = r"{\c&H5CCFFF&}"
 ASS_WHITE = r"{\c&HFFFFFF&}"
 
-# Multi-word hero phrases kept together for maximum viral caption impact
+# Multi-word hero phrases kept together for viral caption impact
 HERO_PHRASES: list[tuple[list[str], str, str]] = [
     (["except", "me"], "EXCEPT ME", ASS_CYAN),
     (["not", "me"], "NOT ME.", ASS_CYAN),
-    (["mayors", "goldfish"], "MAYOR'S GOLDFISH", ASS_GOLD),
-    (["goldfishs", "birthday", "party"], "GOLDFISH'S B-DAY PARTY", ASS_GOLD),
-    (["blind", "star", "maps"], "BLIND STAR MAPS", ASS_CYAN),
+    (["2012", "pdfs"], "2012 PDFS", ASS_GOLD),
+    (["3", "am"], "3 AM", ASS_GOLD),
     (["mistake", "vault"], "MISTAKE VAULT", ASS_CYAN),
+    (["international", "gold"], "INTERNATIONAL GOLD", ASS_GOLD),
     (["supernova", "guide"], "SUPERNOVA GUIDE", ASS_CYAN),
-    (["1v1", "sky", "duels"], "1v1 SKY DUELS", ASS_CYAN),
-    (["3d", "sky"], "3D SKY", ASS_CYAN),
 ]
+
+# Single-word hero highlights (normalized token -> (display_text, color_tag))
+HERO_SINGLE_WORDS: dict[str, tuple[str, str]] = {
+    "betelgeuse": ("BETELGEUSE", ASS_GOLD),
+    "bellatrix": ("BELLATRIX?", ASS_GOLD),
+    "1v1": ("1V1", ASS_CYAN),
+    "kevin": ("KEVIN", ASS_GOLD),
+}
 
 
 def _norm(s: str) -> str:
@@ -87,8 +95,6 @@ def _escape_ass(text: str) -> str:
 
 def _format_word(raw: str) -> str:
     low = raw.lower()
-    if low == "1v1":
-        return "1v1"
     if low == "3d":
         return "3D"
     return raw.upper()
@@ -119,7 +125,7 @@ def build_ass_subtitles(
 ) -> None:
     """Build bold word-by-word Montserrat Black kinetic .ass captions (MarginV=420)."""
     header = """[Script Info]
-Title: Supernova Guide - In This Town v2
+Title: Supernova Guide - In This Town v3
 ScriptType: v4.00+
 WrapStyle: 2
 ScaledBorderAndShadow: yes
@@ -142,28 +148,29 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     while i < n:
         w = words[i]
 
-        # 1. Dedicated breathless "HUSS!" exhale percussion captions
+        # 1. "HUSS." triples — progressive build ("HUSS." -> "HUSS. HUSS." -> "HUSS. HUSS. HUSS.")
         if w.get("is_huss"):
             st = float(w["start"])
-            nxt_st = float(words[i + 1]["start"]) if i + 1 < n else total_dur - 0.10
-            en = min(max(float(w["end"]) + 0.04, st + 0.24), nxt_st)
+            nxt_st = float(words[i + 1]["start"]) if i + 1 < n else total_dur - 0.12
+            en = min(max(float(w["end"]) + 0.08, st + 0.26), nxt_st)
             pos_in_set = int(w.get("huss_index_in_burst", 0)) % 3
-            huss_str = " ".join(["HUSS!"] * (pos_in_set + 1))
-            anim = r"{\fscx126\fscy126\t(0,90,\fscx100\fscy100)}"
+            huss_str = " ".join(["HUSS."] * (pos_in_set + 1))
+            anim = r"{\fscx126\fscy126\t(0,95,\fscx100\fscy100)}"
             events.append(
                 f"Dialogue: 0,{_fmt_ass_time(st)},{_fmt_ass_time(en)},Hero,,0,0,0,,{anim}{ASS_CYAN}{huss_str}"
             )
             i += 1
             continue
 
-        # 2. Highlighted multi-word hero phrases
+        # 2. Multi-word hero phrases
         hero_match = _match_hero_phrase(words, i)
         if hero_match is not None:
             plen, disp_txt, color_tag = hero_match
             st = float(words[i]["start"])
             last_end = float(words[i + plen - 1]["end"])
-            nxt_st = float(words[i + plen]["start"]) if i + plen < n else total_dur - 0.10
+            nxt_st = float(words[i + plen]["start"]) if i + plen < n else total_dur - 0.12
             en = min(last_end + 0.14, nxt_st)
+            en = max(en, st + 0.12)
             anim = r"{\fscx118\fscy118\t(0,110,\fscx100\fscy100)}"
             events.append(
                 f"Dialogue: 0,{_fmt_ass_time(st)},{_fmt_ass_time(en)},Hero,,0,0,0,,{anim}{color_tag}{_escape_ass(disp_txt)}"
@@ -171,29 +178,30 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             i += plen
             continue
 
-        # 3. Single-word hero highlight ("KEVIN" in #FFCF5C gold)
+        # 3. Single-word hero highlights (BETELGEUSE, BELLATRIX?, 1V1, KEVIN)
         ntok = _norm(w["text"])
-        if ntok == "kevin":
+        if ntok in HERO_SINGLE_WORDS:
+            disp_txt, color_tag = HERO_SINGLE_WORDS[ntok]
             st = float(w["start"])
-            nxt_st = float(words[i + 1]["start"]) if i + 1 < n else total_dur - 0.10
+            nxt_st = float(words[i + 1]["start"]) if i + 1 < n else total_dur - 0.12
             en = min(float(w["end"]) + 0.14, nxt_st)
+            en = max(en, st + 0.12)
             anim = r"{\fscx120\fscy120\t(0,100,\fscx100\fscy100)}"
             events.append(
-                f"Dialogue: 0,{_fmt_ass_time(st)},{_fmt_ass_time(en)},Hero,,0,0,0,,{anim}{ASS_GOLD}KEVIN"
+                f"Dialogue: 0,{_fmt_ass_time(st)},{_fmt_ass_time(en)},Hero,,0,0,0,,{anim}{color_tag}{_escape_ass(disp_txt)}"
             )
             i += 1
             continue
 
-        # 4. Crisp word-by-word (1-2 short words max) @larpniverse kinetic captions
+        # 4. Crisp word-by-word (1-2 short words max) kinetic captions
         chunk = [w]
         i += 1
-        # Pair a tiny function word ("IN", "A", "THE", "MY", "TO", "ON", "I") with the next normal word
         if (
             len(_norm(chunk[0]["text"])) <= 3
             and i < n
             and not words[i].get("is_huss")
             and _match_hero_phrase(words, i) is None
-            and _norm(words[i]["text"]) != "kevin"
+            and _norm(words[i]["text"]) not in HERO_SINGLE_WORDS
             and (float(words[i]["start"]) - float(chunk[0]["end"])) < 0.12
             and len(chunk[0]["text"]) + len(words[i]["text"]) + 1 <= 15
         ):
@@ -202,7 +210,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
         st = float(chunk[0]["start"])
         last_end = float(chunk[-1]["end"])
-        nxt_st = float(words[i]["start"]) if i < n else total_dur - 0.10
+        nxt_st = float(words[i]["start"]) if i < n else total_dur - 0.12
         en = min(last_end + 0.10, nxt_st)
         en = max(en, st + 0.08)
 
@@ -346,7 +354,7 @@ def compile_dual_mp4s(
         "-shortest",
         str(out_full_mp4),
     ]
-    print(f"[ffmpeg] Compiling {out_full_mp4.name} (1080x1920 H.264 + dreamcore lo-fi mix)...")
+    print(f"[ffmpeg] Compiling {out_full_mp4.name} (1080x1920 H.264 + real Fish Audio voice & custom_music)...")
     p1 = subprocess.run(cmd_full, capture_output=True, text=True)
     if p1.returncode != 0:
         print(p1.stderr, file=sys.stderr)
@@ -375,7 +383,7 @@ def compile_dual_mp4s(
         "-shortest",
         str(out_ig_mp4),
     ]
-    print(f"[ffmpeg] Muxing {out_ig_mp4.name} (stream-copied video + voice/HUSS-only audio)...")
+    print(f"[ffmpeg] Muxing {out_ig_mp4.name} (stream-copied video + pure Fish Audio voice)...")
     p2 = subprocess.run(cmd_ig, capture_output=True, text=True)
     if p2.returncode != 0:
         print(p2.stderr, file=sys.stderr)
@@ -384,9 +392,9 @@ def compile_dual_mp4s(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Render v2 Supernova Guide 9:16 Instagram Reels (full + IG-music).")
+    parser = argparse.ArgumentParser(description="Render v3 Supernova Guide 9:16 Instagram Reels (full + IG-music).")
     parser.add_argument("--out-full", type=Path, default=DEFAULT_FULL_MP4, help="Full mix output MP4 path")
-    parser.add_argument("--out-ig", type=Path, default=DEFAULT_IG_MP4, help="Voice+HUSS-only output MP4 path")
+    parser.add_argument("--out-ig", type=Path, default=DEFAULT_IG_MP4, help="Voice-only output MP4 path")
     parser.add_argument("--workers", type=int, default=4, help="Parallel Playwright Chromium workers")
     parser.add_argument("--format", choices=["jpg", "png"], default="jpg", help="Intermediate frame format")
     parser.add_argument("--skip-audio", action="store_true", help="Reuse existing _build/timestamps.json & audio")
@@ -407,9 +415,9 @@ def main() -> None:
     mix_ig_wav = work_dir / "mix_ig_music.wav"
     ass_path = work_dir / "captions.ass"
 
-    # Step 1: Audio & dynamic timestamp sync
+    # Step 1: Real-voice stitching, Whisper alignment, real music mixing & loudness gate
     if args.skip_audio and ts_json.exists() and mix_full_wav.exists() and mix_ig_wav.exists():
-        print(f"[render] Reusing existing v2 audio and timestamps from {work_dir}")
+        print(f"[render] Reusing existing v3 audio and timestamps from {work_dir}")
         payload = json.loads(ts_json.read_text(encoding="utf-8"))
     else:
         sys.path.insert(0, str(SCRIPT_DIR))
@@ -486,7 +494,7 @@ def main() -> None:
 
         print(f"[render] All {total_frames} frames ready ({len(pending_frames)} rendered in {render_elapsed:.1f}s)")
 
-        # Step 4: Dual MP4 compile (single video encode + fast second audio mux)
+        # Step 4: Dual MP4 compile (single video encode + instant video stream-copy mux)
         compile_dual_mp4s(
             frames_dir,
             mix_full_wav,
