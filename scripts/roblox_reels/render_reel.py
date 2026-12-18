@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
-"""End-to-end 9:16 vertical Instagram Reel renderer for Supernova Guide.
+"""End-to-end v2 9:16 vertical Instagram Reel renderer for Supernova Guide.
 
 Pipeline:
-  1. Synthesizes voiceover, word timestamps, cue map, and dark synth/phonk mix
-     via build_audio.py.
-  2. Generates exact word-synced kinetic .ass subtitles (MarginV=420, cyan/gold
-     keyword highlights).
-  3. Renders 1080x1920 frames deterministically at 30 FPS using parallel headless
-     Playwright Chromium workers driving scene.html's window.renderFrame().
-  4. Compiles frames + mixed audio + burned-in .ass captions into
-     exports/reels/in_this_town_01.mp4 via ffmpeg (H.264 yuv420p CRF 20 + AAC 192k).
-  5. Cleans up temporary PNG frames and intermediate build artifacts.
+  1. Builds v2 narration, breathless athletic HUSS exhale SFX, warm dreamcore
+     lo-fi Rhodes bed, and dual audio masters via build_audio.py.
+  2. Generates exact word-synced bold centered Montserrat Black kinetic .ass
+     captions (MarginV=420, thick black outline, cyan/gold highlights).
+  3. Renders 1080x1920 frames deterministically at 30 FPS across parallel
+     headless Playwright Chromium workers (with worker recycling every 150
+     frames, --disable-dev-shm-usage, and --resume support).
+  4. Compiles BOTH finished MP4 deliverables from a single H.264 video encode:
+       * exports/reels/in_this_town_02_full.mp4      (voice + HUSS SFX + dreamcore lo-fi bed)
+       * exports/reels/in_this_town_02_ig_music.mp4  (voice + HUSS SFX only, for native IG music)
+  5. Cleans up temporary frames and intermediate build artifacts.
 """
 
 from __future__ import annotations
@@ -34,23 +36,37 @@ from typing import Any
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parent.parent
-DEFAULT_OUT_MP4 = REPO_ROOT / "exports" / "reels" / "in_this_town_01.mp4"
+DEFAULT_FULL_MP4 = REPO_ROOT / "exports" / "reels" / "in_this_town_02_full.mp4"
+DEFAULT_IG_MP4 = REPO_ROOT / "exports" / "reels" / "in_this_town_02_ig_music.mp4"
 
 FPS = 30
 WIDTH = 1080
 HEIGHT = 1920
 
 # ASS BGR color tags:
-#   #35E6FF cyan -> &HFFE635&
-#   #FFCF5C gold -> &H5CCFFF&
+#   #35E6FF cyan  -> &HFFE635&
+#   #FFCF5C gold  -> &H5CCFFF&
 #   #FFFFFF white -> &HFFFFFF&
 ASS_CYAN = r"{\c&HFFE635&}"
 ASS_GOLD = r"{\c&H5CCFFF&}"
 ASS_WHITE = r"{\c&HFFFFFF&}"
 
+# Multi-word hero phrases kept together for maximum viral caption impact
+HERO_PHRASES: list[tuple[list[str], str, str]] = [
+    (["except", "me"], "EXCEPT ME", ASS_CYAN),
+    (["not", "me"], "NOT ME.", ASS_CYAN),
+    (["mayors", "goldfish"], "MAYOR'S GOLDFISH", ASS_GOLD),
+    (["goldfishs", "birthday", "party"], "GOLDFISH'S B-DAY PARTY", ASS_GOLD),
+    (["blind", "star", "maps"], "BLIND STAR MAPS", ASS_CYAN),
+    (["mistake", "vault"], "MISTAKE VAULT", ASS_CYAN),
+    (["supernova", "guide"], "SUPERNOVA GUIDE", ASS_CYAN),
+    (["1v1", "sky", "duels"], "1v1 SKY DUELS", ASS_CYAN),
+    (["3d", "sky"], "3D SKY", ASS_CYAN),
+]
+
 
 def _norm(s: str) -> str:
-    return re.sub(r"[^a-z0-9.]+", "", s.lower())
+    return re.sub(r"[^a-z0-9]+", "", s.lower())
 
 
 def _fmt_ass_time(sec: float) -> str:
@@ -69,77 +85,31 @@ def _escape_ass(text: str) -> str:
     return text.replace("\\", r"\\").replace("{", r"\{").replace("}", r"\}")
 
 
-def _format_display_word(raw: str) -> str:
+def _format_word(raw: str) -> str:
     low = raw.lower()
-    if "supernovaguide.com" in low:
-        return "supernovaguide.com"
     if low == "1v1":
         return "1v1"
-    if low == "pdfs":
-        return "PDFs"
     if low == "3d":
         return "3D"
     return raw.upper()
 
 
-def _style_chunk_text(tokens: list[str]) -> str:
-    """Apply cyan (#35E6FF) and gold (#FFCF5C) highlights to hero words/phrases."""
-    disp = [_format_display_word(t) for t in tokens]
-    joined_norm = " ".join(_norm(t) for t in tokens)
-
-    # Full-line hero overrides
-    if joined_norm == "except me":
-        return f"{ASS_CYAN}EXCEPT ME{ASS_WHITE}"
-    if joined_norm == "not me":
-        return f"{ASS_CYAN}NOT ME.{ASS_WHITE}"
-    if "supernovaguide.com" in joined_norm:
-        return f"{ASS_CYAN}supernovaguide.com{ASS_WHITE}"
-    if joined_norm == "international gold":
-        return f"{ASS_GOLD}INTERNATIONAL GOLD{ASS_WHITE}"
-
-    # Token-level styling inside normal phrases
-    styled: list[str] = []
-    i = 0
-    while i < len(tokens):
-        n0 = _norm(tokens[i])
-        n1 = _norm(tokens[i + 1]) if i + 1 < len(tokens) else ""
-
-        if n0 == "except" and n1 == "me":
-            styled.append(f"{ASS_CYAN}EXCEPT ME{ASS_WHITE}")
-            i += 2
+def _match_hero_phrase(words: list[dict[str, Any]], idx: int) -> tuple[int, str, str] | None:
+    for pattern, display_text, color_tag in HERO_PHRASES:
+        plen = len(pattern)
+        if idx + plen > len(words):
             continue
-        if n0 == "international" and n1 == "gold":
-            styled.append(f"{ASS_GOLD}INTERNATIONAL GOLD{ASS_WHITE}")
-            i += 2
-            continue
-        if n0 == "supernova" and n1 == "guide":
-            styled.append(f"{ASS_CYAN}SUPERNOVA GUIDE{ASS_WHITE}")
-            i += 2
-            continue
-        if n0 == "mistake" and n1 == "vault":
-            styled.append(f"{ASS_CYAN}MISTAKE VAULT{ASS_WHITE}")
-            i += 2
-            continue
-        if n0 == "3am":
-            styled.append(f"{ASS_GOLD}3 AM{ASS_WHITE}")
-            i += 1
-            continue
-        if "supernovaguide.com" in n0:
-            styled.append(f"{ASS_CYAN}supernovaguide.com{ASS_WHITE}")
-            i += 1
-            continue
-        if n0 in ("betelgeuse", "bellatrix"):
-            styled.append(f"{ASS_GOLD}{_escape_ass(disp[i])}{ASS_WHITE}")
-            i += 1
-            continue
-        if n0 == "1v1":
-            styled.append(f"{ASS_CYAN}1v1{ASS_WHITE}")
-            i += 1
-            continue
-        styled.append(_escape_ass(disp[i]))
-        i += 1
-
-    return " ".join(styled)
+        ok = True
+        for k in range(plen):
+            if words[idx + k].get("is_huss"):
+                ok = False
+                break
+            if _norm(words[idx + k]["text"]) != pattern[k]:
+                ok = False
+                break
+        if ok:
+            return plen, display_text, color_tag
+    return None
 
 
 def build_ass_subtitles(
@@ -147,9 +117,9 @@ def build_ass_subtitles(
     cues: dict[str, Any],
     ass_path: Path,
 ) -> None:
-    """Build bold kinetic .ass captions in the Instagram-safe lower-middle zone (MarginV=420)."""
+    """Build bold word-by-word Montserrat Black kinetic .ass captions (MarginV=420)."""
     header = """[Script Info]
-Title: Supernova Guide - In This Town
+Title: Supernova Guide - In This Town v2
 ScriptType: v4.00+
 WrapStyle: 2
 ScaledBorderAndShadow: yes
@@ -158,108 +128,92 @@ PlayResY: 1920
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Kinetic,Montserrat Black,74,&H00FFFFFF,&H00FFE635,&H00000000,&H96000000,-1,0,0,0,100,100,1.5,0,1,8,3,2,72,72,420,1
-Style: Hero,Montserrat Black,88,&H00FFE635,&H00FFFFFF,&H00000000,&HA0000000,-1,0,0,0,100,100,2.0,0,1,9,4,2,64,64,420,1
+Style: Kinetic,Montserrat Black,82,&H00FFFFFF,&H00FFE635,&H00000000,&H9A000000,-1,0,0,0,100,100,1.5,0,1,9,3,2,64,64,420,1
+Style: Hero,Montserrat Black,92,&H00FFE635,&H00FFFFFF,&H00000000,&HA8000000,-1,0,0,0,100,100,2.0,0,1,10,4,2,56,56,420,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     events: list[str] = []
-
-    # Group words into tight kinetic chunks (2-4 words), isolating hero beats & Huss triples
-    i = 0
     n = len(words)
+    total_dur = float(cues["total_duration"])
+
+    i = 0
     while i < n:
-        tok = _norm(words[i]["text"])
+        w = words[i]
 
-        # Special progressive kinetic punch for "Huss. Huss. Huss."
-        if tok == "huss":
-            h_group = [words[i]]
-            j = i + 1
-            while j < n and len(h_group) < 3 and _norm(words[j]["text"]) == "huss":
-                h_group.append(words[j])
-                j += 1
-            for k, hw in enumerate(h_group):
-                st = float(hw["start"])
-                if k + 1 < len(h_group):
-                    en = float(h_group[k + 1]["start"])
-                else:
-                    next_start = float(words[j]["start"]) if j < n else float(cues["total_duration"]) - 0.15
-                    en = min(max(float(hw["end"]) + 0.35, st + 0.65), next_start)
-                text_str = " ".join(["HUSS."] * (k + 1))
-                anim = r"{\fscx122\fscy122\t(0,115,\fscx100\fscy100)}"
-                events.append(
-                    f"Dialogue: 0,{_fmt_ass_time(st)},{_fmt_ass_time(en)},Hero,,0,0,0,,{anim}{ASS_CYAN}{text_str}"
-                )
-            i = j
-            continue
-
-        # Isolate dedicated hero beats for maximum visual punch
-        nxt = _norm(words[i + 1]["text"]) if i + 1 < n else ""
-        if (tok == "except" and nxt == "me") or (tok == "not" and nxt == "me") or (tok == "international" and nxt == "gold"):
-            chunk = [words[i], words[i + 1]]
-            i += 2
-            st = float(chunk[0]["start"])
-            en = float(chunk[-1]["end"]) + 0.14
-            if i < n:
-                en = min(en, float(words[i]["start"]))
-            style_name = "Hero"
-            anim = r"{\fscx120\fscy120\t(0,120,\fscx100\fscy100)}"
-            rendered = _style_chunk_text([w["text"] for w in chunk])
+        # 1. Dedicated breathless "HUSS!" exhale percussion captions
+        if w.get("is_huss"):
+            st = float(w["start"])
+            nxt_st = float(words[i + 1]["start"]) if i + 1 < n else total_dur - 0.10
+            en = min(max(float(w["end"]) + 0.04, st + 0.24), nxt_st)
+            pos_in_set = int(w.get("huss_index_in_burst", 0)) % 3
+            huss_str = " ".join(["HUSS!"] * (pos_in_set + 1))
+            anim = r"{\fscx126\fscy126\t(0,90,\fscx100\fscy100)}"
             events.append(
-                f"Dialogue: 0,{_fmt_ass_time(st)},{_fmt_ass_time(en)},{style_name},,0,0,0,,{anim}{rendered}"
+                f"Dialogue: 0,{_fmt_ass_time(st)},{_fmt_ass_time(en)},Hero,,0,0,0,,{anim}{ASS_CYAN}{huss_str}"
             )
-            continue
-
-        if "supernovaguide.com" in tok:
-            w0 = words[i]
             i += 1
-            st = float(w0["start"])
-            en = float(words[i]["start"]) if i < n else float(cues["total_duration"]) - 0.15
-            anim = r"{\fscx118\fscy118\t(0,140,\fscx100\fscy100)}"
-            events.append(
-                f"Dialogue: 0,{_fmt_ass_time(st)},{_fmt_ass_time(en)},Hero,,0,0,0,,{anim}{ASS_CYAN}supernovaguide.com"
-            )
             continue
 
-        # Regular kinetic phrase chunking (2-4 words, stop before pause or hero phrase)
-        chunk = [words[i]]
+        # 2. Highlighted multi-word hero phrases
+        hero_match = _match_hero_phrase(words, i)
+        if hero_match is not None:
+            plen, disp_txt, color_tag = hero_match
+            st = float(words[i]["start"])
+            last_end = float(words[i + plen - 1]["end"])
+            nxt_st = float(words[i + plen]["start"]) if i + plen < n else total_dur - 0.10
+            en = min(last_end + 0.14, nxt_st)
+            anim = r"{\fscx118\fscy118\t(0,110,\fscx100\fscy100)}"
+            events.append(
+                f"Dialogue: 0,{_fmt_ass_time(st)},{_fmt_ass_time(en)},Hero,,0,0,0,,{anim}{color_tag}{_escape_ass(disp_txt)}"
+            )
+            i += plen
+            continue
+
+        # 3. Single-word hero highlight ("KEVIN" in #FFCF5C gold)
+        ntok = _norm(w["text"])
+        if ntok == "kevin":
+            st = float(w["start"])
+            nxt_st = float(words[i + 1]["start"]) if i + 1 < n else total_dur - 0.10
+            en = min(float(w["end"]) + 0.14, nxt_st)
+            anim = r"{\fscx120\fscy120\t(0,100,\fscx100\fscy100)}"
+            events.append(
+                f"Dialogue: 0,{_fmt_ass_time(st)},{_fmt_ass_time(en)},Hero,,0,0,0,,{anim}{ASS_GOLD}KEVIN"
+            )
+            i += 1
+            continue
+
+        # 4. Crisp word-by-word (1-2 short words max) @larpniverse kinetic captions
+        chunk = [w]
         i += 1
-        while i < n and len(chunk) < 4:
-            cur_tok = _norm(words[i]["text"])
-            cur_nxt = _norm(words[i + 1]["text"]) if i + 1 < n else ""
-            gap = float(words[i]["start"]) - float(chunk[-1]["end"])
-
-            # Break before pauses, Huss beats, or hero beats
-            if gap > 0.24:
-                break
-            if cur_tok == "huss" or "supernovaguide.com" in cur_tok:
-                break
-            if (cur_tok == "except" and cur_nxt == "me") or (cur_tok == "not" and cur_nxt == "me") or (cur_tok == "international" and cur_nxt == "gold"):
-                break
-            # Keep character length punchy so lines stay 1-2 short rows max
-            projected_chars = sum(len(w["text"]) + 1 for w in chunk) + len(words[i]["text"])
-            if projected_chars > 24 and len(chunk) >= 2:
-                break
-
+        # Pair a tiny function word ("IN", "A", "THE", "MY", "TO", "ON", "I") with the next normal word
+        if (
+            len(_norm(chunk[0]["text"])) <= 3
+            and i < n
+            and not words[i].get("is_huss")
+            and _match_hero_phrase(words, i) is None
+            and _norm(words[i]["text"]) != "kevin"
+            and (float(words[i]["start"]) - float(chunk[0]["end"])) < 0.12
+            and len(chunk[0]["text"]) + len(words[i]["text"]) + 1 <= 15
+        ):
             chunk.append(words[i])
             i += 1
 
         st = float(chunk[0]["start"])
-        en = float(chunk[-1]["end"]) + 0.12
-        if i < n:
-            en = min(en, float(words[i]["start"]))
-        else:
-            en = min(en, float(cues["total_duration"]) - 0.1)
+        last_end = float(chunk[-1]["end"])
+        nxt_st = float(words[i]["start"]) if i < n else total_dur - 0.10
+        en = min(last_end + 0.10, nxt_st)
+        en = max(en, st + 0.08)
 
-        anim = r"{\fscx110\fscy110\t(0,95,\fscx100\fscy100)}"
-        rendered = _style_chunk_text([w["text"] for w in chunk])
+        rendered = " ".join(_escape_ass(_format_word(x["text"])) for x in chunk)
+        anim = r"{\fscx112\fscy112\t(0,85,\fscx100\fscy100)}"
         events.append(
-            f"Dialogue: 0,{_fmt_ass_time(st)},{_fmt_ass_time(en)},Kinetic,,0,0,0,,{anim}{rendered}"
+            f"Dialogue: 0,{_fmt_ass_time(st)},{_fmt_ass_time(en)},Kinetic,,0,0,0,,{anim}{ASS_WHITE}{rendered}"
         )
 
     ass_path.write_text(header + "\n".join(events) + "\n", encoding="utf-8")
-    print(f"[captions] Generated {len(events)} kinetic ASS cues -> {ass_path}")
+    print(f"[captions] Generated {len(events)} word-by-word kinetic ASS cues -> {ass_path}")
 
 
 class _QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -287,7 +241,7 @@ def _render_frame_chunk(
     img_ext: str = "jpg",
     recycle_every: int = 150,
 ) -> dict[str, Any]:
-    """Playwright worker: renders assigned frame indices deterministically to image files."""
+    """Playwright worker: renders assigned frame indices deterministically with periodic browser recycle."""
     from playwright.sync_api import sync_playwright
 
     out_dir = Path(frames_dir)
@@ -305,6 +259,7 @@ def _render_frame_chunk(
                     "--use-angle=swiftshader",
                     "--enable-webgl",
                     "--ignore-gpu-blocklist",
+                    "--disable-dev-shm-usage",
                     "--no-sandbox",
                 ],
             )
@@ -334,8 +289,7 @@ def _render_frame_chunk(
                     elapsed = time.monotonic() - t0
                     fps_eff = rendered / max(elapsed, 1e-6)
                     print(
-                        f"[worker {worker_id}] {rendered}/{len(frame_indices)} frames "
-                        f"({fps_eff:.2f} fps)",
+                        f"[worker {worker_id}] {rendered}/{len(frame_indices)} frames ({fps_eff:.2f} fps)",
                         flush=True,
                     )
 
@@ -349,20 +303,22 @@ def _render_frame_chunk(
     }
 
 
-def compile_mp4(
+def compile_dual_mp4s(
     frames_dir: Path,
-    mixed_audio: Path,
+    mix_full_wav: Path,
+    mix_ig_wav: Path,
     ass_path: Path,
-    out_mp4: Path,
+    out_full_mp4: Path,
+    out_ig_mp4: Path,
     fps: int,
     img_ext: str = "jpg",
 ) -> None:
-    """Encode frame sequence + mixed audio + burned-in .ass captions to H.264/AAC MP4."""
-    out_mp4.parent.mkdir(parents=True, exist_ok=True)
-    # Escape colons/backslashes for ffmpeg filtergraph path syntax
+    """Single H.264 encode for full version + instant video stream-copy mux for IG-music version."""
+    out_full_mp4.parent.mkdir(parents=True, exist_ok=True)
+    out_ig_mp4.parent.mkdir(parents=True, exist_ok=True)
     ass_escaped = str(ass_path.resolve()).replace("\\", "\\\\").replace(":", "\\:")
 
-    cmd = [
+    cmd_full = [
         "ffmpeg",
         "-y",
         "-framerate",
@@ -370,7 +326,7 @@ def compile_mp4(
         "-i",
         str(frames_dir / f"frame_%05d.{img_ext}"),
         "-i",
-        str(mixed_audio),
+        str(mix_full_wav),
         "-vf",
         f"ass={ass_escaped}",
         "-c:v",
@@ -388,42 +344,72 @@ def compile_mp4(
         "-b:a",
         "192k",
         "-shortest",
-        str(out_mp4),
+        str(out_full_mp4),
     ]
-    print("[ffmpeg] Compiling final 1080x1920 H.264 + AAC Instagram Reel...")
-    proc = subprocess.run(cmd, capture_output=True, text=True)
-    if proc.returncode != 0:
-        print(proc.stderr, file=sys.stderr)
-        raise RuntimeError(f"ffmpeg failed with exit code {proc.returncode}")
-    size_mb = out_mp4.stat().st_size / (1024 * 1024)
-    print(f"[ffmpeg] Compiled {out_mp4} ({size_mb:.2f} MB)")
+    print(f"[ffmpeg] Compiling {out_full_mp4.name} (1080x1920 H.264 + dreamcore lo-fi mix)...")
+    p1 = subprocess.run(cmd_full, capture_output=True, text=True)
+    if p1.returncode != 0:
+        print(p1.stderr, file=sys.stderr)
+        raise RuntimeError(f"ffmpeg full encode failed (rc={p1.returncode})")
+    print(f"[ffmpeg] Compiled {out_full_mp4} ({out_full_mp4.stat().st_size / (1024 * 1024):.2f} MB)")
+
+    cmd_ig = [
+        "ffmpeg",
+        "-y",
+        "-i",
+        str(out_full_mp4),
+        "-i",
+        str(mix_ig_wav),
+        "-map",
+        "0:v:0",
+        "-map",
+        "1:a:0",
+        "-c:v",
+        "copy",
+        "-c:a",
+        "aac",
+        "-b:a",
+        "192k",
+        "-movflags",
+        "+faststart",
+        "-shortest",
+        str(out_ig_mp4),
+    ]
+    print(f"[ffmpeg] Muxing {out_ig_mp4.name} (stream-copied video + voice/HUSS-only audio)...")
+    p2 = subprocess.run(cmd_ig, capture_output=True, text=True)
+    if p2.returncode != 0:
+        print(p2.stderr, file=sys.stderr)
+        raise RuntimeError(f"ffmpeg IG mux failed (rc={p2.returncode})")
+    print(f"[ffmpeg] Compiled {out_ig_mp4} ({out_ig_mp4.stat().st_size / (1024 * 1024):.2f} MB)")
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Render 9:16 Roblox-style Supernova Guide Instagram Reel.")
-    parser.add_argument("--out", type=Path, default=DEFAULT_OUT_MP4, help="Output MP4 path")
+    parser = argparse.ArgumentParser(description="Render v2 Supernova Guide 9:16 Instagram Reels (full + IG-music).")
+    parser.add_argument("--out-full", type=Path, default=DEFAULT_FULL_MP4, help="Full mix output MP4 path")
+    parser.add_argument("--out-ig", type=Path, default=DEFAULT_IG_MP4, help="Voice+HUSS-only output MP4 path")
     parser.add_argument("--workers", type=int, default=4, help="Parallel Playwright Chromium workers")
     parser.add_argument("--format", choices=["jpg", "png"], default="jpg", help="Intermediate frame format")
-    parser.add_argument("--skip-audio", action="store_true", help="Reuse existing _build/timestamps.json & mixed_audio.wav")
-    parser.add_argument("--resume", action="store_true", help="Skip already-rendered non-empty frames in _build/frames")
+    parser.add_argument("--skip-audio", action="store_true", help="Reuse existing _build/timestamps.json & audio")
+    parser.add_argument("--resume", action="store_true", help="Skip already-rendered non-empty frames")
     parser.add_argument("--keep-temp", action="store_true", help="Keep temporary frames and _build artifacts")
     parser.add_argument(
         "--preview-times",
         type=str,
         default="",
-        help="Optional comma-separated seconds to render only diagnostic preview PNGs (skips MP4 encode)",
+        help="Optional comma-separated seconds to render diagnostic PNG previews only",
     )
     args = parser.parse_args()
 
     work_dir = SCRIPT_DIR / "_build"
     frames_dir = work_dir / "frames"
     ts_json = work_dir / "timestamps.json"
-    mixed_wav = work_dir / "mixed_audio.wav"
+    mix_full_wav = work_dir / "mix_full.wav"
+    mix_ig_wav = work_dir / "mix_ig_music.wav"
     ass_path = work_dir / "captions.ass"
 
-    # Step 1: Build audio & dynamic word timestamps
-    if args.skip_audio and ts_json.exists() and mixed_wav.exists():
-        print(f"[render] Reusing existing audio and timestamps from {work_dir}")
+    # Step 1: Audio & dynamic timestamp sync
+    if args.skip_audio and ts_json.exists() and mix_full_wav.exists() and mix_ig_wav.exists():
+        print(f"[render] Reusing existing v2 audio and timestamps from {work_dir}")
         payload = json.loads(ts_json.read_text(encoding="utf-8"))
     else:
         sys.path.insert(0, str(SCRIPT_DIR))
@@ -435,15 +421,13 @@ def main() -> None:
     cues = payload["cues"]
     total_duration = float(cues["total_duration"])
 
-    # Step 2: Generate synced kinetic ASS subtitles
+    # Step 2: Word-by-word kinetic ASS captions
     build_ass_subtitles(words, cues, ass_path)
 
-    # Start local HTTP server for scene.html + vendor/three.min.js
     httpd, port = start_static_server(SCRIPT_DIR)
     scene_url = f"http://127.0.0.1:{port}/scene.html?render=1"
 
     try:
-        # Optional quick preview mode for visual frame checks
         if args.preview_times.strip():
             preview_dir = work_dir / "preview_frames"
             preview_dir.mkdir(parents=True, exist_ok=True)
@@ -455,7 +439,6 @@ def main() -> None:
             print(f"[preview] Rendered {len(frame_nums)} preview frames in {res['elapsed']}s -> {preview_dir}")
             return
 
-        # Step 3: Render all 30 FPS frames deterministically across parallel workers
         if not args.resume and frames_dir.exists():
             shutil.rmtree(frames_dir)
         frames_dir.mkdir(parents=True, exist_ok=True)
@@ -476,7 +459,6 @@ def main() -> None:
             f"({total_duration:.2f}s @ {FPS} FPS, {img_ext}) across {n_workers} Chromium workers..."
         )
 
-        # Interleave pending frames evenly across workers so scene cost balances cleanly
         chunks: list[list[int]] = [[] for _ in range(n_workers)]
         for idx, f in enumerate(pending_frames):
             chunks[idx % n_workers].append(f)
@@ -498,23 +480,29 @@ def main() -> None:
         if all_errors:
             raise RuntimeError("Console errors detected during rendering:\n" + "\n".join(all_errors[:10]))
 
-        # Verify zero dropped frames
         missing = [f for f in range(total_frames) if not (frames_dir / f"frame_{f:05d}.{img_ext}").exists()]
         if missing:
             raise RuntimeError(f"Missing {len(missing)} frames, first few: {missing[:5]}")
 
-        print(
-            f"[render] All {total_frames} frames ready ({len(pending_frames)} rendered in {render_elapsed:.1f}s)"
-        )
+        print(f"[render] All {total_frames} frames ready ({len(pending_frames)} rendered in {render_elapsed:.1f}s)")
 
-        # Step 4: Compile final MP4 with burned-in kinetic captions
-        compile_mp4(frames_dir, mixed_wav, ass_path, args.out, FPS, img_ext)
+        # Step 4: Dual MP4 compile (single video encode + fast second audio mux)
+        compile_dual_mp4s(
+            frames_dir,
+            mix_full_wav,
+            mix_ig_wav,
+            ass_path,
+            args.out_full,
+            args.out_ig,
+            FPS,
+            img_ext,
+        )
 
     finally:
         httpd.shutdown()
         httpd.server_close()
 
-    # Step 5: Clean up temporary frames and intermediate build files
+    # Step 5: Clean up temporary frames and build artifacts
     if not args.keep_temp and work_dir.exists():
         shutil.rmtree(work_dir)
         print(f"[cleanup] Removed temporary build directory {work_dir}")
