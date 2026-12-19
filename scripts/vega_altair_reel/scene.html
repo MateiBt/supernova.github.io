@@ -1,0 +1,2353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vega and Altair — 2D Animated Short Film</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #050712;
+      font-family: "Inter", "DejaVu Sans", sans-serif;
+    }
+    #stage {
+      display: block;
+      width: 1080px;
+      height: 1920px;
+      background: #050712;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" width="1080" height="1920"></canvas>
+  <script>
+    (() => {
+      "use strict";
+
+      const W = 1080;
+      const H = 1920;
+      const canvas = document.getElementById("stage");
+      const ctx = canvas.getContext("2d", { alpha: false });
+
+      // Deterministic PRNG (Mulberry32) — zero Math.random() anywhere in renderFrame
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const smoothstep = (e0, e1, x) => {
+        if (e1 <= e0) return x >= e1 ? 1 : 0;
+        const t = clamp((x - e0) / (e1 - e0), 0, 1);
+        return t * t * (3 - 2 * t);
+      };
+      const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+      const easeInOutSine = (t) => -(Math.cos(Math.PI * clamp(t, 0, 1)) - 1) / 2;
+
+      const FONT_SANS = '"Inter", "DejaVu Sans", sans-serif';
+      const FONT_MONO = '"JetBrains Mono", "DejaVu Sans Mono", monospace';
+
+      // =========================================================================
+      // PRE-BAKED DETERMINISTIC LAYERS (Milky Way, Deep Starfield, Film Grain)
+      // =========================================================================
+
+      const SKY_W = 1480;
+      const SKY_H = 2320;
+      const SKY_OX = (SKY_W - W) * 0.5;
+      const SKY_OY = (SKY_H - H) * 0.5;
+
+      // 1. Deep Starfield + Painted Milky Way Offscreen Canvas
+      const skyLayer = document.createElement("canvas");
+      skyLayer.width = SKY_W;
+      skyLayer.height = SKY_H;
+      const sctx = skyLayer.getContext("2d");
+
+      function buildSkyLayer() {
+        const rand = mulberry32(20260814);
+
+        // Deep midnight indigo cosmos base
+        const bg = sctx.createLinearGradient(0, 0, SKY_W * 0.35, SKY_H);
+        bg.addColorStop(0.0, "#040611");
+        bg.addColorStop(0.32, "#070C1E");
+        bg.addColorStop(0.68, "#0C142D");
+        bg.addColorStop(1.0, "#050814");
+        sctx.fillStyle = bg;
+        sctx.fillRect(0, 0, SKY_W, SKY_H);
+
+        // Subtle deep cosmic color undertones
+        const neb1 = sctx.createRadialGradient(SKY_W * 0.25, SKY_H * 0.32, 40, SKY_W * 0.25, SKY_H * 0.32, 720);
+        neb1.addColorStop(0, "rgba(38, 66, 132, 0.20)");
+        neb1.addColorStop(0.55, "rgba(22, 36, 78, 0.08)");
+        neb1.addColorStop(1, "rgba(5, 7, 18, 0)");
+        sctx.fillStyle = neb1;
+        sctx.fillRect(0, 0, SKY_W, SKY_H);
+
+        const neb2 = sctx.createRadialGradient(SKY_W * 0.78, SKY_H * 0.66, 30, SKY_W * 0.78, SKY_H * 0.66, 680);
+        neb2.addColorStop(0, "rgba(96, 78, 148, 0.14)");
+        neb2.addColorStop(0.6, "rgba(34, 44, 88, 0.06)");
+        neb2.addColorStop(1, "rgba(5, 7, 18, 0)");
+        sctx.fillStyle = neb2;
+        sctx.fillRect(0, 0, SKY_W, SKY_H);
+
+        // Background faint stars across the entire field
+        const spectral = [
+          [205, 226, 255], // B/A blue-white
+          [238, 245, 255], // A white
+          [255, 248, 232], // F warm white
+          [255, 224, 185], // K pale amber
+          [190, 215, 255], // O/B cyan-white
+        ];
+        for (let i = 0; i < 1250; i++) {
+          const x = rand() * SKY_W;
+          const y = rand() * SKY_H;
+          const mag = Math.pow(rand(), 3.2);
+          const r = 0.45 + mag * 1.95;
+          const a = 0.14 + mag * 0.72;
+          const col = spectral[Math.floor(rand() * spectral.length)];
+          sctx.fillStyle = `rgba(${col[0]}, ${col[1]}, ${col[2]}, ${a.toFixed(3)})`;
+          sctx.beginPath();
+          sctx.arc(x, y, r, 0, Math.PI * 2);
+          sctx.fill();
+          if (r > 1.55) {
+            const halo = sctx.createRadialGradient(x, y, 0, x, y, r * 4.5);
+            halo.addColorStop(0, `rgba(${col[0]}, ${col[1]}, ${col[2]}, ${(a * 0.35).toFixed(3)})`);
+            halo.addColorStop(1, "rgba(0,0,0,0)");
+            sctx.fillStyle = halo;
+            sctx.beginPath();
+            sctx.arc(x, y, r * 4.5, 0, Math.PI * 2);
+            sctx.fill();
+          }
+        }
+
+        // ---- PAINTED MILKY WAY BAND (diagonal river from upper-right to lower-left) ----
+        // Galactic axis runs from (SKY_W * 0.90, SKY_H * 0.08) to (SKY_W * 0.06, SKY_H * 0.88)
+        sctx.save();
+        const gx0 = SKY_W * 0.92;
+        const gy0 = SKY_H * 0.07;
+        const gx1 = SKY_W * 0.05;
+        const gy1 = SKY_H * 0.88;
+        const gdx = gx1 - gx0;
+        const gdy = gy1 - gy0;
+        const glen = Math.hypot(gdx, gdy);
+        const gnx = -gdy / glen; // unit normal perpendicular to galactic plane
+        const gny = gdx / glen;
+
+        // 1) Broad soft luminous outer galactic haze (#7FA6FF + #B39CD0)
+        for (let i = 0; i < 68; i++) {
+          const u = i / 67;
+          const wobble = Math.sin(u * Math.PI * 3.1 + 0.6) * 28 + Math.cos(u * Math.PI * 5.3) * 14;
+          const cx = gx0 + gdx * u + gnx * wobble;
+          const cy = gy0 + gdy * u + gny * wobble;
+          const rad = 210 + Math.sin(u * Math.PI * 2.2) * 55 + rand() * 85;
+          const grad = sctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
+          const isLav = i % 3 === 0;
+          if (isLav) {
+            grad.addColorStop(0, "rgba(179, 156, 208, 0.052)");
+            grad.addColorStop(0.5, "rgba(127, 166, 255, 0.028)");
+            grad.addColorStop(1, "rgba(127, 166, 255, 0)");
+          } else {
+            grad.addColorStop(0, "rgba(127, 166, 255, 0.062)");
+            grad.addColorStop(0.48, "rgba(148, 178, 245, 0.026)");
+            grad.addColorStop(1, "rgba(127, 166, 255, 0)");
+          }
+          sctx.fillStyle = grad;
+          sctx.beginPath();
+          sctx.arc(cx, cy, rad, 0, Math.PI * 2);
+          sctx.fill();
+        }
+
+        // 2) Inner bright star-cloud billows along both banks of the Great Rift
+        for (let i = 0; i < 120; i++) {
+          const u = rand();
+          const bank = (rand() < 0.5 ? -1 : 1) * (24 + rand() * 78);
+          const cx = gx0 + gdx * u + gnx * bank;
+          const cy = gy0 + gdy * u + gny * bank;
+          const rad = 55 + rand() * 115;
+          const grad = sctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
+          const warm = rand() < 0.25;
+          if (warm) {
+            grad.addColorStop(0, "rgba(220, 212, 242, 0.048)");
+            grad.addColorStop(0.55, "rgba(179, 156, 208, 0.020)");
+            grad.addColorStop(1, "rgba(0,0,0,0)");
+          } else {
+            grad.addColorStop(0, "rgba(195, 222, 255, 0.055)");
+            grad.addColorStop(0.52, "rgba(127, 166, 255, 0.022)");
+            grad.addColorStop(1, "rgba(0,0,0,0)");
+          }
+          sctx.fillStyle = grad;
+          sctx.beginPath();
+          sctx.arc(cx, cy, rad, 0, Math.PI * 2);
+          sctx.fill();
+        }
+
+        // 3) Subtle dark Great Rift dust lane (Cygnus Rift) carved softly down center
+        for (let i = 0; i < 56; i++) {
+          const u = 0.08 + (i / 55) * 0.84;
+          const jitter = Math.sin(u * Math.PI * 6.0) * 18 + (rand() - 0.5) * 26;
+          const cx = gx0 + gdx * u + gnx * jitter;
+          const cy = gy0 + gdy * u + gny * jitter;
+          const rad = 36 + rand() * 54;
+          const dark = sctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
+          dark.addColorStop(0, "rgba(5, 8, 20, 0.36)");
+          dark.addColorStop(0.6, "rgba(6, 10, 24, 0.14)");
+          dark.addColorStop(1, "rgba(6, 10, 24, 0)");
+          sctx.fillStyle = dark;
+          sctx.beginPath();
+          sctx.arc(cx, cy, rad, 0, Math.PI * 2);
+          sctx.fill();
+        }
+
+        // 4) ~2,400 ultra-fine Milky Way micro-stars & glowing star dust along the band
+        for (let i = 0; i < 2400; i++) {
+          const u = rand();
+          // Gaussian-like spread across the galactic plane
+          const spread = ((rand() + rand() + rand()) / 3 - 0.5) * 390;
+          const x = gx0 + gdx * u + gnx * spread;
+          const y = gy0 + gdy * u + gny * spread;
+          // Suppress density slightly inside the dark rift center
+          const riftDip = Math.abs(spread) < 22 ? 0.42 : 1.0;
+          const r = 0.35 + Math.pow(rand(), 3.6) * 1.45;
+          const a = (0.10 + Math.pow(rand(), 2.1) * 0.58) * riftDip;
+          const tint = rand();
+          const rgb =
+            tint < 0.55 ? "214, 232, 255" :
+            tint < 0.82 ? "185, 198, 246" :
+            "244, 236, 255";
+          sctx.fillStyle = `rgba(${rgb}, ${a.toFixed(3)})`;
+          sctx.beginPath();
+          sctx.arc(x, y, r, 0, Math.PI * 2);
+          sctx.fill();
+        }
+        sctx.restore();
+      }
+
+      // 2. Dynamic Foreground Twinkling Stars (animated subtly per frame)
+      const twinkleStars = [];
+      {
+        const rand = mulberry32(991731);
+        for (let i = 0; i < 155; i++) {
+          twinkleStars.push({
+            x: rand() * W,
+            y: rand() * H,
+            r: 0.9 + Math.pow(rand(), 2.4) * 1.8,
+            baseA: 0.35 + rand() * 0.55,
+            speed: 0.9 + rand() * 2.1,
+            phase: rand() * Math.PI * 2,
+            tint: rand() < 0.6 ? "#E8F4FF" : rand() < 0.85 ? "#C7DCFF" : "#FFE9C8",
+          });
+        }
+      }
+
+      // 3. Subtle Organic Film Grain Tile (512x512 seamless low-amplitude micro-dither)
+      const grainCanvas = document.createElement("canvas");
+      grainCanvas.width = 512;
+      grainCanvas.height = 512;
+      const gctx = grainCanvas.getContext("2d");
+      {
+        const rand = mulberry32(773104);
+        const img = gctx.createImageData(512, 512);
+        const d = img.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const bright = rand() > 0.5 ? 255 : 0;
+          d[i] = bright;
+          d[i + 1] = bright;
+          d[i + 2] = bright;
+          d[i + 3] = Math.floor(rand() * 5);
+        }
+        gctx.putImageData(img, 0, 0);
+      }
+
+      // 4. Pre-generate Gossamer Bridge Starlight Motes (Scene 1 & Scene 5)
+      const bridgeMotes = [];
+      {
+        const rand = mulberry32(551029);
+        for (let i = 0; i < 95; i++) {
+          bridgeMotes.push({
+            u: rand(),
+            perp: (rand() - 0.5) * 44,
+            r: 0.8 + rand() * 2.0,
+            speed: 0.6 + rand() * 1.8,
+            phase: rand() * Math.PI * 2,
+            drift: (rand() - 0.5) * 14,
+            warm: rand() < 0.38,
+          });
+        }
+      }
+
+      buildSkyLayer();
+
+      // =========================================================================
+      // SHARED DRAWING HELPERS
+      // =========================================================================
+
+      function drawSkyBackdrop(t, opts = {}) {
+        const zoom = opts.zoom ?? 1.0;
+        const panX = opts.panX ?? 0;
+        const panY = opts.panY ?? 0;
+        const alpha = opts.alpha ?? 1.0;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(W * 0.5 + panX, H * 0.5 + panY);
+        ctx.scale(zoom, zoom);
+        ctx.drawImage(skyLayer, -SKY_W * 0.5, -SKY_H * 0.5);
+        ctx.restore();
+
+        // Subtle animated twinkle stars
+        ctx.save();
+        for (let i = 0; i < twinkleStars.length; i++) {
+          const s = twinkleStars[i];
+          const tw = 0.62 + 0.38 * Math.sin(t * s.speed + s.phase);
+          const sx = (s.x - W * 0.5) * zoom + W * 0.5 + panX;
+          const sy = (s.y - H * 0.5) * zoom + H * 0.5 + panY;
+          if (sx < -10 || sx > W + 10 || sy < -10 || sy > H + 10) continue;
+          ctx.globalAlpha = alpha * s.baseA * tw;
+          ctx.fillStyle = s.tint;
+          ctx.beginPath();
+          ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawHeroStar(x, y, radius, bloom, t, opts = {}) {
+        if (bloom <= 0.002) return;
+        const coreColor = opts.coreColor || "#F4FAFF";
+        const glowColor = opts.glowColor || "127, 200, 255";
+        const accentColor = opts.accentColor || "53, 230, 255";
+        const spikeLen = (opts.spikeLen || 68) * (0.45 + 0.55 * bloom);
+        const pulse = 0.94 + 0.06 * Math.sin(t * (opts.pulseSpeed || 1.7) + (opts.phase || 0));
+
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+
+        // Outer soft atmospheric aura
+        const outerR = radius * 16.0 * pulse * (0.5 + 0.5 * bloom);
+        const gOuter = ctx.createRadialGradient(x, y, 0, x, y, outerR);
+        gOuter.addColorStop(0, `rgba(${glowColor}, ${(0.42 * bloom).toFixed(3)})`);
+        gOuter.addColorStop(0.32, `rgba(${accentColor}, ${(0.18 * bloom).toFixed(3)})`);
+        gOuter.addColorStop(0.65, `rgba(${glowColor}, ${(0.05 * bloom).toFixed(3)})`);
+        gOuter.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = gOuter;
+        ctx.beginPath();
+        ctx.arc(x, y, outerR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Inner intense bloom
+        const innerR = radius * 4.5 * pulse;
+        const gInner = ctx.createRadialGradient(x, y, 0, x, y, innerR);
+        gInner.addColorStop(0, `rgba(255, 255, 255, ${(0.98 * bloom).toFixed(3)})`);
+        gInner.addColorStop(0.35, `rgba(232, 244, 255, ${(0.72 * bloom).toFixed(3)})`);
+        gInner.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = gInner;
+        ctx.beginPath();
+        ctx.arc(x, y, innerR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Delicate 4-point cinema diffraction spikes
+        const drawSpike = (angle, len, width, op) => {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(angle);
+          const sg = ctx.createLinearGradient(-len, 0, len, 0);
+          sg.addColorStop(0, "rgba(232,244,255,0)");
+          sg.addColorStop(0.45, `rgba(232,244,255,${(op * bloom * 0.55).toFixed(3)})`);
+          sg.addColorStop(0.5, `rgba(255,255,255,${(op * bloom).toFixed(3)})`);
+          sg.addColorStop(0.55, `rgba(232,244,255,${(op * bloom * 0.55).toFixed(3)})`);
+          sg.addColorStop(1, "rgba(232,244,255,0)");
+          ctx.fillStyle = sg;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, len, width, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        };
+
+        drawSpike(0, spikeLen * pulse, 1.4, 0.82);
+        drawSpike(Math.PI / 2, spikeLen * pulse, 1.4, 0.82);
+        drawSpike(Math.PI / 4, spikeLen * 0.42 * pulse, 0.9, 0.34);
+        drawSpike(-Math.PI / 4, spikeLen * 0.42 * pulse, 0.9, 0.34);
+
+        // Crisp star core
+        ctx.fillStyle = coreColor;
+        ctx.globalAlpha = bloom;
+        ctx.beginPath();
+        ctx.arc(x, y, radius * (0.7 + 0.3 * bloom), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawStarLabel(x, y, title, subtitle, alpha, align = "left") {
+        if (alpha <= 0.005) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        const dir = align === "right" ? -1 : 1;
+        const startX = x + dir * 24;
+        const elbowX = x + dir * 56;
+        const elbowY = y - 22;
+        const endX = elbowX + dir * 18;
+
+        // Delicate astrometry pointer hairline
+        ctx.strokeStyle = "rgba(180, 214, 255, 0.48)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(startX, y - 6);
+        ctx.lineTo(elbowX, elbowY);
+        ctx.lineTo(endX, elbowY);
+        ctx.stroke();
+
+        // Tiny node dot
+        ctx.fillStyle = "rgba(232, 244, 255, 0.78)";
+        ctx.beginPath();
+        ctx.arc(startX, y - 6, 2.0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const tx = endX + dir * 10;
+        ctx.textAlign = align === "right" ? "right" : "left";
+        ctx.textBaseline = "alphabetic";
+
+        // Star name (tracked crisp Inter)
+        ctx.font = `600 24px ${FONT_SANS}`;
+        ctx.fillStyle = "#EEF5FF";
+        const spacedTitle = title.split("").join(" ");
+        ctx.fillText(spacedTitle, tx, elbowY + 5);
+
+        // Coordinates in fine monospace
+        if (subtitle) {
+          ctx.font = `400 16px ${FONT_MONO}`;
+          ctx.fillStyle = "rgba(176, 204, 240, 0.78)";
+          ctx.fillText(subtitle, tx, elbowY + 29);
+        }
+        ctx.restore();
+      }
+
+      function drawFaintConstellation(points, edges, alpha) {
+        if (alpha <= 0.004) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = "rgba(160, 198, 255, 0.24)";
+        ctx.lineWidth = 1.1;
+        for (const [a, b] of edges) {
+          ctx.beginPath();
+          ctx.moveTo(points[a][0], points[a][1]);
+          ctx.lineTo(points[b][0], points[b][1]);
+          ctx.stroke();
+        }
+        for (const [px, py, pr] of points) {
+          ctx.fillStyle = "rgba(226, 240, 255, 0.72)";
+          ctx.beginPath();
+          ctx.arc(px, py, pr || 2.0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawGossamerBridge(p0, p1, ctrl, progress, alpha, t) {
+        if (alpha <= 0.004 || progress <= 0.004) return;
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+
+        // Faint luminous filament
+        const steps = 64;
+        const maxStep = Math.floor(steps * clamp(progress, 0, 1));
+        if (maxStep > 1) {
+          ctx.beginPath();
+          for (let i = 0; i <= maxStep; i++) {
+            const u = i / steps;
+            const mu = 1 - u;
+            const bx = mu * mu * p0[0] + 2 * mu * u * ctrl[0] + u * u * p1[0];
+            const by = mu * mu * p0[1] + 2 * mu * u * ctrl[1] + u * u * p1[1];
+            if (i === 0) ctx.moveTo(bx, by);
+            else ctx.lineTo(bx, by);
+          }
+          const grad = ctx.createLinearGradient(p0[0], p0[1], p1[0], p1[1]);
+          grad.addColorStop(0, `rgba(139, 233, 255, ${(0.04 * alpha).toFixed(3)})`);
+          grad.addColorStop(0.5, `rgba(232, 244, 255, ${(0.24 * alpha).toFixed(3)})`);
+          grad.addColorStop(1, `rgba(255, 226, 154, ${(0.04 * alpha).toFixed(3)})`);
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+        }
+
+        // Tiny glowing starlight specks drifting softly across the Milky Way
+        for (let i = 0; i < bridgeMotes.length; i++) {
+          const m = bridgeMotes[i];
+          if (m.u > progress) continue;
+          const u = m.u;
+          const mu = 1 - u;
+          const bx = mu * mu * p0[0] + 2 * mu * u * ctrl[0] + u * u * p1[0];
+          const by = mu * mu * p0[1] + 2 * mu * u * ctrl[1] + u * u * p1[1];
+          // Tangent & normal
+          const tx = 2 * mu * (ctrl[0] - p0[0]) + 2 * u * (p1[0] - ctrl[0]);
+          const ty = 2 * mu * (ctrl[1] - p0[1]) + 2 * u * (p1[1] - ctrl[1]);
+          const tl = Math.hypot(tx, ty) || 1;
+          const nx = -ty / tl;
+          const ny = tx / tl;
+
+          const env = Math.sin(u * Math.PI);
+          const off = m.perp * env + Math.sin(t * m.speed + m.phase) * m.drift * 0.4;
+          const mx = bx + nx * off;
+          const my = by + ny * off;
+          const tw = 0.45 + 0.55 * Math.sin(t * m.speed * 1.6 + m.phase);
+          const localFade = smoothstep(m.u, m.u + 0.08, progress);
+
+          ctx.globalAlpha = alpha * env * tw * localFade * 0.85;
+          ctx.fillStyle = m.warm ? "#FFE7B3" : "#D6F0FF";
+          ctx.beginPath();
+          ctx.arc(mx, my, m.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // SCENE 1: THE TWO STARS
+      // =========================================================================
+
+      function drawScene1(t, cues, alpha) {
+        if (alpha <= 0.004) return;
+        const dur = Math.max(4, (cues.scene2_desks || 10) - (cues.scene1_start || 0));
+        const p = clamp((t - (cues.scene1_start || 0)) / dur, 0, 1);
+
+        // Gentle cinematic Ken Burns push-in
+        const zoom = lerp(1.02, 1.11, easeInOutSine(p));
+        const panX = lerp(-14, 16, p);
+        const panY = lerp(18, -22, p);
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        drawSkyBackdrop(t, { zoom, panX, panY, alpha: 1.0 });
+
+        // Coordinates shift subtly with camera motion
+        const vx = 278 + panX * 1.15;
+        const vy = 568 + panY * 1.15;
+        const ax = 805 + panX * 1.15;
+        const ay = 1045 + panY * 1.15;
+
+        // Faint Lyra parallelogram near Vega & Aquila wings near Altair
+        const lyraPts = [
+          [vx, vy, 2.2],
+          [vx + 52, vy + 40, 1.8],
+          [vx + 114, vy + 36, 1.8],
+          [vx + 92, vy + 104, 1.9],
+          [vx + 32, vy + 108, 1.8],
+        ];
+        const aquilaPts = [
+          [ax - 44, ay - 46, 2.0], // Tarazed
+          [ax, ay, 2.2],           // Altair
+          [ax + 38, ay + 48, 1.8], // Alshain
+          [ax - 98, ay + 64, 1.6],
+          [ax + 94, ay - 62, 1.6],
+        ];
+
+        const vegaBloom = 0.25 + 0.75 * easeOutCubic(smoothstep((cues.cue_vega_s1 || 2.3) - 0.5, (cues.cue_vega_s1 || 2.3) + 0.9, t));
+        const altairBloom = 0.20 + 0.80 * easeOutCubic(smoothstep((cues.cue_altair_s1 || 3.3) - 0.5, (cues.cue_altair_s1 || 3.3) + 0.9, t));
+
+        drawFaintConstellation(lyraPts, [[0, 1], [1, 2], [2, 3], [3, 4], [4, 1]], 0.55 * vegaBloom);
+        drawFaintConstellation(aquilaPts, [[0, 1], [1, 2], [1, 3], [1, 4]], 0.55 * altairBloom);
+
+        // Gossamer starlight bridge arching across the Milky Way on "only meet once a year"
+        const bridgeIn = smoothstep((cues.cue_once_year || 7.2) - 0.4, (cues.cue_once_year || 7.2) + 1.5, t);
+        const bridgeOut = 1 - smoothstep((cues.scene2_desks || 10.2) - 1.2, (cues.scene2_desks || 10.2) - 0.1, t);
+        const bridgeAlpha = bridgeIn * bridgeOut;
+        drawGossamerBridge([vx, vy], [ax, ay], [590 + panX, 710 + panY], easeOutCubic(bridgeIn), bridgeAlpha, t);
+
+        // Hero Stars
+        drawHeroStar(vx, vy, 7.6, vegaBloom, t, {
+          coreColor: "#F4FAFF",
+          glowColor: "136, 206, 255",
+          accentColor: "53, 230, 255",
+          spikeLen: 74,
+          phase: 0.2,
+        });
+        drawHeroStar(ax, ay, 7.0, altairBloom, t, {
+          coreColor: "#FFFDF7",
+          glowColor: "200, 224, 255",
+          accentColor: "139, 233, 255",
+          spikeLen: 66,
+          phase: 2.4,
+        });
+
+        // Delicate astrometry labels
+        const vLabelA = smoothstep((cues.cue_vega_s1 || 2.3) - 0.1, (cues.cue_vega_s1 || 2.3) + 0.85, t);
+        const aLabelA = smoothstep((cues.cue_altair_s1 || 3.3) - 0.1, (cues.cue_altair_s1 || 3.3) + 0.85, t);
+        drawStarLabel(vx, vy, "VEGA", "18h 37m · +38° 47'", vLabelA, "left");
+        drawStarLabel(ax, ay, "ALTAIR", "19h 51m · +08° 52'", aLabelA, "right");
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // SCENE 2: TWO DESKS, TWO TIME ZONES (Split-Screen)
+      // =========================================================================
+
+      function drawLaptopScreenInset(x, y, w, h, tiltSign, accentHex, t) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.transform(1, tiltSign * 0.045, 0, 1, 0, 0);
+
+        // Soft screen glow aura
+        const glow = ctx.createRadialGradient(w * 0.5, h * 0.5, 8, w * 0.5, h * 0.5, w * 1.15);
+        glow.addColorStop(0, "rgba(86, 174, 255, 0.22)");
+        glow.addColorStop(0.55, "rgba(53, 230, 255, 0.06)");
+        glow.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(-w * 0.6, -h * 0.6, w * 2.2, h * 2.2);
+
+        // Laptop lid bezel
+        ctx.fillStyle = "#0F1422";
+        ctx.strokeStyle = "rgba(155, 192, 240, 0.26)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(0, 0, w, h, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        // Inner dark UI screen
+        const pad = 6;
+        const iw = w - pad * 2;
+        const ih = h - pad * 2;
+        ctx.fillStyle = "#080A12";
+        ctx.beginPath();
+        ctx.roundRect(pad, pad, iw, ih, 4);
+        ctx.fill();
+
+        // Tiny understated browser tab header: supernovaguide.com
+        ctx.fillStyle = "#111626";
+        ctx.fillRect(pad, pad, iw, 17);
+        ctx.fillStyle = "rgba(255,255,255,0.22)";
+        ctx.beginPath();
+        ctx.arc(pad + 9, pad + 8.5, 2.2, 0, Math.PI * 2);
+        ctx.arc(pad + 17, pad + 8.5, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = `400 8.5px ${FONT_MONO}`;
+        ctx.fillStyle = "rgba(182, 210, 245, 0.62)";
+        ctx.textAlign = "center";
+        ctx.fillText("supernovaguide.com", pad + iw * 0.54, pad + 11.5);
+
+        // Mini star chart circle on left side of screen
+        const cx = pad + iw * 0.31;
+        const cy = pad + 17 + (ih - 17) * 0.5;
+        const cr = Math.min(iw * 0.22, (ih - 28) * 0.42);
+        ctx.strokeStyle = "rgba(127, 166, 255, 0.35)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(cx, cy, cr, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx, cy, cr * 0.56, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx - cr, cy);
+        ctx.lineTo(cx + cr, cy);
+        ctx.moveTo(cx, cy - cr);
+        ctx.lineTo(cx, cy + cr);
+        ctx.stroke();
+
+        // Tiny constellation dots inside chart
+        const cpts = [
+          [cx - cr * 0.42, cy - cr * 0.28],
+          [cx - cr * 0.08, cy - cr * 0.14],
+          [cx + cr * 0.32, cy + cr * 0.24],
+          [cx + cr * 0.14, cy - cr * 0.45],
+        ];
+        ctx.strokeStyle = "rgba(53, 230, 255, 0.55)";
+        ctx.beginPath();
+        ctx.moveTo(cpts[0][0], cpts[0][1]);
+        ctx.lineTo(cpts[1][0], cpts[1][1]);
+        ctx.lineTo(cpts[2][0], cpts[2][1]);
+        ctx.stroke();
+        for (const [px, py] of cpts) {
+          ctx.fillStyle = "#E8F4FF";
+          ctx.beginPath();
+          ctx.arc(px, py, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Mini problem & equation lines on right side of screen
+        const rx = pad + iw * 0.59;
+        let ry = pad + 31;
+        const lineLens = [0.34, 0.28, 0.32, 0.22, 0.30, 0.18];
+        for (let i = 0; i < lineLens.length; i++) {
+          ctx.fillStyle = i === 0 ? accentHex : "rgba(186, 206, 236, 0.28)";
+          ctx.fillRect(rx, ry, iw * lineLens[i], i === 0 ? 3.2 : 2.2);
+          ry += 11;
+        }
+        // Subtle blinking text cursor
+        const curOn = Math.sin(t * 4.5) > 0 ? 0.75 : 0.15;
+        ctx.fillStyle = `rgba(139, 233, 255, ${curOn.toFixed(2)})`;
+        ctx.fillRect(rx + iw * 0.20, ry - 11, 2.5, 6);
+
+        ctx.restore();
+      }
+
+      function drawStudentSilhouette(x, y, facingRight, rimWarm, rimCool, scale = 1.0, style = "boy") {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(facingRight ? scale : -scale, scale);
+
+        // Expressive anime 2D silhouette seated at desk, gently leaning toward laptop
+        const bodyPath = new Path2D();
+        // Slouched hoodie/sweater back -> shoulder -> nape
+        bodyPath.moveTo(-124, 134);
+        bodyPath.bezierCurveTo(-120, 46, -98, -22, -52, -48);
+        bodyPath.bezierCurveTo(-36, -57, -26, -68, -24, -84);
+
+        if (style === "girl") {
+          // Low soft ponytail + flowing bangs silhouette
+          bodyPath.bezierCurveTo(-48, -86, -66, -66, -78, -32);
+          bodyPath.bezierCurveTo(-84, -56, -74, -88, -46, -104);
+          bodyPath.bezierCurveTo(-60, -124, -56, -166, -24, -186);
+          bodyPath.bezierCurveTo(6, -204, 46, -194, 58, -162);
+          // Delicate bangs, forehead, slight nose bridge, soft lips & chin
+          bodyPath.lineTo(66, -146);
+          bodyPath.lineTo(58, -140);
+          bodyPath.lineTo(64, -124); // nose tip
+          bodyPath.lineTo(57, -118); // upper lip
+          bodyPath.lineTo(59, -110); // lower lip
+          bodyPath.bezierCurveTo(56, -98, 48, -90, 34, -86); // chin
+        } else {
+          // Tousled short anime hair + crisp nose/jaw profile
+          bodyPath.bezierCurveTo(-44, -96, -58, -114, -52, -134);
+          bodyPath.lineTo(-60, -142); // back hair tuft
+          bodyPath.bezierCurveTo(-56, -168, -36, -186, -12, -192);
+          bodyPath.lineTo(-4, -200);  // crown tuft
+          bodyPath.bezierCurveTo(22, -198, 48, -186, 60, -162);
+          bodyPath.lineTo(68, -152);  // front bangs lock
+          bodyPath.lineTo(58, -142);  // forehead
+          bodyPath.lineTo(66, -124);  // nose bridge/tip
+          bodyPath.lineTo(58, -116);  // philtrum/lips
+          bodyPath.bezierCurveTo(56, -102, 48, -90, 32, -86); // jaw/chin
+        }
+
+        // Collar, chest, bent arm & hand resting by keyboard
+        bodyPath.bezierCurveTo(24, -76, 26, -62, 38, -48);
+        bodyPath.bezierCurveTo(64, -24, 82, 26, 94, 84);
+        bodyPath.bezierCurveTo(122, 92, 148, 108, 160, 126);
+        bodyPath.lineTo(160, 134);
+        bodyPath.closePath();
+
+        const fillG = ctx.createLinearGradient(-100, -180, 130, 125);
+        fillG.addColorStop(0, "#0A0E1B");
+        fillG.addColorStop(0.58, "#0F1426");
+        fillG.addColorStop(1, "#070913");
+        ctx.fillStyle = fillG;
+        ctx.fill(bodyPath);
+
+        // Subtle collar fold & sleeve crease
+        ctx.save();
+        ctx.clip(bodyPath);
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.055)";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(-22, -60);
+        ctx.quadraticCurveTo(12, -32, 38, -46);
+        ctx.moveTo(22, 24);
+        ctx.quadraticCurveTo(56, 62, 96, 86);
+        ctx.stroke();
+
+        // Warm rim-light along back of hair & shoulder from desk lamp / dawn window
+        ctx.strokeStyle = rimWarm;
+        ctx.lineWidth = 4.6;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(-116, 120);
+        ctx.bezierCurveTo(-110, 38, -88, -24, -46, -48);
+        ctx.moveTo(-50, -138);
+        ctx.bezierCurveTo(-50, -172, -26, -194, 16, -194);
+        ctx.stroke();
+
+        // Soft cool laptop bounce-light on forehead, nose, chin & forearm
+        ctx.strokeStyle = rimCool;
+        ctx.lineWidth = 3.6;
+        ctx.beginPath();
+        ctx.moveTo(58, -142);
+        ctx.lineTo(65, -124);
+        ctx.lineTo(57, -114);
+        ctx.bezierCurveTo(54, -98, 44, -88, 30, -82);
+        ctx.moveTo(54, -22);
+        ctx.bezierCurveTo(78, 18, 92, 62, 100, 88);
+        ctx.lineTo(152, 122);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      function drawDeskLamp(x, y, dir, glowIntensity) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(dir, 1);
+
+        // Warm downward cone of amber lamp light
+        const cone = ctx.createRadialGradient(42, -138, 8, 72, -10, 290);
+        cone.addColorStop(0, `rgba(255, 206, 136, ${(0.34 * glowIntensity).toFixed(3)})`);
+        cone.addColorStop(0.35, `rgba(255, 184, 107, ${(0.16 * glowIntensity).toFixed(3)})`);
+        cone.addColorStop(0.75, `rgba(255, 150, 74, ${(0.045 * glowIntensity).toFixed(3)})`);
+        cone.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = cone;
+        ctx.beginPath();
+        ctx.moveTo(26, -148);
+        ctx.lineTo(265, 16);
+        ctx.lineTo(-95, 16);
+        ctx.closePath();
+        ctx.fill();
+
+        // Lamp stand & articulated arm
+        ctx.strokeStyle = "#192034";
+        ctx.lineWidth = 6;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(-26, 0);
+        ctx.lineTo(24, 0);
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-18, -96);
+        ctx.lineTo(36, -154);
+        ctx.stroke();
+
+        // Lamp shade
+        ctx.fillStyle = "#1D243A";
+        ctx.beginPath();
+        ctx.moveTo(20, -162);
+        ctx.lineTo(54, -148);
+        ctx.lineTo(66, -124);
+        ctx.lineTo(16, -138);
+        ctx.closePath();
+        ctx.fill();
+
+        // Glowing warm bulb rim
+        ctx.fillStyle = `rgba(255, 224, 168, ${(0.92 * glowIntensity).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.ellipse(41, -132, 22, 6, 0.32, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawFloatingPing(x, y, label, isChart, tintRgb, alpha) {
+        if (alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(x, y);
+
+        ctx.font = isChart ? `500 12px ${FONT_MONO}` : `500 12.5px ${FONT_MONO}`;
+        const textW = ctx.measureText(label).width;
+        const bw = isChart ? Math.ceil(56 + textW + 18) : Math.ceil(32 + textW + 18);
+        const bh = isChart ? 50 : 34;
+
+        // Soft glow behind card
+        const g = ctx.createRadialGradient(0, 0, 4, 0, 0, bw * 0.65);
+        g.addColorStop(0, `rgba(${tintRgb}, 0.20)`);
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(-bw, -bh, bw * 2, bh * 2);
+
+        // Frosted dark glass pill
+        ctx.fillStyle = "rgba(11, 17, 34, 0.82)";
+        ctx.strokeStyle = `rgba(${tintRgb}, 0.44)`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(-bw * 0.5, -bh * 0.5, bw, bh, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        if (isChart) {
+          // Tiny star chart glyph + coordinate
+          const cx = -bw * 0.5 + 25;
+          ctx.strokeStyle = `rgba(${tintRgb}, 0.65)`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(cx, 0, 14, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = "#EEF6FF";
+          ctx.beginPath();
+          ctx.arc(cx - 5, -4, 1.8, 0, Math.PI * 2);
+          ctx.arc(cx + 5, 4, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = `rgba(${tintRgb}, 0.55)`;
+          ctx.beginPath();
+          ctx.moveTo(cx - 5, -4);
+          ctx.lineTo(cx + 5, 4);
+          ctx.stroke();
+
+          ctx.fillStyle = "rgba(232, 244, 255, 0.90)";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillText(label, cx + 22, 0.5);
+        } else {
+          ctx.fillStyle = `rgba(${tintRgb}, 0.9)`;
+          ctx.beginPath();
+          ctx.arc(-bw * 0.5 + 14, 0, 3.0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "rgba(236, 244, 255, 0.92)";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillText(label, -bw * 0.5 + 25, 0.5);
+        }
+
+        ctx.restore();
+      }
+
+      function drawScene2(t, cues, alpha) {
+        if (alpha <= 0.004) return;
+        const t0 = cues.scene2_desks || 10.0;
+        const splitY = 855;
+        const localT = Math.max(0, t - t0);
+        const bucWarm = 0.65 + 0.35 * smoothstep((cues.cue_bucharest || t0 + 1.5) - 0.5, (cues.cue_bucharest || t0 + 1.5) + 0.8, t);
+        const jakWarm = 0.55 + 0.45 * smoothstep((cues.cue_jakarta || t0 + 3.2) - 0.5, (cues.cue_jakarta || t0 + 3.2) + 0.9, t);
+        const drift = Math.sin(localT * 0.25) * 8;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        // ==================== TOP HALF: BUCHAREST · 00:14 ====================
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, W, splitY);
+        ctx.clip();
+
+        // Dark midnight bedroom wall
+        const topWall = ctx.createLinearGradient(0, 0, W, splitY);
+        topWall.addColorStop(0, "#080A14");
+        topWall.addColorStop(0.55, "#0D1224");
+        topWall.addColorStop(1, "#080B16");
+        ctx.fillStyle = topWall;
+        ctx.fillRect(0, 0, W, splitY);
+
+        // Warm wall lamp bounce glow
+        const bucBounce = ctx.createRadialGradient(255, 575, 20, 285, 610, 440);
+        bucBounce.addColorStop(0, `rgba(255, 184, 107, ${(0.18 * bucWarm).toFixed(3)})`);
+        bucBounce.addColorStop(0.55, `rgba(255, 146, 72, ${(0.055 * bucWarm).toFixed(3)})`);
+        bucBounce.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = bucBounce;
+        ctx.fillRect(0, 0, W, splitY);
+
+        // Large Midnight Window (right-center showing dark indigo stars & Bucharest roofs)
+        const wx1 = 520 + drift * 0.3, wy1 = 230, ww1 = 470, wh1 = 380;
+        const winSky1 = ctx.createLinearGradient(wx1, wy1, wx1, wy1 + wh1);
+        winSky1.addColorStop(0, "#040714");
+        winSky1.addColorStop(0.68, "#0A132B");
+        winSky1.addColorStop(1, "#121E3D");
+        ctx.fillStyle = winSky1;
+        ctx.fillRect(wx1, wy1, ww1, wh1);
+
+        // Subtle twinkling stars inside Bucharest window
+        const rB = mulberry32(41102);
+        for (let i = 0; i < 42; i++) {
+          const sx = wx1 + 14 + rB() * (ww1 - 28);
+          const sy = wy1 + 14 + rB() * (wh1 * 0.72);
+          const sr = 0.7 + rB() * 1.4;
+          const tw = 0.55 + 0.45 * Math.sin(t * (1.2 + rB() * 2.0) + i);
+          ctx.fillStyle = `rgba(226, 240, 255, ${(tw * 0.85).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Distant Bucharest silhouette rooftops & tiny warm apartment windows
+        ctx.fillStyle = "#060913";
+        ctx.beginPath();
+        ctx.moveTo(wx1, wy1 + wh1);
+        ctx.lineTo(wx1, wy1 + wh1 - 76);
+        ctx.lineTo(wx1 + 65, wy1 + wh1 - 92);
+        ctx.lineTo(wx1 + 125, wy1 + wh1 - 74);
+        ctx.lineTo(wx1 + 125, wy1 + wh1 - 108);
+        ctx.lineTo(wx1 + 218, wy1 + wh1 - 108);
+        ctx.lineTo(wx1 + 218, wy1 + wh1 - 68);
+        ctx.lineTo(wx1 + 295, wy1 + wh1 - 88);
+        ctx.lineTo(wx1 + 360, wy1 + wh1 - 66);
+        ctx.lineTo(wx1 + 390, wy1 + wh1 - 115);
+        ctx.lineTo(wx1 + ww1, wy1 + wh1 - 95);
+        ctx.lineTo(wx1 + ww1, wy1 + wh1);
+        ctx.closePath();
+        ctx.fill();
+        // 3 tiny distant warm window specks
+        ctx.fillStyle = "rgba(255, 196, 120, 0.42)";
+        ctx.fillRect(wx1 + 150, wy1 + wh1 - 88, 6, 8);
+        ctx.fillRect(wx1 + 168, wy1 + wh1 - 72, 6, 8);
+        ctx.fillRect(wx1 + 412, wy1 + wh1 - 82, 5, 7);
+
+        // Window frame & panes
+        ctx.strokeStyle = "#161D33";
+        ctx.lineWidth = 10;
+        ctx.strokeRect(wx1, wy1, ww1, wh1);
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(wx1 + ww1 * 0.5, wy1);
+        ctx.lineTo(wx1 + ww1 * 0.5, wy1 + wh1);
+        ctx.moveTo(wx1, wy1 + wh1 * 0.56);
+        ctx.lineTo(wx1 + ww1, wy1 + wh1 * 0.56);
+        ctx.stroke();
+
+        // Desk Surface (Bucharest)
+        const deskY1 = 742;
+        const deskG1 = ctx.createLinearGradient(0, deskY1, 0, splitY);
+        deskG1.addColorStop(0, "#151929");
+        deskG1.addColorStop(1, "#0B0D18");
+        ctx.fillStyle = deskG1;
+        ctx.fillRect(0, deskY1, W, splitY - deskY1);
+        // Subtle warm desk top highlight
+        const dRim1 = ctx.createLinearGradient(120, deskY1, 780, deskY1);
+        dRim1.addColorStop(0, "rgba(255, 184, 107, 0.04)");
+        dRim1.addColorStop(0.28, `rgba(255, 184, 107, ${(0.45 * bucWarm).toFixed(3)})`);
+        dRim1.addColorStop(0.62, "rgba(139, 233, 255, 0.25)");
+        dRim1.addColorStop(1, "rgba(255,255,255,0.03)");
+        ctx.fillStyle = dRim1;
+        ctx.fillRect(0, deskY1, W, 2.5);
+
+        // Open notebook pages on desk
+        ctx.fillStyle = "rgba(235, 224, 205, 0.14)";
+        ctx.beginPath();
+        ctx.moveTo(430, deskY1 + 12);
+        ctx.lineTo(548, deskY1 + 12);
+        ctx.lineTo(564, deskY1 + 42);
+        ctx.lineTo(418, deskY1 + 42);
+        ctx.closePath();
+        ctx.fill();
+
+        // Warm Desk Lamp (left)
+        drawDeskLamp(162, deskY1 + 2, 1, bucWarm);
+
+        // Glowing Laptop (right-of-center)
+        drawLaptopScreenInset(572, deskY1 - 150, 228, 142, -1, "rgba(255, 184, 107, 0.72)", t);
+        // Laptop base
+        ctx.fillStyle = "#171D30";
+        ctx.fillRect(548, deskY1 - 8, 258, 10);
+
+        // Student Silhouette (Bucharest — left-of-center facing right)
+        drawStudentSilhouette(
+          342,
+          deskY1 - 120,
+          true,
+          `rgba(255, 184, 107, ${(0.56 * bucWarm).toFixed(3)})`,
+          "rgba(120, 212, 255, 0.42)",
+          1.04,
+          "boy"
+        );
+
+        // Minimalist City & Clock label — BUCHAREST · 00:14 (measured clean spacing)
+        const minuteTick = t > (cues.cue_solutions || t0 + 7) ? "00:15" : "00:14";
+        ctx.save();
+        ctx.globalAlpha = bucWarm;
+        ctx.fillStyle = "#FFB86B";
+        ctx.beginPath();
+        ctx.arc(82, 212, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = `600 21px ${FONT_SANS}`;
+        ctx.fillStyle = "rgba(244, 246, 255, 0.92)";
+        ctx.textAlign = "left";
+        const bucText = "B U C H A R E S T";
+        ctx.fillText(bucText, 100, 219);
+        const bucW = ctx.measureText(bucText).width;
+        ctx.font = `400 20px ${FONT_MONO}`;
+        ctx.fillStyle = "rgba(255, 198, 132, 0.86)";
+        ctx.fillText(`  ·  ${minuteTick}`, 100 + bucW, 219);
+        ctx.restore();
+
+        ctx.restore(); // end top clip
+
+        // ==================== BOTTOM HALF: JAKARTA · 05:14 ====================
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, splitY, W, H - splitY);
+        ctx.clip();
+
+        // Pre-dawn room wall (cool slate mixing with pale dawn rose)
+        const botWall = ctx.createLinearGradient(0, splitY, W, H);
+        botWall.addColorStop(0, "#0B1022");
+        botWall.addColorStop(0.55, "#111830");
+        botWall.addColorStop(1, "#070912");
+        ctx.fillStyle = botWall;
+        ctx.fillRect(0, splitY, W, H - splitY);
+
+        // Pale Dawn Window (left-center showing blue-to-rose 05:14 pre-dawn sky!)
+        const wx2 = 86 - drift * 0.3, wy2 = splitY + 95, ww2 = 468, wh2 = 356;
+        const winSky2 = ctx.createLinearGradient(wx2, wy2, wx2, wy2 + wh2);
+        winSky2.addColorStop(0.0, "#1A2952");
+        winSky2.addColorStop(0.42, "#4A6FA5");
+        winSky2.addColorStop(0.76, "#C98B8B");
+        winSky2.addColorStop(0.95, "#F6A98E");
+        winSky2.addColorStop(1.0, "#FFD1AE");
+        ctx.fillStyle = winSky2;
+        ctx.fillRect(wx2, wy2, ww2, wh2);
+
+        // 12 faint fading morning stars high in the Jakarta window
+        const rJ = mulberry32(72901);
+        for (let i = 0; i < 12; i++) {
+          const sx = wx2 + 20 + rJ() * (ww2 - 40);
+          const sy = wy2 + 16 + rJ() * (wh2 * 0.34);
+          ctx.fillStyle = "rgba(235, 245, 255, 0.42)";
+          ctx.beginPath();
+          ctx.arc(sx, sy, 0.9 + rJ() * 0.9, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Soft dawn cloud streaks
+        ctx.fillStyle = "rgba(255, 214, 192, 0.24)";
+        ctx.beginPath();
+        ctx.ellipse(wx2 + 150, wy2 + wh2 * 0.64, 92, 9, -0.05, 0, Math.PI * 2);
+        ctx.ellipse(wx2 + 340, wy2 + wh2 * 0.56, 76, 7, 0.04, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Distant Jakarta silhouette (skyline towers)
+        ctx.fillStyle = "#16192C";
+        ctx.beginPath();
+        ctx.moveTo(wx2, wy2 + wh2);
+        ctx.lineTo(wx2, wy2 + wh2 - 58);
+        ctx.lineTo(wx2 + 48, wy2 + wh2 - 58);
+        ctx.lineTo(wx2 + 48, wy2 + wh2 - 110);
+        ctx.lineTo(wx2 + 86, wy2 + wh2 - 110);
+        ctx.lineTo(wx2 + 86, wy2 + wh2 - 64);
+        ctx.lineTo(wx2 + 174, wy2 + wh2 - 64);
+        ctx.lineTo(wx2 + 174, wy2 + wh2 - 134);
+        ctx.lineTo(wx2 + 216, wy2 + wh2 - 134);
+        ctx.lineTo(wx2 + 216, wy2 + wh2 - 74);
+        ctx.lineTo(wx2 + 318, wy2 + wh2 - 84);
+        ctx.lineTo(wx2 + 362, wy2 + wh2 - 102);
+        ctx.lineTo(wx2 + 408, wy2 + wh2 - 56);
+        ctx.lineTo(wx2 + ww2, wy2 + wh2 - 72);
+        ctx.lineTo(wx2 + ww2, wy2 + wh2);
+        ctx.closePath();
+        ctx.fill();
+
+        // Window frame
+        ctx.strokeStyle = "#1A223A";
+        ctx.lineWidth = 10;
+        ctx.strokeRect(wx2, wy2, ww2, wh2);
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(wx2 + ww2 * 0.5, wy2);
+        ctx.lineTo(wx2 + ww2 * 0.5, wy2 + wh2);
+        ctx.moveTo(wx2, wy2 + wh2 * 0.58);
+        ctx.lineTo(wx2 + ww2, wy2 + wh2 * 0.58);
+        ctx.stroke();
+
+        // Soft rose-amber pre-dawn light shaft spilling diagonally into room
+        const dawnRay = ctx.createLinearGradient(wx2 + ww2 * 0.5, wy2 + wh2 * 0.4, wx2 + ww2 + 280, splitY + 560);
+        dawnRay.addColorStop(0, `rgba(246, 169, 142, ${(0.16 * jakWarm).toFixed(3)})`);
+        dawnRay.addColorStop(0.55, `rgba(116, 152, 206, ${(0.06 * jakWarm).toFixed(3)})`);
+        dawnRay.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = dawnRay;
+        ctx.beginPath();
+        ctx.moveTo(wx2, wy2 + wh2);
+        ctx.lineTo(wx2 + ww2, wy2);
+        ctx.lineTo(W, splitY + 460);
+        ctx.lineTo(340, splitY + 580);
+        ctx.closePath();
+        ctx.fill();
+
+        // Desk Surface (Jakarta)
+        const deskY2 = 1356;
+        const deskG2 = ctx.createLinearGradient(0, deskY2, 0, H);
+        deskG2.addColorStop(0, "#141828");
+        deskG2.addColorStop(0.28, "#0B0D17");
+        deskG2.addColorStop(1, "#050710");
+        ctx.fillStyle = deskG2;
+        ctx.fillRect(0, deskY2, W, H - deskY2);
+
+        const dRim2 = ctx.createLinearGradient(120, deskY2, 960, deskY2);
+        dRim2.addColorStop(0, `rgba(246, 169, 142, ${(0.34 * jakWarm).toFixed(3)})`);
+        dRim2.addColorStop(0.45, "rgba(139, 233, 255, 0.24)");
+        dRim2.addColorStop(0.82, `rgba(255, 184, 107, ${(0.38 * jakWarm).toFixed(3)})`);
+        dRim2.addColorStop(1, "rgba(255,255,255,0.03)");
+        ctx.fillStyle = dRim2;
+        ctx.fillRect(0, deskY2, W, 2.5);
+
+        // Warm Desk Lamp (right)
+        drawDeskLamp(922, deskY2 + 2, -1, jakWarm * 0.85);
+
+        // Glowing Laptop (left-of-center, facing student on right)
+        drawLaptopScreenInset(278, deskY2 - 150, 228, 142, 1, "rgba(246, 169, 142, 0.78)", t);
+        ctx.fillStyle = "#171D30";
+        ctx.fillRect(272, deskY2 - 8, 258, 10);
+
+        // Student Silhouette (Jakarta — right-of-center facing left, ponytail)
+        drawStudentSilhouette(
+          738,
+          deskY2 - 120,
+          false,
+          `rgba(246, 169, 142, ${(0.56 * jakWarm).toFixed(3)})`,
+          "rgba(120, 212, 255, 0.42)",
+          1.04,
+          "girl"
+        );
+
+        // Minimalist City & Clock label — JAKARTA · 05:14 (measured clean spacing)
+        const minuteTickJ = t > (cues.cue_solutions || t0 + 7) ? "05:15" : "05:14";
+        ctx.save();
+        ctx.globalAlpha = jakWarm;
+        ctx.font = `400 20px ${FONT_MONO}`;
+        const timeStrJ = `  ·  ${minuteTickJ}`;
+        const timeWJ = ctx.measureText(timeStrJ).width;
+        ctx.fillStyle = "rgba(246, 178, 154, 0.90)";
+        ctx.textAlign = "right";
+        ctx.fillText(timeStrJ, W - 78, splitY + 56);
+
+        ctx.font = `600 21px ${FONT_SANS}`;
+        const jakText = "J A K A R T A";
+        const jakW = ctx.measureText(jakText).width;
+        ctx.fillStyle = "rgba(244, 246, 255, 0.92)";
+        ctx.fillText(jakText, W - 78 - timeWJ, splitY + 56);
+
+        ctx.fillStyle = "#F6A98E";
+        ctx.beginPath();
+        ctx.arc(W - 78 - timeWJ - jakW - 18, splitY + 49, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.restore(); // end bottom clip
+
+        // ==================== RAZOR-THIN GLOWING HORIZON LINE ====================
+        const lineGrow = easeOutCubic(smoothstep(t0 - 0.1, t0 + 1.0, t));
+        const halfW = W * 0.5 * lineGrow;
+        ctx.save();
+        // Soft glow
+        const hg = ctx.createLinearGradient(W * 0.5 - halfW, splitY, W * 0.5 + halfW, splitY);
+        hg.addColorStop(0, "rgba(127, 166, 255, 0)");
+        hg.addColorStop(0.25, "rgba(255, 198, 138, 0.55)");
+        hg.addColorStop(0.5, "rgba(232, 244, 255, 0.92)");
+        hg.addColorStop(0.75, "rgba(246, 169, 142, 0.55)");
+        hg.addColorStop(1, "rgba(127, 166, 255, 0)");
+        ctx.strokeStyle = hg;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(W * 0.5 - halfW, splitY);
+        ctx.lineTo(W * 0.5 + halfW, splitY);
+        ctx.stroke();
+
+        // Faint soft bloom ribbon along center horizon
+        const ribbon = ctx.createLinearGradient(0, splitY - 14, 0, splitY + 14);
+        ribbon.addColorStop(0, "rgba(139, 233, 255, 0)");
+        ribbon.addColorStop(0.5, `rgba(186, 224, 255, ${(0.18 * lineGrow).toFixed(3)})`);
+        ribbon.addColorStop(1, "rgba(139, 233, 255, 0)");
+        ctx.fillStyle = ribbon;
+        ctx.fillRect(W * 0.5 - halfW, splitY - 14, halfW * 2, 28);
+        ctx.restore();
+
+        // ==================== FLOATING CHAT & STAR-CHART PINGS ====================
+        const pingStart = (cues.cue_solutions || t0 + 6.5) - 1.2;
+        const pingActive = smoothstep(pingStart, pingStart + 1.2, t);
+        if (pingActive > 0.01) {
+          const pings = [
+            // Downward from Bucharest -> Jakarta
+            { dir: 1, x: 645, phase: 0.0, dur: 4.8, label: "Δm = -2.5 log", isChart: false, rgb: "255, 196, 132" },
+            { dir: 1, x: 540, phase: 1.7, dur: 5.2, label: "LYRA · α", isChart: true, rgb: "139, 233, 255" },
+            { dir: 1, x: 690, phase: 3.3, dur: 4.6, label: "check sign (−)", isChart: false, rgb: "255, 196, 132" },
+            // Upward from Jakarta -> Bucharest
+            { dir: -1, x: 385, phase: 0.8, dur: 4.9, label: "RA 19h 51m", isChart: true, rgb: "246, 169, 142" },
+            { dir: -1, x: 465, phase: 2.5, dur: 5.0, label: "try eq. 3 →", isChart: false, rgb: "139, 233, 255" },
+            { dir: -1, x: 345, phase: 4.0, dur: 4.7, label: "AQL · chart", isChart: true, rgb: "246, 169, 142" },
+          ];
+          const pTime = Math.max(0, t - pingStart);
+          for (const p of pings) {
+            const u = ((pTime + p.phase) % p.dur) / p.dur;
+            const yStart = p.dir > 0 ? 640 : 1190;
+            const yEnd = p.dir > 0 ? 1140 : 660;
+            const py = lerp(yStart, yEnd, easeInOutSine(u));
+            const px = p.x + Math.sin(u * Math.PI * 2 + p.phase) * 14;
+            const env = Math.sin(u * Math.PI);
+            // Tiny trailing luminous dot
+            ctx.save();
+            ctx.globalAlpha = alpha * pingActive * env * 0.45;
+            ctx.fillStyle = `rgb(${p.rgb})`;
+            ctx.beginPath();
+            ctx.arc(px, py - p.dir * 32, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            drawFloatingPing(px, py, p.label, p.isChart, p.rgb, alpha * pingActive * env * 0.92);
+          }
+        }
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // SCENE 3: THE QUIET DEAL (Shared Sky Above Two Shadowed Rooftops)
+      // =========================================================================
+
+      function drawStandingSilhouette(x, y, facingRight, rimColor, scale = 1.0, style = "boy", t = 0) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(facingRight ? scale : -scale, scale);
+
+        const breeze = Math.sin(t * 1.4 + (style === "girl" ? 1.5 : 0)) * 3.5;
+
+        // Expressive anime standing silhouette leaning calmly near rooftop rail, head tilted ~28deg upward
+        const p = new Path2D();
+        // Legs / lower jacket hem
+        p.moveTo(-24, 6);
+        p.lineTo(-22, -62);
+        // Jacket back & shoulders
+        p.bezierCurveTo(-28, -96, -26, -134, -14, -158);
+        p.lineTo(-10, -172); // nape
+        if (style === "girl") {
+          // Gentle wind-lifted shoulder-length hair streaming slightly back
+          p.bezierCurveTo(-30, -162, -46 + breeze, -142, -52 + breeze * 1.3, -118);
+          p.bezierCurveTo(-38 + breeze * 0.6, -138, -28, -166, -18, -184);
+          p.bezierCurveTo(-24, -204, -12, -224, 8, -226);
+          p.bezierCurveTo(22, -228, 32, -218, 30, -204);
+          // Upturned nose & chin profile
+          p.lineTo(36, -198);
+          p.lineTo(29, -192);
+          p.bezierCurveTo(28, -184, 22, -178, 14, -176);
+        } else {
+          // Tousled short hair looking up
+          p.bezierCurveTo(-22, -184, -24, -206, -10, -220);
+          p.lineTo(-14, -226);
+          p.bezierCurveTo(2, -234, 22, -228, 30, -212);
+          p.lineTo(35, -204); // upturned nose tip
+          p.lineTo(29, -196);
+          p.bezierCurveTo(28, -186, 22, -178, 13, -175);
+        }
+
+        // Front neck, chest, gently forward-resting arm toward rooftop railing
+        p.bezierCurveTo(16, -162, 24, -148, 32, -126);
+        p.bezierCurveTo(42, -104, 52, -88, 60, -78); // forearm leaning toward railing
+        p.lineTo(54, -70);
+        p.bezierCurveTo(40, -82, 30, -96, 24, -106);
+        p.bezierCurveTo(24, -74, 20, -34, 18, 6);
+        p.closePath();
+
+        ctx.fillStyle = "#060812";
+        ctx.fill(p);
+
+        // Delicate starlight rim-highlight along upturned face, crown & shoulder
+        ctx.save();
+        ctx.clip(p);
+        ctx.strokeStyle = rimColor;
+        ctx.lineWidth = 2.8;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(-4, -224);
+        ctx.bezierCurveTo(16, -230, 30, -218, 34, -200);
+        ctx.moveTo(16, -160);
+        ctx.bezierCurveTo(26, -144, 40, -110, 58, -78);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      function drawScene3(t, cues, alpha) {
+        if (alpha <= 0.004) return;
+        const t0 = cues.scene3_deal || 26.0;
+        const tEnd = cues.scene4_misses || 36.5;
+        const p = clamp((t - t0) / Math.max(4, tEnd - t0), 0, 1);
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        // Vast shared night sky gently lifting upward
+        drawSkyBackdrop(t, {
+          zoom: lerp(1.06, 1.0, p),
+          panX: lerp(18, -12, p),
+          panY: lerp(-35, 30, p),
+          alpha: 1.0,
+        });
+
+        // Subtle horizon atmospheric luminescence behind the rooftops
+        const horG = ctx.createLinearGradient(0, 880, 0, 1460);
+        horG.addColorStop(0, "rgba(18, 34, 72, 0)");
+        horG.addColorStop(0.55, "rgba(44, 68, 122, 0.24)");
+        horG.addColorStop(0.85, "rgba(88, 92, 142, 0.22)");
+        horG.addColorStop(1, "rgba(7, 10, 22, 0.96)");
+        ctx.fillStyle = horG;
+        ctx.fillRect(0, 880, W, 620);
+
+        // Faint poetic medal outline dissolving gently into stardust on "neither of us cared about a medal"
+        const medalIn = smoothstep((cues.cue_no_medal || t0 + 2.0) - 0.3, (cues.cue_no_medal || t0 + 2.0) + 0.9, t);
+        const medalOut = 1 - smoothstep((cues.cue_intl_team || t0 + 5.2) - 0.5, (cues.cue_intl_team || t0 + 5.2) + 0.8, t);
+        const medalA = medalIn * medalOut * 0.32;
+        if (medalA > 0.005) {
+          ctx.save();
+          ctx.globalAlpha = alpha * medalA;
+          ctx.translate(W * 0.5, 590 - (1 - medalOut) * 24);
+          ctx.strokeStyle = "rgba(255, 226, 154, 0.72)";
+          ctx.lineWidth = 1.4;
+          ctx.setLineDash([5, 6]);
+          ctx.beginPath();
+          ctx.arc(0, 0, 42, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(0, 0, 31, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
+
+        // Delicate celestial zenith arcs converging from left (Bucharest) & right (Jakarta)
+        const arcProg = easeOutCubic(smoothstep((cues.cue_intl_team || t0 + 4.5) - 0.9, (cues.cue_same_sky || t0 + 8.5) + 0.9, t));
+        const zenithX = W * 0.5;
+        const zenithY = 470;
+
+        // Subtle background concentric celestial coordinate rings around zenith
+        ctx.save();
+        ctx.globalAlpha = alpha * (0.12 + 0.16 * arcProg);
+        ctx.strokeStyle = "rgba(155, 198, 255, 0.5)";
+        ctx.lineWidth = 1.0;
+        ctx.setLineDash([4, 10]);
+        for (const r of [140, 260, 390]) {
+          ctx.beginPath();
+          ctx.arc(zenithX, zenithY, r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // Two sweeping luminous orbital trajectories rising from left & right rooftops to meet at zenith
+        const drawOrbitalArc = (p0, ctrl, p1, prog, colorRgb) => {
+          if (prog <= 0.005) return;
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          const N = 72;
+          const lim = Math.max(1, Math.floor(N * prog));
+          ctx.beginPath();
+          for (let i = 0; i <= lim; i++) {
+            const u = i / N;
+            const mu = 1 - u;
+            const ox = mu * mu * p0[0] + 2 * mu * u * ctrl[0] + u * u * p1[0];
+            const oy = mu * mu * p0[1] + 2 * mu * u * ctrl[1] + u * u * p1[1];
+            if (i === 0) ctx.moveTo(ox, oy);
+            else ctx.lineTo(ox, oy);
+          }
+          const lg = ctx.createLinearGradient(p0[0], p0[1], p1[0], p1[1]);
+          lg.addColorStop(0, `rgba(${colorRgb}, 0.05)`);
+          lg.addColorStop(0.55, `rgba(${colorRgb}, 0.42)`);
+          lg.addColorStop(1, `rgba(232, 244, 255, 0.85)`);
+          ctx.strokeStyle = lg;
+          ctx.lineWidth = 2.0;
+          ctx.stroke();
+
+          // Leading starlight spark at tip of orbital arc
+          const u = lim / N;
+          const mu = 1 - u;
+          const tx = mu * mu * p0[0] + 2 * mu * u * ctrl[0] + u * u * p1[0];
+          const ty = mu * mu * p0[1] + 2 * mu * u * ctrl[1] + u * u * p1[1];
+          const sg = ctx.createRadialGradient(tx, ty, 0, tx, ty, 24);
+          sg.addColorStop(0, "rgba(255, 255, 255, 0.92)");
+          sg.addColorStop(0.35, `rgba(${colorRgb}, 0.48)`);
+          sg.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = sg;
+          ctx.beginPath();
+          ctx.arc(tx, ty, 24, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        };
+
+        drawOrbitalArc([195, 1085], [140, 560], [zenithX, zenithY], arcProg, "255, 200, 134");
+        drawOrbitalArc([885, 1095], [940, 560], [zenithX, zenithY], arcProg, "139, 233, 255");
+
+        // Shared Zenith Star bloom as the two arcs meet on "under the same sky"
+        const zenithBloom = smoothstep((cues.cue_same_sky || t0 + 8.0) - 0.6, (cues.cue_same_sky || t0 + 8.0) + 1.0, t);
+        drawHeroStar(zenithX, zenithY, 6.2, 0.25 + 0.75 * zenithBloom, t, {
+          coreColor: "#FFFDF8",
+          glowColor: "198, 224, 255",
+          accentColor: "255, 226, 154",
+          spikeLen: 64,
+          phase: 1.1,
+        });
+
+        // Distant faint city skyline strip in deep shadow
+        ctx.fillStyle = "#080B18";
+        ctx.beginPath();
+        ctx.moveTo(0, 1440);
+        ctx.lineTo(0, 1290);
+        const skyPts = [
+          [90, 1290], [90, 1255], [150, 1255], [150, 1280], [260, 1265],
+          [380, 1300], [485, 1320], [585, 1315], [700, 1285], [760, 1250],
+          [820, 1250], [820, 1278], [940, 1260], [1080, 1282],
+        ];
+        for (const [sx, sy] of skyPts) ctx.lineTo(sx, sy);
+        ctx.lineTo(W, 1440);
+        ctx.closePath();
+        ctx.fill();
+
+        // ---- TWO FOREGROUND SHADOWED ROOFTOPS ----
+        // Left Rooftop (Bucharest angled roof parapet & railing)
+        ctx.fillStyle = "#060811";
+        ctx.beginPath();
+        ctx.moveTo(0, H);
+        ctx.lineTo(0, 1245);
+        ctx.lineTo(410, 1290);
+        ctx.lineTo(455, 1420);
+        ctx.lineTo(455, H);
+        ctx.closePath();
+        ctx.fill();
+        // Railing bars left
+        ctx.strokeStyle = "rgba(130, 162, 210, 0.16)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, 1200);
+        ctx.lineTo(395, 1242);
+        for (let rx = 36; rx <= 390; rx += 58) {
+          const ry = lerp(1200, 1242, rx / 395);
+          ctx.moveTo(rx, ry);
+          ctx.lineTo(rx, ry + 48);
+        }
+        ctx.stroke();
+
+        // Right Rooftop (Jakarta terrace parapet & railing)
+        ctx.fillStyle = "#060811";
+        ctx.beginPath();
+        ctx.moveTo(W, H);
+        ctx.lineTo(W, 1255);
+        ctx.lineTo(665, 1298);
+        ctx.lineTo(622, 1425);
+        ctx.lineTo(622, H);
+        ctx.closePath();
+        ctx.fill();
+        // Railing bars right
+        ctx.strokeStyle = "rgba(180, 166, 214, 0.16)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(W, 1210);
+        ctx.lineTo(680, 1250);
+        for (let rx = 685; rx <= W - 30; rx += 58) {
+          const ry = lerp(1250, 1210, (rx - 680) / (W - 680));
+          ctx.moveTo(rx, ry);
+          ctx.lineTo(rx, ry + 48);
+        }
+        ctx.stroke();
+
+        // Quiet dark gradient floor below y = 1360 for clean subtitle readability
+        const floorG = ctx.createLinearGradient(0, 1340, 0, H);
+        floorG.addColorStop(0, "rgba(5, 7, 16, 0)");
+        floorG.addColorStop(0.28, "rgba(5, 7, 16, 0.88)");
+        floorG.addColorStop(1, "#050711");
+        ctx.fillStyle = floorG;
+        ctx.fillRect(0, 1340, W, H - 1340);
+
+        // Two lone silhouettes looking up under the exact same sky
+        drawStandingSilhouette(210, 1290, true, "rgba(255, 206, 146, 0.52)", 0.94, "boy", t);
+        drawStandingSilhouette(870, 1300, false, "rgba(156, 224, 255, 0.52)", 0.94, "girl", t);
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // SCENE 4: TWO MISSES (Stark Editorial Dark-Slate Aesthetic)
+      // =========================================================================
+
+      function drawHandDrawnRedCircle(cx, cy, rx, ry, progress) {
+        if (progress <= 0.005) return;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.strokeStyle = "rgba(236, 98, 98, 0.90)";
+        ctx.lineWidth = 3.8;
+        ctx.lineCap = "round";
+
+        // Slightly organic pencil-drawn 1.15-turn ellipse (2 passes for graphite feel)
+        const totalAngle = Math.PI * 2.18 * easeOutCubic(progress);
+        const steps = 64;
+        for (let pass = 0; pass < 2; pass++) {
+          ctx.beginPath();
+          ctx.globalAlpha = pass === 0 ? 0.92 : 0.42;
+          ctx.lineWidth = pass === 0 ? 3.8 : 2.1;
+          for (let i = 0; i <= steps; i++) {
+            const a = -Math.PI * 0.65 + (totalAngle * i) / steps;
+            const wobble = 1 + 0.055 * Math.sin(a * 3.0 + pass * 1.4) + 0.03 * Math.cos(a * 5.0);
+            const rShift = pass * 2.2;
+            const px = Math.cos(a) * (rx * wobble + rShift);
+            const py = Math.sin(a) * (ry * wobble + rShift * 0.7);
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawQualifiedCard(x, y, w, h, city, yearLabel, badgeAlpha, highlightRowIdx) {
+        ctx.save();
+        // Card container
+        ctx.fillStyle = "rgba(17, 22, 36, 0.92)";
+        ctx.strokeStyle = badgeAlpha > 0.1
+          ? `rgba(104, 214, 255, ${(0.18 + 0.28 * badgeAlpha).toFixed(3)})`
+          : "rgba(130, 152, 196, 0.16)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, 14);
+        ctx.fill();
+        ctx.stroke();
+
+        // Header
+        ctx.font = `600 16px ${FONT_MONO}`;
+        ctx.fillStyle = "rgba(166, 188, 224, 0.68)";
+        ctx.textAlign = "left";
+        ctx.fillText(city, x + 28, y + 44);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "rgba(166, 188, 224, 0.44)";
+        ctx.fillText(yearLabel, x + w - 28, y + 44);
+
+        ctx.strokeStyle = "rgba(140, 166, 210, 0.14)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x + 28, y + 62);
+        ctx.lineTo(x + w - 28, y + 62);
+        ctx.stroke();
+
+        // Minimalist national selection roster rows
+        const scores = city === "BUCHAREST"
+          ? ["49.0", "47.5", "46.0", "44.5", "43.0"]
+          : ["48.5", "47.0", "45.5", "44.5", "43.5"];
+        const startY = y + 114;
+        const rowH = 66;
+        for (let i = 0; i < scores.length; i++) {
+          const ry = startY + i * rowH;
+          const isHero = i === highlightRowIdx;
+          if (isHero && badgeAlpha > 0.01) {
+            ctx.fillStyle = `rgba(53, 230, 255, ${(0.11 * badgeAlpha).toFixed(3)})`;
+            ctx.strokeStyle = `rgba(139, 233, 255, ${(0.42 * badgeAlpha).toFixed(3)})`;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.roundRect(x + 20, ry - 26, w - 40, 48, 8);
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          ctx.font = `500 17px ${FONT_MONO}`;
+          ctx.textAlign = "left";
+          ctx.fillStyle = isHero && badgeAlpha > 0.2 ? "#EBF8FF" : "rgba(182, 198, 224, 0.42)";
+          ctx.fillText(`0${i + 1}`, x + 36, ry + 4);
+
+          // Redacted subtle name bar
+          ctx.fillStyle = isHero && badgeAlpha > 0.2
+            ? "rgba(218, 240, 255, 0.72)"
+            : "rgba(164, 182, 214, 0.22)";
+          ctx.beginPath();
+          ctx.roundRect(x + 84, ry - 6, isHero ? 148 : 112 + (i % 3) * 18, 8, 4);
+          ctx.fill();
+
+          ctx.textAlign = "right";
+          ctx.fillStyle = isHero && badgeAlpha > 0.2 ? "#8BE9FF" : "rgba(182, 198, 224, 0.45)";
+          ctx.fillText(scores[i], x + w - 36, ry + 4);
+        }
+
+        // Calm QUALIFIED status stamp near bottom of card
+        if (badgeAlpha > 0.01) {
+          ctx.save();
+          ctx.globalAlpha *= badgeAlpha;
+          const by = y + h - 134;
+          ctx.fillStyle = "rgba(53, 230, 255, 0.10)";
+          ctx.strokeStyle = "rgba(139, 233, 255, 0.62)";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.roundRect(x + 28, by, w - 56, 62, 10);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.font = `600 22px ${FONT_SANS}`;
+          ctx.fillStyle = "#A4F0FF";
+          ctx.textAlign = "center";
+          ctx.fillText("Q U A L I F I E D", x + w * 0.5, by + 39);
+
+          ctx.font = `400 14px ${FONT_MONO}`;
+          ctx.fillStyle = "rgba(176, 214, 242, 0.66)";
+          ctx.fillText("INTERNATIONAL TEAM", x + w * 0.5, by + 90);
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      function drawSignErrorCard(x, y, w, h, circleProg, noteAlpha) {
+        ctx.save();
+        // Dark slate exam/solution paper card
+        ctx.fillStyle = "rgba(17, 22, 36, 0.92)";
+        ctx.strokeStyle = "rgba(130, 152, 196, 0.16)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, 14);
+        ctx.fill();
+        ctx.stroke();
+
+        // Header
+        ctx.font = `600 16px ${FONT_MONO}`;
+        ctx.fillStyle = "rgba(166, 188, 224, 0.68)";
+        ctx.textAlign = "left";
+        ctx.fillText("JAKARTA", x + 28, y + 44);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "rgba(166, 188, 224, 0.44)";
+        ctx.fillText("PAPER II · Q4", x + w - 28, y + 44);
+
+        ctx.strokeStyle = "rgba(140, 166, 210, 0.14)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x + 28, y + 62);
+        ctx.lineTo(x + w - 28, y + 62);
+        ctx.stroke();
+
+        // Subtle notebook horizontal ruling lines
+        ctx.strokeStyle = "rgba(145, 170, 214, 0.065)";
+        for (let ly = y + 112; ly <= y + h - 140; ly += 54) {
+          ctx.beginPath();
+          ctx.moveTo(x + 26, ly);
+          ctx.lineTo(x + w - 26, ly);
+          ctx.stroke();
+        }
+
+        // Astronomy equation derivation (distance modulus & orbital energy)
+        ctx.textAlign = "left";
+        ctx.font = `400 16px ${FONT_MONO}`;
+        ctx.fillStyle = "rgba(170, 192, 226, 0.56)";
+        ctx.fillText("m - M = 5 log₁₀(d) - 5", x + 34, y + 150);
+        ctx.fillText("E = - GMm / 2a", x + 34, y + 204);
+
+        // Key equation line with the single tiny minus sign error!
+        const eqY = y + 292;
+        ctx.font = `500 20px ${FONT_MONO}`;
+        ctx.fillStyle = "rgba(232, 240, 255, 0.88)";
+        ctx.fillText("Δm =", x + 32, eqY);
+
+        // The single tiny '-' sign with clean breathing room so red pencil circle never touches '2.5'
+        const minusX = x + 114;
+        ctx.fillStyle = circleProg > 0.15 ? "#FF9B9B" : "#EEF4FF";
+        ctx.font = `700 28px ${FONT_MONO}`;
+        ctx.fillText("-", minusX, eqY + 1);
+
+        ctx.font = `500 20px ${FONT_MONO}`;
+        ctx.fillStyle = "rgba(232, 240, 255, 0.88)";
+        ctx.fillText("2.5 log₁₀(F₁/F₂)", minusX + 38, eqY);
+
+        // Result line below
+        ctx.font = `400 17px ${FONT_MONO}`;
+        ctx.fillStyle = "rgba(182, 198, 224, 0.52)";
+        ctx.fillText("⇒  d = 14.6 pc  ×", x + 32, y + 362);
+
+        // Handwritten red pencil circle cleanly framing ONLY the '-' sign
+        drawHandDrawnRedCircle(minusX + 9, eqY - 8, 20, 20, circleProg);
+
+        // Quiet editorial note below
+        if (noteAlpha > 0.01) {
+          ctx.save();
+          ctx.globalAlpha *= noteAlpha;
+          const by = y + h - 134;
+          ctx.fillStyle = "rgba(236, 98, 98, 0.08)";
+          ctx.strokeStyle = "rgba(236, 114, 114, 0.42)";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.roundRect(x + 28, by, w - 56, 62, 10);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.font = `500 18px ${FONT_MONO}`;
+          ctx.fillStyle = "#F5A0A0";
+          ctx.textAlign = "center";
+          ctx.fillText("CUTOFF MISSED", x + w * 0.5, by + 37);
+
+          ctx.font = `400 14px ${FONT_MONO}`;
+          ctx.fillStyle = "rgba(220, 176, 176, 0.68)";
+          ctx.fillText("single sign error", x + w * 0.5, by + 90);
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      function drawHalfPointTableCard(x, y, w, h, missAlpha) {
+        ctx.save();
+        ctx.fillStyle = "rgba(17, 22, 36, 0.92)";
+        ctx.strokeStyle = "rgba(130, 152, 196, 0.16)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, 14);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.font = `600 16px ${FONT_MONO}`;
+        ctx.fillStyle = "rgba(166, 188, 224, 0.68)";
+        ctx.textAlign = "left";
+        ctx.fillText("BUCHAREST", x + 28, y + 44);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "rgba(166, 188, 224, 0.44)";
+        ctx.fillText("STANDINGS", x + w - 28, y + 44);
+
+        ctx.strokeStyle = "rgba(140, 166, 210, 0.14)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x + 28, y + 62);
+        ctx.lineTo(x + w - 28, y + 62);
+        ctx.stroke();
+
+        const rows = [
+          { rank: "01", pts: "48.5", q: true },
+          { rank: "02", pts: "46.0", q: true },
+          { rank: "03", pts: "44.5", q: true },
+          { rank: "04", pts: "43.0", q: true },
+          { rank: "05", pts: "42.5", q: true, cutoff: true },
+          { rank: "06", pts: "42.0", q: false, heroMiss: true },
+        ];
+
+        let cy = y + 114;
+        for (let i = 0; i < rows.length; i++) {
+          const r = rows[i];
+
+          // Insert delicate dashed cutoff line between Rank 5 and Rank 6
+          if (i === 5) {
+            ctx.save();
+            ctx.strokeStyle = "rgba(255, 210, 138, 0.42)";
+            ctx.lineWidth = 1.2;
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(x + 24, cy - 22);
+            ctx.lineTo(x + w - 24, cy - 22);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.font = `500 11.5px ${FONT_MONO}`;
+            ctx.fillStyle = "rgba(255, 210, 138, 0.62)";
+            ctx.textAlign = "center";
+            ctx.fillText("CUTOFF · TOP 5", x + w * 0.5, cy - 28);
+            ctx.restore();
+            cy += 24;
+          }
+
+          if (r.heroMiss && missAlpha > 0.01) {
+            ctx.fillStyle = `rgba(255, 184, 107, ${(0.10 * missAlpha).toFixed(3)})`;
+            ctx.strokeStyle = `rgba(255, 196, 132, ${(0.48 * missAlpha).toFixed(3)})`;
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.roundRect(x + 20, cy - 26, w - 40, 52, 8);
+            ctx.fill();
+            ctx.stroke();
+          } else if (r.cutoff) {
+            ctx.fillStyle = "rgba(53, 230, 255, 0.06)";
+            ctx.beginPath();
+            ctx.roundRect(x + 20, cy - 24, w - 40, 44, 8);
+            ctx.fill();
+          }
+
+          ctx.font = `500 17px ${FONT_MONO}`;
+          ctx.textAlign = "left";
+          ctx.fillStyle = r.heroMiss && missAlpha > 0.2
+            ? "#FFE29A"
+            : r.cutoff
+              ? "rgba(196, 232, 255, 0.82)"
+              : "rgba(182, 198, 224, 0.38)";
+          ctx.fillText(r.rank, x + 36, cy + 5);
+
+          ctx.fillStyle = r.heroMiss && missAlpha > 0.2
+            ? "rgba(255, 226, 154, 0.66)"
+            : "rgba(164, 182, 214, 0.20)";
+          ctx.beginPath();
+          ctx.roundRect(x + 84, cy - 5, r.heroMiss ? 132 : 108 + (i % 3) * 16, 8, 4);
+          ctx.fill();
+
+          ctx.textAlign = "right";
+          ctx.font = r.heroMiss || r.cutoff ? `600 19px ${FONT_MONO}` : `500 17px ${FONT_MONO}`;
+          ctx.fillStyle = r.heroMiss && missAlpha > 0.2
+            ? "#FFE29A"
+            : r.cutoff
+              ? "#9CEBFF"
+              : "rgba(182, 198, 224, 0.44)";
+          ctx.fillText(r.pts, x + w - 36, cy + 5);
+
+          cy += 62;
+        }
+
+        // Quiet "−0.5 pts" footer readout
+        if (missAlpha > 0.01) {
+          ctx.save();
+          ctx.globalAlpha *= missAlpha;
+          const by = y + h - 134;
+          ctx.fillStyle = "rgba(255, 196, 132, 0.08)";
+          ctx.strokeStyle = "rgba(255, 206, 138, 0.46)";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.roundRect(x + 28, by, w - 56, 62, 10);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.font = `600 22px ${FONT_MONO}`;
+          ctx.fillStyle = "#FFE29A";
+          ctx.textAlign = "center";
+          ctx.fillText("−0.5 pts", x + w * 0.5, by + 39);
+
+          ctx.font = `400 14px ${FONT_MONO}`;
+          ctx.fillStyle = "rgba(234, 210, 174, 0.68)";
+          ctx.fillText("rank 6 of 5 spots", x + w * 0.5, by + 90);
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      function drawScene4(t, cues, alpha) {
+        if (alpha <= 0.004) return;
+        const t0 = cues.scene4_misses || 36.5;
+        const tFlip = cues.cue_senior_year || t0 + 6.4;
+        const flipMix = smoothstep(tFlip - 0.35, tFlip + 0.55, t);
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        // Stark, quiet dark-slate editorial paper backdrop
+        const bg = ctx.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, "#0A0D16");
+        bg.addColorStop(0.45, "#0F1422");
+        bg.addColorStop(1, "#070911");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Soft warm overhead editorial lamp glow
+        const lamp = ctx.createRadialGradient(W * 0.5, 420, 40, W * 0.5, 580, 760);
+        lamp.addColorStop(0, "rgba(255, 212, 162, 0.075)");
+        lamp.addColorStop(0.6, "rgba(130, 168, 224, 0.03)");
+        lamp.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = lamp;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle fine astrometry/editorial dot grid
+        ctx.fillStyle = "rgba(176, 198, 232, 0.045)";
+        for (let gx = 48; gx < W; gx += 48) {
+          for (let gy = 180; gy < 1420; gy += 48) {
+            ctx.fillRect(gx, gy, 1.5, 1.5);
+          }
+        }
+
+        // Top Minimal Year Indicator (YEAR 1 -> YEAR 2)
+        const headerY = 264;
+        ctx.save();
+        ctx.font = `500 18px ${FONT_MONO}`;
+        ctx.textAlign = "center";
+        if (flipMix < 0.99) {
+          ctx.globalAlpha = alpha * (1 - flipMix);
+          ctx.fillStyle = "rgba(214, 228, 248, 0.78)";
+          ctx.fillText("YEAR 1  ·  JUNIOR SELECTION", W * 0.5, headerY);
+        }
+        if (flipMix > 0.01) {
+          ctx.globalAlpha = alpha * flipMix;
+          ctx.fillStyle = "rgba(214, 228, 248, 0.78)";
+          ctx.fillText("YEAR 2  ·  SENIOR SELECTION", W * 0.5, headerY);
+        }
+        ctx.restore();
+
+        // Thin rule below header
+        ctx.strokeStyle = "rgba(156, 182, 224, 0.16)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(140, headerY + 26);
+        ctx.lineTo(W - 140, headerY + 26);
+        ctx.stroke();
+
+        // Two side-by-side cards neatly framed above subtitles (y = 340 .. 1130)
+        const cardW = 456;
+        const cardH = 776;
+        const cardY = 344;
+        const leftX = 64;
+        const rightX = W - 64 - cardW;
+
+        // ---- YEAR 1: Junior Year ----
+        if (flipMix < 0.995) {
+          ctx.save();
+          ctx.globalAlpha = alpha * (1 - flipMix);
+          const jrQualA = smoothstep((cues.cue_junior_made || t0 + 0.8) - 0.1, (cues.cue_junior_made || t0 + 0.8) + 0.85, t);
+          const circleProg = smoothstep((cues.cue_sign_error || t0 + 4.0) - 0.35, (cues.cue_sign_error || t0 + 4.0) + 0.95, t);
+          const noteA = smoothstep((cues.cue_cutoff_miss || t0 + 2.5) + 0.2, (cues.cue_sign_error || t0 + 4.0) + 0.6, t);
+
+          drawQualifiedCard(leftX, cardY, cardW, cardH, "BUCHAREST", "YEAR 1", jrQualA, 2);
+          drawSignErrorCard(rightX, cardY, cardW, cardH, circleProg, noteA);
+          ctx.restore();
+        }
+
+        // ---- YEAR 2: Senior Year (Clean quiet flip) ----
+        if (flipMix > 0.005) {
+          ctx.save();
+          ctx.globalAlpha = alpha * flipMix;
+          const srQualA = smoothstep((cues.cue_senior_made || tFlip + 1.0) - 0.1, (cues.cue_senior_made || tFlip + 1.0) + 0.85, t);
+          const halfPtA = smoothstep((cues.cue_missed_mine || tFlip + 2.4) - 0.1, (cues.cue_half_point || tFlip + 3.6) + 0.6, t);
+
+          drawHalfPointTableCard(leftX, cardY, cardW, cardH, halfPtA);
+          drawQualifiedCard(rightX, cardY, cardW, cardH, "JAKARTA", "YEAR 2", srQualA, 1);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // SCENE 5: AUGUST SKY, ASTROMETRY ARC & FINAL 2.2s HOLD
+      // =========================================================================
+
+      function drawScene5(t, cues, alpha) {
+        if (alpha <= 0.004) return;
+        const t0 = cues.scene5_august || 48.0;
+        const tEnd = cues.total_duration || 72.0;
+        const p = clamp((t - t0) / Math.max(6, tEnd - t0), 0, 1);
+
+        // Slow, breathtaking pull-back into the wide August night sky
+        const zoom = lerp(1.16, 0.985, easeInOutSine(p));
+        const panX = lerp(22, -8, p);
+        const panY = lerp(-26, 26, p);
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        drawSkyBackdrop(t, { zoom, panX, panY, alpha: 1.0 });
+
+        // Summer Triangle coordinates across the wide Milky Way
+        const vx = 248 + panX * 1.1;
+        const vy = 528 + panY * 1.1;
+        const ax = 838 + panX * 1.1;
+        const ay = 1042 + panY * 1.1;
+        const dx = 816 + panX * 1.1;
+        const dy = 368 + panY * 1.1; // Deneb (faintly completing Summer Triangle)
+
+        // Subtle whisper of the Summer Triangle lines (fades gently out on final lines)
+        const arcOut = 1 - smoothstep((cues.cue_keep_looking || tEnd - 5.2) - 0.1, (cues.cue_keep_looking || tEnd - 5.2) + 1.9, t);
+        const triA = smoothstep((cues.cue_step_outside || t0 + 3.0) - 0.4, (cues.cue_step_outside || t0 + 3.0) + 1.4, t) * arcOut;
+        if (triA > 0.005) {
+          ctx.save();
+          ctx.globalAlpha = alpha * triA * 0.15;
+          ctx.strokeStyle = "#9EC4FF";
+          ctx.lineWidth = 1.0;
+          ctx.setLineDash([4, 9]);
+          ctx.beginPath();
+          ctx.moveTo(vx, vy);
+          ctx.lineTo(dx, dy);
+          ctx.lineTo(ax, ay);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
+
+        // Delicate curved great-circle measurement arc between Vega and Altair
+        const arcDraw = easeOutCubic(smoothstep((cues.cue_34_deg || t0 + 11.0) - 0.35, (cues.cue_34_deg || t0 + 11.0) + 1.6, t));
+        const arcVis = arcDraw * arcOut;
+        const ctrlX = 592 + panX * 1.1;
+        const ctrlY = 690 + panY * 1.1;
+
+        if (arcVis > 0.005) {
+          ctx.save();
+          ctx.globalAlpha = alpha * arcOut;
+
+          // Dashed great-circle curve
+          const steps = 80;
+          const lim = Math.max(1, Math.floor(steps * arcDraw));
+          ctx.strokeStyle = "rgba(182, 224, 255, 0.72)";
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([7, 7]);
+          ctx.beginPath();
+          for (let i = 0; i <= lim; i++) {
+            const u = i / steps;
+            const mu = 1 - u;
+            const bx = mu * mu * vx + 2 * mu * u * ctrlX + u * u * ax;
+            const by = mu * mu * vy + 2 * mu * u * ctrlY + u * u * ay;
+            if (i === 0) ctx.moveTo(bx, by);
+            else ctx.lineTo(bx, by);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Tiny perpendicular astrometry ticks along the arc (every ~5 deg)
+          ctx.strokeStyle = "rgba(182, 224, 255, 0.48)";
+          ctx.lineWidth = 1.1;
+          for (let k = 1; k <= 6; k++) {
+            const u = k / 7;
+            if (u > arcDraw) break;
+            const mu = 1 - u;
+            const bx = mu * mu * vx + 2 * mu * u * ctrlX + u * u * ax;
+            const by = mu * mu * vy + 2 * mu * u * ctrlY + u * u * ay;
+            const tx = 2 * mu * (ctrlX - vx) + 2 * u * (ax - ctrlX);
+            const ty = 2 * mu * (ctrlY - vy) + 2 * u * (ay - ctrlY);
+            const tl = Math.hypot(tx, ty) || 1;
+            const nx = -ty / tl;
+            const ny = tx / tl;
+            const tickLen = k === 3 || k === 4 ? 7.5 : 4.5;
+            ctx.beginPath();
+            ctx.moveTo(bx - nx * tickLen, by - ny * tickLen);
+            ctx.lineTo(bx + nx * tickLen, by + ny * tickLen);
+            ctx.stroke();
+          }
+
+          // Small monospace astrometry readout offset cleanly off the curve: 34.2° · 14.6 ly
+          const labelIn = smoothstep((cues.cue_34_deg || t0 + 11.0) + 0.25, (cues.cue_34_deg || t0 + 11.0) + 1.1, t);
+          const lyIn = smoothstep((cues.cue_15_ly || t0 + 13.0) - 0.3, (cues.cue_15_ly || t0 + 13.0) + 0.6, t);
+          const arcMidX = 0.25 * vx + 0.5 * ctrlX + 0.25 * ax;
+          const arcMidY = 0.25 * vy + 0.5 * ctrlY + 0.25 * ay;
+          const mx = arcMidX + 76;
+          const my = arcMidY - 62;
+          if (labelIn > 0.01) {
+            ctx.save();
+            ctx.globalAlpha = alpha * arcOut * labelIn;
+            const textStr = lyIn > 0.35 ? "34.2°  ·  14.6 ly" : "34.2°";
+            ctx.font = `500 18px ${FONT_MONO}`;
+            const tw = ctx.measureText(textStr).width;
+
+            // Delicate leader tick from arc midpoint up to pill corner
+            ctx.strokeStyle = "rgba(182, 224, 255, 0.42)";
+            ctx.lineWidth = 1.0;
+            ctx.beginPath();
+            ctx.moveTo(arcMidX + 4, arcMidY - 4);
+            ctx.lineTo(mx - tw * 0.22, my + 17);
+            ctx.stroke();
+
+            ctx.fillStyle = "rgba(7, 12, 26, 0.78)";
+            ctx.strokeStyle = "rgba(139, 233, 255, 0.34)";
+            ctx.lineWidth = 1.0;
+            ctx.beginPath();
+            ctx.roundRect(mx - tw * 0.5 - 16, my - 17, tw + 32, 34, 8);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#DFF2FF";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(textStr, mx, my);
+            ctx.restore();
+          }
+          ctx.restore();
+        }
+
+        // Subtle gossamer starlight shimmer pulse on "Some years you cross the bridge."
+        const crossStart = (cues.cue_cross_bridge || tEnd - 7.8) - 0.15;
+        const crossIn = smoothstep(crossStart, crossStart + 0.9, t);
+        const crossOut = 1 - smoothstep((cues.cue_keep_looking || tEnd - 5.0) - 0.1, (cues.cue_keep_looking || tEnd - 5.0) + 1.6, t);
+        if (crossIn * crossOut > 0.005) {
+          drawGossamerBridge([vx, vy], [ax, ay], [ctrlX, ctrlY], crossIn, crossIn * crossOut * 0.78, t);
+        }
+
+        // Faint Deneb
+        const denebBloom = 0.45 + 0.35 * smoothstep((cues.cue_step_outside || t0 + 3.0) - 0.5, (cues.cue_step_outside || t0 + 3.0) + 1.2, t);
+        drawHeroStar(dx, dy, 4.0, denebBloom * 0.78, t, {
+          coreColor: "#E8F4FF",
+          glowColor: "152, 198, 255",
+          accentColor: "110, 172, 255",
+          spikeLen: 34,
+          phase: 4.0,
+        });
+        if (triA > 0.05) {
+          ctx.save();
+          ctx.globalAlpha = alpha * triA * 0.52;
+          ctx.font = `400 14px ${FONT_MONO}`;
+          ctx.fillStyle = "#B8D2F2";
+          ctx.textAlign = "left";
+          ctx.fillText("DENEB", dx + 18, dy - 10);
+          ctx.restore();
+        }
+
+        // Hero Stars — Vega & Altair shining timelessly across the Milky Way
+        const vBoost = 0.85 + 0.15 * smoothstep((cues.cue_vega_s5 || t0 + 5.5) - 0.3, (cues.cue_vega_s5 || t0 + 5.5) + 0.6, t);
+        const aBoost = 0.85 + 0.15 * smoothstep((cues.cue_altair_s5 || t0 + 8.5) - 0.3, (cues.cue_altair_s5 || t0 + 8.5) + 0.6, t);
+        drawHeroStar(vx, vy, 8.2, vBoost, t, {
+          coreColor: "#F6FBFF",
+          glowColor: "136, 206, 255",
+          accentColor: "53, 230, 255",
+          spikeLen: 80,
+          phase: 0.4,
+        });
+        drawHeroStar(ax, ay, 7.6, aBoost, t, {
+          coreColor: "#FFFDF6",
+          glowColor: "205, 228, 255",
+          accentColor: "139, 233, 255",
+          spikeLen: 72,
+          phase: 2.8,
+        });
+
+        // Subtle star names (softly fade to gentle whisper during final hold)
+        const nameFade = lerp(0.92, 0.55, smoothstep((cues.cue_final_hold || tEnd - 2.2) - 0.4, (cues.cue_final_hold || tEnd - 2.2) + 1.0, t));
+        drawStarLabel(vx, vy, "VEGA", "", nameFade * smoothstep(t0 + 0.4, t0 + 1.8, t), "left");
+        drawStarLabel(ax, ay, "ALTAIR", "", nameFade * smoothstep(t0 + 0.6, t0 + 2.0, t), "right");
+
+        // Whisper-quiet distant dark horizon treeline far below for cosmic scale
+        const treeG = ctx.createLinearGradient(0, 1680, 0, H);
+        treeG.addColorStop(0, "rgba(4, 6, 14, 0)");
+        treeG.addColorStop(0.65, "rgba(4, 6, 14, 0.72)");
+        treeG.addColorStop(1, "#03050C");
+        ctx.fillStyle = treeG;
+        ctx.fillRect(0, 1680, W, H - 1680);
+
+        ctx.fillStyle = "#03050B";
+        ctx.beginPath();
+        ctx.moveTo(0, H);
+        ctx.lineTo(0, 1835);
+        for (let tx = 0; tx <= W; tx += 18) {
+          const ridge = 1832 + Math.sin(tx * 0.008) * 14 + Math.cos(tx * 0.031) * 7 + Math.sin(tx * 0.09) * 5;
+          ctx.lineTo(tx, ridge);
+        }
+        ctx.lineTo(W, H);
+        ctx.closePath();
+        ctx.fill();
+
+        // Final 2.2s Sky Hold — small, quiet, tasteful credit near the bottom
+        const creditStart = (cues.cue_final_hold || tEnd - 2.2) + 0.15;
+        const creditA = easeInOutSine(smoothstep(creditStart, creditStart + 1.05, t));
+        if (creditA > 0.005) {
+          ctx.save();
+          ctx.globalAlpha = alpha * creditA;
+
+          // Smooth elliptical midnight mist (zero box edges) so background stars never distract from credit
+          ctx.save();
+          ctx.translate(W * 0.5, 1534);
+          ctx.scale(2.6, 0.65);
+          const mist = ctx.createRadialGradient(0, 0, 10, 0, 0, 115);
+          mist.addColorStop(0, "rgba(5, 8, 18, 0.72)");
+          mist.addColorStop(0.55, "rgba(5, 8, 18, 0.28)");
+          mist.addColorStop(1, "rgba(5, 8, 18, 0)");
+          ctx.fillStyle = mist;
+          ctx.beginPath();
+          ctx.arc(0, 0, 115, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // Subtle tiny hairline separator above credit
+          ctx.strokeStyle = "rgba(210, 226, 248, 0.24)";
+          ctx.lineWidth = 1.0;
+          ctx.beginPath();
+          ctx.moveTo(W * 0.5 - 28, 1502);
+          ctx.lineTo(W * 0.5 + 28, 1502);
+          ctx.stroke();
+
+          ctx.font = `400 25px ${FONT_SANS}`;
+          ctx.fillStyle = "rgba(232, 240, 255, 0.78)";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.letterSpacing = "3.5px";
+          ctx.fillText("supernovaguide.com", W * 0.5, 1538);
+          ctx.letterSpacing = "0px";
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // POST-PROCESS: SUBTLE CELLULOID FILM GRAIN & EDITORIAL VIGNETTE
+      // =========================================================================
+
+      function drawFilmFinish(t) {
+        // Soft radial editorial vignette
+        const vig = ctx.createRadialGradient(W * 0.5, H * 0.48, 360, W * 0.5, H * 0.5, 1180);
+        vig.addColorStop(0, "rgba(0,0,0,0)");
+        vig.addColorStop(0.72, "rgba(4,6,14,0.16)");
+        vig.addColorStop(1, "rgba(2,4,10,0.52)");
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle static micro-dither film texture (prevents 8-bit banding while keeping H.264 CRF 19 clean & compact)
+        ctx.save();
+        ctx.globalAlpha = 0.45;
+        for (let y = 0; y < H; y += 512) {
+          for (let x = 0; x < W; x += 512) {
+            ctx.drawImage(grainCanvas, x, y);
+          }
+        }
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // DETERMINISTIC FRAME ROUTER (5 Continuous Cross-Dissolved Scenes)
+      // =========================================================================
+
+      const DEFAULT_CUES = {
+        scene1_start: 0.0,
+        cue_vega_s1: 2.3,
+        cue_altair_s1: 3.3,
+        cue_milky_s1: 5.5,
+        cue_once_year: 7.0,
+        scene2_desks: 10.2,
+        cue_bucharest: 12.2,
+        cue_jakarta: 13.8,
+        cue_only_hour: 15.2,
+        cue_solutions: 20.0,
+        cue_star_charts: 22.8,
+        scene3_deal: 25.8,
+        cue_no_medal: 27.8,
+        cue_intl_team: 31.2,
+        cue_same_sky: 34.4,
+        scene4_misses: 37.2,
+        cue_junior_made: 38.2,
+        cue_cutoff_miss: 40.0,
+        cue_sign_error: 42.2,
+        cue_senior_year: 44.2,
+        cue_senior_made: 45.4,
+        cue_missed_mine: 46.8,
+        cue_half_point: 48.0,
+        scene5_august: 50.0,
+        cue_step_outside: 53.0,
+        cue_vega_s5: 55.2,
+        cue_altair_s5: 58.2,
+        cue_34_deg: 60.4,
+        cue_15_ly: 63.0,
+        cue_cross_bridge: 65.4,
+        cue_keep_looking: 67.6,
+        cue_final_hold: 70.0,
+        total_duration: 72.2,
+      };
+
+      window.renderFrame = function renderFrame(timeSec, timeline) {
+        const t = Math.max(0, Number(timeSec) || 0);
+        const cues = (timeline && timeline.cues) ? timeline.cues : DEFAULT_CUES;
+
+        // Clear base
+        ctx.fillStyle = "#050712";
+        ctx.fillRect(0, 0, W, H);
+
+        // Smooth cinema cross-dissolve weights (~0.95s overlap between consecutive scenes)
+        const xfade = 0.95;
+        const s2Start = cues.scene2_desks;
+        const s3Start = cues.scene3_deal;
+        const s4Start = cues.scene4_misses;
+        const s5Start = cues.scene5_august;
+
+        const w1 = 1 - smoothstep(s2Start - xfade * 0.55, s2Start + xfade * 0.45, t);
+        const w2 = smoothstep(s2Start - xfade * 0.55, s2Start + xfade * 0.45, t)
+                 * (1 - smoothstep(s3Start - xfade * 0.55, s3Start + xfade * 0.45, t));
+        const w3 = smoothstep(s3Start - xfade * 0.55, s3Start + xfade * 0.45, t)
+                 * (1 - smoothstep(s4Start - xfade * 0.55, s4Start + xfade * 0.45, t));
+        const w4 = smoothstep(s4Start - xfade * 0.55, s4Start + xfade * 0.45, t)
+                 * (1 - smoothstep(s5Start - xfade * 0.55, s5Start + xfade * 0.45, t));
+        const w5 = smoothstep(s5Start - xfade * 0.55, s5Start + xfade * 0.45, t);
+
+        if (w1 > 0.002) drawScene1(t, cues, w1);
+        if (w2 > 0.002) drawScene2(t, cues, w2);
+        if (w3 > 0.002) drawScene3(t, cues, w3);
+        if (w4 > 0.002) drawScene4(t, cues, w4);
+        if (w5 > 0.002) drawScene5(t, cues, w5);
+
+        // Subtle opening fade-in from deep midnight (0.45s)
+        const introFade = 1 - smoothstep(0.0, 0.45, t);
+        if (introFade > 0.002) {
+          ctx.fillStyle = `rgba(4, 6, 14, ${introFade.toFixed(3)})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        // Subtle celluloid grain & vignette
+        drawFilmFinish(t);
+      };
+
+      // Signal readiness after fonts load
+      const markReady = () => {
+        window.renderFrame(0, { cues: DEFAULT_CUES });
+        window.__SCENE_READY__ = true;
+      };
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(markReady, markReady);
+      } else {
+        markReady();
+      }
+
+      // Interactive browser preview loop when not in deterministic ?render=1 mode
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("render") !== "1") {
+        const startTime = performance.now();
+        function tick(now) {
+          const elapsed = ((now - startTime) / 1000) % DEFAULT_CUES.total_duration;
+          window.renderFrame(elapsed, { cues: DEFAULT_CUES });
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      }
+    })();
+  </script>
+</body>
+</html>
