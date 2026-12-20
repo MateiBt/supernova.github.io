@@ -4039,6 +4039,392 @@ In an Einstein–de Sitter universe, \\(t(z) \\propto (1 + z)^{-3/2}\\), so \\(t
 <p>$$ R_{\\mathrm{vir}} = \\left(\\frac{3 M}{4\\pi \\rho_{\\mathrm{vir}}}\\right)^{1/3} = \\left[\\frac{3(1.00 \\times 10^{15} \\times 1.98847 \\times 10^{30})}{4\\pi(3.1935 \\times 10^{-24})}\\right]^{1/3} = 5.297 \\times 10^{22}\\ \\mathrm{m} = \\mathbf{1.72\\ \\mathrm{Mpc}} $$</p>
 <p>Finally, the one-dimensional line-of-sight velocity dispersion of the virialized cluster is:</p>
 <p>$$ \\sigma_v = \\sqrt{\\frac{GM}{5 R_{\\mathrm{vir}}}} = \\sqrt{\\frac{(6.67430 \\times 10^{-11})(1.98847 \\times 10^{45})}{5(5.2973 \\times 10^{22})}} = 7.079 \\times 10^5\\ \\mathrm{m\\,s^{-1}} = \\mathbf{708\\ \\mathrm{km\\,s^{-1}}} $$</p>`
+    },
+
+    // Day 71 — 28.12.2026 (2026-W53)
+    "2026-12-28": {
+        type: "potd",
+        date: "2026-12-28",
+        startDate: "2026-12-28",
+        endDate: "2026-12-28",
+        isoWeek: "2026-W53",
+        monthKey: "2026-12",
+        uniqueId: "potd_2026_12_28",
+        dayNumber: 71,
+        scheduledDate: "28.12.2026",
+        points: 10.0,
+        title: "Two-Element Radio Interferometer and Earth-Rotation Fringe Transit",
+        author: "Matei",
+        module: "T3 · Astronomical Instrumentation",
+        difficultyClass: "easy",
+        difficultyText: "1.6 / 10.0",
+        description: `<p>A two-element radio interferometer operating at observing frequency \\(\\nu = 1.420\\ \\mathrm{GHz}\\) consists of two identical circular parabolic dishes of diameter \\(D = 25.0\\ \\mathrm{m}\\) separated along an exact East–West baseline of length \\(B = 2.50\\ \\mathrm{km}\\). The array observes a compact extragalactic radio source transiting across the local meridian on the celestial equator (\\(\\delta = 0^\\circ\\)).</p>
+<ol type="a" style="padding-left: 20px; line-height: 1.8;">
+    <li>Calculate the observing wavelength \\(\\lambda\\) (in \\(\\mathrm{cm}\\)) and the diffraction-limited angular resolution (primary beam first-null radius \\(\\theta_{\\mathrm{dish}} = 1.22\\,\\lambda / D\\)) of a single dish in arcminutes. <em>(2.5 points)</em></li>
+    <li>Determine the interferometer's fringe spacing (synthesized angular resolution \\(\\theta_{\\mathrm{int}} = \\lambda / B\\)) in arcseconds. What minimum East–West baseline \\(B_{\\min}\\) (in \\(\\mathrm{km}\\)) would be required at \\(\\nu = 1.420\\ \\mathrm{GHz}\\) to resolve a compact radio core of angular size \\(\\theta_s = 1.50''\\)? <em>(3.5 points)</em></li>
+    <li>As Earth rotates with sidereal angular velocity \\(\\omega_\\oplus = 7.2921 \\times 10^{-5}\\ \\mathrm{rad\\,s^{-1}}\\), the source drifts across the East–West interference fringes near meridian transit (hour angle \\(H \\approx 0\\)). Calculate the time interval \\(\\Delta t_{\\mathrm{fringe}}\\) (in seconds) between consecutive constructive interference maxima at \\(\\delta = 0^\\circ\\), and determine how \\(\\Delta t_{\\mathrm{fringe}}\\) changes if the target instead lies at declination \\(\\delta = +60.0^\\circ\\). <em>(4.0 points)</em></li>
+</ol>
+<p><strong>Constants:</strong> \\(c = 2.99792 \\times 10^8\\ \\mathrm{m\\,s^{-1}}\\), \\(1\\ \\mathrm{rad} = 206{,}265'' = 3437.75'\\).</p>`,
+        solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Single-dish diffraction beam vs. two-element radio interferometric fringe spacing, baseline scaling, and Earth-rotation fringe transit timing.</p>
+
+<p><strong>(a) Observing Wavelength &amp; Single-Dish Resolution (2.5 points):</strong><br>
+Converting frequency \\(\\nu = 1.420 \\times 10^9\\ \\mathrm{Hz}\\) to wavelength:</p>
+<p>$$ \\lambda = \\frac{c}{\\nu} = \\frac{2.99792 \\times 10^8\\ \\mathrm{m\\,s^{-1}}}{1.420 \\times 10^9\\ \\mathrm{s^{-1}}} = 0.21112\\ \\mathrm{m} = \\mathbf{21.11\\ \\mathrm{cm}} $$</p>
+<p>The Rayleigh diffraction limit of a single \\(D = 25.0\\ \\mathrm{m}\\) dish is:</p>
+<p>$$ \\theta_{\\mathrm{dish}} = 1.22\\,\\frac{\\lambda}{D} = 1.22\\left(\\frac{0.21112}{25.0}\\right) = 1.0303 \\times 10^{-2}\\ \\mathrm{rad} = 1.0303 \\times 10^{-2} \\times 3437.75' = \\mathbf{35.4'} \\quad (35.42') $$</p>
+
+<p><strong>(b) Interferometer Fringe Spacing &amp; Minimum Baseline (3.5 points):</strong><br>
+For an East–West baseline \\(B = 2.50 \\times 10^3\\ \\mathrm{m}\\), the fringe spacing at transit is:</p>
+<p>$$ \\theta_{\\mathrm{int}} = \\frac{\\lambda}{B} = \\frac{0.21112}{2.50 \\times 10^3} = 8.445 \\times 10^{-5}\\ \\mathrm{rad} = 8.445 \\times 10^{-5} \\times 206{,}265'' = \\mathbf{17.4''} \\quad (17.42'') $$</p>
+<p>To resolve an angular structure of size \\(\\theta_s = 1.50'' = 1.50 / 206{,}265 = 7.2722 \\times 10^{-6}\\ \\mathrm{rad}\\), we require \\(\\lambda / B_{\\min} = \\theta_s\\):</p>
+<p>$$ B_{\\min} = \\frac{\\lambda}{\\theta_s} = \\frac{0.21112\\ \\mathrm{m}}{7.2722 \\times 10^{-6}\\ \\mathrm{rad}} = 2.903 \\times 10^4\\ \\mathrm{m} = \\mathbf{29.0\\ \\mathrm{km}} \\quad (29.03\\ \\mathrm{km}) $$</p>
+
+<p><strong>(c) Earth-Rotation Fringe Transit Time &amp; Declination Scaling (4.0 points):</strong><br>
+For an East–West baseline, the geometric path delay to a source at hour angle \\(H\\) and declination \\(\\delta\\) is \\(\\Delta l = B\\cos\\delta\\sin H\\). Near meridian transit (\\(H \\approx 0\\), \\(\\cos H \\approx 1\\)), the path difference changes at rate \\(d(\\Delta l)/dt = B\\omega_\\oplus\\cos\\delta\\). Consecutive constructive maxima occur whenever \\(\\Delta l\\) changes by one wavelength \\(\\lambda\\):</p>
+<p>$$ \\Delta t_{\\mathrm{fringe}}(\\delta) = \\frac{\\lambda}{B\\,\\omega_\\oplus\\cos\\delta} = \\frac{\\theta_{\\mathrm{int}}}{\\omega_\\oplus\\cos\\delta} $$</p>
+<p>At the celestial equator (\\(\\delta = 0^\\circ\\), \\(\\cos\\delta = 1\\)):</p>
+<p>$$ \\Delta t_{\\mathrm{fringe}}(0^\\circ) = \\frac{8.4449 \\times 10^{-5}\\ \\mathrm{rad}}{7.2921 \\times 10^{-5}\\ \\mathrm{rad\\,s^{-1}}} = \\mathbf{1.16\\ \\mathrm{s}} \\quad (1.158\\ \\mathrm{s}) $$</p>
+<p>At declination \\(\\delta = +60.0^\\circ\\), the source's diurnal circle has radius \\(\\cos 60.0^\\circ = 0.500\\), so it crosses the meridian at half the angular speed and the fringe transit period <strong>doubles</strong>:</p>
+<p>$$ \\Delta t_{\\mathrm{fringe}}(+60.0^\\circ) = \\frac{\\Delta t_{\\mathrm{fringe}}(0^\\circ)}{\\cos 60.0^\\circ} = 2 \\times 1.158\\ \\mathrm{s} = \\mathbf{2.32\\ \\mathrm{s}} $$</p>`
+    },
+
+    // Day 72 — 29.12.2026 (2026-W53)
+    "2026-12-29": {
+        type: "potd",
+        date: "2026-12-29",
+        startDate: "2026-12-29",
+        endDate: "2026-12-29",
+        isoWeek: "2026-W53",
+        monthKey: "2026-12",
+        uniqueId: "potd_2026_12_29",
+        dayNumber: 72,
+        scheduledDate: "29.12.2026",
+        points: 10.0,
+        title: "21-cm Hyperfine Emission and Mass of an Optically Thin H I Cloud",
+        author: "Matei",
+        module: "T6 · Interstellar Medium & Star Formation",
+        difficultyClass: "easy",
+        difficultyText: "2.0 / 10.0",
+        description: `<p>Single-dish radio spectroscopy of an isolated, optically thin neutral hydrogen (\\(\\mathrm{H\\,I}\\)) cloud at distance \\(d = 2.00\\ \\mathrm{kpc}\\) measures a total frequency-integrated \\(21\\ \\mathrm{cm}\\) hyperfine line flux of \\(F_{\\mathrm{line}} = 4.20 \\times 10^{-21}\\ \\mathrm{W\\,m^{-2}}\\). The hyperfine spin-flip transition has rest frequency \\(\\nu_0 = 1420.406\\ \\mathrm{MHz}\\) and Einstein spontaneous-emission coefficient \\(A_{10} = 2.869 \\times 10^{-15}\\ \\mathrm{s^{-1}}\\). The cloud has kinetic temperature \\(T_k = 80.0\\ \\mathrm{K}\\), with upper-state (\\(F = 1\\), parallel spins) statistical weight \\(g_1 = 3\\) and lower-state (\\(F = 0\\), antiparallel spins) statistical weight \\(g_0 = 1\\).</p>
+<ol type="a" style="padding-left: 20px; line-height: 1.8;">
+    <li>Calculate the energy \\(E_{10} = h\\nu_0\\) of a single \\(21\\ \\mathrm{cm}\\) photon (in \\(\\mathrm{J}\\) and \\(\\mu\\mathrm{eV}\\)) and the characteristic hyperfine temperature \\(T_* = h\\nu_0 / k_B\\) (in \\(\\mathrm{K}\\)), verifying that \\(T_* \\ll T_k\\). <em>(2.0 points)</em></li>
+    <li>Using the Boltzmann equilibrium ratio \\(N_1 / N_0 = (g_1 / g_0)\\exp(-T_* / T_k)\\) in the high-temperature limit \\(T_k \\gg T_*\\), determine the fraction \\(f_1 = N_1 / (N_0 + N_1)\\) of neutral hydrogen atoms occupying the upper hyperfine state, and compute the mean spontaneous radiative lifetime \\(\\tau_{10} = 1 / A_{10}\\) (in \\(\\mathrm{Myr}\\)). <em>(2.5 points)</em></li>
+    <li>Assuming isotropic emission with negligible self-absorption (optically thin limit), calculate the cloud's \\(21\\ \\mathrm{cm}\\) line luminosity \\(L_{21}\\) (in \\(\\mathrm{W}\\)), the total number of neutral hydrogen atoms \\(N_{\\mathrm{HI}}\\), and the cloud's neutral hydrogen mass \\(M_{\\mathrm{HI}}\\) (in \\(M_\\odot\\)). <em>(3.0 points)</em></li>
+    <li>High-resolution mapping resolves the cloud as an approximately uniform sphere of angular diameter \\(\\theta = 12.0'\\). Determine its physical radius \\(R\\) (in \\(\\mathrm{pc}\\)) and mean hydrogen number density \\(n_{\\mathrm{H}}\\) (in \\(\\mathrm{cm^{-3}}\\)). <em>(2.5 points)</em></li>
+</ol>
+<p><strong>Constants:</strong> \\(h = 6.62607 \\times 10^{-34}\\ \\mathrm{J\\,s}\\), \\(k_B = 1.38065 \\times 10^{-23}\\ \\mathrm{J\\,K^{-1}}\\), \\(1\\ \\mathrm{eV} = 1.60218 \\times 10^{-19}\\ \\mathrm{J}\\), \\(m_{\\mathrm{H}} = 1.67356 \\times 10^{-27}\\ \\mathrm{kg}\\), \\(M_\\odot = 1.98847 \\times 10^{30}\\ \\mathrm{kg}\\), \\(1\\ \\mathrm{pc} = 3.08568 \\times 10^{16}\\ \\mathrm{m}\\), \\(1\\ \\mathrm{yr} = 3.15576 \\times 10^7\\ \\mathrm{s}\\).</p>`,
+        solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Hydrogen 21-cm hyperfine transition energetics, statistical-weight level populations in the \\(T_k \\gg T_*\\) limit, optically thin H I mass measurement, and CNM cloud density.</p>
+
+<p><strong>(a) Photon Energy &amp; Hyperfine Transition Temperature (2.0 points):</strong><br>
+With \\(\\nu_0 = 1.420406 \\times 10^9\\ \\mathrm{Hz}\\):</p>
+<p>$$ E_{10} = h\\nu_0 = (6.62607 \\times 10^{-34})(1.420406 \\times 10^9) = \\mathbf{9.412 \\times 10^{-25}\\ \\mathrm{J}} $$</p>
+<p>$$ E_{10} = \\frac{9.4117 \\times 10^{-25}}{1.60218 \\times 10^{-19}} = 5.874 \\times 10^{-6}\\ \\mathrm{eV} = \\mathbf{5.874\\ \\mu\\mathrm{eV}} $$</p>
+<p>The characteristic hyperfine excitation temperature is:</p>
+<p>$$ T_* = \\frac{E_{10}}{k_B} = \\frac{9.4117 \\times 10^{-25}}{1.38065 \\times 10^{-23}} = \\mathbf{0.06817\\ \\mathrm{K}} $$</p>
+<p>Since \\(T_* / T_k = 0.06817 / 80.0 = 8.52 \\times 10^{-4} \\ll 1\\), the high-temperature approximation holds to better than \\(0.1\\%\\).</p>
+
+<p><strong>(b) Upper-Level Fraction &amp; Spontaneous Radiative Lifetime (2.5 points):</strong><br>
+Because \\(\\exp(-T_*/T_k) \\simeq 1\\), the level population ratio reduces to the ratio of statistical weights, \\(N_1 / N_0 \\simeq g_1 / g_0 = 3\\), giving:</p>
+<p>$$ f_1 = \\frac{N_1}{N_0 + N_1} = \\frac{g_1}{g_0 + g_1} = \\mathbf{\\frac{3}{4} = 0.750} \\quad (\\text{exact: } 0.74984) $$</p>
+<p>The forbidden magnetic-dipole transition has an extraordinarily long mean radiative lifetime:</p>
+<p>$$ \\tau_{10} = \\frac{1}{A_{10}} = \\frac{1}{2.869 \\times 10^{-15}\\ \\mathrm{s^{-1}}} = 3.4855 \\times 10^{14}\\ \\mathrm{s} = \\frac{3.4855 \\times 10^{14}}{3.15576 \\times 10^{13}} = \\mathbf{11.0\\ \\mathrm{Myr}} \\quad (11.04\\ \\mathrm{Myr}) $$</p>
+
+<p><strong>(c) 21-cm Luminosity, Atom Count &amp; Neutral Hydrogen Mass (3.0 points):</strong><br>
+Converting \\(d = 2.00\\ \\mathrm{kpc} = 6.1714 \\times 10^{19}\\ \\mathrm{m}\\), the total line luminosity is:</p>
+<p>$$ L_{21} = 4\\pi d^2 F_{\\mathrm{line}} = 4\\pi(6.1714 \\times 10^{19})^2(4.20 \\times 10^{-21}) = \\mathbf{2.01 \\times 10^{20}\\ \\mathrm{W}} $$</p>
+<p>Each atom in the upper state emits photons at rate \\(A_{10}\\), so \\(L_{21} = N_1 A_{10} E_{10} = \\frac{3}{4} N_{\\mathrm{HI}} A_{10} E_{10}\\). Solving for \\(N_{\\mathrm{HI}}\\):</p>
+<p>$$ N_{\\mathrm{HI}} = \\frac{4\\,L_{21}}{3\\,A_{10} E_{10}} = \\frac{4(2.0101 \\times 10^{20})}{3(2.869 \\times 10^{-15})(9.4117 \\times 10^{-25})} = \\mathbf{9.93 \\times 10^{58}\\ \\text{atoms}} $$</p>
+<p>Multiplying by the hydrogen atomic mass \\(m_{\\mathrm{H}}\\):</p>
+<p>$$ M_{\\mathrm{HI}} = N_{\\mathrm{HI}} m_{\\mathrm{H}} = (9.9257 \\times 10^{58})(1.67356 \\times 10^{-27}) = 1.661 \\times 10^{32}\\ \\mathrm{kg} = \\mathbf{83.5\\,M_\\odot} $$</p>
+
+<p><strong>(d) Physical Radius &amp; Mean Hydrogen Number Density (2.5 points):</strong><br>
+With angular radius \\(\\theta / 2 = 6.00' = 6.00 / 3437.75 = 1.7453 \\times 10^{-3}\\ \\mathrm{rad}\\):</p>
+<p>$$ R = \\frac{\\theta}{2}\\,d = (1.7453 \\times 10^{-3})(2000\\ \\mathrm{pc}) = \\mathbf{3.49\\ \\mathrm{pc}} \\quad (1.077 \\times 10^{17}\\ \\mathrm{m}) $$</p>
+<p>The cloud volume is \\(V = \\frac{4}{3}\\pi R^3 = 5.234 \\times 10^{51}\\ \\mathrm{m^3} = 5.234 \\times 10^{57}\\ \\mathrm{cm^3}\\), giving mean number density:</p>
+<p>$$ n_{\\mathrm{H}} = \\frac{N_{\\mathrm{HI}}}{V} = \\frac{9.9257 \\times 10^{58}}{5.2343 \\times 10^{57}\\ \\mathrm{cm^3}} = \\mathbf{19.0\\ \\mathrm{cm^{-3}}} \\quad (18.96\\ \\mathrm{cm^{-3}}) $$</p>
+<p>These parameters (\\(T_k = 80\\ \\mathrm{K}\\), \\(n_{\\mathrm{H}} \\approx 19\\ \\mathrm{cm^{-3}}\\)) are classic values for the Cold Neutral Medium (CNM) of the Galactic disk.</p>`
+    },
+
+    // Day 73 — 30.12.2026 (2026-W53)
+    "2026-12-30": {
+        type: "potd",
+        date: "2026-12-30",
+        startDate: "2026-12-30",
+        endDate: "2026-12-30",
+        isoWeek: "2026-W53",
+        monthKey: "2026-12",
+        uniqueId: "potd_2026_12_30",
+        dayNumber: 73,
+        scheduledDate: "30.12.2026",
+        points: 10.0,
+        title: "Annual Parallax, Proper Motion, and Closest Approach of a Nearby Red Dwarf",
+        author: "Matei",
+        module: "T1 · Positional Astronomy & Kinematics",
+        difficultyClass: "easy",
+        difficultyText: "2.4 / 10.0",
+        description: `<p>Astrometric and spectroscopic observations of a nearby high-proper-motion red dwarf star yield an annual trigonometric parallax \\(\\pi = 0.400''\\), a total proper motion \\(\\mu = 6.00''\\ \\mathrm{yr^{-1}}\\), and a heliocentric radial velocity \\(v_r = -90.0\\ \\mathrm{km\\,s^{-1}}\\) (approaching the Sun). Assume the star moves at constant three-dimensional space velocity along a straight trajectory relative to the Sun.</p>
+<ol type="a" style="padding-left: 20px; line-height: 1.8;">
+    <li>Calculate the star's current distance \\(d_0\\) (in \\(\\mathrm{pc}\\) and \\(\\mathrm{ly}\\)) and its current transverse velocity \\(v_t\\) (in \\(\\mathrm{km\\,s^{-1}}\\)). <em>(2.0 points)</em></li>
+    <li>Determine the star's total three-dimensional space speed \\(v\\) (in \\(\\mathrm{km\\,s^{-1}}\\)) and the acute angle \\(\\psi\\) between its velocity vector and the Sun–star line of sight (measured from the direction pointing directly toward the Sun). <em>(2.5 points)</em></li>
+    <li>Find the star's minimum distance \\(d_{\\min}\\) (in \\(\\mathrm{pc}\\)) at closest approach to the Sun and the elapsed time \\(t_{\\min}\\) (in \\(\\mathrm{kyr}\\)) from today until closest approach. <em>(3.0 points)</em></li>
+    <li>At the epoch of closest approach, compute the star's maximum annual parallax \\(\\pi_{\\max}\\) (in arcseconds), its maximum proper motion \\(\\mu_{\\max}\\) (in \\(''\\,\\mathrm{yr^{-1}}\\)), and the change in its apparent visual magnitude \\(\\Delta m = m_{\\min} - m_0\\) relative to today (neglecting interstellar extinction). <em>(2.5 points)</em></li>
+</ol>
+<p><strong>Constants:</strong> \\(1\\ \\mathrm{AU} = 1.49598 \\times 10^{11}\\ \\mathrm{m}\\), \\(1\\ \\mathrm{pc} = 3.08568 \\times 10^{16}\\ \\mathrm{m} = 3.26156\\ \\mathrm{ly}\\), \\(1\\ \\mathrm{yr} = 3.15576 \\times 10^7\\ \\mathrm{s}\\), \\(1\\ \\mathrm{AU\\,yr^{-1}} = 4.74047\\ \\mathrm{km\\,s^{-1}}\\).</p>`,
+        solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Trigonometric parallax, 3D stellar space velocity decomposition, straight-line closest-approach geometry, and peak proper motion / brightening.</p>
+
+<p><strong>(a) Current Distance &amp; Transverse Velocity (2.0 points):</strong><br>
+From the definition of the parsec, \\(d_0(\\mathrm{pc}) = 1 / \\pi('')\\):</p>
+<p>$$ d_0 = \\frac{1}{0.400} = \\mathbf{2.50\\ \\mathrm{pc}} = 2.50 \\times 3.26156 = \\mathbf{8.15\\ \\mathrm{ly}} $$</p>
+<p>Using \\(v_t = 4.74047\\,\\mu\\,d_0 = 4.74047\\,(\\mu / \\pi)\\) (equivalent to \\(\\mu[\\mathrm{rad\\,s^{-1}}]\\,d_0[\\mathrm{m}]\\)):</p>
+<p>$$ v_t = 4.74047 \\times \\frac{6.00}{0.400} = 4.74047 \\times 15.0 = \\mathbf{71.1\\ \\mathrm{km\\,s^{-1}}} \\quad (71.11\\ \\mathrm{km\\,s^{-1}}) $$</p>
+
+<p><strong>(b) Total Space Speed &amp; Trajectory Angle (2.5 points):</strong><br>
+Since the radial and transverse components are mutually orthogonal:</p>
+<p>$$ v = \\sqrt{v_r^2 + v_t^2} = \\sqrt{(-90.0)^2 + (71.107)^2} = \\sqrt{8100 + 5056.2} = \\mathbf{114.7\\ \\mathrm{km\\,s^{-1}}} $$</p>
+<p>The acute angle \\(\\psi\\) between \\(\\vec{v}\\) and the inward line of sight toward the Sun satisfies:</p>
+<p>$$ \\tan\\psi = \\frac{v_t}{|v_r|} = \\frac{71.107}{90.0} = 0.79008 \\implies \\psi = \\mathbf{38.3^\\circ} \\quad (38.31^\\circ) $$</p>
+<p>(Note \\(\\sin\\psi = v_t / v = 0.61994\\) and \\(\\cos\\psi = |v_r| / v = 0.78465\\).)</p>
+
+<p><strong>(c) Minimum Distance &amp; Time to Closest Approach (3.0 points):</strong><br>
+Dropping a perpendicular from the Sun onto the star's straight-line path forms a right triangle with hypotenuse \\(d_0\\) and angle \\(\\psi\\) at the star's current position. The impact parameter (closest approach distance) is:</p>
+<p>$$ d_{\\min} = d_0\\sin\\psi = 2.50 \\times 0.61994 = \\mathbf{1.55\\ \\mathrm{pc}} \\quad (5.05\\ \\mathrm{ly}) $$</p>
+<p>The distance along the path to closest approach is \\(s = d_0\\cos\\psi = 2.50 \\times 0.78465 = 1.9616\\ \\mathrm{pc} = 6.0530 \\times 10^{16}\\ \\mathrm{m}\\), traversed at constant speed \\(v = 1.1470 \\times 10^5\\ \\mathrm{m\\,s^{-1}}\\):</p>
+<p>$$ t_{\\min} = \\frac{d_0\\cos\\psi}{v} = \\frac{6.0530 \\times 10^{16}\\ \\mathrm{m}}{1.1470 \\times 10^5\\ \\mathrm{m\\,s^{-1}}} = 5.2772 \\times 10^{11}\\ \\mathrm{s} = \\mathbf{16.7\\ \\mathrm{kyr}} \\quad (16.72\\ \\mathrm{kyr}) $$</p>
+
+<p><strong>(d) Peak Parallax, Peak Proper Motion &amp; Brightening (2.5 points):</strong><br>
+At closest approach (\\(d = d_{\\min} = 1.5498\\ \\mathrm{pc}\\)), the annual parallax reaches its maximum:</p>
+<p>$$ \\pi_{\\max} = \\frac{1}{d_{\\min}} = \\frac{1}{1.5498} = \\mathbf{0.645''} $$</p>
+<p>At that instant the star's velocity is purely transverse (\\(v_{t,\\max} = v\\)), so its proper motion peaks at:</p>
+<p>$$ \\mu_{\\max} = \\frac{v}{4.74047\\,d_{\\min}} = \\frac{\\mu}{\\sin^2\\psi} = \\frac{6.00}{(0.61994)^2} = \\mathbf{15.6''\\ \\mathrm{yr^{-1}}} \\quad (15.61''\\ \\mathrm{yr^{-1}}) $$</p>
+<p>By the distance modulus (constant absolute magnitude \\(M\\)), the apparent magnitude shifts by:</p>
+<p>$$ \\Delta m = m_{\\min} - m_0 = 5\\log_{10}\\!\\left(\\frac{d_{\\min}}{d_0}\\right) = 5\\log_{10}(0.61994) = \\mathbf{-1.04\\ \\mathrm{mag}} \\quad (-1.038\\ \\mathrm{mag}) $$</p>
+<p>Thus the red dwarf brightens by \\(1.04\\ \\mathrm{mag}\\) at closest approach.</p>`
+    },
+
+    // Day 74 — 31.12.2026 (2026-W53)
+    "2026-12-31": {
+        type: "potd",
+        date: "2026-12-31",
+        startDate: "2026-12-31",
+        endDate: "2026-12-31",
+        isoWeek: "2026-W53",
+        monthKey: "2026-12",
+        uniqueId: "potd_2026_12_31",
+        dayNumber: 74,
+        scheduledDate: "31.12.2026",
+        points: 10.0,
+        title: "Baade–Wesselink Radius and Distance of a Pulsating Classical Cepheid",
+        author: "Matei",
+        module: "T4 · Stellar Parameters & Spectra",
+        difficultyClass: "easy",
+        difficultyText: "2.8 / 10.0",
+        description: `<p>A classical Cepheid pulsating variable star oscillates radially with period \\(P = 8.00\\ \\text{days}\\). At two epochs \\(t_1\\) and \\(t_2\\) during its pulsation cycle, multicolor photometry confirms that the star's photosphere has the <strong>exact same effective temperature</strong> \\(T_{\\mathrm{eff}} = 5800\\ \\mathrm{K}\\) (and therefore identical surface brightness and bolometric correction), while its apparent visual magnitude brightens from \\(m_V(t_1) = 7.42\\) to \\(m_V(t_2) = 7.10\\). Over the time interval from \\(t_1\\) to \\(t_2\\), integrating the projection-corrected spectroscopic radial-velocity curve gives a net physical radial expansion of \\(\\Delta R = R_2 - R_1 = +4.80 \\times 10^6\\ \\mathrm{km}\\). Neglect interstellar extinction.</p>
+<ol type="a" style="padding-left: 20px; line-height: 1.8;">
+    <li>Because \\(T_{\\mathrm{eff}}(t_1) = T_{\\mathrm{eff}}(t_2)\\), relate the visual flux ratio \\(F_2 / F_1\\) to the radius ratio \\(R_2 / R_1\\), and calculate \\(R_2 / R_1\\) from \\(\\Delta m_V = m_V(t_2) - m_V(t_1)\\). <em>(2.5 points)</em></li>
+    <li>Combine \\(R_2 / R_1\\) with the measured expansion \\(\\Delta R\\) to determine the Cepheid's radii \\(R_1\\) and \\(R_2\\) (in \\(R_\\odot\\)) as well as its mean radius \\(\\bar{R} = (R_1 + R_2) / 2\\) (in \\(R_\\odot\\)). <em>(2.5 points)</em></li>
+    <li>Calculate the Cepheid's bolometric luminosity \\(L_1\\) (in \\(L_\\odot\\)) and absolute bolometric magnitude \\(M_{\\mathrm{bol},1}\\) at epoch \\(t_1\\) (taking \\(M_{\\mathrm{bol},\\odot} = +4.74\\)). <em>(2.5 points)</em></li>
+    <li>At \\(T_{\\mathrm{eff}} = 5800\\ \\mathrm{K}\\), the visual bolometric correction is \\(\\mathrm{BC}_V = M_{\\mathrm{bol}} - M_V = -0.08\\ \\mathrm{mag}\\). Determine the star's absolute visual magnitude \\(M_{V,1}\\), its geometric Baade–Wesselink distance \\(d\\) (in \\(\\mathrm{pc}\\)), and its angular diameter \\(\\theta_1\\) (in milliarcseconds, \\(\\mathrm{mas}\\)) at epoch \\(t_1\\). <em>(2.5 points)</em></li>
+</ol>
+<p><strong>Constants:</strong> \\(\\sigma = 5.67037 \\times 10^{-8}\\ \\mathrm{W\\,m^{-2}\\,K^{-4}}\\), \\(R_\\odot = 6.957 \\times 10^8\\ \\mathrm{m}\\), \\(L_\\odot = 3.828 \\times 10^{26}\\ \\mathrm{W}\\), \\(1\\ \\mathrm{pc} = 3.08568 \\times 10^{16}\\ \\mathrm{m}\\), \\(1\\ \\mathrm{rad} = 206{,}265''\\).</p>`,
+        solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Baade–Wesselink geometric distance method combining constant-temperature magnitude ratios with spectroscopic radial expansion, Stefan–Boltzmann luminosity, and bolometric corrections.</p>
+
+<p><strong>(a) Flux Ratio &amp; Radius Ratio at Equal Temperature (2.5 points):</strong><br>
+Because \\(T_{\\mathrm{eff}}(t_1) = T_{\\mathrm{eff}}(t_2)\\), both the bolometric surface flux \\(\\sigma T_{\\mathrm{eff}}^4\\) and the \\(V\\)-band bolometric correction are identical at the two epochs. At fixed distance \\(d\\), the observed visual flux is strictly proportional to the emitting surface area \\(4\\pi R^2\\):</p>
+<p>$$ \\frac{F_2}{F_1} = \\left(\\frac{R_2}{R_1}\\right)^2 = 10^{-0.4\\,\\Delta m_V} \\implies \\frac{R_2}{R_1} = 10^{-0.2\\,\\Delta m_V} $$</p>
+<p>With \\(\\Delta m_V = 7.10 - 7.42 = -0.320\\ \\mathrm{mag}\\):</p>
+<p>$$ \\frac{F_2}{F_1} = 10^{+0.128} = 1.3428, \\qquad \\frac{R_2}{R_1} = 10^{+0.064} = \\mathbf{1.1588} $$</p>
+
+<p><strong>(b) Physical Radii \\(R_1\\), \\(R_2\\), and Mean Radius \\(\\bar{R}\\) (2.5 points):</strong><br>
+Writing \\(R_2 - R_1 = R_1(R_2 / R_1 - 1) = \\Delta R = 4.80 \\times 10^9\\ \\mathrm{m}\\):</p>
+<p>$$ R_1 = \\frac{\\Delta R}{R_2 / R_1 - 1} = \\frac{4.80 \\times 10^9\\ \\mathrm{m}}{1.15878 - 1} = 3.0231 \\times 10^{10}\\ \\mathrm{m} = \\mathbf{43.5\\,R_\\odot} \\quad (43.45\\,R_\\odot) $$</p>
+<p>$$ R_2 = R_1 + \\Delta R = 3.5031 \\times 10^{10}\\ \\mathrm{m} = \\mathbf{50.4\\,R_\\odot} \\quad (50.35\\,R_\\odot) $$</p>
+<p>$$ \\bar{R} = \\frac{R_1 + R_2}{2} = \\mathbf{46.9\\,R_\\odot} $$</p>
+
+<p><strong>(c) Bolometric Luminosity &amp; Absolute Bolometric Magnitude (2.5 points):</strong><br>
+Applying the Stefan–Boltzmann law at \\(t_1\\) (\\(R_1 = 3.0231 \\times 10^{10}\\ \\mathrm{m}\\), \\(T_{\\mathrm{eff}} = 5800\\ \\mathrm{K}\\)):</p>
+<p>$$ L_1 = 4\\pi R_1^2 \\sigma T_{\\mathrm{eff}}^4 = 4\\pi(3.0231 \\times 10^{10})^2(5.67037 \\times 10^{-8})(5800)^4 = 7.370 \\times 10^{29}\\ \\mathrm{W} = \\mathbf{1925\\,L_\\odot} $$</p>
+<p>Converting luminosity to absolute bolometric magnitude:</p>
+<p>$$ M_{\\mathrm{bol},1} = M_{\\mathrm{bol},\\odot} - 2.5\\log_{10}\\!\\left(\\frac{L_1}{L_\\odot}\\right) = 4.74 - 2.5\\log_{10}(1925.2) = 4.74 - 8.211 = \\mathbf{-3.47} \\quad (-3.471) $$</p>
+
+<p><strong>(d) Absolute Visual Magnitude, Baade–Wesselink Distance &amp; Angular Diameter (2.5 points):</strong><br>
+From \\(\\mathrm{BC}_V = M_{\\mathrm{bol},1} - M_{V,1} = -0.08\\):</p>
+<p>$$ M_{V,1} = M_{\\mathrm{bol},1} - \\mathrm{BC}_V = -3.471 - (-0.08) = \\mathbf{-3.39} \\quad (-3.391) $$</p>
+<p>Applying the extinction-free distance modulus \\(m_V(t_1) - M_{V,1} = 7.42 - (-3.391) = 10.811\\ \\mathrm{mag}\\):</p>
+<p>$$ d = 10 \\times 10^{10.811 / 5}\\ \\mathrm{pc} = \\mathbf{1453\\ \\mathrm{pc}} \\quad (1.45\\ \\mathrm{kpc}) $$</p>
+<p>Finally, the Cepheid's angular diameter at epoch \\(t_1\\) (using \\(d = 4.483 \\times 10^{19}\\ \\mathrm{m}\\)) is:</p>
+<p>$$ \\theta_1 = \\frac{2 R_1}{d} = \\frac{2(3.0231 \\times 10^{10})}{4.4832 \\times 10^{19}} = 1.3486 \\times 10^{-9}\\ \\mathrm{rad} = 1.3486 \\times 10^{-9} \\times 2.06265 \\times 10^8\\ \\mathrm{mas} = \\mathbf{0.278\\ \\mathrm{mas}} $$</p>`
+    },
+
+    // Day 75 — 01.01.2027 (2026-W53)
+    "2027-01-01": {
+        type: "potd",
+        date: "2027-01-01",
+        startDate: "2027-01-01",
+        endDate: "2027-01-01",
+        isoWeek: "2026-W53",
+        monthKey: "2027-01",
+        uniqueId: "potd_2027_01_01",
+        dayNumber: 75,
+        scheduledDate: "01.01.2027",
+        points: 10.0,
+        title: "Twin-Jet Relativistic Doppler Spectroscopy of the Microquasar SS 433",
+        author: "Matei",
+        module: "T2 · Radiation Physics & Relativity",
+        difficultyClass: "easy",
+        difficultyText: "3.1 / 10.0",
+        description: `<p>The Galactic microquasar SS 433 launches two opposite, collinear, mildly relativistic baryonic jets at constant intrinsic speed \\(v = \\beta c\\) (Lorentz factor \\(\\gamma = (1 - \\beta^2)^{-1/2}\\)). Because the jet axis slowly precesses, the acute viewing angle \\(\\theta\\) between the approaching jet and the observer's line of sight varies over a \\(162\\text{-day}\\) cycle. On a particular night, optical spectroscopy detects both moving \\(\\mathrm{H}\\alpha\\) (\\(\\lambda_0 = 656.28\\ \\mathrm{nm}\\)) emission lines simultaneously: one shifted to \\(\\lambda_1 = 597.2\\ \\mathrm{nm}\\) and the opposite jet's line shifted to \\(\\lambda_2 = 762.4\\ \\mathrm{nm}\\). Neglect the small systemic velocity of SS 433.</p>
+<ol type="a" style="padding-left: 20px; line-height: 1.8;">
+    <li>Calculate the observed spectroscopic redshifts \\(z_1 = (\\lambda_1 - \\lambda_0) / \\lambda_0\\) and \\(z_2 = (\\lambda_2 - \\lambda_0) / \\lambda_0\\). Explain physically why their arithmetic average \\((z_1 + z_2) / 2\\) is strictly positive rather than zero. <em>(2.0 points)</em></li>
+    <li>Starting from the exact relativistic Doppler formula \\(1 + z_\\pm = \\gamma(1 \\pm \\beta\\cos\\theta)\\) for the receding (\\(+\\)) and approaching (\\(-\\)) jets, prove that
+    $$ \\gamma = 1 + \\frac{z_1 + z_2}{2}, \\qquad \\beta\\cos\\theta = \\frac{z_2 - z_1}{2\\gamma}. $$
+    Evaluate \\(\\gamma\\), the intrinsic jet speed \\(\\beta = v / c\\), and the viewing angle \\(\\theta\\) (in degrees) on that night. <em>(3.0 points)</em></li>
+    <li>Later in the precession cycle, the twin jets lie momentarily perpendicular to the line of sight (\\(\\theta = 90^\\circ\\)), causing the two moving \\(\\mathrm{H}\\alpha\\) lines to cross and merge. Compute the crossing wavelength \\(\\lambda_{\\mathrm{cross}}\\) (in \\(\\mathrm{nm}\\)) and its pure transverse Doppler redshift \\(z_\\perp\\). <em>(2.5 points)</em></li>
+    <li>Suppose each jet carries baryonic matter outward at mass-outflow rate \\(\\dot{M}_{\\mathrm{jet}} = 5.00 \\times 10^{-7}\\,M_\\odot\\,\\mathrm{yr^{-1}}\\) per jet. Using the exact relativistic kinetic energy per unit mass \\((\\gamma - 1)c^2\\), calculate the combined mechanical kinetic power \\(L_{\\mathrm{kin}}\\) (in \\(\\mathrm{W}\\) and \\(L_\\odot\\)) carried by both jets together, and find the percentage excess of \\(L_{\\mathrm{kin}}\\) over the classical Newtonian estimate \\(\\frac{1}{2}(2\\dot{M}_{\\mathrm{jet}})v^2\\). <em>(2.5 points)</em></li>
+</ol>
+<p><strong>Constants:</strong> \\(c = 2.99792 \\times 10^8\\ \\mathrm{m\\,s^{-1}}\\), \\(M_\\odot = 1.98847 \\times 10^{30}\\ \\mathrm{kg}\\), \\(L_\\odot = 3.828 \\times 10^{26}\\ \\mathrm{W}\\), \\(1\\ \\mathrm{yr} = 3.15576 \\times 10^7\\ \\mathrm{s}\\).</p>`,
+        solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Exact relativistic Doppler formula for twin collinear jets, direct extraction of Lorentz time dilation from the mean redshift, transverse Doppler crossing, and relativistic jet kinetic luminosity.</p>
+
+<p><strong>(a) Observed Redshifts &amp; Sign of the Mean Redshift (2.0 points):</strong><br>
+Computing the fractional wavelength shifts relative to \\(\\lambda_0 = 656.28\\ \\mathrm{nm}\\):</p>
+<p>$$ z_1 = \\frac{597.2 - 656.28}{656.28} = \\mathbf{-0.09002}, \\qquad z_2 = \\frac{762.4 - 656.28}{656.28} = \\mathbf{+0.16170} $$</p>
+<p>Their arithmetic mean is \\(\\bar{z} = (z_1 + z_2)/2 = +0.03584 > 0\\). In classical Newtonian Doppler physics, opposite jets produce equal and opposite shifts (\\(z_1 + z_2 = 0\\)); in special relativity, however, <strong>time dilation</strong> slows clocks in <em>both</em> jets identically by the factor \\(\\gamma > 1\\), superimposing a common positive transverse redshift \\(\\gamma - 1\\) onto both lines.</p>
+
+<p><strong>(b) Proof &amp; Evaluation of \\(\\gamma\\), \\(\\beta\\), and \\(\\theta\\) (3.0 points):</strong><br>
+Adding and subtracting \\(1 + z_1 = \\gamma(1 - \\beta\\cos\\theta)\\) and \\(1 + z_2 = \\gamma(1 + \\beta\\cos\\theta)\\):</p>
+<p>$$ (1 + z_1) + (1 + z_2) = 2\\gamma \\implies \\mathbf{\\gamma = 1 + \\frac{z_1 + z_2}{2}} $$</p>
+<p>$$ (1 + z_2) - (1 + z_1) = 2\\gamma\\beta\\cos\\theta \\implies \\mathbf{\\beta\\cos\\theta = \\frac{z_2 - z_1}{2\\gamma}} $$</p>
+<p>Substituting \\(z_1 = -0.09002\\) and \\(z_2 = +0.16170\\):</p>
+<p>$$ \\gamma = 1 + \\frac{-0.09002 + 0.16170}{2} = \\mathbf{1.03584} $$</p>
+<p>$$ \\beta = \\sqrt{1 - \\frac{1}{\\gamma^2}} = \\sqrt{1 - \\frac{1}{(1.03584)^2}} = \\mathbf{0.2608} \\quad (v = 7.82 \\times 10^4\\ \\mathrm{km\\,s^{-1}}) $$</p>
+<p>$$ \\beta\\cos\\theta = \\frac{0.16170 - (-0.09002)}{2(1.03584)} = 0.12151 \\implies \\cos\\theta = \\frac{0.12151}{0.26077} = 0.4660 \\implies \\theta = \\mathbf{62.2^\\circ} $$</p>
+
+<p><strong>(c) Transverse Crossing Wavelength &amp; Redshift (2.5 points):</strong><br>
+When \\(\\theta = 90^\\circ\\) (\\(\\cos\\theta = 0\\)), the longitudinal Doppler shift vanishes and both lines merge at the pure transverse relativistic Doppler redshift:</p>
+<p>$$ z_\\perp = \\gamma - 1 = \\mathbf{+0.03584} $$</p>
+<p>$$ \\lambda_{\\mathrm{cross}} = \\gamma\\,\\lambda_0 = 1.03584 \\times 656.28\\ \\mathrm{nm} = \\mathbf{679.8\\ \\mathrm{nm}} \\quad (+23.5\\ \\mathrm{nm\\ redward\\ of\\ rest\\ H}\\alpha) $$</p>
+
+<p><strong>(d) Relativistic vs. Classical Jet Kinetic Power (2.5 points):</strong><br>
+The total mass-outflow rate across both jets is:</p>
+<p>$$ \\dot{M}_{\\mathrm{tot}} = 2\\dot{M}_{\\mathrm{jet}} = 1.00 \\times 10^{-6}\\,M_\\odot\\,\\mathrm{yr^{-1}} = \\frac{1.00 \\times 10^{-6} \\times 1.98847 \\times 10^{30}}{3.15576 \\times 10^7} = 6.3011 \\times 10^{16}\\ \\mathrm{kg\\,s^{-1}} $$</p>
+<p>The exact relativistic mechanical power carried by both jets is:</p>
+<p>$$ L_{\\mathrm{kin}} = \\dot{M}_{\\mathrm{tot}}(\\gamma - 1)c^2 = (6.3011 \\times 10^{16})(0.03584)(2.99792 \\times 10^8)^2 = \\mathbf{2.03 \\times 10^{32}\\ \\mathrm{W}} = \\mathbf{5.30 \\times 10^5\\,L_\\odot} $$</p>
+<p>For comparison, the classical Newtonian estimate is \\(L_{\\mathrm{Newt}} = \\frac{1}{2}\\dot{M}_{\\mathrm{tot}} (\\beta c)^2 = 1.926 \\times 10^{32}\\ \\mathrm{W}\\), so the exact relativistic power exceeds the Newtonian estimate by:</p>
+<p>$$ \\frac{L_{\\mathrm{kin}}}{L_{\\mathrm{Newt}}} - 1 = \\frac{2(\\gamma - 1)}{\\beta^2} - 1 = 1.0541 - 1 = \\mathbf{+5.41\\%} $$</p>`
+    },
+
+    // Day 76 — 02.01.2027 (2026-W53)
+    "2027-01-02": {
+        type: "potd",
+        date: "2027-01-02",
+        startDate: "2027-01-02",
+        endDate: "2027-01-02",
+        isoWeek: "2026-W53",
+        monthKey: "2027-01",
+        uniqueId: "potd_2027_01_02",
+        dayNumber: 76,
+        scheduledDate: "02.01.2027",
+        points: 10.0,
+        title: "Gravitational Redshift and Mestel Radiative Cooling of a Carbon–Oxygen White Dwarf",
+        author: "Matei",
+        module: "T8 · Stellar Remnants & General Relativity",
+        difficultyClass: "easy",
+        difficultyText: "3.5 / 10.0",
+        description: `<p>Ultraviolet and optical spectroscopy of an isolated carbon–oxygen white dwarf (equal numbers of \\(^{12}\\mathrm{C}\\) and \\(^{16}\\mathrm{O}\\) nuclei, giving mean ion mass number \\(A_{\\mathrm{ion}} = 14.0\\)) determines its radius \\(R = 0.00840\\,R_\\odot\\) and effective surface temperature \\(T_{\\mathrm{eff}} = 20{,}000\\ \\mathrm{K}\\). After removing the star's true radial velocity relative to Earth, the photospheric Balmer \\(\\mathrm{H}\\alpha\\) (\\(\\lambda_0 = 656.280\\ \\mathrm{nm}\\)) absorption core is observed redshifted to \\(\\lambda_{\\mathrm{obs}} = 656.455\\ \\mathrm{nm}\\).</p>
+<ol type="a" style="padding-left: 20px; line-height: 1.8;">
+    <li>Using the Schwarzschild gravitational redshift relation \\(1 + z_g = \\left(1 - \\dfrac{2GM}{Rc^2}\\right)^{-1/2}\\) (where \\(z_g = (\\lambda_{\\mathrm{obs}} - \\lambda_0)/\\lambda_0\\)), calculate the equivalent gravitational redshift velocity \\(v_g = c z_g\\) (in \\(\\mathrm{km\\,s^{-1}}\\)) and the white dwarf's mass \\(M\\) (in \\(M_\\odot\\)). Compare this with the weak-field estimate \\(M_{\\mathrm{weak}} = z_g R c^2 / G\\) and verify whether the weak-field approximation is accurate to better than \\(0.1\\%\\). <em>(2.5 points)</em></li>
+    <li>Calculate the white dwarf's surface gravitational acceleration \\(g\\) (in \\(\\mathrm{m\\,s^{-2}}\\) and \\(\\log_{10}(g / \\mathrm{cm\\,s^{-2}})\\)), mean mass density \\(\\bar{\\rho}\\) (in \\(\\mathrm{kg\\,m^{-3}}\\)), and surface escape velocity \\(v_{\\mathrm{esc}}\\) (in \\(\\mathrm{km\\,s^{-1}}\\)). <em>(2.0 points)</em></li>
+    <li>Compute the white dwarf's bolometric luminosity \\(L\\) (in \\(\\mathrm{W}\\) and \\(L_\\odot\\)). Because degenerate electrons are locked into their Fermi sea, the star radiates by cooling its non-degenerate classical ideal ion gas (total thermal energy \\(U_{\\mathrm{th}} = \\frac{3}{2} N_{\\mathrm{ion}} k_B T_c\\)). Assuming an isothermal interior at core temperature \\(T_c = 1.80 \\times 10^7\\ \\mathrm{K}\\), compute \\(N_{\\mathrm{ion}}\\) and \\(U_{\\mathrm{th}}\\) (in \\(\\mathrm{J}\\)). <em>(2.5 points)</em></li>
+    <li>In Mestel's radiative-envelope cooling model, luminosity scales with core temperature as \\(L(T_c) = C\\,T_c^{7/2}\\) (where \\(C\\) is constant for fixed mass and composition). Setting \\(L = -dU_{\\mathrm{th}}/dt\\), integrate from an initially very hot core (\\(T_{c,0} \\gg T_c\\)) to prove that the cooling age is \\(t_{\\mathrm{cool}} = \\frac{2}{5}\\frac{U_{\\mathrm{th}}}{L}\\), and evaluate \\(t_{\\mathrm{cool}}\\) in \\(\\mathrm{Myr}\\). <em>(3.0 points)</em></li>
+</ol>
+<p><strong>Constants:</strong> \\(G = 6.67430 \\times 10^{-11}\\ \\mathrm{m^3\\,kg^{-1}\\,s^{-2}}\\), \\(c = 2.99792 \\times 10^8\\ \\mathrm{m\\,s^{-1}}\\), \\(k_B = 1.38065 \\times 10^{-23}\\ \\mathrm{J\\,K^{-1}}\\), \\(\\sigma = 5.67037 \\times 10^{-8}\\ \\mathrm{W\\,m^{-2}\\,K^{-4}}\\), \\(m_u = 1.66054 \\times 10^{-27}\\ \\mathrm{kg}\\), \\(M_\\odot = 1.98847 \\times 10^{30}\\ \\mathrm{kg}\\), \\(R_\\odot = 6.957 \\times 10^8\\ \\mathrm{m}\\), \\(L_\\odot = 3.828 \\times 10^{26}\\ \\mathrm{W}\\), \\(1\\ \\mathrm{yr} = 3.15576 \\times 10^7\\ \\mathrm{s}\\).</p>`,
+        solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Exact Schwarzschild vs. weak-field gravitational redshift mass measurement, degenerate-remnant surface parameters, ion heat capacity, and Mestel white dwarf cooling law.</p>
+
+<p><strong>(a) Gravitational Redshift Velocity &amp; White Dwarf Mass (2.5 points):</strong><br>
+The observed wavelength shift is \\(\\Delta\\lambda = 656.455 - 656.280 = 0.175\\ \\mathrm{nm}\\), giving:</p>
+<p>$$ z_g = \\frac{\\Delta\\lambda}{\\lambda_0} = \\frac{0.175}{656.280} = 2.6665 \\times 10^{-4}, \\qquad v_g = c z_g = \\mathbf{79.9\\ \\mathrm{km\\,s^{-1}}} \\quad (79.94\\ \\mathrm{km\\,s^{-1}}) $$</p>
+<p>Inverting the exact Schwarzschild relation yields \\(\\frac{2GM}{Rc^2} = 1 - (1 + z_g)^{-2} = 5.3310 \\times 10^{-4}\\). With \\(R = 0.00840 \\times 6.957 \\times 10^8 = 5.8439 \\times 10^6\\ \\mathrm{m}\\):</p>
+<p>$$ M = \\frac{R c^2}{2G}\\left[1 - (1 + z_g)^{-2}\\right] = 2.0975 \\times 10^{30}\\ \\mathrm{kg} = \\mathbf{1.055\\,M_\\odot} \\quad (1.0549\\,M_\\odot) $$</p>
+<p>The weak-field formula gives \\(M_{\\mathrm{weak}} = z_g R c^2 / G = 1.0553\\,M_\\odot\\), which overestimates the exact mass by only \\(\\frac{3}{2}z_g = \\mathbf{0.040\\%} < 0.1\\%\\); thus the weak-field approximation is amply justified for white dwarfs.</p>
+
+<p><strong>(b) Surface Gravity, Mean Density &amp; Escape Velocity (2.0 points):</strong><br>
+Using \\(M = 2.0975 \\times 10^{30}\\ \\mathrm{kg}\\) and \\(R = 5.8439 \\times 10^6\\ \\mathrm{m}\\):</p>
+<p>$$ g = \\frac{GM}{R^2} = \\frac{(6.67430 \\times 10^{-11})(2.0975 \\times 10^{30})}{(5.8439 \\times 10^6)^2} = \\mathbf{4.10 \\times 10^6\\ \\mathrm{m\\,s^{-2}}} \\implies \\log_{10}(g / \\mathrm{cm\\,s^{-2}}) = \\mathbf{8.613} $$</p>
+<p>$$ \\bar{\\rho} = \\frac{M}{\\frac{4}{3}\\pi R^3} = \\frac{2.0975 \\times 10^{30}}{8.3597 \\times 10^{20}} = \\mathbf{2.51 \\times 10^9\\ \\mathrm{kg\\,m^{-3}}} \\quad (2.51 \\times 10^6\\ \\mathrm{g\\,cm^{-3}}) $$</p>
+<p>$$ v_{\\mathrm{esc}} = \\sqrt{\\frac{2GM}{R}} = \\sqrt{2 g R} = \\mathbf{6920\\ \\mathrm{km\\,s^{-1}}} \\quad (6922\\ \\mathrm{km\\,s^{-1}}) $$</p>
+
+<p><strong>(c) Bolometric Luminosity &amp; Stored Ion Thermal Energy (2.5 points):</strong><br>
+Evaluating the surface blackbody luminosity at \\(T_{\\mathrm{eff}} = 20{,}000\\ \\mathrm{K}\\):</p>
+<p>$$ L = 4\\pi R^2 \\sigma T_{\\mathrm{eff}}^4 = 4\\pi(5.8439 \\times 10^6)^2(5.67037 \\times 10^{-8})(2.00 \\times 10^4)^4 = \\mathbf{3.89 \\times 10^{24}\\ \\mathrm{W}} = \\mathbf{0.0102\\,L_\\odot} $$</p>
+<p>The number of carbon/oxygen nuclei (mean mass \\(A_{\\mathrm{ion}} m_u = 14.0 \\times 1.66054 \\times 10^{-27} = 2.3248 \\times 10^{-26}\\ \\mathrm{kg}\\)) and their stored thermal energy at \\(T_c = 1.80 \\times 10^7\\ \\mathrm{K}\\) are:</p>
+<p>$$ N_{\\mathrm{ion}} = \\frac{M}{A_{\\mathrm{ion}} m_u} = \\frac{2.0975 \\times 10^{30}}{2.3248 \\times 10^{-26}} = \\mathbf{9.02 \\times 10^{55}} $$</p>
+<p>$$ U_{\\mathrm{th}} = \\frac{3}{2} N_{\\mathrm{ion}} k_B T_c = 1.5(9.0227 \\times 10^{55})(1.38065 \\times 10^{-23})(1.80 \\times 10^7) = \\mathbf{3.36 \\times 10^{40}\\ \\mathrm{J}} $$</p>
+
+<p><strong>(d) Mestel Radiative Cooling Age (3.0 points):</strong><br>
+Write \\(U_{\\mathrm{th}}(T_c) = \\mathcal{B}\\,T_c\\) with constant heat capacity \\(\\mathcal{B} = \\frac{3}{2} N_{\\mathrm{ion}} k_B\\). Equating \\(-dU_{\\mathrm{th}}/dt = L(T_c) = C\\,T_c^{7/2}\\) separates variables:</p>
+<p>$$ -\\mathcal{B}\\,\\frac{dT_c}{dt} = C\\,T_c^{7/2} \\implies dt = -\\frac{\\mathcal{B}}{C}\\,T_c^{-7/2}\\,dT_c $$</p>
+<p>Integrating from an initially hot white dwarf (\\(T_{c,0} \\to \\infty\\)) down to the present core temperature \\(T_c\\):</p>
+<p>$$ t_{\\mathrm{cool}} = \\frac{\\mathcal{B}}{C}\\int_{T_c}^{\\infty} T^{-7/2}\\,dT = \\frac{\\mathcal{B}}{C}\\left[-\\frac{2}{5}T^{-5/2}\\right]_{T_c}^{\\infty} = \\frac{2}{5}\\frac{\\mathcal{B}\\,T_c}{C\\,T_c^{7/2}} = \\mathbf{\\frac{2}{5}\\frac{U_{\\mathrm{th}}}{L}} $$</p>
+<p>Substituting \\(U_{\\mathrm{th}} = 3.3634 \\times 10^{40}\\ \\mathrm{J}\\) and \\(L = 3.8935 \\times 10^{24}\\ \\mathrm{W}\\):</p>
+<p>$$ t_{\\mathrm{cool}} = \\frac{2}{5}\\,\\frac{3.3634 \\times 10^{40}}{3.8935 \\times 10^{24}} = 3.455 \\times 10^{15}\\ \\mathrm{s} = \\mathbf{110\\ \\mathrm{Myr}} \\quad (109.5\\ \\mathrm{Myr}) $$</p>
+<p>Because the white dwarf radiated much more brightly when it was hotter, its true cooling age is only \\(2/5\\) of the naive constant-luminosity estimate \\(U_{\\mathrm{th}}/L \\approx 274\\ \\mathrm{Myr}\\).</p>`
+    },
+
+    // Day 77 — 03.01.2027 (2026-W53)
+    "2027-01-03": {
+        type: "potd",
+        date: "2027-01-03",
+        startDate: "2027-01-03",
+        endDate: "2027-01-03",
+        isoWeek: "2026-W53",
+        monthKey: "2027-01",
+        uniqueId: "potd_2027_01_03",
+        dayNumber: 77,
+        scheduledDate: "03.01.2027",
+        points: 10.0,
+        title: "Reverberation Mapping and Virial Black Hole Mass of a Seyfert 1 Galaxy",
+        author: "Matei",
+        module: "T11 · Galactic Evolution & Active Galaxies",
+        difficultyClass: "easy",
+        difficultyText: "3.8 / 10.0",
+        description: `<p>Multi-epoch optical spectrophotometric monitoring of a Seyfert 1 active galactic nucleus (AGN) at cosmological redshift \\(z = 0.0450\\) (luminosity distance \\(D_L = 198\\ \\mathrm{Mpc}\\)) detects a bright continuum flare from the central accretion disk followed, after an observed time lag \\(\\Delta t_{\\mathrm{obs}} = 24.5\\ \\text{days}\\), by a matching response in the broad \\(\\mathrm{H}\\beta\\) (rest wavelength \\(\\lambda_0 = 486.13\\ \\mathrm{nm}\\)) emission line. The broad \\(\\mathrm{H}\\beta\\) profile has an observed full width at half maximum of \\(\\Delta\\lambda_{\\mathrm{FWHM,obs}} = 7.45\\ \\mathrm{nm}\\).</p>
+<p>Model the broad-line region (BLR) as a spherical distribution of virialized gas clouds orbiting the central supermassive black hole (SMBH) at mean radius \\(R_{\\mathrm{BLR}}\\), with virial mass estimator \\(M_{\\mathrm{BH}} = f_{\\mathrm{vir}}\\,\\dfrac{R_{\\mathrm{BLR}}\\,(\\Delta v_{\\mathrm{FWHM}})^2}{G}\\) and geometric virial factor \\(f_{\\mathrm{vir}} = \\frac{3}{4}\\).</p>
+<ol type="a" style="padding-left: 20px; line-height: 1.8;">
+    <li>Accounting for cosmological time dilation, calculate the rest-frame light-travel lag \\(\\Delta t_{\\mathrm{rest}}\\) (in days) and the physical radius of the broad-line region \\(R_{\\mathrm{BLR}} = c\\,\\Delta t_{\\mathrm{rest}}\\) (in \\(\\mathrm{m}\\), \\(\\mathrm{AU}\\), and \\(\\mathrm{pc}\\)). <em>(2.0 points)</em></li>
+    <li>Calculate the observed redshifted central wavelength \\(\\lambda_{\\mathrm{obs}}\\) of \\(\\mathrm{H}\\beta\\) (in \\(\\mathrm{nm}\\)) and determine the rest-frame Doppler velocity width \\(\\Delta v_{\\mathrm{FWHM}}\\) (in \\(\\mathrm{km\\,s^{-1}}\\)). Explain briefly why \\(\\Delta v_{\\mathrm{FWHM}} / c = \\Delta\\lambda_{\\mathrm{FWHM,obs}} / \\lambda_{\\mathrm{obs}}\\) rather than \\(\\Delta\\lambda_{\\mathrm{FWHM,obs}} / \\lambda_0\\). <em>(2.5 points)</em></li>
+    <li>Compute the supermassive black hole mass \\(M_{\\mathrm{BH}}\\) (in \\(M_\\odot\\)), its Schwarzschild radius \\(R_S = 2GM_{\\mathrm{BH}} / c^2\\) (in \\(\\mathrm{AU}\\)), and the dimensionless ratio \\(R_{\\mathrm{BLR}} / R_S\\). <em>(2.5 points)</em></li>
+    <li>The AGN has an observed bolometric flux \\(F_{\\mathrm{bol}} = 3.20 \\times 10^{-13}\\ \\mathrm{W\\,m^{-2}}\\). Compute its bolometric luminosity \\(L_{\\mathrm{bol}}\\) (in \\(\\mathrm{W}\\) and \\(L_\\odot\\)), its Eddington ratio \\(\\lambda_{\\mathrm{Edd}} = L_{\\mathrm{bol}} / L_{\\mathrm{Edd}}\\) (where \\(L_{\\mathrm{Edd}} = 4\\pi G M_{\\mathrm{BH}} m_p c / \\sigma_T\\)), and the Keplerian orbital period \\(P_{\\mathrm{BLR}}\\) (in years) of clouds at \\(R_{\\mathrm{BLR}}\\), commenting on why the BLR geometry stays quasi-static during a month-long monitoring campaign. <em>(3.0 points)</em></li>
+</ol>
+<p><strong>Constants:</strong> \\(G = 6.67430 \\times 10^{-11}\\ \\mathrm{m^3\\,kg^{-1}\\,s^{-2}}\\), \\(c = 2.99792 \\times 10^8\\ \\mathrm{m\\,s^{-1}}\\), \\(m_p = 1.67262 \\times 10^{-27}\\ \\mathrm{kg}\\), \\(\\sigma_T = 6.65246 \\times 10^{-29}\\ \\mathrm{m^2}\\), \\(M_\\odot = 1.98847 \\times 10^{30}\\ \\mathrm{kg}\\), \\(L_\\odot = 3.828 \\times 10^{26}\\ \\mathrm{W}\\), \\(1\\ \\mathrm{AU} = 1.49598 \\times 10^{11}\\ \\mathrm{m}\\), \\(1\\ \\mathrm{pc} = 3.08568 \\times 10^{16}\\ \\mathrm{m}\\), \\(1\\ \\mathrm{yr} = 3.15576 \\times 10^7\\ \\mathrm{s}\\).</p>`,
+        solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Cosmological time dilation in AGN reverberation mapping, redshift-invariant fractional line widths, virial SMBH mass estimation, Eddington ratio, and BLR dynamical timescales.</p>
+
+<p><strong>(a) Rest-Frame Lag &amp; Broad-Line Region Radius (2.0 points):</strong><br>
+Cosmological expansion stretches observed time intervals by \\((1 + z)\\), so the intrinsic rest-frame light-travel delay is:</p>
+<p>$$ \\Delta t_{\\mathrm{rest}} = \\frac{\\Delta t_{\\mathrm{obs}}}{1 + z} = \\frac{24.5\\ \\text{days}}{1.0450} = \\mathbf{23.4\\ \\text{days}} \\quad (23.445\\ \\text{days} = 2.0256 \\times 10^6\\ \\mathrm{s}) $$</p>
+<p>The physical BLR radius is the light-travel distance over \\(\\Delta t_{\\mathrm{rest}}\\):</p>
+<p>$$ R_{\\mathrm{BLR}} = c\\,\\Delta t_{\\mathrm{rest}} = (2.99792 \\times 10^8)(2.0256 \\times 10^6) = \\mathbf{6.07 \\times 10^{14}\\ \\mathrm{m}} = \\mathbf{4060\\ \\mathrm{AU}} = \\mathbf{0.0197\\ \\mathrm{pc}} $$</p>
+
+<p><strong>(b) Redshifted Line Center &amp; Rest-Frame FWHM Velocity (2.5 points):</strong><br>
+The observed central wavelength of the broad \\(\\mathrm{H}\\beta\\) emission line is:</p>
+<p>$$ \\lambda_{\\mathrm{obs}} = (1 + z)\\lambda_0 = 1.0450 \\times 486.13\\ \\mathrm{nm} = \\mathbf{508.01\\ \\mathrm{nm}} $$</p>
+<p>Cosmological redshift multiplies every wavelength in the line profile by the same factor \\((1 + z)\\), so both the line center and its width stretch identically (\\(\\Delta\\lambda_{\\mathrm{FWHM,obs}} = (1 + z)\\Delta\\lambda_{\\mathrm{FWHM,rest}}\\)). Dividing by \\(\\lambda_{\\mathrm{obs}}\\) cancels \\((1 + z)\\) exactly (whereas dividing by \\(\\lambda_0\\) would erroneously inflate \\(\\Delta v\\) by \\(1 + z\\)):</p>
+<p>$$ \\Delta v_{\\mathrm{FWHM}} = c\\,\\frac{\\Delta\\lambda_{\\mathrm{FWHM,rest}}}{\\lambda_0} = c\\,\\frac{\\Delta\\lambda_{\\mathrm{FWHM,obs}}}{\\lambda_{\\mathrm{obs}}} = (2.99792 \\times 10^5\\ \\mathrm{km\\,s^{-1}})\\frac{7.45}{508.01} = \\mathbf{4397\\ \\mathrm{km\\,s^{-1}}} \\quad (4.40 \\times 10^3\\ \\mathrm{km\\,s^{-1}}) $$</p>
+
+<p><strong>(c) Virial Black Hole Mass &amp; Schwarzschild Radius (2.5 points):</strong><br>
+Substituting \\(f_{\\mathrm{vir}} = 3/4\\), \\(R_{\\mathrm{BLR}} = 6.0727 \\times 10^{14}\\ \\mathrm{m}\\), and \\(\\Delta v_{\\mathrm{FWHM}} = 4.3965 \\times 10^6\\ \\mathrm{m\\,s^{-1}}\\):</p>
+<p>$$ M_{\\mathrm{BH}} = \\frac{3}{4}\\,\\frac{R_{\\mathrm{BLR}}\\,(\\Delta v_{\\mathrm{FWHM}})^2}{G} = \\frac{0.75(6.0727 \\times 10^{14})(4.3965 \\times 10^6)^2}{6.67430 \\times 10^{-11}} = 1.319 \\times 10^{38}\\ \\mathrm{kg} = \\mathbf{6.63 \\times 10^7\\,M_\\odot} $$</p>
+<p>The black hole's Schwarzschild radius and the BLR scale ratio are:</p>
+<p>$$ R_S = \\frac{2 G M_{\\mathrm{BH}}}{c^2} = \\frac{2(6.67430 \\times 10^{-11})(1.3190 \\times 10^{38})}{(2.99792 \\times 10^8)^2} = 1.959 \\times 10^{11}\\ \\mathrm{m} = \\mathbf{1.31\\ \\mathrm{AU}} $$</p>
+<p>$$ \\frac{R_{\\mathrm{BLR}}}{R_S} = \\frac{6.0727 \\times 10^{14}}{1.9591 \\times 10^{11}} = \\mathbf{3100} $$</p>
+
+<p><strong>(d) Bolometric Luminosity, Eddington Ratio &amp; BLR Orbital Period (3.0 points):</strong><br>
+Converting \\(D_L = 198\\ \\mathrm{Mpc} = 6.1096 \\times 10^{24}\\ \\mathrm{m}\\):</p>
+<p>$$ L_{\\mathrm{bol}} = 4\\pi D_L^2 F_{\\mathrm{bol}} = 4\\pi(6.1096 \\times 10^{24})^2(3.20 \\times 10^{-13}) = \\mathbf{1.50 \\times 10^{38}\\ \\mathrm{W}} = \\mathbf{3.92 \\times 10^{11}\\,L_\\odot} $$</p>
+<p>Evaluating the Eddington luminosity for \\(M_{\\mathrm{BH}} = 1.3190 \\times 10^{38}\\ \\mathrm{kg}\\):</p>
+<p>$$ L_{\\mathrm{Edd}} = \\frac{4\\pi G M_{\\mathrm{BH}} m_p c}{\\sigma_T} = \\frac{4\\pi(6.67430 \\times 10^{-11})(1.3190 \\times 10^{38})(1.67262 \\times 10^{-27})(2.99792 \\times 10^8)}{6.65246 \\times 10^{-29}} = 8.339 \\times 10^{38}\\ \\mathrm{W} $$</p>
+<p>$$ \\lambda_{\\mathrm{Edd}} = \\frac{L_{\\mathrm{bol}}}{L_{\\mathrm{Edd}}} = \\frac{1.5010 \\times 10^{38}}{8.3389 \\times 10^{38}} = \\mathbf{0.180} $$</p>
+<p>Finally, the Keplerian orbital period of BLR gas at \\(R_{\\mathrm{BLR}}\\) is:</p>
+<p>$$ P_{\\mathrm{BLR}} = 2\\pi\\sqrt{\\frac{R_{\\mathrm{BLR}}^3}{G M_{\\mathrm{BH}}}} = 2\\pi\\sqrt{\\frac{(6.0727 \\times 10^{14})^3}{(6.67430 \\times 10^{-11})(1.3190 \\times 10^{38})}} = 1.002 \\times 10^9\\ \\mathrm{s} = \\mathbf{31.8\\ \\mathrm{yr}} $$</p>
+<p>Because the dynamical orbital period (\\(31.8\\ \\mathrm{yr}\\)) exceeds the light-crossing lag (\\(23.4\\ \\text{days}\\)) by a factor of nearly \\(500\\), the BLR cloud distribution barely moves during a month-long flare, justifying the static-geometry assumption of reverberation mapping.</p>`
     }
 };
 
@@ -5528,6 +5914,156 @@ Since the V-shape boundary satisfies \\(\\frac{1}{D} = m|a - a_c| = \\frac{|a - 
 <p>The first compression peak corresponds to the fundamental acoustic mode spanning one half-wavelength across the sky, $k_1 r_s \\simeq \\pi \\implies \\ell_1 \\simeq \\pi / \\theta_*$:</p>
 <p>$$ \\ell_1 \\simeq \\frac{\\pi}{0.01040} \\approx \\mathbf{302} \\quad [0.5\\text{ pts}] $$</p>
 <p><em>(The observed Planck peak sits slightly lower at $\\ell_1 \\approx 220$ due to gravitational-potential driving phase shifts and radiation-era metric decay, while $100\\theta_* = 1.0411$ matches our analytic result to $0.1\\%$.)</em></p>`
+    },
+
+    // Week 10 — 2026-W52 (21.12.2026 – 27.12.2026)
+    "2026-W52": {
+        type: "potw",
+        isoWeek: "2026-W52",
+        startDate: "2026-12-21",
+        endDate: "2026-12-27",
+        monthKey: "2026-12",
+        uniqueId: "potw_2026_w10",
+        weekNumber: 10,
+        scheduledDate: "21.12.2026 – 27.12.2026",
+        points: 10.0,
+        title: "Dynamical Friction, Globular Cluster Inspiral, and Tidal Truncation in an Isothermal Halo",
+        author: "Matei",
+        module: "T10 · Galactic Structure & Dynamics",
+        difficultyClass: "hard",
+        difficultyText: "7.2 / 10.0",
+        description: `<p>When a massive star cluster or satellite galaxy moves through the sea of dark-matter particles and field stars of a host galaxy, gravitational deflections generate an overdense wake trailing behind the cluster. The gravitational pull of this wake exerts a drag force—<strong>Chandrasekhar dynamical friction</strong>—that drains the cluster's orbital angular momentum and drives it inward toward the galactic nucleus.</p>
+<p>In this problem, you will derive dynamical friction from first principles, calculate the inspiral timescale of a massive globular cluster inside a Milky Way–like halo, and determine how simultaneous tidal stripping modifies its survival over cosmic time.</p>
+
+<div class="task-box" style="margin-top: 16px; border-left-color: var(--accent-blue);">
+    <div class="task-box-header">
+        <span>Part I — Hyperbolic Deflection, Coulomb Logarithm &amp; Isothermal Halo Velocity Factor</span>
+        <span class="task-pts">3.5 Points</span>
+    </div>
+    <p style="font-size: 0.92rem; color: var(--text-main); margin-bottom: 10px;">
+        First consider a point mass \\(M_c\\) moving at constant velocity \\(v\\) through an infinite, uniform, cold (stationary) sea of light field particles (individual mass \\(m \\ll M_c\\), number density \\(n\\), and mass density \\(\\rho = n m\\)).
+    </p>
+    <ol type="a" style="padding-left: 20px; line-height: 1.85; font-size: 0.92rem;">
+        <li>In the rest frame of \\(M_c\\), an incoming field particle with impact parameter \\(b\\) and initial relative speed \\(v\\) undergoes an elastic hyperbolic Rutherford deflection by angle \\(\\theta\\), obeying \\(\\tan(\\theta/2) = G M_c / (b v^2) \\equiv b_{90} / b\\). By applying conservation of momentum to the two-body encounter (\\(m \\ll M_c\\)), prove that the backward velocity kick imparted to \\(M_c\\) parallel to its direction of motion is
+        $$ \\Delta v_{M,\\parallel}(b) = -\\frac{m}{M_c}\\,\\frac{2v}{1 + (b / b_{90})^2}, \\qquad b_{90} \\equiv \\frac{G M_c}{v^2}. $$
+        <em>(1.5 points)</em></li>
+        <li>Integrating the momentum transfer over all field particles entering the flux annulus \\(2\\pi b\\,db\\,(v\\,dt)\\) from \\(b = 0\\) to an outer cutoff \\(b_{\\max}\\), derive the exact cold-sea dynamical friction force \\(F_{\\mathrm{df,cold}}\\) in terms of \\(G, M_c, \\rho, v\\), and \\(\\Lambda \\equiv b_{\\max} / b_{90}\\), and show that in the large-\\(\\Lambda\\) limit (\\(\\Lambda \\gg 1\\)) it reduces to
+        $$ F_{\\mathrm{df,cold}} \\simeq -\\frac{4\\pi G^2 M_c^2 \\rho}{v^2}\\ln\\Lambda. $$
+        <em>(1.0 point)</em></li>
+        <li>In an isotropic Maxwellian halo with one-dimensional velocity dispersion \\(\\sigma\\), only field particles slower than \\(v\\) contribute to the drag, multiplying \\(F_{\\mathrm{df,cold}}\\) by Chandrasekhar's phase-space factor \\(f(X) = \\operatorname{erf}(X) - \\dfrac{2X}{\\sqrt{\\pi}}e^{-X^2}\\), where \\(X \\equiv v / (\\sqrt{2}\\,\\sigma)\\). Model the host galaxy as a <strong>singular isothermal sphere (SIS)</strong> having flat circular speed \\(v_c = \\mathrm{const}\\) and density profile \\(\\rho(r) = \\dfrac{v_c^2}{4\\pi G r^2}\\). Using the spherical isotropic Jeans equation \\(\\dfrac{1}{\\rho}\\dfrac{d(\\rho\\sigma^2)}{dr} = -\\dfrac{v_c^2}{r}\\) (with constant \\(\\sigma\\)), prove that \\(\\sigma = v_c / \\sqrt{2}\\), show that \\(X = 1\\) for a circular orbit (\\(v = v_c\\)), and evaluate \\(f(1)\\) numerically to four significant figures (given \\(\\operatorname{erf}(1) = 0.84270\\)). <em>(1.0 point)</em></li>
+    </ol>
+</div>
+
+<div class="task-box" style="border-left-color: var(--accent-rose);">
+    <div class="task-box-header">
+        <span>Part II — Quasi-Circular Orbital Inspiral in an Isothermal Galactic Halo</span>
+        <span class="task-pts">3.0 Points</span>
+    </div>
+    <p style="font-size: 0.92rem; color: var(--text-main); margin-bottom: 10px;">
+        A globular cluster of constant mass \\(M_c\\) orbits inside the SIS halo (\\(v_c = 220\\ \\mathrm{km\\,s^{-1}}\\)) on a slowly decaying quasi-circular trajectory at galactocentric radius \\(r(t)\\), starting at \\(r(0) = r_0\\). Treat \\(\\ln\\Lambda\\) as constant along the inspiral.
+    </p>
+    <ol type="a" style="padding-left: 20px; line-height: 1.85; font-size: 0.92rem;">
+        <li>Equating the rate of change of the cluster's orbital angular momentum \\(L = M_c r v_c\\) to the dynamical-friction torque \\(\\tau = r F_{\\mathrm{df}}\\), derive the differential equation for \\(r(t)\\) and integrate it to prove that
+        $$ r(t) = r_0\\sqrt{1 - \\frac{t}{t_{\\mathrm{fric}}}}, \\qquad t_{\\mathrm{fric}} = \\frac{v_c\\,r_0^2}{2 f(1)\\,G M_c \\ln\\Lambda}. $$
+        <em>(1.5 points)</em></li>
+        <li>Evaluate the inspiral time \\(t_{\\mathrm{fric}}\\) (in \\(\\mathrm{Gyr}\\)) for a massive globular cluster of mass \\(M_c = 2.00 \\times 10^6\\,M_\\odot\\) starting at \\(r_0 = 2.00\\ \\mathrm{kpc}\\) with \\(\\ln\\Lambda = 10.0\\). Determine also (i) the maximum initial radius \\(r_{\\max}\\) (in \\(\\mathrm{kpc}\\)) from which a \\(2.00 \\times 10^6\\,M_\\odot\\) cluster can sink to the nucleus within a Hubble time \\(t_H = 13.8\\ \\mathrm{Gyr}\\), and (ii) the minimum cluster mass \\(M_{\\min}\\) (in \\(M_\\odot\\)) capable of spiraling in from \\(r_0 = 5.00\\ \\mathrm{kpc}\\) within \\(t_H\\). <em>(1.5 points)</em></li>
+    </ol>
+</div>
+
+<div class="task-box" style="border-left-color: var(--accent-gold);">
+    <div class="task-box-header">
+        <span>Part III — Jacobi Tidal Truncation, Mass-Loss Coupling &amp; Survival</span>
+        <span class="task-pts">3.5 Points</span>
+    </div>
+    <p style="font-size: 0.92rem; color: var(--text-main); margin-bottom: 10px;">
+        As the globular cluster spirals inward through the SIS gravitational potential \\(\\Phi_{\\mathrm{gal}}(R) = v_c^2\\ln(R / R_{\\mathrm{ref}})\\), galactic tidal forces strip away all stars beyond its instantaneous Jacobi (tidal) radius \\(r_t(r)\\).
+    </p>
+    <ol type="a" style="padding-left: 20px; line-height: 1.85; font-size: 0.92rem;">
+        <li>Consider a test star displaced radially by \\(x\\) (\\(|x| \\ll r\\)) from the cluster center along the galactocentric axis in the co-rotating frame (angular frequency \\(\\Omega = v_c / r\\)), where the radial effective potential is \\(\\Phi_{\\mathrm{eff}}(x) = \\Phi_{\\mathrm{gal}}(r + x) - \\frac{1}{2}\\Omega^2(r + x)^2 - \\frac{G M_c}{|x|}\\). Expand \\(d\\Phi_{\\mathrm{eff}}/dx\\) to first order in \\(x/r\\) to derive the exact Jacobi tidal radius \\(r_t(r)\\) in terms of \\(G, M_c, v_c\\), and \\(r\\). Express \\(r_t / r\\) in terms of \\(M_c / M_{\\mathrm{enc}}(r)\\) (where \\(M_{\\mathrm{enc}}(r) = v_c^2 r / G\\)) and explain physically why the numerical factor \\((1/2)^{1/3}\\) replaces the Keplerian point-mass factor \\((1/3)^{1/3}\\). <em>(1.5 points)</em></li>
+        <li>Prove that the cluster's mean density inside \\(r_t\\) equals exactly twice the mean enclosed galactic density inside \\(r\\): \\(\\bar{\\rho}_t(r) = 2\\,\\bar{\\rho}_{\\mathrm{gal}}(r) = \\dfrac{3 v_c^2}{2\\pi G r^2}\\). Modeling the cluster itself as a tidally truncated isothermal sphere with constant internal 1D velocity dispersion \\(\\sigma_c\\) (so \\(M_c(r_t) = \\dfrac{2\\sigma_c^2}{G}\\,r_t\\)), show that as it spirals inward and loses mass to tidal stripping, both \\(r_t\\) and its surviving bound mass scale strictly linearly with galactocentric radius:
+        $$ r_t(r) = \\frac{\\sigma_c}{v_c}\\,r, \\qquad M_c(r) = \\frac{2\\sigma_c^3}{G v_c}\\,r. $$
+        <em>(1.0 point)</em></li>
+        <li>Because tidally stripped stars escape carrying approximately the cluster's instantaneous orbital specific angular momentum \\(j = r v_c\\), the surviving bound core evolves according to \\(dj / dt = r F_{\\mathrm{df}} / M_c(r)\\). Substituting \\(M_c(r) = M_0 (r / r_0)\\) (where \\(M_0 = M_c(r_0)\\)), derive the revised inspiral trajectory \\(r(t)\\) and exact total inspiral time \\(t_{\\mathrm{strip}}\\), proving the universal ratio \\(t_{\\mathrm{strip}} / t_{\\mathrm{fric}} = 2\\). For the cluster of Part II(b) (\\(M_0 = 2.00 \\times 10^6\\,M_\\odot\\) at \\(r_0 = 2.00\\ \\mathrm{kpc}\\)), compute its initial tidal radius \\(r_t(r_0)\\) (in \\(\\mathrm{pc}\\)), its internal dispersion \\(\\sigma_c\\) (in \\(\\mathrm{km\\,s^{-1}}\\)), and its surviving galactocentric radius \\(r(t_H)\\) and bound mass \\(M_c(t_H)\\) after one Hubble time \\(t_H = 13.8\\ \\mathrm{Gyr}\\). <em>(1.0 point)</em></li>
+    </ol>
+</div>
+<p><strong>Constants:</strong> \\(G = 6.67430 \\times 10^{-11}\\ \\mathrm{m^3\\,kg^{-1}\\,s^{-2}}\\), \\(M_\\odot = 1.98847 \\times 10^{30}\\ \\mathrm{kg}\\), \\(1\\ \\mathrm{pc} = 3.08568 \\times 10^{16}\\ \\mathrm{m}\\), \\(1\\ \\mathrm{yr} = 3.15576 \\times 10^7\\ \\mathrm{s}\\).</p>`,
+        solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Exact Rutherford hyperbolic recoil and Coulomb logarithm, Jeans equilibrium in a singular isothermal halo, quasi-circular dynamical-friction inspiral, non-Keplerian Jacobi tidal radius, and the factor-of-2 inspiral doubling caused by tidal stripping.</p>
+
+<h4>Part I — Hyperbolic Deflection, Coulomb Logarithm &amp; Isothermal Halo Velocity Factor (3.5 Points)</h4>
+
+<p><strong>I(a) Longitudinal Velocity Recoil from Hyperbolic Encounter [1.5 pts]:</strong></p>
+<p>Let \\(M_c\\) move along \\(+\\hat{\\mathbf{z}}\\) in the lab frame. In \\(M_c\\)'s rest frame, a stationary field particle approaches with initial velocity \\(-v\\hat{\\mathbf{z}}\\). Because the two-body encounter is elastic (\\(|\\mathbf{v}_{\\mathrm{rel},f}| = v\\)), after deflection by angle \\(\\theta\\) its final longitudinal velocity component is \\(-v\\cos\\theta\\). Hence the field particle gains forward velocity along \\(+\\hat{\\mathbf{z}}\\):</p>
+<p>$$ \\Delta v_{m,\\parallel} = (-v\\cos\\theta) - (-v) = v(1 - \\cos\\theta) = 2v\\sin^2\\!\\left(\\frac{\\theta}{2}\\right) = \\frac{2v\\tan^2(\\theta/2)}{1 + \\tan^2(\\theta/2)} \\quad [0.75\\text{ pts}] $$</p>
+<p>Substituting \\(\\tan(\\theta/2) = b_{90} / b\\) (with \\(b_{90} = G M_c / v^2\\)) and applying momentum conservation \\(M_c \\Delta v_{M,\\parallel} + m \\Delta v_{m,\\parallel} = 0\\) (for \\(m \\ll M_c\\)):</p>
+<p>$$ \\Delta v_{M,\\parallel}(b) = -\\frac{m}{M_c}\\Delta v_{m,\\parallel} = \\mathbf{-\\frac{m}{M_c}\\,\\frac{2v}{1 + (b / b_{90})^2}} \\quad [0.75\\text{ pts}] $$</p>
+
+<p><strong>I(b) Integration Over Impact Parameters &amp; Coulomb Logarithm [1.0 pt]:</strong></p>
+<p>Field particles of number density \\(n = \\rho / m\\) pass through the impact-parameter annulus \\(2\\pi b\\,db\\) at rate \\(d\\dot{N} = n v\\,(2\\pi b\\,db)\\). Summing the longitudinal momentum kicks \\(M_c\\Delta v_{M,\\parallel}(b)\\) from \\(b = 0\\) to \\(b_{\\max}\\):</p>
+<p>$$ F_{\\mathrm{df,cold}} = \\int_0^{b_{\\max}} M_c\\,\\Delta v_{M,\\parallel}(b)\\,(2\\pi n v b\\,db) = -2\\pi (nm) v^2 \\int_0^{b_{\\max}} \\frac{2b\\,db}{1 + (b/b_{90})^2} $$</p>
+<p>Substituting \\(u = (b/b_{90})^2\\) (so \\(2b\\,db = b_{90}^2\\,du\\)) and \\(\\Lambda = b_{\\max} / b_{90}\\):</p>
+<p>$$ F_{\\mathrm{df,cold}} = -2\\pi \\rho v^2 b_{90}^2 \\int_0^{\\Lambda^2} \\frac{du}{1 + u} = \\mathbf{-\\frac{2\\pi G^2 M_c^2 \\rho}{v^2}\\ln(1 + \\Lambda^2)} \\quad [0.5\\text{ pts}] $$</p>
+<p>In the astrophysical limit \\(\\Lambda \\gg 1\\), \\(\\ln(1 + \\Lambda^2) \\simeq \\ln(\\Lambda^2) = 2\\ln\\Lambda\\), yielding:</p>
+<p>$$ F_{\\mathrm{df,cold}} \\simeq \\mathbf{-\\frac{4\\pi G^2 M_c^2 \\rho}{v^2}\\ln\\Lambda} \\quad [0.5\\text{ pts}] $$</p>
+
+<p><strong>I(c) Jeans Equilibrium &amp; Phase-Space Factor \\(f(1)\\) in an SIS Halo [1.0 pt]:</strong></p>
+<p>For constant isotropic dispersion \\(\\sigma\\) and \\(\\rho(r) = v_c^2 / (4\\pi G r^2) \\propto r^{-2}\\), the Jeans equation gives:</p>
+<p>$$ \\frac{\\sigma^2}{\\rho}\\frac{d\\rho}{dr} = \\sigma^2\\left(-\\frac{2}{r}\\right) = -\\frac{v_c^2}{r} \\implies \\mathbf{\\sigma = \\frac{v_c}{\\sqrt{2}}} \\quad [0.5\\text{ pts}] $$</p>
+<p>Thus for a circular orbit (\\(v = v_c\\)), the dimensionless speed ratio is identically \\(X = \\frac{v_c}{\\sqrt{2}\\,\\sigma} = \\mathbf{1}\\), giving Chandrasekhar's phase-space factor:</p>
+<p>$$ f(1) = \\operatorname{erf}(1) - \\frac{2}{\\sqrt{\\pi}}e^{-1} = 0.84270 - (1.12838)(0.36788) = 0.84270 - 0.41511 = \\mathbf{0.4276} \\quad [0.5\\text{ pts}] $$</p>
+
+<hr style="border:none; border-top:1px solid var(--border-subtle); margin:16px 0;">
+
+<h4>Part II — Quasi-Circular Orbital Inspiral in an Isothermal Galactic Halo (3.0 Points)</h4>
+
+<p><strong>II(a) Exact Inspiral Law \\(r(t)\\) &amp; Inspiral Time \\(t_{\\mathrm{fric}}\\) [1.5 pts]:</strong></p>
+<p>Substituting \\(\\rho(r) = v_c^2 / (4\\pi G r^2)\\) and \\(v = v_c\\) into \\(F_{\\mathrm{df}} = -\\frac{4\\pi G^2 M_c^2 \\rho(r)}{v_c^2} f(1)\\ln\\Lambda\\) cancels \\(4\\pi G\\) and \\(v_c^2\\) cleanly:</p>
+<p>$$ F_{\\mathrm{df}}(r) = -\\frac{f(1)\\,G M_c^2 \\ln\\Lambda}{r^2} \\quad [0.5\\text{ pts}] $$</p>
+<p>Setting \\(\\frac{dL}{dt} = M_c v_c \\frac{dr}{dt} = r F_{\\mathrm{df}}(r)\\) produces a separable ODE:</p>
+<p>$$ M_c v_c \\frac{dr}{dt} = -\\frac{f(1)\\,G M_c^2 \\ln\\Lambda}{r} \\implies r\\,dr = -\\frac{f(1)\\,G M_c \\ln\\Lambda}{v_c}\\,dt \\quad [0.5\\text{ pts}] $$</p>
+<p>Integrating from \\(r(0) = r_0\\) to \\(r(t)\\) gives \\(\\frac{1}{2}(r^2 - r_0^2) = -\\frac{f(1)G M_c\\ln\\Lambda}{v_c}t\\), which yields:</p>
+<p>$$ \\mathbf{r(t) = r_0\\sqrt{1 - \\frac{t}{t_{\\mathrm{fric}}}}}, \\qquad \\mathbf{t_{\\mathrm{fric}} = \\frac{v_c\\,r_0^2}{2 f(1)\\,G M_c \\ln\\Lambda}} \\approx \\frac{1.169}{\\ln\\Lambda}\\frac{r_0^2 v_c}{G M_c} \\quad [0.5\\text{ pts}] $$</p>
+
+<p><strong>II(b) Galactic Inspiral Timescale, Critical Radius &amp; Minimum Mass [1.5 pts]:</strong></p>
+<p>With \\(v_c = 2.20 \\times 10^5\\ \\mathrm{m\\,s^{-1}}\\), \\(r_0 = 2.00\\ \\mathrm{kpc} = 6.1714 \\times 10^{19}\\ \\mathrm{m}\\), \\(M_c = 2.00 \\times 10^6\\,M_\\odot = 3.9769 \\times 10^{36}\\ \\mathrm{kg}\\), \\(f(1) = 0.42759\\), and \\(\\ln\\Lambda = 10.0\\):</p>
+<p>$$ t_{\\mathrm{fric}} = \\frac{(2.20 \\times 10^5)(6.1714 \\times 10^{19})^2}{2(0.42759)(6.67430 \\times 10^{-11})(3.9769 \\times 10^{36})(10.0)} = 3.691 \\times 10^{17}\\ \\mathrm{s} = \\mathbf{11.7\\ \\mathrm{Gyr}} \\quad (< t_H = 13.8\\ \\mathrm{Gyr}) \\quad [0.5\\text{ pts}] $$</p>
+<p>Because \\(t_{\\mathrm{fric}} \\propto r_0^2 / M_c\\), scaling to one Hubble time \\(t_H = 13.8\\ \\mathrm{Gyr}\\):</p>
+<ul style="padding-left: 20px; line-height: 1.8;">
+    <li><strong>(i) Maximum initial radius for \\(M_c = 2.00 \\times 10^6\\,M_\\odot\\):</strong>
+    $$ r_{\\max} = r_0\\sqrt{\\frac{t_H}{t_{\\mathrm{fric}}}} = 2.00\\sqrt{\\frac{13.8}{11.70}} = \\mathbf{2.17\\ \\mathrm{kpc}} \\quad [0.5\\text{ pts}] $$</li>
+    <li><strong>(ii) Minimum cluster mass to sink from \\(r_0 = 5.00\\ \\mathrm{kpc}\\):</strong>
+    $$ M_{\\min} = (2.00 \\times 10^6\\,M_\\odot)\\left(\\frac{5.00}{2.172}\\right)^2 = \\mathbf{1.06 \\times 10^7\\,M_\\odot} \\quad [0.5\\text{ pts}] $$</li>
+</ul>
+
+<hr style="border:none; border-top:1px solid var(--border-subtle); margin:16px 0;">
+
+<h4>Part III — Jacobi Tidal Truncation, Mass-Loss Coupling &amp; Survival (3.5 Points)</h4>
+
+<p><strong>III(a) Jacobi Tidal Radius in a Singular Isothermal Potential [1.5 pts]:</strong></p>
+<p>Differentiating \\(\\Phi_{\\mathrm{eff}}(x) = v_c^2\\ln\\!\\left(\\frac{r + x}{R_{\\mathrm{ref}}}\\right) - \\frac{1}{2}\\Omega^2(r + x)^2 - \\frac{G M_c}{|x|}\\) with \\(\\Omega^2 = v_c^2 / r^2\\):</p>
+<p>$$ \\frac{d\\Phi_{\\mathrm{eff}}}{dx} = \\frac{v_c^2}{r + x} - \\frac{v_c^2}{r^2}(r + x) + \\frac{G M_c}{x^2}\\operatorname{sgn}(x) $$</p>
+<p>Expanding \\((r + x)^{-1} = r^{-1}(1 - x/r + \\mathcal{O}(x^2/r^2))\\) for \\(|x| \\ll r\\), the zeroth-order galactic gravitational and centrifugal accelerations cancel at \\(x = 0\\), leaving:</p>
+<p>$$ \\frac{d\\Phi_{\\mathrm{eff}}}{dx} \\simeq -\\frac{2 v_c^2}{r^2}\\,x + \\frac{G M_c}{x^2}\\operatorname{sgn}(x) \\quad [0.75\\text{ pts}] $$</p>
+<p>Setting \\(d\\Phi_{\\mathrm{eff}}/dx = 0\\) at the tidal saddle points \\(x = \\pm r_t\\) gives \\(\\frac{2 v_c^2}{r^2}r_t = \\frac{G M_c}{r_t^2}\\), and therefore:</p>
+<p>$$ \\mathbf{r_t(r) = \\left(\\frac{G M_c r^2}{2 v_c^2}\\right)^{1/3} = \\left(\\frac{M_c}{2 M_{\\mathrm{enc}}(r)}\\right)^{1/3} r} \\quad [0.5\\text{ pts}] $$</p>
+<p>In a Keplerian point-mass potential (\\(\\Phi_{\\mathrm{Kep}} \\propto -r^{-1}\\)), the outward radial gravity falls as \\(r^{-2}\\) (giving radial gradient \\(-2\\Omega^2 x\\)), which combines with the centrifugal term \\(-\\Omega^2 x\\) to yield tidal shear \\(-3\\Omega^2 x\\) and factor \\((1/3)^{1/3}\\). In an SIS halo, the enclosed mass grows linearly with \\(r\\) so galactic gravity falls only as \\(r^{-1}\\) (gradient \\(-\\Omega^2 x\\)), softening the total tidal shear from \\(3\\Omega^2\\) to \\(2\\Omega^2\\) and enlarging the tidal radius by \\((3/2)^{1/3}\\). <em>[0.25 pts]</em></p>
+
+<p><strong>III(b) Tidal Density Criterion &amp; Linear Stripping Laws [1.0 pt]:</strong></p>
+<p>The mean density of the cluster inside \\(r_t\\) and the mean enclosed galactic density inside \\(r\\) are:</p>
+<p>$$ \\bar{\\rho}_t(r) = \\frac{M_c}{\\frac{4}{3}\\pi r_t^3} = \\frac{M_c}{\\frac{4}{3}\\pi\\,\\frac{G M_c r^2}{2 v_c^2}} = \\mathbf{\\frac{3 v_c^2}{2\\pi G r^2}}, \\qquad \\bar{\\rho}_{\\mathrm{gal}}(r) = \\frac{M_{\\mathrm{enc}}(r)}{\\frac{4}{3}\\pi r^3} = \\frac{3 v_c^2}{4\\pi G r^2} \\implies \\mathbf{\\bar{\\rho}_t(r) = 2\\,\\bar{\\rho}_{\\mathrm{gal}}(r)} \\quad [0.5\\text{ pts}] $$</p>
+<p>Substituting the truncated isothermal mass profile \\(G M_c = 2\\sigma_c^2 r_t\\) into \\(r_t^3 = \\frac{G M_c r^2}{2 v_c^2}\\) gives \\(r_t^3 = \\frac{\\sigma_c^2}{v_c^2} r_t r^2\\), hence:</p>
+<p>$$ \\mathbf{r_t(r) = \\frac{\\sigma_c}{v_c}\\,r}, \\qquad \\mathbf{M_c(r) = \\frac{2\\sigma_c^2}{G}r_t(r) = \\frac{2\\sigma_c^3}{G v_c}\\,r} \\quad [0.5\\text{ pts}] $$</p>
+
+<p><strong>III(c) Coupled Tidal-Stripping Inspiral &amp; Survival Over a Hubble Time [1.0 pt]:</strong></p>
+<p>Using \\(dj/dt = v_c\\,\\frac{dr}{dt} = r\\frac{F_{\\mathrm{df}}}{M_c(r)} = -\\frac{f(1)\\,G M_c(r)\\ln\\Lambda}{r}\\) and substituting \\(M_c(r) = M_0(r / r_0)\\), the factor of \\(r\\) cancels identically:</p>
+<p>$$ \\frac{dr}{dt} = -\\frac{f(1)\\,G M_0 \\ln\\Lambda}{v_c\\,r_0} = \\text{const} = -\\frac{r_0}{2 t_{\\mathrm{fric}}} $$</p>
+<p>The cluster therefore spirals inward at <strong>strictly constant radial speed</strong>, following a linear decay law whose total inspiral time is exactly <strong>twice</strong> the constant-mass time:</p>
+<p>$$ \\mathbf{r(t) = r_0\\left(1 - \\frac{t}{t_{\\mathrm{strip}}}\\right)}, \\qquad \\mathbf{t_{\\mathrm{strip}} = \\frac{v_c\\,r_0^2}{f(1)\\,G M_0 \\ln\\Lambda} = 2\\,t_{\\mathrm{fric}}} \\quad \\left(\\frac{t_{\\mathrm{strip}}}{t_{\\mathrm{fric}}} = \\mathbf{2}\\right) \\quad [0.5\\text{ pts}] $$</p>
+<p>For the cluster of Part II(b) (\\(M_0 = 2.00 \\times 10^6\\,M_\\odot\\) at \\(r_0 = 2.00\\ \\mathrm{kpc}\\)):</p>
+<ul style="padding-left: 20px; line-height: 1.8;">
+    <li>Initial tidal radius: \\(r_t(r_0) = \\left(\\frac{G M_0 r_0^2}{2 v_c^2}\\right)^{1/3} = 2.185 \\times 10^{18}\\ \\mathrm{m} = \\mathbf{70.8\\ \\mathrm{pc}}\\), implying internal velocity dispersion \\(\\sigma_c = v_c\\frac{r_t(r_0)}{r_0} = 220\\left(\\frac{70.8}{2000}\\right) = \\mathbf{7.79\\ \\mathrm{km\\,s^{-1}}}\\).</li>
+    <li>Revised inspiral time: \\(t_{\\mathrm{strip}} = 2(11.70\\ \\mathrm{Gyr}) = \\mathbf{23.4\\ \\mathrm{Gyr}} > t_H = 13.8\\ \\mathrm{Gyr}\\). Whereas the constant-mass model predicts complete destruction before today, tidal stripping weakens the cluster's gravitational wake enough for it to <strong>survive one Hubble time</strong> at:
+    $$ r(t_H) = 2.00\\left(1 - \\frac{13.8}{23.39}\\right) = \\mathbf{0.820\\ \\mathrm{kpc}}, \\qquad M_c(t_H) = M_0\\,\\frac{r(t_H)}{r_0} = \\mathbf{8.20 \\times 10^5\\,M_\\odot} \\quad [0.5\\text{ pts}] $$</li>
+</ul>`
     }
 };
 
