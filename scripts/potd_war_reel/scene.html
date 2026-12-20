@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Escape Portal Trap — The POTD War</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #050712;
+      font-family: "Inter", "DejaVu Sans", sans-serif;
+    }
+    #stage {
+      display: block;
+      width: 1080px;
+      height: 1920px;
+      background: #050712;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" width="1080" height="1920"></canvas>
+  <script>
+    (() => {
+      "use strict";
+
+      const W = 1080;
+      const H = 1920;
+      const canvas = document.getElementById("stage");
+      const ctx = canvas.getContext("2d", { alpha: false });
+
+      // Deterministic PRNG (Mulberry32) — zero Math.random() anywhere
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const smoothstep = (e0, e1, x) => {
+        if (e1 <= e0) return x >= e1 ? 1 : 0;
+        const t = clamp((x - e0) / (e1 - e0), 0, 1);
+        return t * t * (3 - 2 * t);
+      };
+      const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+      const easeInOutSine = (t) => -(Math.cos(Math.PI * clamp(t, 0, 1)) - 1) / 2;
+      const easeOutQuint = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 5);
+
+      const FONT_SANS = '"Inter", "DejaVu Sans", sans-serif';
+      const FONT_MONO = '"Space Mono", "JetBrains Mono", "DejaVu Sans Mono", monospace';
+
+      /**
+       * Render Space Mono text while gracefully rendering Greek 'χ' in crisp italic Inter
+       * so comoving coordinate annotations never degrade to a blocky fallback glyph.
+       */
+      function drawMonoWithChi(text, x, y, size, weight = "400", align = "left") {
+        if (!text.includes("χ")) {
+          ctx.font = `${weight} ${size}px ${FONT_MONO}`;
+          ctx.textAlign = align;
+          ctx.fillText(text, x, y);
+          return;
+        }
+        const parts = text.split(/(χ)/g).filter(Boolean);
+        const widths = parts.map((part) => {
+          ctx.font = part === "χ"
+            ? `italic ${weight === "700" ? "600" : "500"} ${Math.round(size * 1.12)}px ${FONT_SANS}`
+            : `${weight} ${size}px ${FONT_MONO}`;
+          return ctx.measureText(part).width;
+        });
+        const totalW = widths.reduce((a, b) => a + b, 0);
+        let cx = x;
+        if (align === "right") cx = x - totalW;
+        else if (align === "center") cx = x - totalW * 0.5;
+        ctx.textAlign = "left";
+        for (let i = 0; i < parts.length; i++) {
+          const part = parts[i];
+          ctx.font = part === "χ"
+            ? `italic ${weight === "700" ? "600" : "500"} ${Math.round(size * 1.12)}px ${FONT_SANS}`
+            : `${weight} ${size}px ${FONT_MONO}`;
+          ctx.fillText(part, cx, part === "χ" ? y - 0.5 : y);
+          cx += widths[i];
+        }
+      }
+
+      // =========================================================================
+      // COMOVING VERTICAL COORDINATE SYSTEM (chi in [0, 4] ct0)
+      // =========================================================================
+      const CHI_Y0 = 1230;    // chi = 0 ct0
+      const CHI_STEP = 200;   // 200 px per 1 ct0
+      const chiToY = (chi) => CHI_Y0 - chi * CHI_STEP;
+      const PORTAL_Y = chiToY(4);  // 430
+      const HORIZON_Y = chiToY(3); // 630
+      const AXIS_X = 540;
+      const RULER_X = 122;
+
+      // =========================================================================
+      // PRE-BAKED DETERMINISTIC LAYERS (Deep Cosmos, Nebula, Film Grain)
+      // =========================================================================
+      const SKY_W = 1480;
+      const SKY_H = 2320;
+      const skyLayer = document.createElement("canvas");
+      skyLayer.width = SKY_W;
+      skyLayer.height = SKY_H;
+      const sctx = skyLayer.getContext("2d");
+
+      function buildSkyLayer() {
+        const rand = mulberry32(20260330);
+
+        // Deep midnight indigo cosmos (#050712 -> #0C1329)
+        const bg = sctx.createLinearGradient(0, 0, SKY_W * 0.28, SKY_H);
+        bg.addColorStop(0.0, "#040610");
+        bg.addColorStop(0.28, "#070C1D");
+        bg.addColorStop(0.56, "#0C1329");
+        bg.addColorStop(0.82, "#080D1F");
+        bg.addColorStop(1.0, "#040611");
+        sctx.fillStyle = bg;
+        sctx.fillRect(0, 0, SKY_W, SKY_H);
+
+        // Atmospheric deep indigo & violet cosmic nebulae
+        const clouds = [
+          { x: 0.50, y: 0.24, r: 660, c0: "rgba(92, 136, 232, 0.16)", c1: "rgba(38, 62, 138, 0.06)" },
+          { x: 0.22, y: 0.46, r: 620, c0: "rgba(88, 72, 168, 0.14)", c1: "rgba(32, 34, 88, 0.05)" },
+          { x: 0.78, y: 0.58, r: 640, c0: "rgba(56, 102, 184, 0.12)", c1: "rgba(22, 40, 92, 0.04)" },
+          { x: 0.48, y: 0.76, r: 580, c0: "rgba(54, 82, 152, 0.10)", c1: "rgba(18, 28, 64, 0.03)" },
+        ];
+        for (const cl of clouds) {
+          const cx = SKY_W * cl.x;
+          const cy = SKY_H * cl.y;
+          const g = sctx.createRadialGradient(cx, cy, 20, cx, cy, cl.r);
+          g.addColorStop(0, cl.c0);
+          g.addColorStop(0.55, cl.c1);
+          g.addColorStop(1, "rgba(5, 7, 18, 0)");
+          sctx.fillStyle = g;
+          sctx.fillRect(0, 0, SKY_W, SKY_H);
+        }
+
+        // Rich multi-magnitude starfield
+        const spectral = [
+          [212, 232, 255], // B/A blue-white
+          [242, 247, 255], // A pure white
+          [255, 246, 228], // F warm white
+          [184, 214, 255], // O/B cool blue
+          [214, 204, 255], // faint violet-white
+        ];
+        for (let i = 0; i < 1650; i++) {
+          const x = rand() * SKY_W;
+          const y = rand() * SKY_H;
+          const mag = Math.pow(rand(), 3.4);
+          const r = 0.42 + mag * 1.9;
+          const a = 0.14 + mag * 0.74;
+          const col = spectral[Math.floor(rand() * spectral.length)];
+          sctx.fillStyle = `rgba(${col[0]}, ${col[1]}, ${col[2]}, ${a.toFixed(3)})`;
+          sctx.beginPath();
+          sctx.arc(x, y, r, 0, Math.PI * 2);
+          sctx.fill();
+          if (r > 1.5) {
+            const halo = sctx.createRadialGradient(x, y, 0, x, y, r * 4.8);
+            halo.addColorStop(0, `rgba(${col[0]}, ${col[1]}, ${col[2]}, ${(a * 0.36).toFixed(3)})`);
+            halo.addColorStop(1, "rgba(0,0,0,0)");
+            sctx.fillStyle = halo;
+            sctx.beginPath();
+            sctx.arc(x, y, r * 4.8, 0, Math.PI * 2);
+            sctx.fill();
+          }
+        }
+      }
+
+      // Dynamic twinkling foreground stars
+      const twinkleStars = [];
+      {
+        const rand = mulberry32(419823);
+        for (let i = 0; i < 140; i++) {
+          twinkleStars.push({
+            x: rand() * W,
+            y: rand() * H,
+            r: 0.85 + Math.pow(rand(), 2.5) * 1.75,
+            baseA: 0.32 + rand() * 0.52,
+            speed: 0.8 + rand() * 2.0,
+            phase: rand() * Math.PI * 2,
+            tint: rand() < 0.62 ? "#EAF4FF" : rand() < 0.86 ? "#B8D8FF" : "#FFE7BA",
+          });
+        }
+      }
+
+      // Subtle orbiting portal stardust motes
+      const portalMotes = [];
+      {
+        const rand = mulberry32(73319);
+        for (let i = 0; i < 58; i++) {
+          portalMotes.push({
+            angle: rand() * Math.PI * 2,
+            dist: 58 + rand() * 145,
+            speed: (0.18 + rand() * 0.42) * (rand() < 0.5 ? 1 : -1),
+            r: 0.9 + rand() * 1.9,
+            phase: rand() * Math.PI * 2,
+            eccY: 0.42 + rand() * 0.22,
+          });
+        }
+      }
+
+      // Subtle cosmic speed-line / expansion dust particles
+      const spaceDust = [];
+      {
+        const rand = mulberry32(882113);
+        for (let i = 0; i < 90; i++) {
+          spaceDust.push({
+            xNorm: (rand() - 0.5) * 2.0,
+            yNorm: rand(),
+            depth: 0.35 + rand() * 0.95,
+            r: 0.8 + rand() * 1.4,
+            phase: rand() * Math.PI * 2,
+          });
+        }
+      }
+
+      // Subtle micro-dither film grain tile (prevents 8-bit gradient banding cleanly)
+      const grainCanvas = document.createElement("canvas");
+      grainCanvas.width = 512;
+      grainCanvas.height = 512;
+      const gctx = grainCanvas.getContext("2d");
+      {
+        const rand = mulberry32(60117);
+        const img = gctx.createImageData(512, 512);
+        const d = img.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const bright = rand() > 0.5 ? 255 : 0;
+          d[i] = bright;
+          d[i + 1] = bright;
+          d[i + 2] = bright;
+          d[i + 3] = Math.floor(rand() * 5);
+        }
+        gctx.putImageData(img, 0, 0);
+      }
+
+      buildSkyLayer();
+
+      // =========================================================================
+      // SHARED COSMIC DRAWING PRIMITIVES
+      // =========================================================================
+
+      function drawSkyBackdrop(t, opts = {}) {
+        const zoom = opts.zoom ?? 1.0;
+        const panX = opts.panX ?? 0;
+        const panY = opts.panY ?? 0;
+
+        ctx.save();
+        ctx.translate(W * 0.5 + panX, H * 0.5 + panY);
+        ctx.scale(zoom, zoom);
+        ctx.drawImage(skyLayer, -SKY_W * 0.5, -SKY_H * 0.5);
+        ctx.restore();
+
+        // Twinkle stars
+        ctx.save();
+        for (let i = 0; i < twinkleStars.length; i++) {
+          const s = twinkleStars[i];
+          const tw = 0.58 + 0.42 * Math.sin(t * s.speed + s.phase);
+          const sx = (s.x - W * 0.5) * zoom + W * 0.5 + panX;
+          const sy = (s.y - H * 0.5) * zoom + H * 0.5 + panY;
+          if (sx < -12 || sx > W + 12 || sy < -12 || sy > H + 12) continue;
+          ctx.globalAlpha = s.baseA * tw;
+          ctx.fillStyle = s.tint;
+          ctx.beginPath();
+          ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawInvisibleFluidField(t, intensity, stretchProgress) {
+        if (intensity <= 0.004) return;
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+
+        // Soft violet-indigo cosmological fluid caustic ribbons breathing across empty space
+        for (let band = 0; band < 7; band++) {
+          const baseY = 240 + band * 215 + Math.sin(t * 0.55 + band * 1.1) * 24;
+          const amp = 26 + band * 5 + stretchProgress * 22;
+          const freq = 0.0046 + band * 0.00055;
+          const speed = (0.75 + band * 0.14) * (1 + stretchProgress * 1.3);
+
+          const grad = ctx.createLinearGradient(0, baseY - 90, 0, baseY + 90);
+          const peakA = (0.068 + 0.032 * Math.sin(t * 0.9 + band)) * intensity;
+          if (band % 2 === 0) {
+            grad.addColorStop(0, "rgba(104, 96, 245, 0)");
+            grad.addColorStop(0.5, `rgba(128, 108, 255, ${peakA.toFixed(4)})`);
+            grad.addColorStop(1, "rgba(104, 96, 245, 0)");
+          } else {
+            grad.addColorStop(0, "rgba(72, 128, 245, 0)");
+            grad.addColorStop(0.5, `rgba(88, 152, 255, ${(peakA * 0.88).toFixed(4)})`);
+            grad.addColorStop(1, "rgba(72, 128, 245, 0)");
+          }
+
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(0, baseY - 88);
+          for (let x = 0; x <= W; x += 36) {
+            const yTop = baseY - 56 + Math.sin(x * freq + t * speed + band) * amp
+              + Math.cos(x * freq * 1.9 - t * speed * 0.7) * (amp * 0.35);
+            ctx.lineTo(x, yTop);
+          }
+          for (let x = W; x >= 0; x -= 36) {
+            const yBot = baseY + 56 + Math.sin(x * freq + t * speed + band + 0.9) * amp
+              + Math.cos(x * freq * 1.9 - t * speed * 0.7) * (amp * 0.35);
+            ctx.lineTo(x, yBot);
+          }
+          ctx.closePath();
+          ctx.fill();
+
+          // Delicate translucent fluid contour filament
+          ctx.strokeStyle = band % 2 === 0
+            ? `rgba(162, 146, 255, ${(0.14 * intensity).toFixed(3)})`
+            : `rgba(122, 186, 255, ${(0.12 * intensity).toFixed(3)})`;
+          ctx.lineWidth = 1.15;
+          ctx.beginPath();
+          for (let x = 0; x <= W; x += 24) {
+            const yy = baseY + Math.sin(x * freq + t * speed + band) * amp
+              + Math.cos(x * freq * 1.9 - t * speed * 0.7) * (amp * 0.35);
+            if (x === 0) ctx.moveTo(x, yy);
+            else ctx.lineTo(x, yy);
+          }
+          ctx.stroke();
+        }
+
+        // Expanding radial ripple rings pulsing softly through the dark fluid
+        const rippleOriginY = 840;
+        for (let k = 0; k < 4; k++) {
+          const cycle = ((t * (0.28 + stretchProgress * 0.32) + k * 0.25) % 1);
+          const r = 90 + cycle * 920;
+          const ra = Math.sin(cycle * Math.PI) * 0.16 * intensity;
+          ctx.strokeStyle = `rgba(146, 134, 255, ${ra.toFixed(3)})`;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.ellipse(AXIS_X, rippleOriginY, r * 0.85, r * 1.1, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      /**
+       * Self-similar expanding spacetime coordinate grid (bleeds generously past edges so
+       * Beat 5 camera pull-back shows zero clipping seams!).
+       */
+      function drawExpandingMetricGrid(t, opts = {}) {
+        const logScale = opts.logScale ?? 0.0;
+        const alpha = opts.alpha ?? 0.22;
+        const fluidTint = opts.fluidTint ?? 0.0;
+        const centerX = opts.centerX ?? AXIS_X;
+        const centerY = opts.centerY ?? 830;
+        const flowY = opts.flowY ?? 0;
+        const showArrows = opts.showArrows ?? 0;
+
+        if (alpha <= 0.002) return;
+
+        ctx.save();
+        const frac = ((logScale % 1) + 1) % 1;
+        const baseSpacing = 100;
+        const padX = 320;
+        const padY = 440;
+
+        const rCol = Math.round(lerp(122, 152, fluidTint));
+        const gCol = Math.round(lerp(174, 136, fluidTint));
+        const bCol = Math.round(lerp(248, 255, fluidTint));
+
+        const drawOctave = (spacing, octAlpha, lw) => {
+          if (octAlpha <= 0.003 || spacing < 22) return;
+          ctx.strokeStyle = `rgba(${rCol}, ${gCol}, ${bCol}, ${octAlpha.toFixed(4)})`;
+          ctx.lineWidth = lw;
+
+          const maxStepsX = Math.ceil((W + padX * 2) / spacing) + 2;
+          for (let i = -maxStepsX; i <= maxStepsX; i++) {
+            const x = centerX + i * spacing;
+            if (x < -padX || x > W + padX) continue;
+            ctx.beginPath();
+            ctx.moveTo(x, -padY);
+            ctx.lineTo(x, H + padY);
+            ctx.stroke();
+          }
+
+          const shiftY = ((flowY % spacing) + spacing) % spacing;
+          const maxStepsY = Math.ceil((H + padY * 2) / spacing) + 3;
+          for (let j = -maxStepsY; j <= maxStepsY; j++) {
+            const y = centerY + j * spacing + shiftY;
+            if (y < -padY || y > H + padY) continue;
+            ctx.beginPath();
+            ctx.moveTo(-padX, y);
+            ctx.lineTo(W + padX, y);
+            ctx.stroke();
+          }
+        };
+
+        const spMain = baseSpacing * Math.pow(2, frac);
+        const spSub = spMain * 0.5;
+        const spCoarse = spMain * 2.0;
+
+        drawOctave(spSub, alpha * frac * 0.56, 0.8);
+        drawOctave(spMain, alpha * (1.0 - frac * 0.35), 1.05);
+        drawOctave(spCoarse, alpha * (1.0 - frac) * 0.44, 1.25);
+
+        // Subtle glowing intersection nodes on the main octave
+        const nodeA = alpha * 0.80;
+        ctx.fillStyle = `rgba(${rCol + 40}, ${gCol + 40}, 255, ${nodeA.toFixed(3)})`;
+        const shiftY = ((flowY % spMain) + spMain) % spMain;
+        const nx = Math.ceil((W + padX * 2) / spMain) + 1;
+        const ny = Math.ceil((H + padY * 2) / spMain) + 2;
+        for (let i = -nx; i <= nx; i++) {
+          const x = centerX + i * spMain;
+          if (x < -padX || x > W + padX) continue;
+          for (let j = -ny; j <= ny; j++) {
+            const y = centerY + j * spMain + shiftY;
+            if (y < -padY || y > H + padY) continue;
+            ctx.beginPath();
+            ctx.arc(x, y, 1.45, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Delicate outward expansion chevrons along outer grid lines during Beat 2
+        if (showArrows > 0.01) {
+          ctx.strokeStyle = `rgba(176, 162, 255, ${(0.36 * showArrows).toFixed(3)})`;
+          ctx.lineWidth = 1.6;
+          const arrowPts = [
+            [centerX - 240, centerY - 220, -1, -1],
+            [centerX + 240, centerY - 220, 1, -1],
+            [centerX - 240, centerY + 220, -1, 1],
+            [centerX + 240, centerY + 220, 1, 1],
+            [centerX - 310, centerY, -1, 0],
+            [centerX + 310, centerY, 1, 0],
+          ];
+          const slide = ((t * 42) % 28);
+          for (const [ax, ay, dx, dy] of arrowPts) {
+            const len = Math.hypot(dx, dy) || 1;
+            const ux = dx / len;
+            const uy = dy / len;
+            const px = ax + ux * slide;
+            const py = ay + uy * slide;
+            const aFade = Math.sin((slide / 28) * Math.PI);
+            ctx.save();
+            ctx.globalAlpha = aFade * showArrows * 0.78;
+            ctx.beginPath();
+            ctx.moveTo(px - ux * 18, py - uy * 18);
+            ctx.lineTo(px, py);
+            ctx.stroke();
+            const ang = Math.atan2(uy, ux);
+            ctx.beginPath();
+            ctx.moveTo(px - Math.cos(ang - 0.5) * 9, py - Math.sin(ang - 0.5) * 9);
+            ctx.lineTo(px, py);
+            ctx.lineTo(px - Math.cos(ang + 0.5) * 9, py - Math.sin(ang + 0.5) * 9);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        ctx.restore();
+      }
+
+      /**
+       * Glowing White Escape Portal — iconic focal beacon at chi = 4 ct0.
+       * Immediately luminous at t = 0.00s!
+       */
+      function drawEscapePortal(x, y, t, opts = {}) {
+        const scale = opts.scale ?? 1.0;
+        const energy = opts.energy ?? 1.0;
+        const pulse = 0.94 + 0.06 * Math.sin(t * 2.1);
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+
+        ctx.globalCompositeOperation = "lighter";
+
+        // 1. Wide luminous ice-white cosmic halo
+        const outerR = 250 * pulse;
+        const gOuter = ctx.createRadialGradient(0, 0, 12, 0, 0, outerR);
+        gOuter.addColorStop(0, `rgba(242, 249, 255, ${(0.52 * energy).toFixed(3)})`);
+        gOuter.addColorStop(0.24, `rgba(176, 218, 255, ${(0.28 * energy).toFixed(3)})`);
+        gOuter.addColorStop(0.54, `rgba(110, 158, 248, ${(0.10 * energy).toFixed(3)})`);
+        gOuter.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = gOuter;
+        ctx.beginPath();
+        ctx.arc(0, 0, outerR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 2. Subtle expanding concentric portal resonance waves
+        for (let k = 0; k < 3; k++) {
+          const cyc = ((t * 0.36 + k / 3) % 1);
+          const rx = lerp(58, 175, easeOutCubic(cyc));
+          const ry = lerp(24, 78, easeOutCubic(cyc));
+          const a = Math.sin(cyc * Math.PI) * 0.24 * energy;
+          ctx.strokeStyle = `rgba(220, 240, 255, ${a.toFixed(3)})`;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // 3. Gravitational lensing halo ring
+        ctx.save();
+        ctx.strokeStyle = `rgba(235, 247, 255, ${(0.72 * energy).toFixed(3)})`;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 88 * pulse, 32 * pulse, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgba(155, 218, 255, ${(0.42 * energy).toFixed(3)})`;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 108 * pulse, 41 * pulse, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // 4. Shimmering white inner portal gateway
+        const coreG = ctx.createRadialGradient(0, 0, 0, 0, 0, 82);
+        coreG.addColorStop(0, `rgba(255, 255, 255, ${energy.toFixed(3)})`);
+        coreG.addColorStop(0.45, `rgba(240, 248, 255, ${(0.92 * energy).toFixed(3)})`);
+        coreG.addColorStop(0.78, `rgba(182, 224, 255, ${(0.44 * energy).toFixed(3)})`);
+        coreG.addColorStop(1, "rgba(182, 224, 255, 0)");
+        ctx.save();
+        ctx.scale(1.0, 0.40);
+        ctx.fillStyle = coreG;
+        ctx.beginPath();
+        ctx.arc(0, 0, 86, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = `rgba(255, 255, 255, ${(0.96 * energy).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 62 * pulse, 21 * pulse, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 5. Delicate anamorphic diffraction flares
+        const drawFlare = (len, thick, rot, op) => {
+          ctx.save();
+          ctx.rotate(rot);
+          const fg = ctx.createLinearGradient(-len, 0, len, 0);
+          fg.addColorStop(0, "rgba(220, 240, 255, 0)");
+          fg.addColorStop(0.35, `rgba(215, 238, 255, ${(op * 0.45 * energy).toFixed(3)})`);
+          fg.addColorStop(0.5, `rgba(255, 255, 255, ${(op * energy).toFixed(3)})`);
+          fg.addColorStop(0.65, `rgba(215, 238, 255, ${(op * 0.45 * energy).toFixed(3)})`);
+          fg.addColorStop(1, "rgba(220, 240, 255, 0)");
+          ctx.fillStyle = fg;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, len, thick, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        };
+        drawFlare(225 * pulse, 2.3, 0, 0.85);
+        drawFlare(108 * pulse, 1.5, Math.PI * 0.5, 0.62);
+
+        // 6. Orbiting stardust specks shimmering calmly around the open doorway
+        for (let i = 0; i < portalMotes.length; i++) {
+          const m = portalMotes[i];
+          const ang = m.angle + t * m.speed;
+          const mx = Math.cos(ang) * m.dist;
+          const my = Math.sin(ang) * m.dist * m.eccY;
+          const tw = 0.45 + 0.55 * Math.sin(t * 2.4 + m.phase);
+          ctx.globalAlpha = 0.62 * tw * energy;
+          ctx.fillStyle = i % 4 === 0 ? "#D4ECFF" : "#FFFFFF";
+          ctx.beginPath();
+          ctx.arc(mx, my, m.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      /**
+       * Sleek Minimalist Starcruiser Silhouette + Relativistic Cyan Engine Trail (v = c)
+       * Anchor point (x, y) is the ship center; needle nose tip sits at y - 44 * scale.
+       */
+      function drawStarship(x, y, t, opts = {}) {
+        const thrust = opts.thrust ?? 0.35;
+        const scale = opts.scale ?? 1.0;
+        const trailLen = opts.trailLen ?? 120;
+        const shockCone = opts.shockCone ?? 0.0;
+        const alpha = opts.alpha ?? 1.0;
+
+        if (alpha <= 0.005) return;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+
+        const flicker = 0.92 + 0.08 * Math.sin(t * 28.0) * Math.cos(t * 17.0);
+
+        // 1. Relativistic cyan-white engine plume & trailing wake
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+
+        const plumeLen = (48 + trailLen * thrust) * flicker;
+        const plumeW = (10.5 + 9.5 * thrust) * (0.96 + 0.04 * Math.sin(t * 23));
+
+        const wakeG = ctx.createLinearGradient(0, 24, 0, 24 + plumeLen * 1.3);
+        wakeG.addColorStop(0, `rgba(139, 233, 255, ${(0.58 * clamp(thrust, 0.25, 1.3)).toFixed(3)})`);
+        wakeG.addColorStop(0.35, `rgba(74, 198, 255, ${(0.26 * clamp(thrust, 0.25, 1.2)).toFixed(3)})`);
+        wakeG.addColorStop(1, "rgba(53, 180, 255, 0)");
+        ctx.fillStyle = wakeG;
+        ctx.beginPath();
+        ctx.moveTo(-plumeW * 1.12, 24);
+        ctx.quadraticCurveTo(-plumeW * 0.44, 24 + plumeLen * 0.55, 0, 24 + plumeLen * 1.3);
+        ctx.quadraticCurveTo(plumeW * 0.44, 24 + plumeLen * 0.55, plumeW * 1.12, 24);
+        ctx.closePath();
+        ctx.fill();
+
+        const coreG = ctx.createLinearGradient(0, 20, 0, 20 + plumeLen * 0.70);
+        coreG.addColorStop(0, `rgba(255, 255, 255, ${clamp(0.65 + thrust * 0.35, 0, 1).toFixed(3)})`);
+        coreG.addColorStop(0.4, `rgba(182, 246, 255, ${clamp(0.45 + thrust * 0.35, 0, 0.95).toFixed(3)})`);
+        coreG.addColorStop(1, "rgba(139, 233, 255, 0)");
+        ctx.fillStyle = coreG;
+        ctx.beginPath();
+        ctx.moveTo(-plumeW * 0.45, 22);
+        ctx.lineTo(0, 22 + plumeLen * 0.70);
+        ctx.lineTo(plumeW * 0.45, 22);
+        ctx.closePath();
+        ctx.fill();
+
+        const nozR = 30 + 34 * thrust;
+        const nozG = ctx.createRadialGradient(0, 24, 2, 0, 24, nozR);
+        nozG.addColorStop(0, `rgba(225, 252, 255, ${clamp(0.45 + thrust * 0.4, 0, 0.95).toFixed(3)})`);
+        nozG.addColorStop(0.45, `rgba(139, 233, 255, ${clamp(0.18 + thrust * 0.22, 0, 0.5).toFixed(3)})`);
+        nozG.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = nozG;
+        ctx.beginPath();
+        ctx.arc(0, 24, nozR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Optional relativistic bow-shock chevron (kept tightly around nose so it stays below horizon)
+        if (shockCone > 0.02) {
+          ctx.strokeStyle = `rgba(165, 242, 255, ${(0.42 * shockCone).toFixed(3)})`;
+          ctx.lineWidth = 1.7;
+          ctx.beginPath();
+          ctx.moveTo(-44, 14);
+          ctx.quadraticCurveTo(0, -52, 44, 14);
+          ctx.stroke();
+
+          ctx.strokeStyle = `rgba(139, 233, 255, ${(0.18 * shockCone).toFixed(3)})`;
+          ctx.lineWidth = 1.15;
+          ctx.beginPath();
+          ctx.moveTo(-62, 32);
+          ctx.quadraticCurveTo(0, -60, 62, 32);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 2. Architectural Delta Starcruiser Hull
+        const hullG = ctx.createLinearGradient(-28, -40, 28, 30);
+        hullG.addColorStop(0, "#DCEEFF");
+        hullG.addColorStop(0.45, "#92B4DB");
+        hullG.addColorStop(1, "#253657");
+
+        ctx.fillStyle = hullG;
+        ctx.beginPath();
+        ctx.moveTo(0, -44);
+        ctx.lineTo(10, -10);
+        ctx.lineTo(31, 22);
+        ctx.lineTo(27, 27);
+        ctx.lineTo(10, 19);
+        ctx.lineTo(7, 25);
+        ctx.lineTo(-7, 25);
+        ctx.lineTo(-10, 19);
+        ctx.lineTo(-27, 27);
+        ctx.lineTo(-31, 22);
+        ctx.lineTo(-10, -10);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(10, 18, 36, 0.56)";
+        ctx.beginPath();
+        ctx.moveTo(0, -44);
+        ctx.lineTo(10, -10);
+        ctx.lineTo(31, 22);
+        ctx.lineTo(27, 27);
+        ctx.lineTo(10, 19);
+        ctx.lineTo(7, 25);
+        ctx.lineTo(0, 25);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = "rgba(235, 248, 255, 0.88)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-30, 22);
+        ctx.lineTo(-10, -10);
+        ctx.lineTo(0, -44);
+        ctx.lineTo(10, -10);
+        ctx.lineTo(30, 22);
+        ctx.stroke();
+
+        ctx.fillStyle = "#B8F4FF";
+        ctx.beginPath();
+        ctx.moveTo(0, -24);
+        ctx.lineTo(3.2, -10);
+        ctx.lineTo(0, -6);
+        ctx.lineTo(-3.2, -10);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      /**
+       * Vertical Comoving Ruler along left side (0, 1, 2, 3, 4 ct0)
+       */
+      function drawComovingRuler(alpha, opts = {}) {
+        if (alpha <= 0.004) return;
+        const fourHighlight = opts.fourHighlight ?? 0;
+        const threeGold = opts.threeGold ?? 0;
+        const shipChi = opts.shipChi ?? 0;
+        const showShipMarker = opts.showShipMarker ?? 0;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        const yTop = chiToY(4.22);
+        const yBot = chiToY(-0.18);
+        ctx.strokeStyle = "rgba(170, 204, 248, 0.42)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(RULER_X, yBot);
+        ctx.lineTo(RULER_X, yTop);
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(182, 212, 248, 0.78)";
+        ctx.textBaseline = "bottom";
+        drawMonoWithChi("χ / ct₀", RULER_X, yTop - 10, 17, "400", "center");
+
+        ctx.strokeStyle = "rgba(160, 195, 240, 0.24)";
+        ctx.lineWidth = 1.0;
+        for (let half = 0.5; half <= 3.5; half += 1.0) {
+          const ty = chiToY(half);
+          ctx.beginPath();
+          ctx.moveTo(RULER_X - 6, ty);
+          ctx.lineTo(RULER_X + 6, ty);
+          ctx.stroke();
+        }
+
+        for (let k = 0; k <= 4; k++) {
+          const ty = chiToY(k);
+          const isFour = k === 4;
+          const isThree = k === 3;
+
+          let strokeCol = "rgba(196, 220, 252, 0.65)";
+          let textCol = "rgba(205, 224, 248, 0.80)";
+          let tickLen = 12;
+
+          if (isFour) {
+            const hl = 0.45 + 0.55 * fourHighlight;
+            strokeCol = `rgba(255, 255, 255, ${(0.72 + 0.28 * hl).toFixed(3)})`;
+            textCol = "#FFFFFF";
+            tickLen = 16;
+          } else if (isThree && threeGold > 0.02) {
+            strokeCol = `rgba(255, 226, 154, ${(0.65 + 0.35 * threeGold).toFixed(3)})`;
+            textCol = "#FFE29A";
+            tickLen = 16;
+          }
+
+          ctx.save();
+          ctx.setLineDash([4, 9]);
+          ctx.strokeStyle = isFour
+            ? `rgba(235, 246, 255, ${(0.20 + 0.16 * fourHighlight).toFixed(3)})`
+            : isThree && threeGold > 0.02
+              ? `rgba(255, 212, 128, ${(0.24 * threeGold).toFixed(3)})`
+              : "rgba(148, 184, 236, 0.12)";
+          ctx.lineWidth = 1.0;
+          ctx.beginPath();
+          ctx.moveTo(RULER_X + 16, ty);
+          ctx.lineTo(970, ty);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.strokeStyle = strokeCol;
+          ctx.lineWidth = (isFour || (isThree && threeGold > 0.2)) ? 2.2 : 1.5;
+          ctx.beginPath();
+          ctx.moveTo(RULER_X - tickLen, ty);
+          ctx.lineTo(RULER_X + tickLen * 0.7, ty);
+          ctx.stroke();
+
+          ctx.font = (isFour || (isThree && threeGold > 0.2))
+            ? `700 22px ${FONT_MONO}`
+            : `400 19px ${FONT_MONO}`;
+          ctx.fillStyle = textCol;
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+          ctx.fillText(k === 0 ? "0" : `${k}`, RULER_X - 20, ty + 1);
+        }
+
+        if (showShipMarker > 0.02) {
+          const sy = chiToY(clamp(shipChi, 0, 2.97));
+          ctx.save();
+          ctx.globalAlpha = alpha * showShipMarker;
+          ctx.fillStyle = "#8BE9FF";
+          ctx.beginPath();
+          ctx.moveTo(RULER_X + 4, sy);
+          ctx.lineTo(RULER_X + 15, sy - 6);
+          ctx.lineTo(RULER_X + 15, sy + 6);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      /**
+       * Golden Cosmological Event Horizon Barrier at chi = 3 ct0
+       */
+      function drawEventHorizonWall(y, t, ignite, shockAge, opts = {}) {
+        if (ignite <= 0.004) return;
+        const xLeft = opts.xLeft ?? (RULER_X + 8);
+        const xRight = opts.xRight ?? 992;
+        const labelAlpha = opts.labelAlpha ?? ignite;
+        const pulse = 0.93 + 0.07 * Math.sin(t * 2.8);
+
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+
+        const sweep = easeOutQuint(clamp(ignite * 1.35, 0, 1));
+        const halfSpan = (xRight - xLeft) * 0.5 * sweep;
+        const midX = (xLeft + xRight) * 0.5;
+        const ax0 = midX - halfSpan;
+        const ax1 = midX + halfSpan;
+
+        // Soft vertical golden aura feathered cleanly on left & right ends
+        const auraH = (44 + (shockAge >= 0 ? 22 * Math.exp(-shockAge * 2.2) : 0)) * pulse;
+        const auraG = ctx.createLinearGradient(0, y - auraH, 0, y + auraH);
+        auraG.addColorStop(0, "rgba(246, 185, 86, 0)");
+        auraG.addColorStop(0.36, `rgba(246, 185, 86, ${(0.14 * ignite).toFixed(3)})`);
+        auraG.addColorStop(0.5, `rgba(255, 232, 168, ${(0.42 * ignite).toFixed(3)})`);
+        auraG.addColorStop(0.64, `rgba(246, 185, 86, ${(0.14 * ignite).toFixed(3)})`);
+        auraG.addColorStop(1, "rgba(246, 185, 86, 0)");
+        ctx.fillStyle = auraG;
+        ctx.fillRect(ax0, y - auraH, ax1 - ax0, auraH * 2);
+
+        // Expanding vertical shockwave ripple synced to the 0.65s sub-pulse (disabled when shockAge < 0)
+        if (shockAge >= 0 && shockAge < 1.35) {
+          const sp = shockAge / 1.35;
+          const dist = easeOutCubic(sp) * 145;
+          const sa = (1 - sp) * (1 - sp) * 0.52;
+          ctx.strokeStyle = `rgba(255, 226, 154, ${sa.toFixed(3)})`;
+          ctx.lineWidth = 2.0 * (1 - sp * 0.6);
+          ctx.beginPath();
+          ctx.moveTo(ax0, y - dist);
+          ctx.lineTo(ax1, y - dist);
+          ctx.moveTo(ax0, y + dist);
+          ctx.lineTo(ax1, y + dist);
+          ctx.stroke();
+        }
+
+        // Razor-sharp amber-gold horizon core beam
+        const lineG = ctx.createLinearGradient(ax0, 0, ax1, 0);
+        lineG.addColorStop(0, "rgba(255, 214, 128, 0.18)");
+        lineG.addColorStop(0.14, `rgba(255, 230, 162, ${(0.96 * ignite).toFixed(3)})`);
+        lineG.addColorStop(0.5, `rgba(255, 252, 235, ${ignite.toFixed(3)})`);
+        lineG.addColorStop(0.86, `rgba(255, 230, 162, ${(0.96 * ignite).toFixed(3)})`);
+        lineG.addColorStop(1, "rgba(255, 214, 128, 0.10)");
+        ctx.strokeStyle = lineG;
+        ctx.lineWidth = 3.0;
+        ctx.beginPath();
+        ctx.moveTo(ax0, y);
+        ctx.lineTo(ax1, y);
+        ctx.stroke();
+
+        const nNodes = 24;
+        for (let i = 1; i < nNodes; i++) {
+          const nx = lerp(ax0, ax1, i / nNodes);
+          const sh = 0.35 + 0.65 * Math.sin(t * 2.2 + i * 0.85);
+          ctx.fillStyle = `rgba(255, 236, 182, ${(0.45 * sh * ignite).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(nx, y, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+
+        if (labelAlpha > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = labelAlpha;
+          ctx.fillStyle = "#FFE29A";
+          ctx.textBaseline = "bottom";
+          drawMonoWithChi("EVENT HORIZON · χ = 3 ct₀", xRight - 10, y - 14, 18, "700", "right");
+          ctx.restore();
+        }
+      }
+
+      /**
+       * Asymptotic Light-Cone Curve: chi(t) = 3 ct0 * [1 - (t/t0)^(-1/3)]
+       */
+      function drawAsymptoticLightCurve(drawProgress, alpha, t, opts = {}) {
+        if (alpha <= 0.004 || drawProgress <= 0.004) return;
+        const x0 = opts.x0 ?? 204;
+        const x1 = opts.x1 ?? 956;
+        const yZero = opts.yZero ?? chiToY(0);
+        const yThree = opts.yThree ?? chiToY(3);
+        const chiSpan = yZero - yThree;
+
+        const steps = 96;
+        const maxI = Math.max(1, Math.floor(steps * clamp(drawProgress, 0, 1)));
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        // 1. Subtle luminous causal-interior fill (softly feathered horizontally on right edge)
+        ctx.beginPath();
+        ctx.moveTo(x0, yZero);
+        for (let i = 0; i <= maxI; i++) {
+          const s = i / steps;
+          const cx = lerp(x0, x1, s);
+          const normChi = 1 - Math.exp(-4.2 * s);
+          const cy = yZero - normChi * chiSpan;
+          ctx.lineTo(cx, cy);
+        }
+        const lastS = maxI / steps;
+        ctx.lineTo(lerp(x0, x1, lastS), yZero);
+        ctx.closePath();
+
+        const fillG = ctx.createLinearGradient(x0, yThree, x1 + 40, yZero);
+        fillG.addColorStop(0, "rgba(139, 233, 255, 0.11)");
+        fillG.addColorStop(0.62, "rgba(76, 178, 255, 0.045)");
+        fillG.addColorStop(0.94, "rgba(48, 128, 224, 0.015)");
+        fillG.addColorStop(1, "rgba(40, 110, 210, 0)");
+        ctx.fillStyle = fillG;
+        ctx.fill();
+
+        // 2. Glowing outer cyan bloom stroke
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.beginPath();
+        for (let i = 0; i <= maxI; i++) {
+          const s = i / steps;
+          const cx = lerp(x0, x1, s);
+          const normChi = 1 - Math.exp(-4.2 * s);
+          const cy = yZero - normChi * chiSpan;
+          if (i === 0) ctx.moveTo(cx, cy);
+          else ctx.lineTo(cx, cy);
+        }
+        ctx.strokeStyle = "rgba(104, 214, 255, 0.34)";
+        ctx.lineWidth = 8.0;
+        ctx.lineCap = "round";
+        ctx.stroke();
+
+        const strokeG = ctx.createLinearGradient(x0, yZero, x1, yThree);
+        strokeG.addColorStop(0, "rgba(139, 233, 255, 0.72)");
+        strokeG.addColorStop(0.55, "rgba(176, 244, 255, 0.96)");
+        strokeG.addColorStop(1, "rgba(255, 234, 175, 0.92)");
+        ctx.strokeStyle = strokeG;
+        ctx.lineWidth = 2.8;
+        ctx.stroke();
+
+        const tipX = lerp(x0, x1, lastS);
+        const tipY = yZero - (1 - Math.exp(-4.2 * lastS)) * chiSpan;
+        const tipR = 14 + 3 * Math.sin(t * 4.0);
+        const tipG = ctx.createRadialGradient(tipX, tipY, 0, tipX, tipY, tipR);
+        tipG.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+        tipG.addColorStop(0.4, "rgba(139, 233, 255, 0.55)");
+        tipG.addColorStop(1, "rgba(139, 233, 255, 0)");
+        ctx.fillStyle = tipG;
+        ctx.beginPath();
+        ctx.arc(tipX, tipY, tipR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Subtle horizontal time axis hairline at chi = 0
+        ctx.strokeStyle = "rgba(165, 200, 246, 0.25)";
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(x0, yZero);
+        ctx.lineTo(x1, yZero);
+        ctx.stroke();
+        ctx.font = `400 15px ${FONT_MONO}`;
+        ctx.fillStyle = "rgba(175, 206, 245, 0.62)";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.fillText("t = t₀", x0, yZero + 10);
+        ctx.textAlign = "right";
+        ctx.fillText("t → ∞", x1, yZero + 10);
+
+        ctx.restore();
+      }
+
+      /**
+       * Delicate typeset mathematical proof card:
+       *   χ_max = ∫_{t₀}^{∞} (c dt / a(t)) = 3 ct₀ < 4 ct₀
+       */
+      function drawHorizonEquation(cx, cy, alpha) {
+        if (alpha <= 0.005) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        // Soft invisible midnight mist behind formula so grid/plume never compete with symbols
+        ctx.save();
+        ctx.translate(cx, cy + 10);
+        ctx.scale(3.1, 0.92);
+        const mist = ctx.createRadialGradient(0, 0, 14, 0, 0, 132);
+        mist.addColorStop(0, "rgba(5, 8, 20, 0.90)");
+        mist.addColorStop(0.58, "rgba(5, 8, 20, 0.58)");
+        mist.addColorStop(1, "rgba(5, 8, 20, 0)");
+        ctx.fillStyle = mist;
+        ctx.beginPath();
+        ctx.arc(0, 0, 132, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        const yBase = cy;
+        let x = cx - 285;
+        ctx.textBaseline = "middle";
+        ctx.textAlign = "left";
+
+        // χ_max
+        ctx.font = `italic 500 32px ${FONT_SANS}`;
+        ctx.fillStyle = "#EEF5FF";
+        ctx.fillText("χ", x, yBase);
+        x += 19;
+        ctx.font = `400 16px ${FONT_MONO}`;
+        ctx.fillStyle = "rgba(205, 224, 248, 0.86)";
+        ctx.fillText("max", x, yBase + 11);
+        x += 44;
+
+        // =
+        ctx.font = `400 28px ${FONT_SANS}`;
+        ctx.fillStyle = "rgba(220, 234, 255, 0.86)";
+        ctx.fillText("=", x, yBase);
+        x += 30;
+
+        // Integral sign ∫ with limits t₀ and ∞
+        ctx.font = `300 48px ${FONT_SANS}`;
+        ctx.fillStyle = "#EAF3FF";
+        ctx.fillText("∫", x, yBase - 1);
+        ctx.font = `400 15px ${FONT_MONO}`;
+        ctx.fillStyle = "rgba(195, 218, 248, 0.84)";
+        ctx.fillText("∞", x + 15, yBase - 24);
+        ctx.fillText("t₀", x + 13, yBase + 22);
+        x += 42;
+
+        // Clean stacked fraction: c dt / a(t)
+        const fracMidX = x + 36;
+        ctx.textAlign = "center";
+        ctx.font = `400 22px ${FONT_MONO}`;
+        ctx.fillStyle = "#EAF3FF";
+        ctx.fillText("c dt", fracMidX, yBase - 16);
+        ctx.fillText("a(t)", fracMidX, yBase + 18);
+        ctx.strokeStyle = "rgba(225, 238, 255, 0.72)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(x + 4, yBase + 1);
+        ctx.lineTo(x + 68, yBase + 1);
+        ctx.stroke();
+        x += 84;
+
+        // = 3 ct₀ < 4 ct₀
+        ctx.textAlign = "left";
+        ctx.font = `400 28px ${FONT_SANS}`;
+        ctx.fillStyle = "rgba(220, 234, 255, 0.86)";
+        ctx.fillText("=", x, yBase);
+        x += 30;
+
+        ctx.font = `700 30px ${FONT_MONO}`;
+        ctx.fillStyle = "#FFE29A";
+        ctx.fillText("3 ct₀", x, yBase);
+        x += 102;
+
+        ctx.font = `400 28px ${FONT_SANS}`;
+        ctx.fillStyle = "rgba(220, 234, 255, 0.75)";
+        ctx.fillText("<", x, yBase);
+        x += 28;
+
+        ctx.font = `700 30px ${FONT_MONO}`;
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillText("4 ct₀", x, yBase);
+
+        // Delicate secondary asymptotic trajectory formula underneath (crisp Greek chi!)
+        ctx.fillStyle = "rgba(139, 233, 255, 0.82)";
+        ctx.textBaseline = "middle";
+        drawMonoWithChi("χ(t) = 3 ct₀ [ 1 − (t/t₀)^(-1/3) ]", cx, yBase + 58, 18, "400", "center");
+
+        ctx.restore();
+      }
+
+      /**
+       * Subtle cosmic HUD annotations (top-left physics tags + top-right accelerating cosmic clock)
+       */
+      function drawTopHUD(t, physicsAlpha, clockAlpha, cosmicU, isInfinity, dimmer) {
+        ctx.save();
+        const yHud = 178;
+
+        if (physicsAlpha > 0.004) {
+          ctx.save();
+          ctx.globalAlpha = physicsAlpha * dimmer;
+          ctx.textAlign = "left";
+          ctx.textBaseline = "top";
+          ctx.font = `400 18px ${FONT_MONO}`;
+          ctx.fillStyle = "rgba(196, 216, 248, 0.86)";
+          ctx.fillText("k = 0  ·  w = −1/2", 78, yHud);
+
+          ctx.font = `400 18px ${FONT_MONO}`;
+          ctx.fillStyle = "rgba(164, 152, 255, 0.90)";
+          ctx.fillText("a(t) = (t / t₀)^(4/3)", 78, yHud + 30);
+
+          ctx.strokeStyle = "rgba(156, 144, 255, 0.55)";
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.moveTo(64, yHud + 3);
+          ctx.lineTo(64, yHud + 52);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        if (clockAlpha > 0.004) {
+          ctx.save();
+          ctx.globalAlpha = clockAlpha * dimmer;
+          ctx.textAlign = "right";
+          ctx.textBaseline = "top";
+
+          let timeStr = "t = 1.0 t₀";
+          let scaleStr = "a = 1.0";
+          if (isInfinity) {
+            timeStr = "t → ∞";
+            scaleStr = "a(t) → ∞";
+          } else if (cosmicU < 10) {
+            timeStr = `t = ${cosmicU.toFixed(1)} t₀`;
+            scaleStr = `a = ${Math.pow(cosmicU, 4 / 3).toFixed(1)}`;
+          } else if (cosmicU < 1000) {
+            timeStr = `t = ${Math.round(cosmicU)} t₀`;
+            scaleStr = `a = ${Math.round(Math.pow(cosmicU, 4 / 3))}`;
+          } else {
+            const expT = Math.floor(Math.log10(cosmicU));
+            const aVal = Math.pow(cosmicU, 4 / 3);
+            const expA = Math.floor(Math.log10(aVal));
+            timeStr = `t = 10^${expT} t₀`;
+            scaleStr = `a = 10^${expA}`;
+          }
+
+          ctx.font = `700 22px ${FONT_MONO}`;
+          ctx.fillStyle = isInfinity ? "#FFE29A" : "#8BE9FF";
+          ctx.fillText(timeStr, W - 78, yHud);
+
+          ctx.font = `400 17px ${FONT_MONO}`;
+          ctx.fillStyle = "rgba(182, 206, 240, 0.72)";
+          ctx.fillText(scaleStr, W - 78, yHud + 31);
+
+          ctx.strokeStyle = isInfinity ? "rgba(255, 226, 154, 0.55)" : "rgba(139, 233, 255, 0.55)";
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.moveTo(W - 64, yHud + 3);
+          ctx.lineTo(W - 64, yHud + 52);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      /**
+       * Subtle vertical target lock line & reticle (Beat 1)
+       */
+      function drawTargetVector(x, yShipNose, yPortal, progress, alpha, t) {
+        if (alpha <= 0.004 || progress <= 0.004) return;
+        const yEnd = lerp(yShipNose - 6, yPortal + 46, easeOutCubic(progress));
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.setLineDash([7, 10]);
+        ctx.lineDashOffset = -t * 72;
+        ctx.strokeStyle = "rgba(139, 233, 255, 0.62)";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(x, yShipNose - 6);
+        ctx.lineTo(x, yEnd);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const lockA = smoothstep(0.82, 1.0, progress);
+        if (lockA > 0.02) {
+          ctx.strokeStyle = `rgba(180, 236, 255, ${(0.45 * lockA).toFixed(3)})`;
+          ctx.lineWidth = 1.3;
+          const r = 122;
+          const arc = 0.24;
+          for (const baseAng of [0, Math.PI * 0.5, Math.PI, Math.PI * 1.5]) {
+            ctx.beginPath();
+            ctx.arc(x, yPortal, r, baseAng - arc, baseAng + arc);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      /**
+       * Subtle celluloid grain & editorial vignette (screen-space, NO dark frame-0 overlay!)
+       */
+      function drawFilmFinish() {
+        const vig = ctx.createRadialGradient(W * 0.5, H * 0.46, 380, W * 0.5, H * 0.5, 1180);
+        vig.addColorStop(0, "rgba(0,0,0,0)");
+        vig.addColorStop(0.75, "rgba(4,6,14,0.14)");
+        vig.addColorStop(1, "rgba(2,4,10,0.48)");
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.save();
+        ctx.globalAlpha = 0.42;
+        for (let y = 0; y < H; y += 512) {
+          for (let x = 0; x < W; x += 512) {
+            ctx.drawImage(grainCanvas, x, y);
+          }
+        }
+        ctx.restore();
+      }
+
+      /**
+       * Subtle understated quiet brand credit during the final 1.8s hold
+       */
+      function drawQuietCredit(alpha, yPos = 1542) {
+        if (alpha <= 0.005) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        ctx.save();
+        ctx.translate(W * 0.5, yPos);
+        ctx.scale(2.7, 0.62);
+        const mist = ctx.createRadialGradient(0, 0, 8, 0, 0, 118);
+        mist.addColorStop(0, "rgba(5, 7, 18, 0.74)");
+        mist.addColorStop(0.55, "rgba(5, 7, 18, 0.28)");
+        mist.addColorStop(1, "rgba(5, 7, 18, 0)");
+        ctx.fillStyle = mist;
+        ctx.beginPath();
+        ctx.arc(0, 0, 118, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.strokeStyle = "rgba(210, 226, 248, 0.24)";
+        ctx.lineWidth = 1.0;
+        ctx.beginPath();
+        ctx.moveTo(W * 0.5 - 26, yPos - 34);
+        ctx.lineTo(W * 0.5 + 26, yPos - 34);
+        ctx.stroke();
+
+        ctx.font = `400 22px ${FONT_MONO}`;
+        ctx.fillStyle = "rgba(232, 240, 255, 0.74)";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.letterSpacing = "3.2px";
+        ctx.fillText("supernovaguide.com", W * 0.5, yPos);
+        ctx.letterSpacing = "0px";
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // DEFAULT FALLBACK CUES (overridden by timeline.json at render time)
+      // =========================================================================
+      const DEFAULT_CUES = {
+        beat1_start: 0.0,
+        cue_portal: 5.42,
+        cue_ship: 10.3,
+        cue_speed_light_1: 12.02,
+        cue_already_free: 15.08,
+        beat2_fluid: 16.56,
+        cue_invisible_fluid: 21.26,
+        cue_stretch: 23.28,
+        cue_faster_faster: 25.4,
+        beat3_flight: 28.64,
+        cue_distance_four: 29.94,
+        cue_floor_engine: 32.0,
+        cue_speed_light_2: 33.18,
+        cue_fly_forever: 34.68,
+        cue_end_of_time: 36.6,
+        beat4_horizon: 38.84,
+        cue_farthest_light: 40.96,
+        cue_is_three_phrase: 42.74,
+        cue_is_three: 43.08,
+        cue_never_locked: 44.32,
+        cue_push_horizon: 47.8,
+        beat5_exam: 50.86,
+        cue_potd_war: 54.14,
+        cue_prove_limit: 56.66,
+        cue_final_three: 58.42,
+        cue_final_hold: 58.88,
+        last_word_end: 58.8,
+        total_duration: 60.858,
+      };
+
+      // =========================================================================
+      // MAIN DETERMINISTIC FRAME RENDERER (5 Continuous Cosmology Beats)
+      // =========================================================================
+      window.renderFrame = function renderFrame(timeSec, timeline) {
+        const t = Math.max(0, Number(timeSec) || 0);
+        const cues = (timeline && timeline.cues) ? timeline.cues : DEFAULT_CUES;
+        const totalDur = cues.total_duration || DEFAULT_CUES.total_duration;
+
+        ctx.fillStyle = "#050712";
+        ctx.fillRect(0, 0, W, H);
+
+        // ---- Beat Transition Envelopes ----
+        const inBeat2 = smoothstep(cues.beat2_fluid - 0.35, cues.beat2_fluid + 0.85, t);
+        const inBeat3 = smoothstep(cues.beat3_flight - 0.45, cues.beat3_flight + 0.85, t);
+        const inBeat4 = smoothstep(cues.beat4_horizon - 0.40, cues.beat4_horizon + 0.85, t);
+        const inBeat5 = smoothstep(cues.beat5_exam - 0.35, cues.beat5_exam + 1.45, t);
+
+        const light1On = smoothstep(cues.cue_speed_light_1 - 0.25, cues.cue_speed_light_1 + 0.65, t);
+        const fluidOn = smoothstep(cues.cue_invisible_fluid - 0.55, cues.cue_invisible_fluid + 0.90, t);
+        const stretchOn = smoothstep(cues.cue_stretch - 0.45, cues.cue_stretch + 0.85, t);
+        const floorOn = smoothstep(cues.cue_floor_engine - 0.25, cues.cue_floor_engine + 0.55, t);
+        const horizonIgnite = smoothstep(cues.cue_is_three - 0.06, cues.cue_is_three + 0.32, t);
+        const shockAge = t - cues.cue_is_three;
+        const neverLockedOn = smoothstep(cues.cue_never_locked - 0.25, cues.cue_never_locked + 0.75, t);
+        const potdTitleOn = smoothstep(cues.cue_potd_war - 0.20, cues.cue_potd_war + 0.85, t);
+        const creditOn = smoothstep(cues.cue_final_hold + 0.05, cues.cue_final_hold + 0.95, t);
+
+        // ---- Continuous Camera Pull-Back in Beat 5 ----
+        const camZoom = lerp(1.0, 0.85, easeInOutSine(inBeat5));
+        const camPanY = lerp(0, 96, easeInOutSine(inBeat5));
+        const subtleDriftX = Math.sin(t * 0.21) * 7 * (1 - 0.5 * inBeat5);
+        const subtleDriftY = Math.cos(t * 0.17) * 6 * (1 - 0.5 * inBeat5);
+
+        // ---- 1. Deep Starry Sky Backdrop (100% visible at Frame 0!) ----
+        drawSkyBackdrop(t, {
+          zoom: lerp(1.02, 1.07, clamp(t / totalDur, 0, 1)) * (0.94 + 0.06 * camZoom),
+          panX: subtleDriftX * 0.7,
+          panY: subtleDriftY * 0.7 + camPanY * 0.35,
+        });
+
+        // ---- 2. Invisible Fluid Caustics (Beat 2 onward, subtle persistence) ----
+        const fluidIntensity = lerp(0, 0.95, inBeat2) * lerp(1.0, 0.52, inBeat3) * lerp(1.0, 0.68, inBeat5);
+        drawInvisibleFluidField(t, fluidIntensity, stretchOn);
+
+        // ---- World Camera Transform for Spacetime Geometry ----
+        ctx.save();
+        ctx.translate(W * 0.5 + subtleDriftX * 0.35, H * 0.44 + camPanY + subtleDriftY * 0.35);
+        ctx.scale(camZoom, camZoom);
+        ctx.translate(-W * 0.5, -H * 0.44);
+
+        // ---- 3. Expanding Spacetime Metric Grid ----
+        let logGridScale = t * 0.015;
+        if (t > cues.cue_stretch - 0.5) {
+          const dtStretch = Math.max(0, t - (cues.cue_stretch - 0.5));
+          const stretchRate = Math.min(dtStretch, 18.0);
+          logGridScale += 0.095 * Math.pow(stretchRate, 1.48) * (1 - 0.55 * inBeat5);
+        }
+        const flightActive = floorOn * (1 - 0.72 * horizonIgnite);
+        const gridFlowY = flightActive > 0.01
+          ? Math.max(0, t - cues.cue_floor_engine) * 165 * (0.4 + 0.6 * flightActive)
+          : 0;
+
+        drawExpandingMetricGrid(t, {
+          logScale: logGridScale,
+          alpha: lerp(0.17, 0.29, inBeat2) * lerp(1.0, 0.76, inBeat4) * lerp(1.0, 0.64, inBeat5),
+          fluidTint: clamp(inBeat2 * 0.85, 0, 1),
+          centerX: AXIS_X,
+          centerY: 830,
+          flowY: gridFlowY,
+          showArrows: stretchOn * (1 - inBeat3),
+        });
+
+        // ---- 4. Exact Physics Flight Trajectory (chi(t) = 3 * [1 - (t/t0)^(-1/3)]) ----
+        // Anchor ship NOSE TIP strictly to chiToY(shipChi) + 8px clearance so the nose
+        // asymptotically approaches y = 630 (3 ct0) and NEVER crosses the golden horizon!
+        const b1Surge = smoothstep(cues.cue_speed_light_1, cues.beat2_fluid - 0.3, t);
+        const b2Reset = smoothstep(cues.beat2_fluid + 0.4, cues.beat3_flight + 0.35, t);
+        const beat12Chi = lerp(0.22 + 0.48 * easeOutCubic(b1Surge), 0.0, easeInOutSine(b2Reset));
+
+        const flightStart = cues.cue_floor_engine - 0.15;
+        const flightEnd = cues.cue_is_three + 0.25;
+        const flightP = clamp((t - flightStart) / Math.max(1.0, flightEnd - flightStart), 0, 1);
+        const log10U = 6.2 * Math.pow(flightP, 1.52);
+        const cosmicU = Math.pow(10, log10U);
+        const physicsChi = 3.0 * (1.0 - Math.pow(cosmicU, -1.0 / 3.0));
+
+        const shipChi = lerp(beat12Chi, physicsChi, inBeat3);
+        const hoverBob = Math.sin(t * 2.3) * 4.0 * (1 - floorOn * 0.82);
+        const shipScale = 1.08;
+        const shipNoseOffset = 44 * shipScale + 8; // 55.5 px from ship center to tip + hairline buffer
+        const shipY = chiToY(shipChi) + shipNoseOffset + hoverBob;
+        const shipNoseY = shipY - 44 * shipScale;
+        const shipX = AXIS_X;
+
+        const stretchPull = stretchOn * (1 - inBeat3) * 38 * Math.min(1, Math.max(0, (t - cues.cue_stretch) / 4.5));
+        const portalY = PORTAL_Y - stretchPull;
+        const portalX = AXIS_X;
+
+        // ---- 5. Forbidden Expanding Gulf Highlight (between 3 ct0 and 4 ct0) ----
+        if (horizonIgnite > 0.01) {
+          ctx.save();
+          const gulfG = ctx.createLinearGradient(0, PORTAL_Y, 0, HORIZON_Y);
+          gulfG.addColorStop(0, `rgba(180, 222, 255, ${(0.028 * horizonIgnite).toFixed(4)})`);
+          gulfG.addColorStop(0.5, `rgba(128, 108, 255, ${(0.068 * horizonIgnite * (0.65 + 0.35 * neverLockedOn)).toFixed(4)})`);
+          gulfG.addColorStop(1, `rgba(255, 212, 128, ${(0.095 * horizonIgnite).toFixed(4)})`);
+          ctx.fillStyle = gulfG;
+          ctx.fillRect(RULER_X + 10, PORTAL_Y, 848, HORIZON_Y - PORTAL_Y);
+
+          if (neverLockedOn > 0.02) {
+            for (let w = 0; w < 3; w++) {
+              const cyc = ((t * 0.45 + w / 3) % 1);
+              const wy = lerp(HORIZON_Y - 12, PORTAL_Y + 24, cyc);
+              const wa = Math.sin(cyc * Math.PI) * 0.24 * neverLockedOn * (1 - 0.35 * inBeat5);
+              ctx.strokeStyle = `rgba(176, 162, 255, ${wa.toFixed(3)})`;
+              ctx.lineWidth = 1.3;
+              ctx.beginPath();
+              for (let wx = RULER_X + 36; wx <= 958; wx += 28) {
+                const dy = Math.sin(wx * 0.018 + t * 2.4 + w) * 6;
+                if (wx === RULER_X + 36) ctx.moveTo(wx, wy + dy);
+                else ctx.lineTo(wx, wy + dy);
+              }
+              ctx.stroke();
+            }
+
+            const brA = neverLockedOn * (1 - 0.50 * inBeat5);
+            if (brA > 0.02) {
+              const bx = 946;
+              ctx.strokeStyle = `rgba(218, 206, 255, ${(0.42 * brA).toFixed(3)})`;
+              ctx.lineWidth = 1.3;
+              ctx.beginPath();
+              ctx.moveTo(bx - 8, PORTAL_Y + 8);
+              ctx.lineTo(bx, PORTAL_Y + 8);
+              ctx.lineTo(bx, HORIZON_Y - 8);
+              ctx.lineTo(bx - 8, HORIZON_Y - 8);
+              ctx.stroke();
+              ctx.fillStyle = `rgba(220, 212, 255, ${(0.76 * brA).toFixed(3)})`;
+              ctx.textBaseline = "middle";
+              drawMonoWithChi("Δχ = 1 ct₀", bx - 14, (PORTAL_Y + HORIZON_Y) * 0.5 - 10, 15, "400", "right");
+              ctx.font = `400 13px ${FONT_MONO}`;
+              ctx.fillStyle = `rgba(190, 186, 232, ${(0.60 * brA).toFixed(3)})`;
+              ctx.textAlign = "right";
+              ctx.fillText("UNREACHABLE", bx - 14, (PORTAL_Y + HORIZON_Y) * 0.5 + 11);
+            }
+          }
+          ctx.restore();
+        }
+
+        // ---- 6. Comoving Vertical Ruler (0, 1, 2, 3, 4 ct0) ----
+        const rulerAlpha = inBeat3 * lerp(1.0, 0.78, inBeat5);
+        const fourHl = smoothstep(cues.cue_distance_four - 0.2, cues.cue_distance_four + 0.5, t);
+        drawComovingRuler(rulerAlpha, {
+          fourHighlight: fourHl,
+          threeGold: horizonIgnite,
+          shipChi,
+          showShipMarker: floorOn,
+        });
+
+        // ---- 7. Subtle Speed-of-Light Streaks during Beat 3 Flight ----
+        if (flightActive > 0.02) {
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          for (let i = 0; i < spaceDust.length; i++) {
+            const p = spaceDust[i];
+            const sx = AXIS_X + p.xNorm * 440;
+            const sy = ((p.yNorm * H + t * 520 * p.depth * (0.4 + 0.6 * flightActive)) % H);
+            const streak = 14 + 38 * p.depth * flightActive;
+            const da = 0.20 * flightActive * (0.5 + 0.5 * Math.sin(t * 2 + p.phase));
+            ctx.strokeStyle = `rgba(155, 224, 255, ${da.toFixed(3)})`;
+            ctx.lineWidth = p.r * 0.85;
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.lineTo(sx, sy + streak);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // ---- 8. Beat 1 Vertical Target Lock Line & Ship Cyan Path Trail ----
+        const targetVecProg = smoothstep(cues.cue_speed_light_1 - 0.15, cues.cue_speed_light_1 + 0.75, t);
+        const targetVecAlpha = (0.20 + 0.80 * targetVecProg) * (1 - 0.82 * inBeat2) * (1 - inBeat3);
+        drawTargetVector(AXIS_X, shipNoseY, portalY, Math.max(0.28, targetVecProg), targetVecAlpha, t);
+
+        const trailAlpha = floorOn * lerp(1.0, 0.30, inBeat4) * lerp(1.0, 0.85, inBeat5);
+        if (trailAlpha > 0.01 && shipChi > 0.02) {
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          const yStart = chiToY(0);
+          const tg = ctx.createLinearGradient(0, shipY + 20, 0, yStart);
+          tg.addColorStop(0, `rgba(139, 233, 255, ${(0.72 * trailAlpha).toFixed(3)})`);
+          tg.addColorStop(0.55, `rgba(92, 198, 255, ${(0.26 * trailAlpha).toFixed(3)})`);
+          tg.addColorStop(1, "rgba(70, 150, 255, 0.03)");
+          ctx.strokeStyle = tg;
+          ctx.lineWidth = 4.0;
+          ctx.beginPath();
+          ctx.moveTo(shipX, shipY + 24);
+          ctx.lineTo(shipX, yStart);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // ---- 9. Asymptotic Light-Cone Curve (Beat 4 -> Beat 5) ----
+        const curveDraw = smoothstep(cues.beat4_horizon - 0.1, cues.cue_is_three + 0.45, t);
+        const curveAlpha = inBeat4 * lerp(1.0, 0.80, inBeat5);
+        drawAsymptoticLightCurve(curveDraw, curveAlpha, t);
+
+        // ---- 10. Glowing Amber-Gold Event Horizon Barrier at 3 ct0 ----
+        drawEventHorizonWall(HORIZON_Y, t, horizonIgnite, shockAge, {
+          labelAlpha: horizonIgnite * lerp(1.0, 0.76, inBeat5),
+        });
+
+        // ---- 11. Escape Portal (chi = 4 ct0, ALWAYS bright & open from Frame 0!) ----
+        const portalBoost = 1.0
+          + 0.14 * smoothstep(cues.cue_portal - 0.3, cues.cue_portal + 0.6, t)
+          * (1 - smoothstep(cues.cue_portal + 1.8, cues.cue_portal + 3.0, t))
+          + 0.12 * neverLockedOn * (1 - 0.5 * inBeat5);
+        drawEscapePortal(portalX, portalY, t, { scale: 1.0, energy: portalBoost });
+
+        // Crisp subtle Portal coordinate tag
+        const portalTagA = Math.max(0.55 * (1 - inBeat2), inBeat3 * lerp(1.0, 0.76, inBeat5));
+        if (portalTagA > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = portalTagA;
+          ctx.fillStyle = "rgba(232, 245, 255, 0.86)";
+          ctx.textBaseline = "bottom";
+          const labelTxt = inBeat3 > 0.35 ? "ESCAPE PORTAL · χ = 4 ct₀" : "ESCAPE PORTAL";
+          drawMonoWithChi(labelTxt, 982, portalY - 14, 17, "400", "right");
+          ctx.restore();
+        }
+
+        // ---- 12. Sleek Starcruiser Silhouette (ALWAYS visible from Frame 0, nose strictly < 3 ct0!) ----
+        const shipThrust = 0.38
+          + 0.68 * light1On * (1 - 0.45 * b2Reset)
+          + 0.92 * floorOn * (1 - 0.32 * horizonIgnite) * (1 - 0.25 * inBeat5);
+        const shipShock = clamp(light1On * (1 - inBeat2) * 0.7 + floorOn * (1 - 0.45 * inBeat5), 0, 1);
+        drawStarship(shipX, shipY, t, {
+          thrust: shipThrust,
+          trailLen: lerp(95, 185, floorOn) * lerp(1.0, 0.62, horizonIgnite),
+          shockCone: shipShock,
+          scale: shipScale,
+        });
+
+        // ---- 13. Delicate Mathematical Proof Equation (drawn cleanly AFTER ship plume with soft mist) ----
+        const eqIn = smoothstep(cues.cue_is_three + 0.35, cues.cue_is_three + 1.25, t);
+        const eqOut = 1 - smoothstep(cues.beat5_exam - 0.2, cues.beat5_exam + 0.9, t);
+        drawHorizonEquation(AXIS_X + 36, 1068, eqIn * eqOut);
+
+        // Crisp subtle v = c callout beside ship when light-speed ignites
+        const vcAlpha = Math.max(
+          light1On * (1 - smoothstep(cues.beat2_fluid - 0.3, cues.beat2_fluid + 0.5, t)),
+          floorOn * (1 - smoothstep(cues.beat4_horizon - 0.2, cues.beat4_horizon + 0.5, t))
+        );
+        if (vcAlpha > 0.02) {
+          ctx.save();
+          ctx.globalAlpha = vcAlpha * 0.9;
+          ctx.strokeStyle = "rgba(139, 233, 255, 0.55)";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(shipX + 38, shipY - 8);
+          ctx.lineTo(shipX + 68, shipY - 22);
+          ctx.lineTo(shipX + 94, shipY - 22);
+          ctx.stroke();
+
+          ctx.font = `700 20px ${FONT_MONO}`;
+          ctx.fillStyle = "#8BE9FF";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillText("v = c", shipX + 102, shipY - 22);
+          ctx.restore();
+        }
+
+        ctx.restore(); // End world camera transform
+
+        // ---- 14. Screen-Space Top HUD (Physics Tags & Cosmic Clock) ----
+        const hudDimmer = lerp(1.0, 0.0, smoothstep(cues.beat5_exam - 0.1, cues.beat5_exam + 0.85, t));
+        const isInf = t >= cues.cue_end_of_time - 0.15;
+        drawTopHUD(t, fluidOn, inBeat3, cosmicU, isInf, hudDimmer);
+
+        // ---- 15. Beat 5 Quiet Exam Title ("THE POTD WAR / SAC 2026 GRAND FINAL") ----
+        if (potdTitleOn > 0.005) {
+          ctx.save();
+          ctx.globalAlpha = easeInOutSine(potdTitleOn);
+          const titleY = lerp(282, 266, easeOutCubic(potdTitleOn));
+
+          ctx.save();
+          ctx.translate(W * 0.5, titleY + 18);
+          ctx.scale(2.8, 0.82);
+          const tm = ctx.createRadialGradient(0, 0, 12, 0, 0, 130);
+          tm.addColorStop(0, "rgba(5, 7, 18, 0.72)");
+          tm.addColorStop(0.6, "rgba(5, 7, 18, 0.28)");
+          tm.addColorStop(1, "rgba(5, 7, 18, 0)");
+          ctx.fillStyle = tm;
+          ctx.beginPath();
+          ctx.arc(0, 0, 130, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+
+          ctx.font = `600 44px ${FONT_SANS}`;
+          ctx.fillStyle = "#F5F7FA";
+          ctx.letterSpacing = "7.5px";
+          ctx.fillText("THE POTD WAR", W * 0.5 + 3, titleY);
+
+          ctx.font = `400 19px ${FONT_MONO}`;
+          ctx.fillStyle = "rgba(255, 226, 154, 0.82)";
+          ctx.letterSpacing = "4.2px";
+          ctx.fillText("SAC 2026 GRAND FINAL", W * 0.5 + 2, titleY + 48);
+          ctx.letterSpacing = "0px";
+
+          ctx.strokeStyle = "rgba(255, 226, 154, 0.36)";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(W * 0.5 - 48, titleY + 78);
+          ctx.lineTo(W * 0.5 + 48, titleY + 78);
+          ctx.stroke();
+
+          ctx.restore();
+        }
+
+        // ---- 16. Quiet supernovaguide.com Hold during Final 1.8s ----
+        drawQuietCredit(easeInOutSine(creditOn), 1544);
+
+        // ---- 17. Subtle Editorial Vignette & Celluloid Micro-Grain ----
+        drawFilmFinish();
+      };
+
+      // =========================================================================
+      // DEDICATED 1080x1920 COVER RENDERER (Centered in 4:5 Profile Safe Zone)
+      // Middle 1080x1350 safe zone spans y = 285 .. 1635
+      // =========================================================================
+      window.renderCover = function renderCover() {
+        const t = 46.5;
+        ctx.fillStyle = "#050712";
+        ctx.fillRect(0, 0, W, H);
+
+        drawSkyBackdrop(t, { zoom: 1.04, panX: 0, panY: 0 });
+        drawInvisibleFluidField(t, 0.62, 0.55);
+        drawExpandingMetricGrid(t, {
+          logScale: 0.35,
+          alpha: 0.21,
+          fluidTint: 0.55,
+          centerX: AXIS_X,
+          centerY: 900,
+          flowY: 0,
+          showArrows: 0,
+        });
+
+        // All key cover geometry strictly within y = 420 .. 1485 (inside 285..1635 4:5 safe zone!)
+        const covPortalY = 640;
+        const covHorizonY = 930;
+        const covZeroY = 1235;
+        const covShipY = 1044;
+
+        // Subtle unreachable gulf shading between 3 ct0 and 4 ct0
+        const gulfG = ctx.createLinearGradient(0, covPortalY, 0, covHorizonY);
+        gulfG.addColorStop(0, "rgba(180, 222, 255, 0.028)");
+        gulfG.addColorStop(0.5, "rgba(128, 108, 255, 0.072)");
+        gulfG.addColorStop(1, "rgba(255, 212, 128, 0.105)");
+        ctx.fillStyle = gulfG;
+        ctx.fillRect(122, covPortalY, 834, covHorizonY - covPortalY);
+
+        // Minimal left coordinate spine (4 ct0 & 3 ct0)
+        ctx.save();
+        ctx.strokeStyle = "rgba(176, 206, 245, 0.36)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(118, covZeroY);
+        ctx.lineTo(118, covPortalY - 40);
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(182, 212, 248, 0.72)";
+        ctx.textBaseline = "bottom";
+        drawMonoWithChi("χ / ct₀", 118, covPortalY - 48, 16, "400", "center");
+
+        // 4 ct0 tick
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(104, covPortalY);
+        ctx.lineTo(128, covPortalY);
+        ctx.stroke();
+        ctx.font = `700 22px ${FONT_MONO}`;
+        ctx.fillStyle = "#FFFFFF";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        ctx.fillText("4", 94, covPortalY);
+
+        // 3 ct0 tick
+        ctx.strokeStyle = "#FFE29A";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(104, covHorizonY);
+        ctx.lineTo(128, covHorizonY);
+        ctx.stroke();
+        ctx.fillStyle = "#FFE29A";
+        ctx.fillText("3", 94, covHorizonY);
+
+        ctx.setLineDash([4, 9]);
+        ctx.strokeStyle = "rgba(235, 246, 255, 0.24)";
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(132, covPortalY);
+        ctx.lineTo(970, covPortalY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // Sweeping asymptotic light-cone curve beneath the horizon
+        drawAsymptoticLightCurve(1.0, 0.74, t, {
+          x0: 165,
+          x1: 950,
+          yZero: covZeroY,
+          yThree: covHorizonY,
+        });
+
+        // Glowing golden Event Horizon barrier at 3 ct0 (shockAge = -1 for clean static cover)
+        drawEventHorizonWall(covHorizonY, t, 1.0, -1, {
+          xLeft: 122,
+          xRight: 976,
+          labelAlpha: 0.94,
+        });
+
+        // Luminous white Escape Portal at 4 ct0
+        drawEscapePortal(AXIS_X, covPortalY, t, { scale: 1.12, energy: 1.10 });
+
+        ctx.save();
+        ctx.fillStyle = "rgba(236, 246, 255, 0.88)";
+        ctx.textBaseline = "bottom";
+        drawMonoWithChi("ESCAPE PORTAL · χ = 4 ct₀", 968, covPortalY - 14, 18, "400", "right");
+        ctx.restore();
+
+        // Cyan light-speed trail + sleek starship straining strictly below the golden horizon
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        const tg = ctx.createLinearGradient(0, covShipY + 22, 0, covZeroY + 20);
+        tg.addColorStop(0, "rgba(139, 233, 255, 0.82)");
+        tg.addColorStop(0.55, "rgba(84, 198, 255, 0.32)");
+        tg.addColorStop(1, "rgba(60, 140, 255, 0)");
+        ctx.strokeStyle = tg;
+        ctx.lineWidth = 5.0;
+        ctx.beginPath();
+        ctx.moveTo(AXIS_X, covShipY + 24);
+        ctx.lineTo(AXIS_X, covZeroY + 20);
+        ctx.stroke();
+        ctx.restore();
+
+        drawStarship(AXIS_X, covShipY, t, {
+          thrust: 1.22,
+          trailLen: 158,
+          shockCone: 0.90,
+          scale: 1.22,
+        });
+
+        // Top-of-safe-zone subtle kicker (y = 434)
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = `400 20px ${FONT_MONO}`;
+        ctx.fillStyle = "rgba(196, 218, 248, 0.78)";
+        ctx.letterSpacing = "4.8px";
+        ctx.fillText("THE POTD WAR · COSMOLOGY", W * 0.5 + 2, 434);
+        ctx.letterSpacing = "0px";
+        ctx.restore();
+
+        // Lower-center understated headline strictly inside 4:5 safe zone (y = 1384)
+        ctx.save();
+        ctx.save();
+        ctx.translate(W * 0.5, 1396);
+        ctx.scale(3.4, 0.85);
+        const hm = ctx.createRadialGradient(0, 0, 16, 0, 0, 145);
+        hm.addColorStop(0, "rgba(5, 7, 18, 0.86)");
+        hm.addColorStop(0.65, "rgba(5, 7, 18, 0.42)");
+        hm.addColorStop(1, "rgba(5, 7, 18, 0)");
+        ctx.fillStyle = hm;
+        ctx.beginPath();
+        ctx.arc(0, 0, 145, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.textBaseline = "middle";
+        ctx.font = `600 58px ${FONT_SANS}`;
+        ctx.letterSpacing = "2.2px";
+        const partA = "LIGHT CAN ONLY REACH ";
+        const partB = "3.";
+        const wA = ctx.measureText(partA).width;
+        const wB = ctx.measureText(partB).width;
+        const startX = (W - (wA + wB)) * 0.5;
+
+        ctx.shadowColor = "rgba(3, 5, 14, 0.9)";
+        ctx.shadowBlur = 16;
+        ctx.shadowOffsetY = 4;
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#F5F7FA";
+        ctx.fillText(partA, startX, 1384);
+
+        ctx.fillStyle = "#FFE29A";
+        ctx.fillText(partB, startX + wA, 1384);
+        ctx.letterSpacing = "0px";
+        ctx.shadowBlur = 0;
+
+        ctx.textAlign = "center";
+        ctx.font = `400 19px ${FONT_MONO}`;
+        ctx.fillStyle = "rgba(215, 228, 248, 0.56)";
+        ctx.letterSpacing = "3.4px";
+        ctx.fillText("supernovaguide.com", W * 0.5 + 1, 1468);
+        ctx.letterSpacing = "0px";
+        ctx.restore();
+
+        drawFilmFinish();
+      };
+
+      // =========================================================================
+      // READINESS SIGNAL & INTERACTIVE PREVIEW LOOP
+      // =========================================================================
+      const params = new URLSearchParams(window.location.search);
+      const isCover = params.get("mode") === "cover";
+      const isRender = params.get("render") === "1";
+
+      const markReady = () => {
+        if (isCover) {
+          window.renderCover();
+        } else {
+          window.renderFrame(0, { cues: DEFAULT_CUES });
+        }
+        window.__SCENE_READY__ = true;
+      };
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(markReady, markReady);
+      } else {
+        markReady();
+      }
+
+      if (!isRender && !isCover) {
+        const startTime = performance.now();
+        function tick(now) {
+          const elapsed = ((now - startTime) / 1000) % DEFAULT_CUES.total_duration;
+          window.renderFrame(elapsed, { cues: DEFAULT_CUES });
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      }
+    })();
+  </script>
+</body>
+</html>
