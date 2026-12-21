@@ -1,0 +1,2191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily POTD #62 → #63 — Supernova Guide</title>
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #0A0A0C;
+      color: #F5F7FA;
+      font-family: "Inter", "DejaVu Sans", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    #viewport {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #0A0A0C;
+    }
+    #stage {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 1080px;
+      height: 1920px;
+    }
+
+    /* Persistent Minimal Top Header Pill */
+    #header-pill {
+      position: absolute;
+      top: 132px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 28px;
+      border-radius: 999px;
+      background: rgba(12, 16, 28, 0.80);
+      border: 1.5px solid rgba(255, 207, 92, 0.36);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), 0 0 24px rgba(255, 207, 92, 0.08);
+      font-family: "Space Mono", "JetBrains Mono", monospace;
+      font-size: 20px;
+      letter-spacing: 2.2px;
+      color: #F5F7FA;
+      white-space: nowrap;
+      z-index: 20;
+    }
+    #header-pill.live-mode {
+      border-color: rgba(53, 230, 255, 0.56);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.50), 0 0 30px rgba(53, 230, 255, 0.16);
+    }
+    #header-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #FFCF5C;
+      box-shadow: 0 0 12px rgba(255, 207, 92, 0.9);
+      flex-shrink: 0;
+    }
+    #header-pill.live-mode #header-dot {
+      background: #35E6FF;
+      box-shadow: 0 0 14px rgba(53, 230, 255, 1.0);
+    }
+    .pill-muted {
+      color: rgba(215, 228, 248, 0.62);
+    }
+    .pill-gold {
+      color: #FFCF5C;
+      font-weight: 700;
+    }
+    .pill-cyan {
+      color: #35E6FF;
+      font-weight: 700;
+    }
+
+    /* KaTeX Equation Dock (strictly y = 1055..1390, leaving generous clearance above MarginV=340 subtitles) */
+    .math-layer {
+      position: absolute;
+      left: 72px;
+      right: 72px;
+      top: 1055px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 15;
+    }
+    .eq-box {
+      padding: 18px 34px;
+      border-radius: 16px;
+      background: rgba(11, 15, 27, 0.74);
+      border: 1px solid rgba(185, 210, 245, 0.14);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.36);
+      text-align: center;
+    }
+    .eq-box.accent-gold {
+      border-color: rgba(255, 207, 92, 0.32);
+      background: rgba(14, 17, 29, 0.82);
+    }
+    .eq-box.accent-cyan {
+      border-color: rgba(53, 230, 255, 0.28);
+      background: rgba(11, 16, 28, 0.80);
+    }
+    .eq-row {
+      color: #F5F7FA;
+      font-size: 35px;
+      line-height: 1.35;
+    }
+    .eq-row.sm {
+      font-size: 30px;
+      color: rgba(235, 242, 252, 0.88);
+    }
+    .eq-row.lg {
+      font-size: 40px;
+    }
+    .katex {
+      font-size: 1em !important;
+      color: inherit;
+    }
+    .k-gold { color: #FFCF5C !important; }
+    .k-cyan { color: #35E6FF !important; }
+    .k-crimson { color: #FF6B81 !important; }
+    .k-muted { color: rgba(206, 220, 242, 0.72) !important; }
+
+    /* Beat 4 Side-by-Side Tromso Stat Pills */
+    .tromso-stats {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      width: 100%;
+    }
+    .stat-card {
+      flex: 1;
+      max-width: 280px;
+      padding: 14px 20px;
+      border-radius: 14px;
+      background: rgba(12, 16, 28, 0.80);
+      border: 1px solid rgba(180, 205, 240, 0.16);
+      text-align: center;
+    }
+    .stat-card.gold {
+      border-color: rgba(255, 207, 92, 0.38);
+    }
+    .stat-card.crimson {
+      border-color: rgba(255, 107, 129, 0.38);
+    }
+    .stat-label {
+      font-family: "Space Mono", monospace;
+      font-size: 15px;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: rgba(205, 220, 242, 0.70);
+      margin-bottom: 6px;
+    }
+    .stat-val {
+      font-family: "Inter", sans-serif;
+      font-size: 32px;
+      font-weight: 700;
+    }
+
+    /* Beat 5: POTD #63 Live Dark-Glass Challenge Card + Understated Competition Strip */
+    #beat5-overlay {
+      position: absolute;
+      left: 64px;
+      right: 64px;
+      top: 810px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      opacity: 0;
+      z-index: 18;
+      pointer-events: none;
+    }
+    .challenge-card {
+      width: 100%;
+      padding: 28px 34px 30px;
+      border-radius: 22px;
+      background: linear-gradient(160deg, rgba(14, 19, 34, 0.90), rgba(10, 12, 22, 0.92));
+      border: 1.5px solid rgba(53, 230, 255, 0.34);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      text-align: center;
+    }
+    .challenge-kicker {
+      font-family: "Space Mono", monospace;
+      font-size: 17px;
+      letter-spacing: 2.6px;
+      color: #35E6FF;
+      margin-bottom: 10px;
+    }
+    .challenge-title {
+      font-family: "Inter", sans-serif;
+      font-size: 42px;
+      font-weight: 600;
+      letter-spacing: -0.4px;
+      color: #F5F7FA;
+      margin-bottom: 16px;
+    }
+    .challenge-params {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px 18px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(185, 210, 245, 0.12);
+      font-size: 23px;
+      color: rgba(235, 244, 255, 0.90);
+      margin-bottom: 20px;
+    }
+    .challenge-eqs {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 28px;
+      flex-wrap: wrap;
+      font-size: 29px;
+      color: #F5F7FA;
+    }
+
+    /* Sleek Understated Daily Competition Strip (strictly above subtitle zone y=1455) */
+    #leaderboard-strip {
+      width: 100%;
+      padding: 18px 28px;
+      border-radius: 16px;
+      background: rgba(12, 16, 28, 0.84);
+      border: 1px solid rgba(255, 207, 92, 0.34);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      opacity: 0;
+    }
+    .lb-top {
+      font-family: "Space Mono", monospace;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 2.6px;
+      color: #FFCF5C;
+    }
+    .lb-url {
+      font-family: "Space Mono", monospace;
+      font-size: 23px;
+      letter-spacing: 1.4px;
+      color: #F5F7FA;
+    }
+
+    /* Dedicated Cover Mode Overlay (centered strictly in y=285..1635 4:5 profile safe zone) */
+    #cover-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      z-index: 30;
+    }
+    .cov-badge {
+      margin-top: 392px;
+      padding: 12px 30px;
+      border-radius: 999px;
+      background: rgba(12, 16, 28, 0.84);
+      border: 1.5px solid rgba(53, 230, 255, 0.48);
+      font-family: "Space Mono", monospace;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 3.4px;
+      color: #F5F7FA;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45);
+    }
+    .cov-badge span { color: #35E6FF; }
+    .cov-math-badge {
+      margin-top: 560px;
+      padding: 10px 26px;
+      border-radius: 12px;
+      background: rgba(10, 14, 24, 0.84);
+      border: 1px solid rgba(255, 207, 92, 0.38);
+      font-size: 32px;
+      color: #FFCF5C;
+    }
+    .cov-headline {
+      margin-top: 46px;
+      padding: 0 68px;
+      text-align: center;
+      font-family: "Inter", sans-serif;
+      font-size: 56px;
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: 0.8px;
+      color: #F5F7FA;
+      text-shadow: 0 6px 24px rgba(4, 6, 14, 0.92);
+    }
+    .cov-headline .gold {
+      color: #FFCF5C;
+    }
+    .cov-footer {
+      margin-top: 34px;
+      font-family: "Space Mono", monospace;
+      font-size: 19px;
+      letter-spacing: 3.2px;
+      color: rgba(215, 228, 248, 0.62);
+    }
+  </style>
+</head>
+<body>
+  <div id="viewport">
+    <canvas id="stage" width="1080" height="1920"></canvas>
+
+    <!-- Persistent Minimal Header Pill -->
+    <div id="header-pill">
+      <div id="header-dot"></div>
+      <div id="header-text">
+        <span class="pill-gold">POTD #62</span>
+        <span class="pill-muted">·</span>
+        <span>SOLUTION</span>
+        <span class="pill-muted">· 19.12.2026 · T1</span>
+      </div>
+    </div>
+
+    <!-- Beat 1 KaTeX Dock -->
+    <div id="math-b1" class="math-layer">
+      <div class="eq-box" id="b1-eq1">
+        <div class="eq-row sm" data-tex="e = 0 \;\;\text{(circular orbit)}, \qquad \varepsilon = 23.44^\circ"></div>
+      </div>
+      <div class="eq-box accent-gold" id="b1-eq2">
+        <div class="eq-row" data-tex="\Delta t_{\text{summer}} - \Delta t_{\text{winter}} \;\overset{?}{>}\; 14\text{ days}"></div>
+      </div>
+    </div>
+
+    <!-- Beat 2 KaTeX Dock -->
+    <div id="math-b2" class="math-layer">
+      <div class="eq-box accent-cyan" id="b2-eq1">
+        <div class="eq-row sm" data-tex="\color{#35E6FF}{R_0 = 34'}, \qquad \color{#FFCF5C}{S_\odot = 16'}"></div>
+      </div>
+      <div class="eq-box accent-gold" id="b2-eq2">
+        <div class="eq-row lg" data-tex="h_0 = -(R_0 + S_\odot) = \color{#FFCF5C}{-50'} = \color{#FFCF5C}{-0.833^\circ}"></div>
+      </div>
+    </div>
+
+    <!-- Beat 3 KaTeX Dock -->
+    <div id="math-b3" class="math-layer">
+      <div class="eq-box" id="b3-eq1">
+        <div class="eq-row sm" data-tex="\phi_{\min,\text{geom}} = 90^\circ - \varepsilon = 66.56^\circ\text{ N}"></div>
+      </div>
+      <div class="eq-box accent-gold" id="b3-eq2">
+        <div class="eq-row" data-tex="\phi_{\min,\text{app}} = 90^\circ - \varepsilon - (R_0 + S_\odot) = \color{#FFCF5C}{65.73^\circ\text{ N}}"></div>
+      </div>
+    </div>
+
+    <!-- Beat 4 KaTeX Dock -->
+    <div id="math-b4" class="math-layer">
+      <div class="eq-box" id="b4-eq1">
+        <div class="eq-row sm" data-tex="\sin\delta = \sin\varepsilon\sin\lambda_\odot \qquad (\phi_{\text{Troms\o}} = 69.65^\circ\text{ N})"></div>
+      </div>
+      <div class="tromso-stats" id="b4-stats">
+        <div class="stat-card gold" id="b4-card-sun">
+          <div class="stat-label">Midnight Sun</div>
+          <div class="stat-val k-gold">66.7 d</div>
+        </div>
+        <div class="stat-card crimson" id="b4-card-night">
+          <div class="stat-label">Polar Night</div>
+          <div class="stat-val k-crimson">50.1 d</div>
+        </div>
+      </div>
+      <div class="eq-box accent-gold" id="b4-eq2">
+        <div class="eq-row" data-tex="\color{#FFCF5C}{66.7\text{ d}} \;-\; \color{#FF6B81}{50.1\text{ d}} \;=\; \color{#FFCF5C}{\mathbf{16.6\text{ days}}}"></div>
+      </div>
+    </div>
+
+    <!-- Beat 5: POTD #63 Live Challenge Card (STRICTLY NO NUMERICAL ANSWERS!) + Daily Leaderboard Strip -->
+    <div id="beat5-overlay">
+      <div class="challenge-card" id="b5-card">
+        <div class="challenge-kicker">POTD #63 · T11 · DIFFICULTY 7.4 / 10.0 · LIVE UNTIL 00:00 UT</div>
+        <div class="challenge-title">Superluminal Blazar Knots</div>
+        <div class="challenge-params">
+          <span data-tex="z = 0.45"></span>
+          <span class="pill-muted">·</span>
+          <span data-tex="D_A = 1.22\text{ Gpc}"></span>
+          <span class="pill-muted">·</span>
+          <span data-tex="\mu = 0.320\text{ mas yr}^{-1}"></span>
+          <span class="pill-muted">·</span>
+          <span data-tex="\mathcal{D} = 14.0"></span>
+          <span class="pill-muted">·</span>
+          <span data-tex="\alpha = 0.70"></span>
+        </div>
+        <div class="challenge-eqs">
+          <span data-tex="\beta_{\text{app}} = \dfrac{\beta\sin\theta}{1 - \beta\cos\theta}"></span>
+          <span data-tex="\mathcal{D} = \dfrac{1}{\Gamma(1 - \beta\cos\theta)}"></span>
+          <span data-tex="S_{\nu,\text{obs}} \propto \mathcal{D}^{2+\alpha}"></span>
+        </div>
+      </div>
+      <div id="leaderboard-strip">
+        <div class="lb-top">10.0 PTS DAILY · LIVE POTD LEADERBOARD</div>
+        <div class="lb-url">supernovaguide.com/challenges.html</div>
+      </div>
+    </div>
+
+    <!-- Dedicated Cover Mode Overlay -->
+    <div id="cover-overlay">
+      <div class="cov-badge">POTD #62 <span>→</span> #63</div>
+      <div class="cov-math-badge" data-tex="h_0 = -(R_0 + S_\odot) = -50' = -0.833^\circ"></div>
+      <div class="cov-headline">
+        WHY ARCTIC SUMMER<br />BEATS WINTER BY <span class="gold">16.6 DAYS</span>
+      </div>
+      <div class="cov-footer">supernovaguide.com · DAILY POTD</div>
+    </div>
+  </div>
+
+  <script src="./vendor/katex/katex.min.js"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const W = 1080;
+      const H = 1920;
+      const canvas = document.getElementById("stage");
+      const ctx = canvas.getContext("2d", { alpha: false });
+
+      // Deterministic PRNG (Mulberry32)
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const smoothstep = (e0, e1, x) => {
+        if (e1 <= e0) return x >= e1 ? 1 : 0;
+        const t = clamp((x - e0) / (e1 - e0), 0, 1);
+        return t * t * (3 - 2 * t);
+      };
+      const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+      const easeInOutSine = (t) => -(Math.cos(Math.PI * clamp(t, 0, 1)) - 1) / 2;
+
+      const FONT_SANS = '"Inter", "DejaVu Sans", sans-serif';
+      const FONT_MONO = '"Space Mono", "JetBrains Mono", "DejaVu Sans Mono", monospace';
+
+      // =========================================================================
+      // PRE-RENDER ALL KATEX FORMULAS ONCE AT STARTUP (ZERO PER-FRAME OVERHEAD)
+      // =========================================================================
+      function renderAllKaTeX() {
+        const nodes = document.querySelectorAll("[data-tex]");
+        for (const el of nodes) {
+          const tex = el.getAttribute("data-tex");
+          window.katex.render(tex, el, {
+            throwOnError: true,
+            displayMode: false,
+            trust: false,
+            strict: "ignore",
+          });
+        }
+      }
+
+      // DOM element handles
+      const headerPill = document.getElementById("header-pill");
+      const headerText = document.getElementById("header-text");
+      const mathB1 = document.getElementById("math-b1");
+      const b1Eq1 = document.getElementById("b1-eq1");
+      const b1Eq2 = document.getElementById("b1-eq2");
+      const mathB2 = document.getElementById("math-b2");
+      const b2Eq1 = document.getElementById("b2-eq1");
+      const b2Eq2 = document.getElementById("b2-eq2");
+      const mathB3 = document.getElementById("math-b3");
+      const b3Eq1 = document.getElementById("b3-eq1");
+      const b3Eq2 = document.getElementById("b3-eq2");
+      const mathB4 = document.getElementById("math-b4");
+      const b4Eq1 = document.getElementById("b4-eq1");
+      const b4Stats = document.getElementById("b4-stats");
+      const b4CardSun = document.getElementById("b4-card-sun");
+      const b4CardNight = document.getElementById("b4-card-night");
+      const b4Eq2 = document.getElementById("b4-eq2");
+      const beat5Overlay = document.getElementById("beat5-overlay");
+      const b5Card = document.getElementById("b5-card");
+      const leaderboardStrip = document.getElementById("leaderboard-strip");
+      const coverOverlay = document.getElementById("cover-overlay");
+
+      const HEADER_HTML_62 =
+        '<span class="pill-gold">POTD #62</span> <span class="pill-muted">·</span> <span>SOLUTION</span> <span class="pill-muted">· 19.12.2026 · T1</span>';
+      const HEADER_HTML_63 =
+        '<span class="pill-cyan">POTD #63</span> <span class="pill-muted">·</span> <span>LIVE TODAY</span> <span class="pill-muted">·</span> <span class="pill-gold">10.0 PTS</span>';
+      let currentHeaderMode = "62";
+
+      function setHeaderMode(mode) {
+        if (currentHeaderMode === mode) return;
+        currentHeaderMode = mode;
+        if (mode === "63") {
+          headerPill.classList.add("live-mode");
+          headerText.innerHTML = HEADER_HTML_63;
+        } else {
+          headerPill.classList.remove("live-mode");
+          headerText.innerHTML = HEADER_HTML_62;
+        }
+      }
+
+      function setLayer(el, opacity, dy = 0) {
+        el.style.opacity = opacity <= 0.002 ? "0" : opacity.toFixed(4);
+        el.style.transform = `translate3d(0, ${dy.toFixed(1)}px, 0)`;
+      }
+
+      // =========================================================================
+      // PRE-BAKED OBSERVATORY COSMOS BACKDROP & MICRO-GRAIN
+      // =========================================================================
+      const bgLayer = document.createElement("canvas");
+      bgLayer.width = W;
+      bgLayer.height = H;
+      const bctx = bgLayer.getContext("2d");
+
+      function buildBackdrop() {
+        const rand = mulberry32(20261219);
+        const bg = bctx.createRadialGradient(W * 0.5, H * 0.36, 40, W * 0.5, H * 0.48, 1260);
+        bg.addColorStop(0.0, "#101628");
+        bg.addColorStop(0.42, "#0C101E");
+        bg.addColorStop(0.82, "#0A0B11");
+        bg.addColorStop(1.0, "#08090C");
+        bctx.fillStyle = bg;
+        bctx.fillRect(0, 0, W, H);
+
+        // Subtle observatory radial grid dust
+        const neb1 = bctx.createRadialGradient(W * 0.22, H * 0.26, 20, W * 0.22, H * 0.26, 520);
+        neb1.addColorStop(0, "rgba(53, 230, 255, 0.045)");
+        neb1.addColorStop(1, "rgba(0,0,0,0)");
+        bctx.fillStyle = neb1;
+        bctx.fillRect(0, 0, W, H);
+
+        const neb2 = bctx.createRadialGradient(W * 0.78, H * 0.42, 20, W * 0.78, H * 0.42, 540);
+        neb2.addColorStop(0, "rgba(255, 207, 92, 0.038)");
+        neb2.addColorStop(1, "rgba(0,0,0,0)");
+        bctx.fillStyle = neb2;
+        bctx.fillRect(0, 0, W, H);
+
+        // Delicate observatory background stars
+        for (let i = 0; i < 620; i++) {
+          const x = rand() * W;
+          const y = rand() * H;
+          const mag = Math.pow(rand(), 3.4);
+          const r = 0.45 + mag * 1.5;
+          const a = 0.08 + mag * 0.45;
+          const warm = rand() < 0.25;
+          bctx.fillStyle = warm
+            ? `rgba(255, 234, 198, ${a.toFixed(3)})`
+            : `rgba(210, 232, 255, ${a.toFixed(3)})`;
+          bctx.beginPath();
+          bctx.arc(x, y, r, 0, Math.PI * 2);
+          bctx.fill();
+        }
+
+        // Ultra-subtle faint academic coordinate grid lines
+        bctx.strokeStyle = "rgba(130, 165, 220, 0.035)";
+        bctx.lineWidth = 1;
+        for (let x = 60; x < W; x += 120) {
+          bctx.beginPath();
+          bctx.moveTo(x, 0);
+          bctx.lineTo(x, H);
+          bctx.stroke();
+        }
+        for (let y = 60; y < H; y += 120) {
+          bctx.beginPath();
+          bctx.moveTo(0, y);
+          bctx.lineTo(W, y);
+          bctx.stroke();
+        }
+      }
+
+      const twinkleStars = [];
+      {
+        const rand = mulberry32(902162);
+        for (let i = 0; i < 65; i++) {
+          twinkleStars.push({
+            x: rand() * W,
+            y: rand() * H,
+            r: 0.8 + rand() * 1.4,
+            baseA: 0.22 + rand() * 0.40,
+            speed: 0.8 + rand() * 1.8,
+            phase: rand() * Math.PI * 2,
+          });
+        }
+      }
+
+      const grainCanvas = document.createElement("canvas");
+      grainCanvas.width = 512;
+      grainCanvas.height = 512;
+      const gctx = grainCanvas.getContext("2d");
+      {
+        const rand = mulberry32(62063);
+        const img = gctx.createImageData(512, 512);
+        const d = img.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const bright = rand() > 0.5 ? 255 : 0;
+          d[i] = bright;
+          d[i + 1] = bright;
+          d[i + 2] = bright;
+          d[i + 3] = Math.floor(rand() * 4);
+        }
+        gctx.putImageData(img, 0, 0);
+      }
+
+      // Deterministic blazar jet particles
+      const jetParticles = [];
+      {
+        const rand = mulberry32(631107);
+        for (let i = 0; i < 72; i++) {
+          jetParticles.push({
+            u: rand(),
+            spread: (rand() - 0.5) * 2.0,
+            r: 1.0 + rand() * 2.4,
+            speed: 0.35 + rand() * 0.55,
+            phase: rand() * Math.PI * 2,
+          });
+        }
+      }
+
+      buildBackdrop();
+
+      function drawBackdrop(t) {
+        ctx.drawImage(bgLayer, 0, 0);
+        ctx.save();
+        for (let i = 0; i < twinkleStars.length; i++) {
+          const s = twinkleStars[i];
+          const tw = 0.55 + 0.45 * Math.sin(t * s.speed + s.phase);
+          ctx.globalAlpha = s.baseA * tw;
+          ctx.fillStyle = "#E6F3FF";
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawGlowSun(x, y, radius, alpha = 1.0, t = 0) {
+        if (alpha <= 0.005) return;
+        const pulse = 0.96 + 0.04 * Math.sin(t * 2.1);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.globalCompositeOperation = "lighter";
+
+        const g1 = ctx.createRadialGradient(x, y, radius * 0.2, x, y, radius * 4.2 * pulse);
+        g1.addColorStop(0, "rgba(255, 240, 185, 0.72)");
+        g1.addColorStop(0.28, "rgba(255, 207, 92, 0.34)");
+        g1.addColorStop(0.65, "rgba(255, 175, 58, 0.09)");
+        g1.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g1;
+        ctx.beginPath();
+        ctx.arc(x, y, radius * 4.2 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.globalCompositeOperation = "source-over";
+        const gCore = ctx.createRadialGradient(x - radius * 0.2, y - radius * 0.2, radius * 0.1, x, y, radius);
+        gCore.addColorStop(0, "#FFFDF2");
+        gCore.addColorStop(0.58, "#FFDF82");
+        gCore.addColorStop(1, "#F5AE3D");
+        ctx.fillStyle = gCore;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawTiltedEarth(x, y, r, sunDirSign, alpha = 1.0, highlightArctic = 1.0) {
+        if (alpha <= 0.005) return;
+        const tiltRad = (23.44 * Math.PI) / 180; // constant axial tilt leaning right
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(x, y);
+
+        // Soft cyan atmospheric halo
+        const atm = ctx.createRadialGradient(0, 0, r * 0.85, 0, 0, r * 1.32);
+        atm.addColorStop(0, "rgba(53, 230, 255, 0.32)");
+        atm.addColorStop(0.6, "rgba(53, 230, 255, 0.10)");
+        atm.addColorStop(1, "rgba(53, 230, 255, 0)");
+        ctx.fillStyle = atm;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 1.32, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Day/night shaded globe
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.clip();
+
+        // Base ocean sphere
+        const oceanG = ctx.createRadialGradient(sunDirSign * r * 0.45, -r * 0.1, r * 0.1, 0, 0, r * 1.2);
+        oceanG.addColorStop(0, "#2C6EAA");
+        oceanG.addColorStop(0.55, "#153257");
+        oceanG.addColorStop(1, "#0B162C");
+        ctx.fillStyle = oceanG;
+        ctx.fillRect(-r, -r, r * 2, r * 2);
+
+        // Night terminator half (opposite sunDirSign)
+        ctx.fillStyle = "rgba(6, 10, 20, 0.64)";
+        if (sunDirSign > 0) {
+          ctx.fillRect(-r, -r, r, r * 2);
+        } else {
+          ctx.fillRect(0, -r, r, r * 2);
+        }
+
+        // Rotated latitude lines & glowing Arctic Circle cap
+        ctx.save();
+        ctx.rotate(tiltRad);
+
+        // Equator
+        ctx.strokeStyle = "rgba(215, 235, 255, 0.30)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-r, 0);
+        ctx.lineTo(r, 0);
+        ctx.stroke();
+
+        // Arctic Circle parallel (66.56 deg N -> y = -r * sin(66.56 deg))
+        const yArc = -r * Math.sin((66.56 * Math.PI) / 180);
+        const capCol = sunDirSign > 0
+          ? `rgba(255, 207, 92, ${(0.36 * highlightArctic).toFixed(3)})`
+          : `rgba(255, 107, 129, ${(0.34 * highlightArctic).toFixed(3)})`;
+        ctx.fillStyle = capCol;
+        ctx.fillRect(-r, -r, r * 2, r + yArc);
+
+        ctx.strokeStyle = sunDirSign > 0 ? "#FFCF5C" : "#FF6B81";
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(-r, yArc);
+        ctx.lineTo(r, yArc);
+        ctx.stroke();
+
+        ctx.restore();
+        ctx.restore(); // end clip
+
+        // Crisp rim
+        ctx.strokeStyle = "rgba(130, 218, 255, 0.52)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Spin axis rod tilted at 23.44 deg
+        ctx.save();
+        ctx.rotate(tiltRad);
+        ctx.strokeStyle = "rgba(235, 245, 255, 0.85)";
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 1.42);
+        ctx.lineTo(0, r * 1.42);
+        ctx.stroke();
+        // North pole dot
+        ctx.fillStyle = "#35E6FF";
+        ctx.beginPath();
+        ctx.arc(0, -r * 1.42, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Vertical reference dashed line + ε = 23.44° angle arc
+        ctx.save();
+        ctx.setLineDash([4, 5]);
+        ctx.strokeStyle = "rgba(180, 210, 245, 0.36)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 1.45);
+        ctx.lineTo(0, -r * 0.72);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.strokeStyle = "#35E6FF";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 1.26, -Math.PI * 0.5, -Math.PI * 0.5 + tiltRad);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // BEAT 1: THE SYMMETRY PARADOX (Fully bright at Frame 0!)
+      // =========================================================================
+      function drawBeat1(t, cues, alpha) {
+        if (alpha <= 0.004) return;
+        const cx = 540;
+        const cy = 545;
+        const rx = 345;
+        const ry = 148;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        // Perfect circular orbit seen in clean 3B1B isometric projection
+        ctx.strokeStyle = "rgba(145, 192, 248, 0.28)";
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Symmetric solstice axis dashed line
+        ctx.save();
+        ctx.setLineDash([6, 8]);
+        ctx.strokeStyle = "rgba(175, 206, 248, 0.24)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(cx - rx - 24, cy);
+        ctx.lineTo(cx + rx + 24, cy);
+        ctx.stroke();
+        ctx.restore();
+
+        // Highlighted summer vs winter orbital arcs along the circle
+        const summerReveal = 0.55 + 0.45 * smoothstep(cues.cue_midnight_sun_1 - 0.5, cues.cue_midnight_sun_1 + 1.0, t);
+        const winterReveal = 0.45 + 0.55 * smoothstep(cues.cue_polar_night_1 - 0.5, cues.cue_polar_night_1 + 1.0, t);
+
+        // Summer Solstice arc (left side — North Pole leans RIGHT toward Sun!)
+        ctx.save();
+        ctx.strokeStyle = `rgba(255, 207, 92, ${(0.85 * summerReveal).toFixed(3)})`;
+        ctx.lineWidth = 5.0;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx, ry, 0, Math.PI - 0.58, Math.PI + 0.58);
+        ctx.stroke();
+
+        // Winter Solstice arc (right side — North Pole leans AWAY from Sun!)
+        ctx.strokeStyle = `rgba(255, 107, 129, ${(0.82 * winterReveal).toFixed(3)})`;
+        ctx.lineWidth = 5.0;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx, ry, 0, -0.44, 0.44);
+        ctx.stroke();
+        ctx.restore();
+
+        // Subtle circular-orbit badge at top of ellipse
+        ctx.font = `400 18px ${FONT_MONO}`;
+        ctx.fillStyle = "rgba(182, 212, 248, 0.78)";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.fillText("CIRCULAR ORBIT · CONSTANT SPEED", cx, cy - ry - 20);
+
+        // Radiant Central Sun
+        drawGlowSun(cx, cy, 42, 1.0, t);
+
+        // Incoming parallel solstice rays (subtle)
+        ctx.save();
+        ctx.strokeStyle = "rgba(255, 216, 120, 0.22)";
+        ctx.lineWidth = 1.4;
+        for (const dy of [-28, 0, 28]) {
+          ctx.beginPath();
+          ctx.moveTo(cx - 56, cy + dy);
+          ctx.lineTo(cx - rx + 72, cy + dy);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Left: Summer Solstice Earth (North Pole tilts RIGHT -> toward Sun -> Midnight Sun!)
+        const leftX = cx - rx;
+        drawTiltedEarth(leftX, cy, 56, +1, 1.0, summerReveal);
+        ctx.font = `700 18px ${FONT_MONO}`;
+        ctx.fillStyle = "#FFCF5C";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillText("JUNE SOLSTICE", leftX, cy + 92);
+        ctx.font = `400 16px ${FONT_MONO}`;
+        ctx.fillStyle = "rgba(255, 226, 154, 0.80)";
+        ctx.fillText("ARCTIC SUNLIT", leftX, cy + 116);
+
+        // Right: Winter Solstice Earth (North Pole tilts RIGHT -> away from Sun -> Polar Night!)
+        const rightX = cx + rx;
+        drawTiltedEarth(rightX, cy, 56, -1, 0.92, winterReveal);
+        ctx.font = `700 18px ${FONT_MONO}`;
+        ctx.fillStyle = "#FF6B81";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillText("DEC SOLSTICE", rightX, cy + 92);
+        ctx.font = `400 16px ${FONT_MONO}`;
+        ctx.fillStyle = "rgba(255, 165, 180, 0.80)";
+        ctx.fillText("POLAR NIGHT", rightX, cy + 116);
+
+        // ε = 23.44° callout above Summer Earth
+        ctx.font = `700 17px ${FONT_MONO}`;
+        ctx.fillStyle = "#35E6FF";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText("ε = 23.44°", leftX + 24, cy - 88);
+
+        // ---- Paired Summer vs Winter Duration Comparison Bars (y = 835 .. 975) ----
+        const barX = 152;
+        const barW = 776;
+        const barY1 = 838;
+        const barY2 = 918;
+        const barH = 38;
+
+        const wSummer = barW * 0.84;
+        const wWinter = barW * 0.63; // exact 66.7 : 50.1 proportion!
+        const barGrow = 0.65 + 0.35 * easeOutCubic(smoothstep(0.0, cues.cue_polar_night_1 + 1.0, t));
+
+        // Summer gold bar
+        ctx.fillStyle = "rgba(255, 255, 255, 0.05)";
+        ctx.beginPath();
+        ctx.roundRect(barX, barY1, barW, barH, 8);
+        ctx.fill();
+
+        const gSum = ctx.createLinearGradient(barX, 0, barX + wSummer, 0);
+        gSum.addColorStop(0, "rgba(255, 207, 92, 0.88)");
+        gSum.addColorStop(1, "rgba(255, 180, 56, 0.55)");
+        ctx.fillStyle = gSum;
+        ctx.beginPath();
+        ctx.roundRect(barX, barY1, wSummer * barGrow, barH, 8);
+        ctx.fill();
+
+        ctx.font = `700 17px ${FONT_MONO}`;
+        ctx.fillStyle = "#0A0C14";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText("MIDNIGHT SUN", barX + 16, barY1 + barH * 0.5 + 1);
+
+        // Winter crimson bar
+        ctx.fillStyle = "rgba(255, 255, 255, 0.05)";
+        ctx.beginPath();
+        ctx.roundRect(barX, barY2, barW, barH, 8);
+        ctx.fill();
+
+        const gWin = ctx.createLinearGradient(barX, 0, barX + wWinter, 0);
+        gWin.addColorStop(0, "rgba(255, 107, 129, 0.82)");
+        gWin.addColorStop(1, "rgba(186, 68, 102, 0.48)");
+        ctx.fillStyle = gWin;
+        ctx.beginPath();
+        ctx.roundRect(barX, barY2, wWinter * barGrow, barH, 8);
+        ctx.fill();
+
+        ctx.fillStyle = "#FFF5F7";
+        ctx.fillText("POLAR NIGHT", barX + 16, barY2 + barH * 0.5 + 1);
+
+        // Excess "+16.6 d?" highlighted bracket on the right side of the bars
+        const gapA = 0.55 + 0.45 * smoothstep(cues.cue_midnight_sun_1 + 1.0, cues.cue_extra_days, t);
+        const xWEnd = barX + wWinter * barGrow;
+        const xSEnd = barX + wSummer * barGrow;
+        ctx.save();
+        ctx.globalAlpha = alpha * gapA;
+        ctx.setLineDash([4, 5]);
+        ctx.strokeStyle = "rgba(255, 207, 92, 0.65)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(xWEnd, barY1 - 6);
+        ctx.lineTo(xWEnd, barY2 + barH + 6);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Double arrow across the extra-days gap
+        const arrY = barY2 + barH * 0.5;
+        ctx.strokeStyle = "#FFCF5C";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(xWEnd + 8, arrY);
+        ctx.lineTo(xSEnd - 6, arrY);
+        ctx.stroke();
+
+        ctx.font = `700 22px ${FONT_MONO}`;
+        ctx.fillStyle = "#FFCF5C";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText("+16.6 d ?", xSEnd + 14, (barY1 + barY2 + barH) * 0.5);
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // BEAT 2: THE 50-ARCMINUTE HORIZON TRICK (Reusable for Cover PNG too!)
+      // =========================================================================
+      function drawHorizonRefractionDiagram(t, alpha, opts = {}) {
+        if (alpha <= 0.004) return;
+        const refProg = opts.refProg ?? 1.0;    // 34' atmospheric bend reveal
+        const limbProg = opts.limbProg ?? 1.0;  // 16' solar radius reveal
+        const dropProg = opts.dropProg ?? 1.0;  // -50' total horizon drop reveal
+        const yOffset = opts.yOffset ?? 0;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(0, yOffset);
+
+        const obsX = 175;
+        const obsY = 735;
+        const earthR = 1350;
+        const earthCX = obsX;
+        const earthCY = obsY + earthR;
+
+        // 1. Thin Glowing Cyan Atmospheric Layer arching smoothly above Earth's limb
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(56, 265, W - 112, 745);
+        ctx.clip();
+
+        const atmThick = 88;
+        const atmG = ctx.createRadialGradient(earthCX, earthCY, earthR, earthCX, earthCY, earthR + atmThick);
+        atmG.addColorStop(0.0, "rgba(53, 230, 255, 0.34)");
+        atmG.addColorStop(0.45, "rgba(53, 230, 255, 0.14)");
+        atmG.addColorStop(1.0, "rgba(53, 230, 255, 0.0)");
+        ctx.fillStyle = atmG;
+        ctx.beginPath();
+        ctx.arc(earthCX, earthCY, earthR + atmThick, -Math.PI * 0.65, -Math.PI * 0.18);
+        ctx.arc(earthCX, earthCY, earthR, -Math.PI * 0.18, -Math.PI * 0.65, true);
+        ctx.closePath();
+        ctx.fill();
+
+        // Crisp upper boundary of atmosphere shell
+        ctx.strokeStyle = "rgba(53, 230, 255, 0.42)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(earthCX, earthCY, earthR + atmThick * 0.72, -Math.PI * 0.62, -Math.PI * 0.22);
+        ctx.stroke();
+
+        // Dark Curved Earth Surface
+        const groundG = ctx.createRadialGradient(earthCX, earthCY - earthR * 0.05, earthR * 0.85, earthCX, earthCY, earthR);
+        groundG.addColorStop(0, "#101D34");
+        groundG.addColorStop(0.95, "#162A4A");
+        groundG.addColorStop(1, "#2A5888");
+        ctx.fillStyle = groundG;
+        ctx.beginPath();
+        ctx.arc(earthCX, earthCY, earthR, -Math.PI * 0.72, -Math.PI * 0.15);
+        ctx.lineTo(W, 1040);
+        ctx.lineTo(0, 1040);
+        ctx.closePath();
+        ctx.fill();
+
+        // Crisp Earth horizon rim highlight
+        ctx.strokeStyle = "rgba(130, 210, 255, 0.65)";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(earthCX, earthCY, earthR, -Math.PI * 0.65, -Math.PI * 0.20);
+        ctx.stroke();
+
+        // Soft seamless dark cosmos fade along bottom, left, and right edges of clipped Earth limb
+        const botFade = ctx.createLinearGradient(0, 910, 0, 1012);
+        botFade.addColorStop(0, "rgba(10, 12, 20, 0)");
+        botFade.addColorStop(1, "rgba(10, 11, 18, 1)");
+        ctx.fillStyle = botFade;
+        ctx.fillRect(54, 910, W - 108, 105);
+
+        const leftFade = ctx.createLinearGradient(56, 0, 128, 0);
+        leftFade.addColorStop(0, "rgba(10, 12, 20, 1)");
+        leftFade.addColorStop(1, "rgba(10, 12, 20, 0)");
+        ctx.fillStyle = leftFade;
+        ctx.fillRect(54, 600, 76, 415);
+
+        const rightFade = ctx.createLinearGradient(W - 132, 0, W - 56, 0);
+        rightFade.addColorStop(0, "rgba(10, 12, 20, 0)");
+        rightFade.addColorStop(1, "rgba(10, 12, 20, 1)");
+        ctx.fillStyle = rightFade;
+        ctx.fillRect(W - 132, 600, 78, 415);
+
+        ctx.restore(); // end clip
+
+        // Subtle atmosphere label cleanly above upper cyan shell
+        ctx.font = `400 16px ${FONT_MONO}`;
+        ctx.fillStyle = "rgba(53, 230, 255, 0.86)";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "bottom";
+        ctx.fillText("EARTH'S ATMOSPHERE", 150, 650);
+
+        // 2. Horizontal True Geometric Horizon (h = 0°)
+        ctx.save();
+        ctx.setLineDash([8, 8]);
+        ctx.strokeStyle = "rgba(235, 245, 255, 0.68)";
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(obsX, obsY);
+        ctx.lineTo(955, obsY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // Cleanly placed LEFT-CENTER above the dashed horizon, completely clear of the Apparent Sun!
+        ctx.font = `700 17px ${FONT_MONO}`;
+        ctx.fillStyle = "rgba(235, 245, 255, 0.86)";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.fillText("TRUE HORIZON · h = 0°", 510, obsY - 16);
+
+        // Observer beacon dot on left surface
+        ctx.fillStyle = "#F5F7FA";
+        ctx.beginPath();
+        ctx.arc(obsX, obsY, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#35E6FF";
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.arc(obsX, obsY, 13, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.font = `700 16px ${FONT_MONO}`;
+        ctx.fillStyle = "#F5F7FA";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillText("OBSERVER", obsX, obsY + 22);
+
+        // 3. Geometric (True) Sun Position BELOW horizon vs Apparent Sun ABOVE horizon!
+        const sunX = 810;
+        const sunR = 45;
+        const trueSunY = obsY + 132;
+        const appSunY = obsY - sunR;
+
+        // Dashed outline of True Geometric Sun below horizon
+        ctx.save();
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = "rgba(255, 207, 92, 0.56)";
+        ctx.lineWidth = 2.2;
+        ctx.fillStyle = "rgba(255, 207, 92, 0.10)";
+        ctx.beginPath();
+        ctx.arc(sunX, trueSunY, sunR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.font = `400 16px ${FONT_MONO}`;
+        ctx.fillStyle = "rgba(255, 224, 150, 0.82)";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillText("TRUE SUN", sunX, trueSunY + sunR + 10);
+        ctx.fillStyle = "rgba(205, 220, 245, 0.64)";
+        ctx.fillText("(BELOW HORIZON)", sunX, trueSunY + sunR + 30);
+        ctx.restore();
+
+        // 4. Curved Refracted Golden Light Ray (R₀ = 34')
+        if (refProg > 0.01) {
+          const p = easeOutCubic(refProg);
+          const p0 = [sunX - sunR * 0.4, trueSunY - sunR * 0.78];
+          const ctrl = [495, obsY + 6];
+          const p2 = [obsX + 6, obsY];
+
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          const steps = 60;
+          const maxI = Math.max(1, Math.floor(steps * p));
+          ctx.beginPath();
+          for (let i = 0; i <= maxI; i++) {
+            const u = i / steps;
+            const mu = 1 - u;
+            const rx = mu * mu * p0[0] + 2 * mu * u * ctrl[0] + u * u * p2[0];
+            const ry = mu * mu * p0[1] + 2 * mu * u * ctrl[1] + u * u * p2[1];
+            if (i === 0) ctx.moveTo(rx, ry);
+            else ctx.lineTo(rx, ry);
+          }
+          ctx.strokeStyle = "rgba(255, 207, 92, 0.34)";
+          ctx.lineWidth = 9.0;
+          ctx.lineCap = "round";
+          ctx.stroke();
+
+          ctx.strokeStyle = "#FFCF5C";
+          ctx.lineWidth = 3.0;
+          ctx.stroke();
+          ctx.restore();
+
+          // Apparent Sun perched glowing ABOVE the horizon
+          const appA = smoothstep(0.35, 1.0, refProg);
+          drawGlowSun(sunX, appSunY, sunR, appA, t);
+
+          ctx.save();
+          ctx.globalAlpha = alpha * appA;
+          ctx.font = `700 17px ${FONT_MONO}`;
+          ctx.fillStyle = "#FFCF5C";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "bottom";
+          ctx.fillText("APPARENT SUN", sunX, appSunY - sunR - 14);
+
+          // Apparent line-of-sight dotted tangent from observer to apparent sun center
+          ctx.setLineDash([4, 7]);
+          ctx.strokeStyle = "rgba(53, 230, 255, 0.52)";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(obsX, obsY);
+          ctx.lineTo(sunX - sunR, appSunY + 12);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // R₀ = 34' Cyan Callout cleanly positioned in open dark sky ABOVE the arc (zero ray crossing!)
+          ctx.strokeStyle = "#35E6FF";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(obsX, obsY, 215, -0.09, 0.14);
+          ctx.stroke();
+
+          // Delicate cyan leader hairline up to open sky callout
+          ctx.strokeStyle = "rgba(53, 230, 255, 0.55)";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(obsX + 215, obsY - 12);
+          ctx.lineTo(obsX + 245, obsY - 94);
+          ctx.lineTo(obsX + 265, obsY - 94);
+          ctx.stroke();
+
+          ctx.font = `700 22px ${FONT_MONO}`;
+          ctx.fillStyle = "#35E6FF";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillText("R₀ = 34'", obsX + 275, obsY - 104);
+          ctx.font = `400 15px ${FONT_MONO}`;
+          ctx.fillStyle = "rgba(130, 226, 255, 0.84)";
+          ctx.fillText("ATMOSPHERIC BEND", obsX + 275, obsY - 80);
+          ctx.restore();
+        }
+
+        // 5. Solar Semi-Diameter S_☉ = 16' (Center to Upper Limb)
+        if (limbProg > 0.01) {
+          const lp = easeOutCubic(limbProg);
+          ctx.save();
+          ctx.globalAlpha = alpha * lp;
+
+          const bx = sunX + sunR + 22;
+          const yCenter = trueSunY;
+          const yLimb = trueSunY - sunR;
+
+          ctx.fillStyle = "#FFCF5C";
+          ctx.beginPath();
+          ctx.arc(sunX, yCenter, 4, 0, Math.PI * 2);
+          ctx.arc(sunX, yLimb, 5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = "#FFCF5C";
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.moveTo(bx - 10, yLimb);
+          ctx.lineTo(bx, yLimb);
+          ctx.lineTo(bx, yCenter);
+          ctx.lineTo(bx - 10, yCenter);
+          ctx.stroke();
+
+          ctx.font = `700 20px ${FONT_MONO}`;
+          ctx.fillStyle = "#FFCF5C";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillText("S☉ = 16'", bx + 12, (yLimb + yCenter) * 0.5 - 8);
+          ctx.font = `400 14px ${FONT_MONO}`;
+          ctx.fillStyle = "rgba(255, 224, 150, 0.80)";
+          ctx.fillText("UPPER LIMB", bx + 12, (yLimb + yCenter) * 0.5 + 14);
+          ctx.restore();
+        }
+
+        // 6. Total Horizon Drop h₀ = -50' Depressed Sightline (label cleanly BELOW the line!)
+        if (dropProg > 0.01) {
+          const dp = easeOutCubic(dropProg);
+          ctx.save();
+          ctx.globalAlpha = alpha * dp;
+
+          const endX = lerp(obsX, sunX, dp);
+          const endY = lerp(obsY, trueSunY, dp);
+          ctx.strokeStyle = "rgba(255, 207, 92, 0.85)";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(obsX, obsY);
+          ctx.lineTo(endX, endY);
+          ctx.stroke();
+
+          const angDrop = Math.atan2(trueSunY - obsY, sunX - obsX);
+          ctx.fillStyle = "rgba(255, 207, 92, 0.13)";
+          ctx.beginPath();
+          ctx.moveTo(obsX, obsY);
+          ctx.arc(obsX, obsY, 375, 0, angDrop * dp);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = "#FFCF5C";
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(obsX, obsY, 375, 0, angDrop * dp);
+          ctx.stroke();
+
+          // Delicate leader from amber sector down to clean open space below Earth rim
+          ctx.strokeStyle = "rgba(255, 207, 92, 0.65)";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(obsX + 365, obsY + 78);
+          ctx.lineTo(obsX + 345, obsY + 132);
+          ctx.lineTo(obsX + 318, obsY + 132);
+          ctx.stroke();
+
+          ctx.font = `700 22px ${FONT_MONO}`;
+          ctx.fillStyle = "#FFCF5C";
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+          ctx.fillText("h₀ = −50'", obsX + 308, obsY + 124);
+          ctx.font = `400 14px ${FONT_MONO}`;
+          ctx.fillStyle = "rgba(255, 224, 150, 0.78)";
+          ctx.fillText("TOTAL HORIZON DROP", obsX + 308, obsY + 148);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // BEAT 3: ARCTIC CIRCLE SHIFT (66.56° N -> 65.73° N)
+      // =========================================================================
+      function drawBeat3(t, cues, alpha) {
+        if (alpha <= 0.004) return;
+        const shiftP = easeInOutSine(smoothstep(cues.beat3_shift + 0.4, cues.cue_6573 + 0.8, t));
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        const cx = 540;
+        const cy = 1140;
+        const R = 760;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(56, 235, W - 112, 795);
+        ctx.clip();
+
+        // Atmospheric glow around northern globe
+        const atmG = ctx.createRadialGradient(cx, cy, R * 0.96, cx, cy, R + 52);
+        atmG.addColorStop(0, "rgba(53, 230, 255, 0.28)");
+        atmG.addColorStop(0.6, "rgba(53, 230, 255, 0.08)");
+        atmG.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = atmG;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R + 52, Math.PI, 0);
+        ctx.fill();
+
+        const domeG = ctx.createRadialGradient(cx, cy - R * 0.55, 40, cx, cy, R);
+        domeG.addColorStop(0, "#1A3762");
+        domeG.addColorStop(0.65, "#112240");
+        domeG.addColorStop(1, "#0B1528");
+        ctx.fillStyle = domeG;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, Math.PI, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        const latToY = (deg) => lerp(980, 380, (deg - 56.0) / 34.0);
+        const halfChord = (y) => {
+          const dy = cy - y;
+          if (dy >= R) return 0;
+          return Math.sqrt(Math.max(0, R * R - dy * dy));
+        };
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, Math.PI, 0);
+        ctx.closePath();
+        ctx.clip();
+
+        const yGeom = latToY(66.56);
+
+        const capG = ctx.createLinearGradient(0, 380, 0, yGeom);
+        capG.addColorStop(0, "rgba(255, 207, 92, 0.26)");
+        capG.addColorStop(1, "rgba(255, 207, 92, 0.11)");
+        ctx.fillStyle = capG;
+        ctx.fillRect(cx - R, 360, R * 2, yGeom - 360);
+
+        const yBandBot = lerp(yGeom, latToY(62.2), shiftP);
+        if (shiftP > 0.01) {
+          ctx.fillStyle = `rgba(255, 207, 92, ${(0.32 * shiftP).toFixed(3)})`;
+          ctx.fillRect(cx - R, yGeom, R * 2, yBandBot - yGeom);
+        }
+
+        for (const deg of [60, 70, 75, 80]) {
+          const py = latToY(deg);
+          ctx.strokeStyle = "rgba(170, 206, 248, 0.18)";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(cx - R, py);
+          ctx.lineTo(cx + R, py);
+          ctx.stroke();
+        }
+
+        ctx.strokeStyle = "rgba(170, 206, 248, 0.10)";
+        ctx.lineWidth = 1.1;
+        for (const k of [-3, -2, -1, 0, 1, 2, 3]) {
+          ctx.beginPath();
+          ctx.moveTo(cx, 380);
+          ctx.quadraticCurveTo(cx + k * 150, 680, cx + k * 240, 1020);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Soft seamless fade along bottom & side clip edges so dome blends into cosmos
+        const b3BotFade = ctx.createLinearGradient(0, 935, 0, 1030);
+        b3BotFade.addColorStop(0, "rgba(10, 12, 20, 0)");
+        b3BotFade.addColorStop(1, "rgba(10, 11, 18, 1)");
+        ctx.fillStyle = b3BotFade;
+        ctx.fillRect(54, 935, W - 108, 98);
+
+        const b3LeftFade = ctx.createLinearGradient(56, 0, 118, 0);
+        b3LeftFade.addColorStop(0, "rgba(10, 12, 20, 1)");
+        b3LeftFade.addColorStop(1, "rgba(10, 12, 20, 0)");
+        ctx.fillStyle = b3LeftFade;
+        ctx.fillRect(54, 480, 66, 550);
+
+        const b3RightFade = ctx.createLinearGradient(W - 118, 0, W - 56, 0);
+        b3RightFade.addColorStop(0, "rgba(10, 12, 20, 0)");
+        b3RightFade.addColorStop(1, "rgba(10, 12, 20, 1)");
+        ctx.fillStyle = b3RightFade;
+        ctx.fillRect(W - 118, 480, 66, 550);
+
+        // Crisp Earth Dome Outline
+        ctx.strokeStyle = "rgba(120, 212, 255, 0.56)";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, Math.PI, 0);
+        ctx.stroke();
+
+        // North Pole marker (90° N)
+        ctx.fillStyle = "#35E6FF";
+        ctx.beginPath();
+        ctx.arc(cx, 380, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = `700 18px ${FONT_MONO}`;
+        ctx.fillStyle = "#35E6FF";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.fillText("NORTH POLE · 90° N", cx, 360);
+
+        // 1. Dashed Pure-White Geometric Arctic Circle (66.56° N)
+        const wGeom = Math.min(halfChord(yGeom) + 36, 455);
+        ctx.save();
+        ctx.setLineDash([8, 8]);
+        ctx.strokeStyle = "rgba(245, 247, 250, 0.88)";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(cx - wGeom, yGeom);
+        ctx.lineTo(cx + wGeom, yGeom);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        ctx.font = `700 18px ${FONT_MONO}`;
+        ctx.fillStyle = "rgba(245, 247, 250, 0.92)";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "bottom";
+        ctx.fillText("GEOMETRIC ARCTIC CIRCLE · 66.56° N", 104, yGeom - 12);
+
+        // 2. Glowing Amber Apparent Midnight-Sun Line sliding south to 65.73° N
+        const wApp = Math.min(halfChord(yBandBot) + 36, 455);
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.strokeStyle = `rgba(255, 207, 92, ${(0.35 + 0.65 * shiftP).toFixed(3)})`;
+        ctx.lineWidth = 7.0;
+        ctx.beginPath();
+        ctx.moveTo(cx - wApp, yBandBot);
+        ctx.lineTo(cx + wApp, yBandBot);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.strokeStyle = "#FFCF5C";
+        ctx.lineWidth = 3.0;
+        ctx.beginPath();
+        ctx.moveTo(cx - wApp, yBandBot);
+        ctx.lineTo(cx + wApp, yBandBot);
+        ctx.stroke();
+
+        if (shiftP > 0.08) {
+          ctx.save();
+          ctx.globalAlpha = alpha * smoothstep(0.08, 0.65, shiftP);
+          ctx.font = `700 20px ${FONT_MONO}`;
+          ctx.fillStyle = "#FFCF5C";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "top";
+          ctx.fillText("APPARENT MIDNIGHT-SUN LINE · 65.73° N", 104, yBandBot + 14);
+
+          const arrX = 918;
+          ctx.strokeStyle = "#FFCF5C";
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(arrX, yGeom + 6);
+          ctx.lineTo(arrX, yBandBot - 6);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(arrX - 8, yBandBot - 16);
+          ctx.lineTo(arrX, yBandBot - 5);
+          ctx.lineTo(arrX + 8, yBandBot - 16);
+          ctx.stroke();
+
+          ctx.font = `700 19px ${FONT_MONO}`;
+          ctx.fillStyle = "#FFCF5C";
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+          ctx.fillText("−0.833° SOUTH", arrX - 16, (yGeom + yBandBot) * 0.5);
+          ctx.restore();
+        }
+
+        // 3. Tromsø, Norway pinpoint at 69.65° N
+        const yTromso = latToY(69.65);
+        const tx = cx + 125;
+        ctx.fillStyle = "#35E6FF";
+        ctx.beginPath();
+        ctx.arc(tx, yTromso, 7.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(53, 230, 255, 0.55)";
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.arc(tx, yTromso, 16 + 3 * Math.sin(t * 3.5), 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.font = `700 18px ${FONT_MONO}`;
+        ctx.fillStyle = "#35E6FF";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText("TROMSØ · 69.65° N", tx + 24, yTromso);
+
+        ctx.restore();
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // BEAT 4: TROMSØ ASYMMETRY CALCULATION (Solar Declination Wave)
+      // =========================================================================
+      function drawBeat4(t, cues, alpha) {
+        if (alpha <= 0.004) return;
+
+        const waveDraw = easeOutCubic(smoothstep(cues.beat4_tromso - 0.15, cues.beat4_tromso + 2.2, t));
+        const sunCapOn = easeOutCubic(smoothstep(cues.cue_667_days - 0.55, cues.cue_667_days + 0.85, t));
+        const nightCapOn = easeOutCubic(smoothstep(cues.cue_501_days - 0.55, cues.cue_501_days + 0.85, t));
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        const gx0 = 132;
+        const gx1 = 964;
+        const gw = gx1 - gx0;
+        const midY = 626;
+        const maxDeg = 27.0;
+        const halfH = 228; // generous vertical breathing room for both 66.7d & 50.1d brackets + month labels!
+        const degToY = (deg) => midY - (deg / maxDeg) * halfH;
+
+        const epsRad = (23.44 * Math.PI) / 180;
+        const declDeg = (lamDeg) => {
+          const s = Math.sin(epsRad) * Math.sin((lamDeg * Math.PI) / 180);
+          return (Math.asin(clamp(s, -1, 1)) * 180) / Math.PI;
+        };
+
+        // Top location header above graph
+        ctx.font = `700 20px ${FONT_MONO}`;
+        ctx.fillStyle = "#F5F7FA";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "bottom";
+        ctx.fillText("TROMSØ, NORWAY", gx0, 306);
+        ctx.font = `400 18px ${FONT_MONO}`;
+        ctx.fillStyle = "#35E6FF";
+        ctx.textAlign = "right";
+        ctx.fillText("φ = 69.65° N  ·  T = 365.25 d", gx1, 306);
+
+        // Subtle chart grid & axes
+        ctx.strokeStyle = "rgba(175, 206, 248, 0.16)";
+        ctx.lineWidth = 1.1;
+        for (const deg of [-20, -10, 10, 20]) {
+          const y = degToY(deg);
+          ctx.beginPath();
+          ctx.moveTo(gx0, y);
+          ctx.lineTo(gx1, y);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = "rgba(195, 222, 255, 0.42)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(gx0, midY);
+        ctx.lineTo(gx1, midY);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(gx0, degToY(26));
+        ctx.lineTo(gx0, degToY(-26));
+        ctx.stroke();
+
+        ctx.font = `400 16px ${FONT_MONO}`;
+        ctx.fillStyle = "rgba(188, 212, 244, 0.72)";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        for (const deg of [23.4, 0, -23.4]) {
+          const lbl = deg > 0 ? "+23.4°" : deg < 0 ? "−23.4°" : "0°";
+          ctx.fillText(lbl, gx0 - 14, degToY(deg));
+        }
+
+        // X-axis season markers cleanly at y = 948 (65+ px below 50.1 days bracket — zero collision!)
+        const months = [
+          [0, "MAR"],
+          [90, "JUN"],
+          [180, "SEP"],
+          [270, "DEC"],
+          [360, "MAR"],
+        ];
+        const yMonths = 948;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        for (const [deg, lbl] of months) {
+          const mx = gx0 + (deg / 360) * gw;
+          ctx.strokeStyle = "rgba(175, 206, 248, 0.15)";
+          ctx.lineWidth = 1.0;
+          ctx.beginPath();
+          ctx.moveTo(mx, degToY(25));
+          ctx.lineTo(mx, degToY(-25));
+          ctx.stroke();
+
+          ctx.fillStyle = deg === 90 ? "#FFCF5C" : deg === 270 ? "#FF6B81" : "rgba(188, 212, 244, 0.68)";
+          ctx.font = deg === 90 || deg === 270 ? `700 16px ${FONT_MONO}` : `400 15px ${FONT_MONO}`;
+          ctx.fillText(lbl, mx, yMonths);
+        }
+
+        // 1. Wide Golden Midnight-Sun Cap (δ >= +19.517°, 66.7 days)
+        const threshSun = 19.517;
+        const yThreshSun = degToY(threshSun);
+        if (sunCapOn > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = alpha * sunCapOn;
+
+          const lamS0 = 57.125;
+          const lamS1 = 122.875;
+          ctx.beginPath();
+          ctx.moveTo(gx0 + (lamS0 / 360) * gw, yThreshSun);
+          for (let lam = lamS0; lam <= lamS1; lam += 1.0) {
+            ctx.lineTo(gx0 + (lam / 360) * gw, degToY(declDeg(lam)));
+          }
+          ctx.lineTo(gx0 + (lamS1 / 360) * gw, yThreshSun);
+          ctx.closePath();
+
+          const sunFill = ctx.createLinearGradient(0, degToY(23.44), 0, yThreshSun);
+          sunFill.addColorStop(0, "rgba(255, 207, 92, 0.65)");
+          sunFill.addColorStop(1, "rgba(255, 207, 92, 0.22)");
+          ctx.fillStyle = sunFill;
+          ctx.fill();
+
+          ctx.setLineDash([7, 7]);
+          ctx.strokeStyle = "rgba(255, 207, 92, 0.86)";
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.moveTo(gx0, yThreshSun);
+          ctx.lineTo(gx1, yThreshSun);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.font = `700 17px ${FONT_MONO}`;
+          ctx.fillStyle = "#FFCF5C";
+          ctx.textAlign = "right";
+          ctx.textBaseline = "bottom";
+          ctx.fillText("δ ≥ +19.52°", gx1, yThreshSun - 8);
+
+          const xS0 = gx0 + (lamS0 / 360) * gw;
+          const xS1 = gx0 + (lamS1 / 360) * gw;
+          const byTop = degToY(23.44) - 22;
+          ctx.strokeStyle = "#FFCF5C";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(xS0, byTop + 10);
+          ctx.lineTo(xS0, byTop);
+          ctx.lineTo(xS1, byTop);
+          ctx.lineTo(xS1, byTop + 10);
+          ctx.stroke();
+
+          ctx.font = `700 22px ${FONT_MONO}`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "bottom";
+          ctx.fillText("66.7 days", (xS0 + xS1) * 0.5, byTop - 10);
+          ctx.restore();
+        }
+
+        // 2. Narrower Crimson Polar-Night Trough (δ <= -21.183°, 50.1 days)
+        const threshNight = -21.183;
+        const yThreshNight = degToY(threshNight);
+        if (nightCapOn > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = alpha * nightCapOn;
+
+          const lamN0 = 245.29;
+          const lamN1 = 294.71;
+          ctx.beginPath();
+          ctx.moveTo(gx0 + (lamN0 / 360) * gw, yThreshNight);
+          for (let lam = lamN0; lam <= lamN1; lam += 1.0) {
+            ctx.lineTo(gx0 + (lam / 360) * gw, degToY(declDeg(lam)));
+          }
+          ctx.lineTo(gx0 + (lamN1 / 360) * gw, yThreshNight);
+          ctx.closePath();
+
+          const nightFill = ctx.createLinearGradient(0, yThreshNight, 0, degToY(-23.44));
+          nightFill.addColorStop(0, "rgba(255, 107, 129, 0.25)");
+          nightFill.addColorStop(1, "rgba(255, 107, 129, 0.72)");
+          ctx.fillStyle = nightFill;
+          ctx.fill();
+
+          ctx.setLineDash([7, 7]);
+          ctx.strokeStyle = "rgba(255, 107, 129, 0.88)";
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.moveTo(gx0, yThreshNight);
+          ctx.lineTo(gx1, yThreshNight);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.font = `700 17px ${FONT_MONO}`;
+          ctx.fillStyle = "#FF6B81";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "top";
+          ctx.fillText("δ ≤ −21.18°", gx0 + 14, yThreshNight + 8);
+
+          const xN0 = gx0 + (lamN0 / 360) * gw;
+          const xN1 = gx0 + (lamN1 / 360) * gw;
+          const byBot = degToY(-23.44) + 20;
+          ctx.strokeStyle = "#FF6B81";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(xN0, byBot - 10);
+          ctx.lineTo(xN0, byBot);
+          ctx.lineTo(xN1, byBot);
+          ctx.lineTo(xN1, byBot - 10);
+          ctx.stroke();
+
+          ctx.font = `700 22px ${FONT_MONO}`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "top";
+          ctx.fillText("50.1 days", (xN0 + xN1) * 0.5, byBot + 10);
+          ctx.restore();
+        }
+
+        // 3. Crisp Animated Solar Declination Sine Curve
+        if (waveDraw > 0.005) {
+          const steps = 180;
+          const maxI = Math.max(1, Math.floor(steps * waveDraw));
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          ctx.beginPath();
+          for (let i = 0; i <= maxI; i++) {
+            const lam = (i / steps) * 360;
+            const px = gx0 + (lam / 360) * gw;
+            const py = degToY(declDeg(lam));
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.strokeStyle = "rgba(53, 230, 255, 0.28)";
+          ctx.lineWidth = 9.0;
+          ctx.stroke();
+
+          ctx.strokeStyle = "#E8F6FF";
+          ctx.lineWidth = 3.2;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // BEAT 5: POTD #63 LIVE CHALLENGE — RELATIVISTIC BLAZAR JET ANIMATION
+      // (STRICTLY ZERO NUMERICAL ANSWERS SPOILED!)
+      // =========================================================================
+      function drawBeat5Blazar(t, cues, alpha) {
+        if (alpha <= 0.004) return;
+        const dt = Math.max(0, t - cues.beat5_live_63);
+        const twinFade = 1.0 - 0.78 * smoothstep(cues.cue_twin_vanishes - 0.5, cues.cue_twin_vanishes + 1.4, t);
+        const jetGrow = easeOutCubic(smoothstep(cues.beat5_live_63 - 0.2, cues.beat5_live_63 + 1.3, t));
+
+        const cx = 445;
+        const cy = 530;
+        const jetAng = -0.56;
+        const jx = Math.cos(jetAng);
+        const jy = Math.sin(jetAng);
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        // 1. Receding Counter-Jet (lower-left — Doppler dimmed)
+        const cLen = 300 * jetGrow;
+        ctx.save();
+        ctx.globalAlpha = alpha * twinFade * 0.65;
+        ctx.globalCompositeOperation = "lighter";
+        const cGrad = ctx.createLinearGradient(cx, cy, cx - jx * cLen, cy - jy * cLen);
+        cGrad.addColorStop(0, "rgba(255, 107, 129, 0.55)");
+        cGrad.addColorStop(0.45, "rgba(255, 86, 118, 0.18)");
+        cGrad.addColorStop(1, "rgba(255, 70, 105, 0)");
+        ctx.strokeStyle = cGrad;
+        ctx.lineWidth = 18;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(cx - jx * 26, cy - jy * 26);
+        ctx.lineTo(cx - jx * cLen, cy - jy * cLen);
+        ctx.stroke();
+
+        ctx.strokeStyle = "rgba(255, 165, 180, 0.35)";
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.save();
+        ctx.globalAlpha = alpha * (0.38 + 0.45 * twinFade);
+        ctx.font = `400 15px ${FONT_MONO}`;
+        ctx.fillStyle = "#FF6B81";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText("COUNTER-JET (DOPPLER DIMMED)", 96, 730);
+        ctx.restore();
+
+        // 2. Approaching Relativistic Jet (upper-right — Doppler-boosted cyan-white plasma)
+        const aLen = 490 * jetGrow;
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+
+        const nx = -jy;
+        const ny = jx;
+        const aEndX = cx + jx * aLen;
+        const aEndY = cy + jy * aLen;
+        const coneG = ctx.createLinearGradient(cx, cy, aEndX, aEndY);
+        coneG.addColorStop(0, "rgba(235, 252, 255, 0.90)");
+        coneG.addColorStop(0.28, "rgba(53, 230, 255, 0.54)");
+        coneG.addColorStop(0.72, "rgba(53, 180, 255, 0.18)");
+        coneG.addColorStop(1, "rgba(53, 160, 255, 0)");
+
+        ctx.fillStyle = coneG;
+        ctx.beginPath();
+        ctx.moveTo(cx + nx * 8, cy + ny * 8);
+        ctx.lineTo(aEndX + nx * 46, aEndY + ny * 46);
+        ctx.lineTo(aEndX - nx * 46, aEndY - ny * 46);
+        ctx.lineTo(cx - nx * 8, cy - ny * 8);
+        ctx.closePath();
+        ctx.fill();
+
+        const spineG = ctx.createLinearGradient(cx, cy, aEndX, aEndY);
+        spineG.addColorStop(0, "rgba(255, 255, 255, 0.98)");
+        spineG.addColorStop(0.5, "rgba(150, 244, 255, 0.72)");
+        spineG.addColorStop(1, "rgba(53, 230, 255, 0)");
+        ctx.strokeStyle = spineG;
+        ctx.lineWidth = 7.0;
+        ctx.beginPath();
+        ctx.moveTo(cx + jx * 20, cy + jy * 20);
+        ctx.lineTo(aEndX, aEndY);
+        ctx.stroke();
+
+        for (let i = 0; i < jetParticles.length; i++) {
+          const p = jetParticles[i];
+          const u = (p.u + dt * p.speed * 0.55) % 1;
+          if (u > jetGrow) continue;
+          const dist = 34 + u * aLen;
+          const spread = p.spread * (6 + u * 34);
+          const px = cx + jx * dist + nx * spread;
+          const py = cy + jy * dist + ny * spread;
+          const pa = Math.sin(u * Math.PI) * 0.78;
+          ctx.fillStyle = `rgba(190, 248, 255, ${pa.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(px, py, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Hero Superluminal Plasma Knot gliding smoothly outward along the approaching jet
+        const knotU = 0.24 + ((dt * 0.15) % 0.56);
+        const knotDist = knotU * aLen;
+        const kx = cx + jx * knotDist;
+        const ky = cy + jy * knotDist;
+
+        const kHalo = ctx.createRadialGradient(kx, ky, 2, kx, ky, 52);
+        kHalo.addColorStop(0, "rgba(255, 255, 255, 1.0)");
+        kHalo.addColorStop(0.28, "rgba(135, 242, 255, 0.82)");
+        kHalo.addColorStop(0.65, "rgba(53, 230, 255, 0.22)");
+        kHalo.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = kHalo;
+        ctx.beginPath();
+        ctx.arc(kx, ky, 52, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath();
+        ctx.arc(kx, ky, 9.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 3. Central Supermassive Black Hole + Golden Tilted Accretion Disk
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(jetAng + Math.PI * 0.5);
+
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        const diskG = ctx.createRadialGradient(0, 0, 22, 0, 0, 128);
+        diskG.addColorStop(0, "rgba(255, 246, 200, 0.90)");
+        diskG.addColorStop(0.35, "rgba(255, 200, 88, 0.58)");
+        diskG.addColorStop(0.72, "rgba(235, 122, 52, 0.18)");
+        diskG.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.scale(1.0, 0.28);
+        ctx.fillStyle = diskG;
+        ctx.beginPath();
+        ctx.arc(0, 0, 132, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.strokeStyle = "rgba(255, 226, 146, 0.72)";
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 74, 20, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = "#05060B";
+        ctx.beginPath();
+        ctx.arc(0, 0, 24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255, 232, 165, 0.92)";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 25, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // 4. Observer Line-of-Sight Vector & Viewing Angle θ Annotation
+        const losAng = -0.32;
+        ctx.save();
+        ctx.setLineDash([6, 8]);
+        ctx.strokeStyle = "rgba(235, 245, 255, 0.48)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(cx + 35, cy - 12);
+        ctx.lineTo(cx + Math.cos(losAng) * 450, cy + Math.sin(losAng) * 450);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.strokeStyle = "#FFCF5C";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 185, jetAng, losAng);
+        ctx.stroke();
+
+        ctx.font = `italic 600 26px ${FONT_SANS}`;
+        ctx.fillStyle = "#FFCF5C";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText("θ", cx + 202, cy - 82);
+
+        ctx.font = `700 16px ${FONT_MONO}`;
+        ctx.fillStyle = "rgba(235, 245, 255, 0.80)";
+        ctx.textAlign = "right";
+        ctx.fillText("TO OBSERVER", 972, 384);
+
+        // Clean calm dark-sky callout anchored upper-left of the approaching jet with tracking leader hairline!
+        const lblX = 472;
+        const lblY = 278;
+        ctx.strokeStyle = "rgba(53, 230, 255, 0.56)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(lblX + 12, lblY + 12);
+        ctx.lineTo(kx - 16, ky - 16);
+        ctx.stroke();
+
+        ctx.fillStyle = "#35E6FF";
+        ctx.beginPath();
+        ctx.arc(lblX + 12, lblY + 12, 3.0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = `700 17px ${FONT_MONO}`;
+        ctx.fillStyle = "#35E6FF";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "bottom";
+        ctx.fillText("APPROACHING KNOT", lblX, lblY + 8);
+        ctx.font = `400 15px ${FONT_MONO}`;
+        ctx.fillStyle = "rgba(182, 240, 255, 0.88)";
+        ctx.textBaseline = "top";
+        ctx.fillText("μ = 0.320 mas/yr · D = 14.0", lblX, lblY + 14);
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      function drawFilmFinish() {
+        const vig = ctx.createRadialGradient(W * 0.5, H * 0.46, 390, W * 0.5, H * 0.5, 1180);
+        vig.addColorStop(0, "rgba(0,0,0,0)");
+        vig.addColorStop(0.76, "rgba(5,7,14,0.12)");
+        vig.addColorStop(1, "rgba(4,5,10,0.44)");
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.save();
+        ctx.globalAlpha = 0.38;
+        for (let y = 0; y < H; y += 512) {
+          for (let x = 0; x < W; x += 512) {
+            ctx.drawImage(grainCanvas, x, y);
+          }
+        }
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // DEFAULT CUES (overridden by timeline.json during render)
+      // =========================================================================
+      const DEFAULT_CUES = {
+        beat1_start: 0.0,
+        cue_midnight_sun_1: 3.48,
+        cue_polar_night_1: 8.42,
+        cue_symmetric: 11.54,
+        cue_extra_days: 14.12,
+        beat2_horizon: 16.56,
+        cue_refraction_34: 22.78,
+        cue_sun_radius_16: 25.4,
+        cue_fifty_arcmin: 31.4,
+        beat3_shift: 34.74,
+        cue_6573: 38.92,
+        beat4_tromso: 42.42,
+        cue_667_days: 46.0,
+        cue_501_days: 50.5,
+        cue_166_gap: 52.42,
+        cue_potd_62: 55.78,
+        beat5_live_63: 58.54,
+        cue_blazar_jet: 61.46,
+        cue_twin_vanishes: 64.86,
+        cue_leaderboard: 67.16,
+        cue_before_midnight: 72.24,
+        cue_final_hold: 73.1,
+        last_word_end: 73.02,
+        total_duration: 75.512,
+      };
+
+      // =========================================================================
+      // MAIN DETERMINISTIC FRAME RENDERER (Canvas + Animated KaTeX DOM)
+      // =========================================================================
+      window.renderFrame = function renderFrame(timeSec, timeline) {
+        const t = Math.max(0, Number(timeSec) || 0);
+        const cues = (timeline && timeline.cues) ? timeline.cues : DEFAULT_CUES;
+
+        coverOverlay.style.display = "none";
+        headerPill.style.display = "flex";
+
+        // Smooth cross-dissolve weights between the 5 beats (~0.75s transitions)
+        const xf = 0.72;
+        const b2 = cues.beat2_horizon;
+        const b3 = cues.beat3_shift;
+        const b4 = cues.beat4_tromso;
+        const b5 = cues.beat5_live_63;
+
+        const w1 = 1 - smoothstep(b2 - xf * 0.5, b2 + xf * 0.5, t);
+        const w2 = smoothstep(b2 - xf * 0.5, b2 + xf * 0.5, t)
+                 * (1 - smoothstep(b3 - xf * 0.5, b3 + xf * 0.5, t));
+        const w3 = smoothstep(b3 - xf * 0.5, b3 + xf * 0.5, t)
+                 * (1 - smoothstep(b4 - xf * 0.5, b4 + xf * 0.5, t));
+        const w4 = smoothstep(b4 - xf * 0.5, b4 + xf * 0.5, t)
+                 * (1 - smoothstep(b5 - xf * 0.45, b5 + xf * 0.35, t));
+        const w5 = smoothstep(b5 - xf * 0.45, b5 + xf * 0.35, t);
+
+        // Header pill flips cleanly on the exact transition chime (beat5_live_63)
+        setHeaderMode(t >= b5 - 0.05 ? "63" : "62");
+
+        // 1. Dark Observatory Cosmos Backdrop (100% illuminated at Frame 0!)
+        drawBackdrop(t);
+
+        // 2. Render Active Visual Beats on 2D Canvas
+        if (w1 > 0.002) {
+          drawBeat1(t, cues, w1);
+        }
+        if (w2 > 0.002) {
+          const refP = smoothstep(cues.cue_refraction_34 - 2.6, cues.cue_refraction_34 + 0.5, t);
+          const limbP = smoothstep(cues.cue_sun_radius_16 - 0.2, cues.cue_sun_radius_16 + 1.4, t);
+          const dropP = smoothstep(cues.cue_fifty_arcmin - 1.2, cues.cue_fifty_arcmin + 0.9, t);
+          drawHorizonRefractionDiagram(t, w2, { refProg: refP, limbProg: limbP, dropProg: dropP });
+        }
+        if (w3 > 0.002) {
+          drawBeat3(t, cues, w3);
+        }
+        if (w4 > 0.002) {
+          drawBeat4(t, cues, w4);
+        }
+        if (w5 > 0.002) {
+          drawBeat5Blazar(t, cues, w5);
+        }
+
+        // Subtle chime halo flash behind header pill right at transition
+        const chimeAge = t - b5;
+        if (chimeAge >= -0.05 && chimeAge <= 0.9) {
+          const ca = Math.sin(clamp((chimeAge + 0.05) / 0.95, 0, 1) * Math.PI) * 0.28;
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          const cg = ctx.createRadialGradient(W * 0.5, 160, 10, W * 0.5, 160, 380);
+          cg.addColorStop(0, `rgba(53, 230, 255, ${ca.toFixed(3)})`);
+          cg.addColorStop(0.55, `rgba(255, 207, 92, ${(ca * 0.45).toFixed(3)})`);
+          cg.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = cg;
+          ctx.fillRect(0, 0, W, 520);
+          ctx.restore();
+        }
+
+        drawFilmFinish();
+
+        // 3. Synchronize KaTeX Equation Docks & Beat 5 Challenge Card
+        // Beat 1 KaTeX (Row 1 immediately visible at Frame 0!)
+        setLayer(mathB1, w1, (1 - w1) * 14);
+        b1Eq1.style.opacity = "1";
+        const b1q = smoothstep(cues.cue_polar_night_1, cues.cue_extra_days, t);
+        b1Eq2.style.opacity = b1q.toFixed(3);
+        b1Eq2.style.transform = `translate3d(0, ${((1 - b1q) * 14).toFixed(1)}px, 0)`;
+
+        // Beat 2 KaTeX
+        setLayer(mathB2, w2, (1 - w2) * 14);
+        const b2a = smoothstep(cues.cue_refraction_34 - 0.8, cues.cue_refraction_34 + 0.6, t);
+        const b2b = smoothstep(cues.cue_fifty_arcmin - 0.8, cues.cue_fifty_arcmin + 0.6, t);
+        b2Eq1.style.opacity = b2a.toFixed(3);
+        b2Eq1.style.transform = `translate3d(0, ${((1 - b2a) * 12).toFixed(1)}px, 0)`;
+        b2Eq2.style.opacity = b2b.toFixed(3);
+        b2Eq2.style.transform = `translate3d(0, ${((1 - b2b) * 14).toFixed(1)}px, 0)`;
+
+        // Beat 3 KaTeX
+        setLayer(mathB3, w3, (1 - w3) * 14);
+        const b3a = smoothstep(cues.beat3_shift - 0.2, cues.beat3_shift + 0.8, t);
+        const b3b = smoothstep(cues.cue_6573 - 0.9, cues.cue_6573 + 0.5, t);
+        b3Eq1.style.opacity = b3a.toFixed(3);
+        b3Eq1.style.transform = `translate3d(0, ${((1 - b3a) * 12).toFixed(1)}px, 0)`;
+        b3Eq2.style.opacity = b3b.toFixed(3);
+        b3Eq2.style.transform = `translate3d(0, ${((1 - b3b) * 14).toFixed(1)}px, 0)`;
+
+        // Beat 4 KaTeX + Tromso stat cards
+        setLayer(mathB4, w4, (1 - w4) * 14);
+        const b4a = smoothstep(cues.beat4_tromso - 0.2, cues.beat4_tromso + 0.8, t);
+        const b4s = smoothstep(cues.cue_667_days - 0.4, cues.cue_667_days + 0.5, t);
+        const b4n = smoothstep(cues.cue_501_days - 0.4, cues.cue_501_days + 0.5, t);
+        const b4g = smoothstep(cues.cue_166_gap - 0.4, cues.cue_166_gap + 0.5, t);
+        b4Eq1.style.opacity = b4a.toFixed(3);
+        b4CardSun.style.opacity = b4s.toFixed(3);
+        b4CardNight.style.opacity = b4n.toFixed(3);
+        b4Stats.style.opacity = Math.max(b4s, b4n).toFixed(3);
+        b4Eq2.style.opacity = b4g.toFixed(3);
+        b4Eq2.style.transform = `translate3d(0, ${((1 - b4g) * 14).toFixed(1)}px, 0)`;
+
+        // Beat 5 POTD #63 Live Challenge Card + Daily Leaderboard Strip
+        setLayer(beat5Overlay, w5, (1 - w5) * 20);
+        b5Card.style.opacity = smoothstep(b5 - 0.1, b5 + 0.8, t).toFixed(3);
+        const lbOn = smoothstep(cues.cue_leaderboard - 0.25, cues.cue_leaderboard + 0.65, t);
+        leaderboardStrip.style.opacity = lbOn.toFixed(3);
+        leaderboardStrip.style.transform = `translate3d(0, ${((1 - lbOn) * 14).toFixed(1)}px, 0)`;
+      };
+
+      // =========================================================================
+      // DEDICATED 1080x1920 COVER RENDERER (Centered in 4:5 Profile Safe Zone)
+      // Middle 1080x1350 safe zone spans y = 285 .. 1635
+      // =========================================================================
+      window.renderCover = function renderCover() {
+        headerPill.style.display = "none";
+        setLayer(mathB1, 0);
+        setLayer(mathB2, 0);
+        setLayer(mathB3, 0);
+        setLayer(mathB4, 0);
+        setLayer(beat5Overlay, 0);
+        coverOverlay.style.display = "flex";
+
+        drawBackdrop(28.0);
+        // Place the iconic curved atmospheric-refraction horizon diagram cleanly in y = 470 .. 1010
+        drawHorizonRefractionDiagram(28.0, 1.0, {
+          refProg: 1.0,
+          limbProg: 1.0,
+          dropProg: 1.0,
+          yOffset: -60,
+        });
+        drawFilmFinish();
+      };
+
+      // =========================================================================
+      // STARTUP & READINESS SIGNAL
+      // =========================================================================
+      renderAllKaTeX();
+
+      const params = new URLSearchParams(window.location.search);
+      const isCover = params.get("mode") === "cover";
+      const isRender = params.get("render") === "1";
+
+      const markReady = () => {
+        if (isCover) {
+          window.renderCover();
+        } else {
+          window.renderFrame(0, { cues: DEFAULT_CUES });
+        }
+        requestAnimationFrame(() => {
+          window.__SCENE_READY__ = true;
+        });
+      };
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(markReady, markReady);
+      } else {
+        markReady();
+      }
+
+      if (!isRender && !isCover) {
+        const startTime = performance.now();
+        function tick(now) {
+          const elapsed = ((now - startTime) / 1000) % DEFAULT_CUES.total_duration;
+          window.renderFrame(elapsed, { cues: DEFAULT_CUES });
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      }
+    })();
+  </script>
+</body>
+</html>

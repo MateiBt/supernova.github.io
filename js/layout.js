@@ -4,6 +4,7 @@
 // active route highlighting, and Ctrl+K / Cmd+K quick-search modal (#quickSearchModal).
 
 import { initQuickSearch } from './quick_search.js';
+import { initChristmasTheme, isWinterSeasonActive } from './christmas_theme.js';
 
 export const NAV_SECTIONS = [
     {
@@ -56,14 +57,31 @@ function resolveActiveRoute(pathname) {
 }
 
 function buildSidebarMarkup(prefix, activeRoute) {
+    const showWinterEvent = isWinterSeasonActive() || activeRoute === 'christmas.html';
+
     const sectionsHtml = NAV_SECTIONS.map((section) => {
-        const itemsHtml = section.items.map((item) => {
+        const items = section.label === 'Menu' && showWinterEvent
+            ? [
+                ...section.items,
+                {
+                    href: 'christmas.html',
+                    icon: 'fa-regular fa-snowflake',
+                    text: 'Winter Event',
+                    isWinter: true,
+                    badge: '12 NIGHTS'
+                }
+            ]
+            : section.items;
+
+        const itemsHtml = items.map((item) => {
             const href = item.isAction ? item.href : `${prefix}${item.href}`;
             const isActive = !item.isAction && item.href.toLowerCase() === activeRoute;
             const idAttr = item.id ? ` id="${item.id}"` : '';
+            const winterClass = item.isWinter ? ' nav-item-winter' : '';
             const activeClass = isActive ? ' active' : '';
             const ariaCurrent = isActive ? ' aria-current="page"' : '';
-            return `<li><a href="${href}" class="nav-item${activeClass}"${idAttr}${ariaCurrent}><i class="${item.icon}" aria-hidden="true"></i> ${item.text}</a></li>`;
+            const badgeHtml = item.badge ? `<span class="nav-winter-pill">${item.badge}</span>` : '';
+            return `<li><a href="${href}" class="nav-item${winterClass}${activeClass}"${idAttr}${ariaCurrent}><i class="${item.icon}" aria-hidden="true"></i> ${item.text}${badgeHtml}</a></li>`;
         }).join('\n            ');
 
         return `
@@ -203,6 +221,9 @@ export function initLayout() {
 
     // Initialize Ctrl+K / Cmd+K quick-search modal (#quickSearchModal) & header/mobile triggers
     initQuickSearch();
+
+    // Initialize Winter Observatory seasonal layer (auto-expires outside Dec 21 - Jan 7 UTC)
+    initChristmasTheme({ prefix });
 }
 
 // Execute synchronously on module evaluation (DOM is parsed for deferred ES modules)

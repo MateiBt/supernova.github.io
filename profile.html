@@ -274,12 +274,102 @@
         .toggle-text span { color: var(--accent-blue); cursor: pointer; text-decoration: underline; }
         .error-msg { color: var(--accent-rose); font-size: 0.8rem; margin-top: 10px; }
 
+        /* Seasonal Achievements Card (Winter Solstice 2026) */
+        .seasonal-badge-card {
+            background: linear-gradient(145deg, rgba(255, 207, 92, 0.06) 0%, var(--bg-card) 52%, rgba(53, 230, 255, 0.05) 100%);
+            border: 1px solid rgba(255, 207, 92, 0.24);
+            border-radius: var(--radius-lg);
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+        .seasonal-badge-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            min-width: 0;
+            flex: 1 1 300px;
+        }
+        .seasonal-crest-box {
+            width: 68px;
+            height: 68px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .seasonal-badge-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+            flex: 1;
+        }
+        .seasonal-eyebrow {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--accent-gold);
+        }
+        .seasonal-badge-meta h3 {
+            font-family: var(--font-display);
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-pure);
+        }
+        .seasonal-badge-meta p {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+        .seasonal-mini-bar {
+            margin-top: 6px;
+            height: 6px;
+            background: var(--bg-sidebar);
+            border: 1px solid var(--border-subtle);
+            border-radius: 99px;
+            overflow: hidden;
+            max-width: 300px;
+        }
+        .seasonal-mini-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-blue) 0%, var(--accent-gold) 100%);
+            transition: width 0.45s ease;
+        }
+        .seasonal-badge-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 15px;
+            border-radius: var(--radius-sm);
+            background: rgba(255, 207, 92, 0.12);
+            border: 1px solid rgba(255, 207, 92, 0.36);
+            color: var(--accent-gold);
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .seasonal-badge-cta:hover {
+            background: var(--accent-gold);
+            color: var(--bg-base);
+        }
+
         @media (max-width: 1024px) {
             .profile-grid { grid-template-columns: 1fr; }
             .stats-row, .difficulty-breakdown { grid-template-columns: 1fr 1fr; }
         }
         @media (max-width: 800px) {
 .dashboard-main { padding: 24px 20px; }
+            .seasonal-badge-cta { width: 100%; justify-content: center; }
         }
 
     </style>
@@ -437,6 +527,24 @@
                     </div>
                 </div>
 
+                <!-- Seasonal Achievement Badge: Winter Solstice 2026 -->
+                <section class="seasonal-badge-card" aria-label="Winter Solstice 2026 Achievement Badge">
+                    <div class="seasonal-badge-left">
+                        <div class="seasonal-crest-box" id="profile-winter-crest"></div>
+                        <div class="seasonal-badge-meta">
+                            <span class="seasonal-eyebrow"><i class="fa-regular fa-snowflake"></i> Winter Solstice 2026 Achievement</span>
+                            <h3 id="profile-winter-title">12 Nights of Astrophysics</h3>
+                            <p id="profile-winter-desc">0 / 12 Nights Solved · Solve 3 nights to unlock Bronze · Snowflake.</p>
+                            <div class="seasonal-mini-bar">
+                                <div class="seasonal-mini-fill" id="profile-winter-fill"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="christmas.html" class="seasonal-badge-cta">
+                        <i class="fa-solid fa-award"></i> Advent Hub &amp; Share Card
+                    </a>
+                </section>
+
                 <div class="chart-widget">
                     <div class="widget-header">
                         <h3 class="widget-title"><i class="fa-solid fa-chart-line" style="color:var(--accent-blue);"></i> Solved Problems Over Time</h3>
@@ -478,5 +586,40 @@
 
     <script type="module" src="js/layout.js"></script>
     <script type="module" src="js/auth.js"></script>
+    <script type="module">
+        import {
+            getChristmasBadgeStatus,
+            subscribeChristmasProgress,
+            renderWinterBadgeSvg
+        } from './js/christmas_progress.js';
+
+        function renderProfileWinterBadge(status = getChristmasBadgeStatus()) {
+            const crestEl = document.getElementById('profile-winter-crest');
+            const titleEl = document.getElementById('profile-winter-title');
+            const descEl = document.getElementById('profile-winter-desc');
+            const fillEl = document.getElementById('profile-winter-fill');
+            if (!crestEl || !titleEl || !descEl || !fillEl) return;
+
+            const { solvedCount, totalNights, earned, nextTier } = status;
+            const pct = Math.round((solvedCount / totalNights) * 100);
+            crestEl.innerHTML = renderWinterBadgeSvg(earned ? earned.key : 'locked', 68);
+            fillEl.style.width = `${pct}%`;
+
+            if (earned) {
+                titleEl.textContent = `Winter Solstice 2026 · ${earned.name}`;
+                titleEl.style.color = earned.color;
+                descEl.textContent = nextTier
+                    ? `${solvedCount} / ${totalNights} Nights Solved · ${nextTier.minSolved - solvedCount} more for ${nextTier.name}.`
+                    : `${solvedCount} / ${totalNights} Nights Solved · Master of All 12 Nights!`;
+            } else {
+                titleEl.textContent = 'Winter Solstice 2026 (Locked)';
+                titleEl.style.color = 'var(--text-pure)';
+                descEl.textContent = `${solvedCount} / ${totalNights} Nights Solved · Solve ${Math.max(1, 3 - solvedCount)} more to unlock Bronze · Snowflake.`;
+            }
+        }
+
+        renderProfileWinterBadge();
+        subscribeChristmasProgress(renderProfileWinterBadge);
+    </script>
 </body>
 </html>

@@ -108,6 +108,16 @@ function buildSearchIndex() {
     // 2. Core Tools & Platform Pages
     const coreTools = [
         {
+            id: 'event-christmas-2026',
+            badge: 'EVENT',
+            accent: '#FFCF5C',
+            icon: 'fa-regular fa-snowflake',
+            title: '12 Nights of Astrophysics (Winter Solstice 2026)',
+            subtitle: 'Interactive Cosmic Advent Calendar · Dec 21 – Jan 1 · Achievement Badges & Share Card',
+            url: 'christmas.html',
+            keywords: 'christmas winter solstice 2026 advent calendar 12 nights astrophysics holiday event badge snow'
+        },
+        {
             id: 'tool-solar-lab',
             badge: 'LAB',
             accent: '#FFCF5C',

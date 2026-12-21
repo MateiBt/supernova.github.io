@@ -1,0 +1,169 @@
+{
+  "episode_id": "potd_062",
+  "title": "POTD #62 -> #63 — Midnight Sun Asymmetry & Superluminal Blazar Knots",
+  "scene_file": "scene.html",
+  "output_slug": "potd_062",
+  "voice_stems": [
+    "potd62_voice_1",
+    "potd62_voice_2"
+  ],
+  "music_stem": "potd_daily_music",
+  "pauses_sec": {
+    "between_parts": 0.30,
+    "outro_tail": 2.20
+  },
+  "music": {
+    "target_lufs": -23.0,
+    "fade_in_sec": 0.30,
+    "fade_out_sec": 2.00,
+    "skip_quiet_intro": false,
+    "volumedetect_min_db": -26.0,
+    "volumedetect_max_db": -19.5
+  },
+  "chime": {
+    "cue_key": "beat5_live_63",
+    "freqs_hz": [528.0, 792.0],
+    "weights": [0.78, 0.22],
+    "attack_sec": 0.015,
+    "duration_sec": 0.55,
+    "decay_tau_sec": 0.165,
+    "peak_db": -21.0
+  },
+  "canonical_parts": [
+    "Even if Earth's orbit were a perfect circle, midnight sun in the Arctic still lasts over two weeks longer than winter polar night. If the tilt is completely symmetric, where do those extra days come from? Two tiny effects at the horizon: Earth's atmosphere bends light upward by thirty-four arcminutes, and the Sun's own radius adds sixteen more. Together, they drop the horizon fifty arcminutes below zero.",
+    "That shift moves the midnight-sun line south to sixty-five point seven three degrees north. In Tromsø, Norway, midnight sun stretches to sixty-six point seven days while polar night shrinks to fifty point one, a sixteen point six day gap. That was Problem of the Day sixty-two. Today, sixty-three is live: a blazar jet looks faster than light while its twin vanishes. Compete on our daily leaderboard at Supernova Guide. Can you solve it before midnight?"
+  ],
+  "part_signatures": [
+    ["orbit", "circle", "arctic", "symmetric", "horizon", "atmosphere", "arcminutes"],
+    ["south", "tromso", "norway", "blazar", "leaderboard", "supernova", "midnight"]
+  ],
+  "story_cues": [
+    ["cue_midnight_sun_1", ["midnight", "sun", "in", "the", "arctic"]],
+    ["cue_polar_night_1", ["winter", "polar", "night"]],
+    ["cue_symmetric", ["completely", "symmetric"]],
+    ["cue_extra_days", ["extra", "days"]],
+    ["beat2_horizon", ["two", "tiny", "effects"]],
+    ["cue_refraction_34", ["thirtyfour", "arcminutes"]],
+    ["cue_sun_radius_16", ["suns", "own", "radius"]],
+    ["cue_fifty_arcmin", ["fifty", "arcminutes"]],
+    ["beat3_shift", ["that", "shift", "moves"]],
+    ["cue_6573", ["sixtyfive", "point", "seven", "three"]],
+    ["beat4_tromso", ["in", "tromso", "norway"]],
+    ["cue_667_days", ["sixtysix", "point", "seven", "days"]],
+    ["cue_501_days", ["fifty", "point", "one"]],
+    ["cue_166_gap", ["sixteen", "point", "six", "day", "gap"]],
+    ["cue_potd_62", ["problem", "of", "the", "day", "sixtytwo"]],
+    ["beat5_live_63", ["today", "sixtythree", "is", "live"]],
+    ["cue_blazar_jet", ["blazar", "jet"]],
+    ["cue_twin_vanishes", ["twin", "vanishes"]],
+    ["cue_leaderboard", ["compete", "on", "our", "daily", "leaderboard"]],
+    ["cue_before_midnight", ["before", "midnight"]]
+  ],
+  "subtitles": {
+    "margin_v": 340,
+    "fade_ms": 100,
+    "phrases": [
+      {
+        "start": ["even", "if", "earths"],
+        "end": ["circle"],
+        "lines": ["Even if Earth's orbit", "were a perfect circle,"]
+      },
+      {
+        "start": ["midnight", "sun", "in"],
+        "end": ["weeks"],
+        "lines": ["midnight sun in the Arctic", "still lasts over two weeks"]
+      },
+      {
+        "start": ["longer", "than"],
+        "end": ["night"],
+        "lines": ["longer than winter polar night."]
+      },
+      {
+        "start": ["if", "the", "tilt"],
+        "end": ["symmetric"],
+        "lines": ["If the tilt is completely symmetric,"]
+      },
+      {
+        "start": ["where", "do", "those"],
+        "end": ["from"],
+        "lines": ["where do those extra days come from?"]
+      },
+      {
+        "start": ["two", "tiny", "effects"],
+        "end": ["horizon"],
+        "lines": ["Two tiny effects at the horizon:"]
+      },
+      {
+        "start": ["earths", "atmosphere"],
+        "end": ["arcminutes"],
+        "lines": ["Earth's atmosphere bends light upward", "by thirty-four arcminutes,"]
+      },
+      {
+        "start": ["and", "the", "suns"],
+        "end": ["more"],
+        "lines": ["and the Sun's own radius", "adds sixteen more."]
+      },
+      {
+        "start": ["together", "they"],
+        "end": ["zero"],
+        "lines": ["Together, they drop the horizon", "fifty arcminutes below zero."]
+      },
+      {
+        "start": ["that", "shift", "moves"],
+        "end": ["north"],
+        "lines": ["That shift moves the midnight-sun line", "south to 65.73° N."]
+      },
+      {
+        "start": ["in", "tromso", "norway"],
+        "end": ["days"],
+        "lines": ["In Tromsø, Norway, midnight sun", "stretches to 66.7 days"]
+      },
+      {
+        "start": ["while", "polar", "night"],
+        "end": ["one"],
+        "lines": ["while polar night shrinks to 50.1 days,"]
+      },
+      {
+        "start": ["a", "sixteen", "point"],
+        "end": ["gap"],
+        "lines": ["a 16.6 day gap."]
+      },
+      {
+        "start": ["that", "was", "problem"],
+        "end": ["sixtytwo"],
+        "lines": ["That was Problem of the Day 62."]
+      },
+      {
+        "start": ["today", "sixtythree"],
+        "end": ["live"],
+        "lines": ["Today, POTD #63 is live:"]
+      },
+      {
+        "start": ["a", "blazar", "jet"],
+        "end": ["vanishes"],
+        "lines": ["a blazar jet looks faster than light", "while its twin vanishes."]
+      },
+      {
+        "start": ["compete", "on", "our"],
+        "end": ["guide"],
+        "lines": ["Compete on our daily leaderboard", "at Supernova Guide."]
+      },
+      {
+        "start": ["can", "you", "solve"],
+        "end": ["midnight"],
+        "lines": ["Can you solve it before midnight?"]
+      }
+    ],
+    "highlights": [
+      {"text": "thirty-four arcminutes", "color": "cyan"},
+      {"text": "fifty arcminutes", "color": "gold"},
+      {"text": "65.73° N", "color": "gold"},
+      {"text": "66.7 days", "color": "gold"},
+      {"text": "50.1 days", "color": "cyan"},
+      {"text": "16.6 day gap", "color": "gold"},
+      {"text": "POTD #63", "color": "cyan"},
+      {"text": "daily leaderboard", "color": "gold"},
+      {"text": "before midnight?", "color": "cyan"}
+    ]
+  }
+}

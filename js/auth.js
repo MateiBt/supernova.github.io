@@ -50,7 +50,7 @@ let progressChart = null;
 const COOLDOWN_MS = 14 * 24 * 60 * 60 * 1000;
 
 export const difficultyMap = {
-    // --- POTD Rotations (19.10.2026 - 27.12.2026) ---
+    // --- POTD Rotations (19.10.2026 - 03.01.2027) ---
     'potd_2026_10_19': 'medium',
     'potd_2026_10_20': 'medium',
     'potd_2026_10_21': 'easy',
@@ -121,6 +121,13 @@ export const difficultyMap = {
     'potd_2026_12_25': 'hard',
     'potd_2026_12_26': 'medium',
     'potd_2026_12_27': 'hard',
+    'potd_2026_12_28': 'easy',
+    'potd_2026_12_29': 'easy',
+    'potd_2026_12_30': 'easy',
+    'potd_2026_12_31': 'easy',
+    'potd_2027_01_01': 'easy',
+    'potd_2027_01_02': 'easy',
+    'potd_2027_01_03': 'easy',
 
     // --- POTW & POTM Rotations ---
     'potw_2026_w1': 'medium',
@@ -132,8 +139,23 @@ export const difficultyMap = {
     'potw_2026_w7': 'hard',
     'potw_2026_w8': 'hard',
     'potw_2026_w9': 'hard',
+    'potw_2026_w10': 'hard',
     'potm_2026_m1': 'hard',
     'potm_2026_m2': 'hard',
+
+    // --- Winter Observatory Edition: 12 Nights of Astrophysics (Dec 21, 2026 - Jan 1, 2027) ---
+    'christmas2026_night_01': 'easy',
+    'christmas2026_night_02': 'easy',
+    'christmas2026_night_03': 'medium',
+    'christmas2026_night_04': 'medium',
+    'christmas2026_night_05': 'medium',
+    'christmas2026_night_06': 'medium',
+    'christmas2026_night_07': 'medium',
+    'christmas2026_night_08': 'easy',
+    'christmas2026_night_09': 'hard',
+    'christmas2026_night_10': 'easy',
+    'christmas2026_night_11': 'medium',
+    'christmas2026_night_12': 'hard',
 
     // --- USAAAO 2026 (Q1 - Q30) ---
     'q1_usaaao_2026': 'easy',
