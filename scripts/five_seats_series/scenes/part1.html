@@ -1,0 +1,2531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Five Seats — Part 1: The Unsent File</title>
+  <link rel="stylesheet" href="../vendor/fonts/fonts.css" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #050712;
+      font-family: "Inter", sans-serif;
+    }
+    #stage {
+      display: block;
+      width: 1080px;
+      height: 1920px;
+      background: #050712;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" width="1080" height="1920"></canvas>
+  <script>
+    (() => {
+      "use strict";
+
+      const W = 1080;
+      const H = 1920;
+      // Instagram Reels Safe Zone: left >= 80, right <= 920, top >= 220, bottom <= 1520
+      const SAFE_L = 80;
+      const SAFE_R = 920;
+      const SAFE_W = SAFE_R - SAFE_L; // 840
+      const CX = (SAFE_L + SAFE_R) * 0.5; // 500
+
+      const canvas = document.getElementById("stage");
+      const ctx = canvas.getContext("2d", { alpha: false });
+
+      const FONT_DISPLAY = '"Bricolage Grotesque", "Inter", sans-serif';
+      const FONT_SANS = '"Inter", sans-serif';
+      const FONT_MONO = '"Space Mono", monospace';
+
+      // Palette constants
+      const COL_CYAN = "#35E6FF";
+      const COL_AMBER = "#FFB86B";
+      const COL_GOLD = "#FFE29A";
+      const COL_CRIMSON = "#FF5C77";
+      const COL_WHITE = "#F5F7FA";
+
+      // Deterministic PRNG (Mulberry32) — zero Math.random() anywhere in renderFrame
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const smoothstep = (e0, e1, x) => {
+        if (e1 <= e0) return x >= e1 ? 1 : 0;
+        const t = clamp((x - e0) / (e1 - e0), 0, 1);
+        return t * t * (3 - 2 * t);
+      };
+      const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+      const easeInOutCubic = (t) => {
+        const u = clamp(t, 0, 1);
+        return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+      };
+      const easeOutBack = (t) => {
+        const u = clamp(t, 0, 1);
+        const c1 = 1.4;
+        const c3 = c1 + 1;
+        return 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2);
+      };
+
+      // =========================================================================
+      // PRE-BAKED DETERMINISTIC COSMOS LAYERS (Midnight Sky + Film Grain)
+      // =========================================================================
+      const SKY_W = 1400;
+      const SKY_H = 2240;
+      const skyLayer = document.createElement("canvas");
+      skyLayer.width = SKY_W;
+      skyLayer.height = SKY_H;
+      const sctx = skyLayer.getContext("2d");
+
+      function buildSkyLayer() {
+        const rand = mulberry32(20261221);
+
+        // Deep midnight indigo cosmos (#050712 -> #0C1329)
+        const bg = sctx.createLinearGradient(0, 0, SKY_W * 0.3, SKY_H);
+        bg.addColorStop(0.0, "#050712");
+        bg.addColorStop(0.36, "#080E20");
+        bg.addColorStop(0.70, "#0C1329");
+        bg.addColorStop(1.0, "#050712");
+        sctx.fillStyle = bg;
+        sctx.fillRect(0, 0, SKY_W, SKY_H);
+
+        // Atmospheric cosmic indigo & twilight haze
+        const neb1 = sctx.createRadialGradient(SKY_W * 0.28, SKY_H * 0.28, 40, SKY_W * 0.28, SKY_H * 0.28, 680);
+        neb1.addColorStop(0, "rgba(42, 86, 168, 0.22)");
+        neb1.addColorStop(0.52, "rgba(24, 42, 92, 0.09)");
+        neb1.addColorStop(1, "rgba(5, 7, 18, 0)");
+        sctx.fillStyle = neb1;
+        sctx.fillRect(0, 0, SKY_W, SKY_H);
+
+        const neb2 = sctx.createRadialGradient(SKY_W * 0.76, SKY_H * 0.62, 30, SKY_W * 0.76, SKY_H * 0.62, 620);
+        neb2.addColorStop(0, "rgba(53, 180, 235, 0.10)");
+        neb2.addColorStop(0.55, "rgba(38, 48, 108, 0.06)");
+        neb2.addColorStop(1, "rgba(5, 7, 18, 0)");
+        sctx.fillStyle = neb2;
+        sctx.fillRect(0, 0, SKY_W, SKY_H);
+
+        // Faint diagonal Milky Way band
+        const gx0 = SKY_W * 0.90, gy0 = SKY_H * 0.06;
+        const gx1 = SKY_W * 0.08, gy1 = SKY_H * 0.90;
+        const gdx = gx1 - gx0, gdy = gy1 - gy0;
+        const glen = Math.hypot(gdx, gdy);
+        const gnx = -gdy / glen, gny = gdx / glen;
+
+        for (let i = 0; i < 48; i++) {
+          const u = i / 47;
+          const wobble = Math.sin(u * Math.PI * 3.0) * 24;
+          const cx = gx0 + gdx * u + gnx * wobble;
+          const cy = gy0 + gdy * u + gny * wobble;
+          const rad = 180 + rand() * 90;
+          const grad = sctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
+          grad.addColorStop(0, "rgba(130, 174, 245, 0.045)");
+          grad.addColorStop(0.55, "rgba(110, 146, 224, 0.018)");
+          grad.addColorStop(1, "rgba(0,0,0,0)");
+          sctx.fillStyle = grad;
+          sctx.beginPath();
+          sctx.arc(cx, cy, rad, 0, Math.PI * 2);
+          sctx.fill();
+        }
+
+        // Background starfield
+        const spectral = [
+          [206, 228, 255],
+          [240, 246, 255],
+          [255, 246, 228],
+          [255, 218, 174],
+          [175, 224, 255],
+        ];
+        for (let i = 0; i < 1400; i++) {
+          const x = rand() * SKY_W;
+          const y = rand() * SKY_H;
+          const mag = Math.pow(rand(), 3.2);
+          const r = 0.45 + mag * 1.9;
+          const a = 0.16 + mag * 0.72;
+          const col = spectral[Math.floor(rand() * spectral.length)];
+          sctx.fillStyle = `rgba(${col[0]}, ${col[1]}, ${col[2]}, ${a.toFixed(3)})`;
+          sctx.beginPath();
+          sctx.arc(x, y, r, 0, Math.PI * 2);
+          sctx.fill();
+          if (r > 1.55) {
+            const halo = sctx.createRadialGradient(x, y, 0, x, y, r * 4.2);
+            halo.addColorStop(0, `rgba(${col[0]}, ${col[1]}, ${col[2]}, ${(a * 0.34).toFixed(3)})`);
+            halo.addColorStop(1, "rgba(0,0,0,0)");
+            sctx.fillStyle = halo;
+            sctx.beginPath();
+            sctx.arc(x, y, r * 4.2, 0, Math.PI * 2);
+            sctx.fill();
+          }
+        }
+      }
+      buildSkyLayer();
+
+      const twinkleStars = [];
+      {
+        const rand = mulberry32(551903);
+        for (let i = 0; i < 140; i++) {
+          twinkleStars.push({
+            x: rand() * W,
+            y: rand() * H,
+            r: 0.85 + Math.pow(rand(), 2.5) * 1.75,
+            baseA: 0.34 + rand() * 0.54,
+            speed: 0.8 + rand() * 2.0,
+            phase: rand() * Math.PI * 2,
+            tint: rand() < 0.62 ? "#EAF5FF" : rand() < 0.86 ? "#BFE3FF" : "#FFE7C4",
+          });
+        }
+      }
+
+      // Film grain tile (512x512 subtle organic micro-dither)
+      const grainCanvas = document.createElement("canvas");
+      grainCanvas.width = 512;
+      grainCanvas.height = 512;
+      {
+        const gctx = grainCanvas.getContext("2d");
+        const rand = mulberry32(819273);
+        const img = gctx.createImageData(512, 512);
+        const d = img.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const bright = rand() > 0.5 ? 255 : 0;
+          d[i] = bright;
+          d[i + 1] = bright;
+          d[i + 2] = bright;
+          d[i + 3] = Math.floor(rand() * 5);
+        }
+        gctx.putImageData(img, 0, 0);
+      }
+
+      // Pre-generated blind-sky star field for Beat 3
+      const blindSkyStars = [];
+      {
+        const rand = mulberry32(3042026);
+        for (let i = 0; i < 155; i++) {
+          const ang = rand() * Math.PI * 2;
+          const dist = Math.sqrt(rand()) * 0.94;
+          const mag = Math.pow(rand(), 2.8);
+          blindSkyStars.push({
+            nx: Math.cos(ang) * dist,
+            ny: Math.sin(ang) * dist,
+            r: 0.8 + mag * 2.4,
+            a: 0.25 + mag * 0.72,
+            warm: rand() < 0.24,
+            phase: rand() * Math.PI * 2,
+          });
+        }
+      }
+
+      // Key guide stars on the blind-sky sphere (normalized coords inside radius 1)
+      const GUIDE_STARS = [
+        { nx: -0.46, ny: -0.26, label: "α" },
+        { nx: -0.06, ny: -0.44, label: "β" },
+        { nx: 0.34, ny: -0.14, label: "γ" },
+        { nx: 0.14, ny: 0.30, label: "δ" },
+        { nx: -0.28, ny: 0.20, label: "ε" },
+      ];
+
+      // =========================================================================
+      // SHARED DRAWING UTILITIES
+      // =========================================================================
+
+      function drawSkyBackdrop(t, opts = {}) {
+        const zoom = opts.zoom ?? 1.0;
+        const panX = opts.panX ?? 0;
+        const panY = opts.panY ?? 0;
+        const alpha = opts.alpha ?? 1.0;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(W * 0.5 + panX, H * 0.5 + panY);
+        ctx.scale(zoom, zoom);
+        ctx.drawImage(skyLayer, -SKY_W * 0.5, -SKY_H * 0.5);
+        ctx.restore();
+
+        ctx.save();
+        for (let i = 0; i < twinkleStars.length; i++) {
+          const s = twinkleStars[i];
+          const tw = 0.60 + 0.40 * Math.sin(t * s.speed + s.phase);
+          const sx = (s.x - W * 0.5) * zoom + W * 0.5 + panX;
+          const sy = (s.y - H * 0.5) * zoom + H * 0.5 + panY;
+          if (sx < -10 || sx > W + 10 || sy < -10 || sy > H + 10) continue;
+          ctx.globalAlpha = alpha * s.baseA * tw;
+          ctx.fillStyle = s.tint;
+          ctx.beginPath();
+          ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawVignetteAndGrain(t, crimsonTint = 0) {
+        // Subtle cinema edge vignette
+        const vig = ctx.createRadialGradient(W * 0.5, H * 0.48, 340, W * 0.5, H * 0.5, 1180);
+        vig.addColorStop(0, "rgba(0,0,0,0)");
+        vig.addColorStop(0.74, "rgba(4,6,16,0.22)");
+        vig.addColorStop(1, "rgba(3,4,12,0.58)");
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, W, H);
+
+        if (crimsonTint > 0.005) {
+          const cVig = ctx.createRadialGradient(W * 0.5, H * 0.48, 320, W * 0.5, H * 0.5, 1140);
+          cVig.addColorStop(0, "rgba(255,92,119,0)");
+          cVig.addColorStop(0.65, `rgba(255,92,119,${(0.06 * crimsonTint).toFixed(3)})`);
+          cVig.addColorStop(1, `rgba(255,92,119,${(0.22 * crimsonTint).toFixed(3)})`);
+          ctx.fillStyle = cVig;
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        // Subtle animated micro grain
+        const ox = -Math.floor((t * 17) % 128);
+        const oy = -Math.floor((t * 23) % 128);
+        ctx.save();
+        ctx.globalAlpha = 0.72;
+        for (let x = ox; x < W; x += 512) {
+          for (let y = oy; y < H; y += 512) {
+            ctx.drawImage(grainCanvas, x, y);
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawTextTracked(text, x, y, tracking, align = "center") {
+        if (!tracking) {
+          ctx.textAlign = align;
+          ctx.fillText(text, x, y);
+          return;
+        }
+        const chars = Array.from(text);
+        const widths = chars.map((c) => ctx.measureText(c).width);
+        const totalW = widths.reduce((a, b) => a + b, 0) + tracking * Math.max(0, chars.length - 1);
+        let curX = align === "center" ? x - totalW * 0.5 : align === "right" ? x - totalW : x;
+        ctx.textAlign = "left";
+        for (let i = 0; i < chars.length; i++) {
+          ctx.fillText(chars[i], curX, y);
+          curX += widths[i] + tracking;
+        }
+      }
+
+      function drawSeriesPill(cx, y, label, alpha = 1.0, scale = 1.0) {
+        if (alpha <= 0.005) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(cx, y);
+        ctx.scale(scale, scale);
+
+        const fontSize = 20;
+        const tracking = 2.4;
+        ctx.font = `700 ${fontSize}px ${FONT_MONO}`;
+        const chars = Array.from(label);
+        const tw = chars.reduce((acc, c) => acc + ctx.measureText(c).width, 0) + tracking * Math.max(0, chars.length - 1);
+        const pw = Math.ceil(tw + 66);
+        const ph = 46;
+
+        // Soft outer glow (circular arc so radial gradient never clips)
+        const auraR = pw * 0.68;
+        const g = ctx.createRadialGradient(0, 0, 8, 0, 0, auraR);
+        g.addColorStop(0, "rgba(53, 230, 255, 0.16)");
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 0, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Glass pill
+        ctx.fillStyle = "rgba(10, 17, 34, 0.84)";
+        ctx.strokeStyle = "rgba(53, 230, 255, 0.44)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(-pw * 0.5, -ph * 0.5, pw, ph, ph * 0.5);
+        ctx.fill();
+        ctx.stroke();
+
+        // Glowing cyan star dot on left
+        const dotX = -pw * 0.5 + 24;
+        const dg = ctx.createRadialGradient(dotX, 0, 0, dotX, 0, 10);
+        dg.addColorStop(0, "rgba(53, 230, 255, 0.95)");
+        dg.addColorStop(1, "rgba(53, 230, 255, 0)");
+        ctx.fillStyle = dg;
+        ctx.beginPath();
+        ctx.arc(dotX, 0, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = COL_CYAN;
+        ctx.beginPath();
+        ctx.arc(dotX, 0, 3.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#E8F4FF";
+        ctx.textBaseline = "middle";
+        drawTextTracked(label, 9, 1, tracking, "center");
+        ctx.restore();
+      }
+
+      function drawCursorPointer(x, y, scale = 1.0, alpha = 1.0, tiltRad = 0) {
+        if (alpha <= 0.005) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(x, y);
+        ctx.rotate(tiltRad);
+        ctx.scale(scale, scale);
+
+        // Crisp drop shadow so white cursor stands cleanly over bright pills & dark space
+        ctx.shadowColor = "rgba(3, 6, 16, 0.85)";
+        ctx.shadowBlur = 14;
+        ctx.shadowOffsetX = 2;
+        ctx.shadowOffsetY = 5;
+
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, 38);
+        ctx.lineTo(10.5, 28.5);
+        ctx.lineTo(17.5, 43);
+        ctx.lineTo(23.5, 40.2);
+        ctx.lineTo(16.5, 25.8);
+        ctx.lineTo(29.5, 25.2);
+        ctx.closePath();
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fill();
+        ctx.shadowColor = "transparent";
+        ctx.strokeStyle = "rgba(8, 12, 24, 0.82)";
+        ctx.lineWidth = 2.0;
+        ctx.lineJoin = "round";
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawPdfIcon(x, y, size, accentColor = COL_CYAN) {
+        ctx.save();
+        ctx.translate(x, y);
+        const w = size * 0.78;
+        const h = size;
+        const fold = size * 0.24;
+
+        ctx.fillStyle = "rgba(18, 34, 58, 0.92)";
+        ctx.strokeStyle = accentColor;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(-w * 0.5, -h * 0.5);
+        ctx.lineTo(w * 0.5 - fold, -h * 0.5);
+        ctx.lineTo(w * 0.5, -h * 0.5 + fold);
+        ctx.lineTo(w * 0.5, h * 0.5);
+        ctx.lineTo(-w * 0.5, h * 0.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Corner fold crease
+        ctx.beginPath();
+        ctx.moveTo(w * 0.5 - fold, -h * 0.5);
+        ctx.lineTo(w * 0.5 - fold, -h * 0.5 + fold);
+        ctx.lineTo(w * 0.5, -h * 0.5 + fold);
+        ctx.stroke();
+
+        // Crisp mini celestial sphere + diagonal equator + 3-star constellation inside doc
+        const cy = -h * 0.08;
+        const r = w * 0.25;
+        ctx.strokeStyle = "rgba(53, 230, 255, 0.62)";
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.arc(0, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(0, cy, r, r * 0.36, -0.45, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const sPts = [[-r * 0.55, cy - r * 0.32], [r * 0.05, cy - r * 0.05], [r * 0.52, cy + r * 0.34]];
+        ctx.strokeStyle = "rgba(235, 248, 255, 0.72)";
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(sPts[0][0], sPts[0][1]);
+        ctx.lineTo(sPts[1][0], sPts[1][1]);
+        ctx.lineTo(sPts[2][0], sPts[2][1]);
+        ctx.stroke();
+        ctx.fillStyle = "#F4FAFF";
+        for (const [sx, sy] of sPts) {
+          ctx.beginPath();
+          ctx.arc(sx, sy, 1.7, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // PDF tag bar
+        ctx.fillStyle = accentColor;
+        ctx.font = `700 ${Math.round(size * 0.20)}px ${FONT_MONO}`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("PDF", 0, h * 0.30);
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // BEAT 1 — THE CUTOFF (Frame 0 = 100% BRIGHT, ZERO FADE-FROM-BLACK!)
+      // =========================================================================
+      function drawStandingsPanel(cx, topY, width, t, opts = {}) {
+        const alpha = opts.alpha ?? 1.0;
+        const ghostMode = opts.ghostMode ?? false;
+        const youPulse = opts.youPulse ?? 0;
+        const friendPulse = opts.friendPulse ?? 0;
+        const cutoffPulse = opts.cutoffPulse ?? 0;
+        const rank6Rise = opts.rank6Rise ?? 0; // 0..1 upward push during Beat 4
+        const threatTint = opts.threatTint ?? 0; // 0..1 crimson warning on Seat 05
+
+        if (alpha <= 0.004) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        const x0 = cx - width * 0.5;
+        const padX = ghostMode ? 28 : 32;
+        const heroH = ghostMode ? 96 : 112;
+        const cutGap = ghostMode ? 32 : 38;
+        const panelH = ghostMode ? (24 + heroH + cutGap * 2 + heroH + 24) : 816;
+
+        // Ambient glow behind panel (circular arc so gradient never clips)
+        const auraR = Math.max(width, panelH) * 0.72;
+        const aura = ctx.createRadialGradient(cx, topY + panelH * 0.52, 60, cx, topY + panelH * 0.52, auraR);
+        aura.addColorStop(0, threatTint > 0.1 ? `rgba(255, 92, 119, ${(0.20 * threatTint).toFixed(3)})` : "rgba(53, 230, 255, 0.14)");
+        aura.addColorStop(0.55, "rgba(255, 184, 107, 0.06)");
+        aura.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(cx, topY + panelH * 0.52, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Dark frosted glass container
+        const cardGrad = ctx.createLinearGradient(x0, topY, x0, topY + panelH);
+        cardGrad.addColorStop(0, ghostMode ? "rgba(10, 16, 34, 0.70)" : "rgba(10, 16, 34, 0.88)");
+        cardGrad.addColorStop(1, ghostMode ? "rgba(7, 11, 24, 0.62)" : "rgba(7, 10, 22, 0.92)");
+        ctx.fillStyle = cardGrad;
+        ctx.strokeStyle = threatTint > 0.15
+          ? `rgba(255, 92, 119, ${(0.34 + 0.36 * threatTint).toFixed(3)})`
+          : "rgba(145, 190, 245, 0.24)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(x0, topY, width, panelH, 26);
+        ctx.fill();
+        ctx.stroke();
+
+        // Top subtle specular rim
+        const topRim = ctx.createLinearGradient(x0 + 40, topY, x0 + width - 40, topY);
+        topRim.addColorStop(0, "rgba(53,230,255,0)");
+        topRim.addColorStop(0.5, threatTint > 0.25 ? "rgba(255,92,119,0.50)" : "rgba(53,230,255,0.45)");
+        topRim.addColorStop(1, "rgba(53,230,255,0)");
+        ctx.fillStyle = topRim;
+        ctx.fillRect(x0 + 40, topY, width - 80, 2);
+
+        let curY = topY + 30;
+
+        if (!ghostMode) {
+          // Panel Header
+          ctx.textAlign = "left";
+          ctx.textBaseline = "top";
+          ctx.font = `700 20px ${FONT_MONO}`;
+          ctx.fillStyle = "#9CC2EC";
+          ctx.fillText("NATIONAL ASTRONOMY TEAM", x0 + padX, curY);
+
+          ctx.font = `500 17px ${FONT_SANS}`;
+          ctx.fillStyle = "rgba(220, 232, 248, 0.54)";
+          ctx.fillText("SELECTION STANDINGS · TOP 5 QUALIFY", x0 + padX, curY + 29);
+
+          // Right pill: 5 SEATS
+          const badgeW = 128, badgeH = 38;
+          const bx = x0 + width - padX - badgeW;
+          const by = curY + 4;
+          ctx.fillStyle = "rgba(53, 230, 255, 0.12)";
+          ctx.strokeStyle = "rgba(53, 230, 255, 0.52)";
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.roundRect(bx, by, badgeW, badgeH, 10);
+          ctx.fill();
+          ctx.stroke();
+          ctx.font = `700 17px ${FONT_MONO}`;
+          ctx.fillStyle = COL_CYAN;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("5 SEATS", bx + badgeW * 0.5, by + badgeH * 0.5 + 0.5);
+
+          // Subtle divider
+          curY += 72;
+          ctx.fillStyle = "rgba(160, 192, 235, 0.14)";
+          ctx.fillRect(x0 + padX, curY, width - padX * 2, 1);
+          curY += 18;
+
+          // Rows 01 - 04 (subtle muted slate rows)
+          const mutedRows = [
+            { rank: "01", barW: 0.44, score: "94.5", fill: 0.94 },
+            { rank: "02", barW: 0.38, score: "91.0", fill: 0.90 },
+            { rank: "03", barW: 0.41, score: "88.5", fill: 0.87 },
+            { rank: "04", barW: 0.35, score: "86.0", fill: 0.85 },
+          ];
+          const rowH = 62;
+          const rowGap = 11;
+          const innerW = width - padX * 2;
+
+          for (const row of mutedRows) {
+            ctx.fillStyle = "rgba(18, 27, 48, 0.55)";
+            ctx.strokeStyle = "rgba(140, 174, 218, 0.10)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect(x0 + padX, curY, innerW, rowH, 13);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.font = `700 22px ${FONT_MONO}`;
+            ctx.fillStyle = "rgba(170, 192, 224, 0.46)";
+            ctx.textAlign = "left";
+            ctx.textBaseline = "middle";
+            ctx.fillText(row.rank, x0 + padX + 20, curY + rowH * 0.5);
+
+            // Anonymized competitor placeholder pill
+            ctx.fillStyle = "rgba(176, 198, 230, 0.15)";
+            ctx.beginPath();
+            ctx.roundRect(x0 + padX + 74, curY + rowH * 0.5 - 6, innerW * row.barW, 12, 6);
+            ctx.fill();
+
+            // Score right
+            ctx.font = `700 21px ${FONT_MONO}`;
+            ctx.fillStyle = "rgba(185, 206, 234, 0.48)";
+            ctx.textAlign = "right";
+            ctx.fillText(row.score, x0 + width - padX - 20, curY + rowH * 0.5);
+
+            curY += rowH + rowGap;
+          }
+          curY += 8;
+        } else {
+          curY = topY + 24;
+        }
+
+        const innerW = width - padX * 2;
+
+        // ==================== ROW 05 · YOU (GLOWING CYAN, OR CRIMSON UNDER THREAT) ====================
+        const yRow5 = curY;
+        const r5Glow = 0.20 + 0.18 * youPulse;
+        const r5BorderCol = threatTint > 0.25
+          ? `rgba(255, 92, 119, ${(0.55 + 0.35 * threatTint).toFixed(3)})`
+          : `rgba(53, 230, 255, ${(0.62 + 0.32 * youPulse).toFixed(3)})`;
+        const r5Fill = ctx.createLinearGradient(x0 + padX, yRow5, x0 + width - padX, yRow5);
+        if (threatTint > 0.25) {
+          r5Fill.addColorStop(0, `rgba(60, 18, 34, ${(0.76 + 0.15 * threatTint).toFixed(3)})`);
+          r5Fill.addColorStop(1, "rgba(16, 24, 46, 0.82)");
+        } else {
+          r5Fill.addColorStop(0, `rgba(14, 52, 74, ${(0.76 + 0.14 * youPulse).toFixed(3)})`);
+          r5Fill.addColorStop(1, "rgba(12, 26, 52, 0.80)");
+        }
+
+        // Outer soft glow on Row 05
+        ctx.save();
+        ctx.shadowColor = threatTint > 0.25 ? "rgba(255, 92, 119, 0.45)" : `rgba(53, 230, 255, ${r5Glow.toFixed(2)})`;
+        ctx.shadowBlur = 24 + 14 * youPulse;
+        ctx.fillStyle = r5Fill;
+        ctx.strokeStyle = r5BorderCol;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.roundRect(x0 + padX, yRow5, innerW, heroH, 16);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // Left luminous bar
+        ctx.fillStyle = threatTint > 0.25 ? COL_CRIMSON : COL_CYAN;
+        ctx.beginPath();
+        ctx.roundRect(x0 + padX + 8, yRow5 + 14, 5.5, heroH - 28, 3);
+        ctx.fill();
+
+        // Rank 05
+        ctx.font = `800 ${ghostMode ? 40 : 44}px ${FONT_DISPLAY}`;
+        ctx.fillStyle = threatTint > 0.25 ? "#FF899D" : COL_CYAN;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText("05", x0 + padX + 28, yRow5 + heroH * 0.5 + 1);
+
+        // Separator dot + YOU
+        ctx.fillStyle = "rgba(245, 247, 250, 0.36)";
+        ctx.beginPath();
+        ctx.arc(x0 + padX + 104, yRow5 + heroH * 0.5, 3.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = `700 ${ghostMode ? 30 : 34}px ${FONT_DISPLAY}`;
+        ctx.fillStyle = COL_WHITE;
+        ctx.fillText("YOU", x0 + padX + 122, yRow5 + heroH * 0.39);
+
+        ctx.font = `700 ${ghostMode ? 15 : 16}px ${FONT_MONO}`;
+        ctx.fillStyle = threatTint > 0.25 ? "#FF7E94" : "rgba(53, 230, 255, 0.85)";
+        ctx.fillText(threatTint > 0.35 ? "AT RISK · LAST SEAT" : "QUALIFIED · LAST SEAT", x0 + padX + 122, yRow5 + heroH * 0.72);
+
+        // Score right (84.0)
+        ctx.font = `700 ${ghostMode ? 28 : 31}px ${FONT_MONO}`;
+        ctx.fillStyle = "#E8FAFF";
+        ctx.textAlign = "right";
+        ctx.fillText("84.0", x0 + width - padX - 24, yRow5 + heroH * 0.43);
+
+        // Subtle score bar
+        const barW = 134, barH = 6;
+        const barX = x0 + width - padX - 24 - barW;
+        const barY = yRow5 + heroH * 0.72;
+        ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
+        ctx.beginPath();
+        ctx.roundRect(barX, barY, barW, barH, 3);
+        ctx.fill();
+        ctx.fillStyle = threatTint > 0.25 ? COL_CRIMSON : COL_CYAN;
+        ctx.beginPath();
+        ctx.roundRect(barX, barY, barW * 0.84, barH, 3);
+        ctx.fill();
+
+        // ==================== RAZOR-THIN GLOWING DASHED CUTOFF LINE ====================
+        const yCut = yRow5 + heroH + cutGap;
+        ctx.save();
+        const cutGlow = 0.62 + 0.35 * cutoffPulse;
+        ctx.strokeStyle = `rgba(255, 226, 154, ${cutGlow.toFixed(3)})`;
+        ctx.lineWidth = 2.0;
+        ctx.setLineDash([10, 8]);
+        ctx.shadowColor = "rgba(255, 184, 107, 0.55)";
+        ctx.shadowBlur = 10 + 10 * cutoffPulse;
+        ctx.beginPath();
+        ctx.moveTo(x0 + padX, yCut);
+        ctx.lineTo(x0 + width - padX, yCut);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // Cutoff center pill
+        const cutLabel = "TEAM CUTOFF — TOP 5";
+        ctx.font = `700 ${ghostMode ? 15.5 : 17}px ${FONT_MONO}`;
+        const cutW = ctx.measureText(cutLabel).width + 36;
+        const cutH = ghostMode ? 30 : 34;
+        ctx.fillStyle = "#090E1E";
+        ctx.strokeStyle = `rgba(255, 200, 128, ${(0.55 + 0.35 * cutoffPulse).toFixed(3)})`;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.roundRect(cx - cutW * 0.5, yCut - cutH * 0.5, cutW, cutH, cutH * 0.5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = COL_GOLD;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(cutLabel, cx, yCut + 0.5);
+
+        // ==================== ROW 06 · BEST FRIEND (GLOWING WARM AMBER) ====================
+        // During Beat 4 ghosting, rank6Rise smoothly lifts Row 06 upward toward the cutoff line!
+        const liftPx = rank6Rise * (ghostMode ? 24 : 42);
+        const yRow6 = yCut + cutGap - liftPx;
+        const fGlow = 0.20 + 0.22 * friendPulse;
+        const r6Fill = ctx.createLinearGradient(x0 + padX, yRow6, x0 + width - padX, yRow6);
+        r6Fill.addColorStop(0, `rgba(68, 42, 18, ${(0.78 + 0.14 * friendPulse).toFixed(3)})`);
+        r6Fill.addColorStop(1, "rgba(24, 18, 22, 0.84)");
+
+        ctx.save();
+        ctx.shadowColor = `rgba(255, 184, 107, ${fGlow.toFixed(2)})`;
+        ctx.shadowBlur = 24 + 14 * friendPulse;
+        ctx.fillStyle = r6Fill;
+        ctx.strokeStyle = `rgba(255, 184, 107, ${(0.58 + 0.35 * friendPulse).toFixed(3)})`;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.roundRect(x0 + padX, yRow6, innerW, heroH, 16);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // Left luminous amber bar
+        ctx.fillStyle = COL_AMBER;
+        ctx.beginPath();
+        ctx.roundRect(x0 + padX + 8, yRow6 + 14, 5.5, heroH - 28, 3);
+        ctx.fill();
+
+        // Rank 06
+        ctx.font = `800 ${ghostMode ? 40 : 44}px ${FONT_DISPLAY}`;
+        ctx.fillStyle = COL_AMBER;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText("06", x0 + padX + 28, yRow6 + heroH * 0.5 + 1);
+
+        ctx.fillStyle = "rgba(255, 243, 226, 0.36)";
+        ctx.beginPath();
+        ctx.arc(x0 + padX + 104, yRow6 + heroH * 0.5, 3.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = `700 ${ghostMode ? 28 : 32}px ${FONT_DISPLAY}`;
+        ctx.fillStyle = "#FFF5E8";
+        ctx.fillText("BEST FRIEND", x0 + padX + 122, yRow6 + heroH * 0.39);
+
+        ctx.font = `700 ${ghostMode ? 15 : 16}px ${FONT_MONO}`;
+        ctx.fillStyle = "rgba(255, 198, 132, 0.90)";
+        const fSub = rank6Rise > 0.15
+          ? `PROJECTED +${(rank6Rise * 10.0).toFixed(1)} PTS ↑`
+          : "OUTSIDE CUTOFF · -1.5 PTS";
+        ctx.fillText(fSub, x0 + padX + 122, yRow6 + heroH * 0.72);
+
+        // Score right (82.5 -> climbs smoothly up to 92.5 when rank6Rise increases!)
+        const dynScore = (82.5 + rank6Rise * 10.0).toFixed(1);
+        ctx.font = `700 ${ghostMode ? 28 : 31}px ${FONT_MONO}`;
+        ctx.fillStyle = "#FFF1DA";
+        ctx.textAlign = "right";
+        ctx.fillText(dynScore, x0 + width - padX - 24, yRow6 + heroH * 0.43);
+
+        const barY6 = yRow6 + heroH * 0.72;
+        ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
+        ctx.beginPath();
+        ctx.roundRect(barX, barY6, barW, barH, 3);
+        ctx.fill();
+        ctx.fillStyle = COL_AMBER;
+        ctx.beginPath();
+        ctx.roundRect(barX, barY6, barW * clamp(0.825 + rank6Rise * 0.10, 0, 0.96), barH, 3);
+        ctx.fill();
+
+        if (!ghostMode) {
+          // Quiet footer strip inside card
+          const footY = topY + panelH - 32;
+          ctx.font = `700 16px ${FONT_MONO}`;
+          ctx.fillStyle = "rgba(176, 198, 228, 0.56)";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          drawTextTracked("1 SELECTION EXAM REMAINING", cx, footY, 1.8, "center");
+        }
+
+        ctx.restore();
+      }
+
+      function drawBeat1(t, cues, alpha) {
+        if (alpha <= 0.004) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        // Subtle starry cosmos glow behind standings card + warm desk glow below
+        // (100% visible at t = 0.00s — ZERO fade-from-black!)
+        const winGrad = ctx.createRadialGradient(CX, 760, 120, CX, 760, 740);
+        winGrad.addColorStop(0, "rgba(53, 230, 255, 0.11)");
+        winGrad.addColorStop(0.55, "rgba(22, 36, 78, 0.06)");
+        winGrad.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = winGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Warm amber desk ambient glow anchoring the lower frame
+        const deskGlow = ctx.createRadialGradient(CX, 1680, 40, CX, 1680, 620);
+        deskGlow.addColorStop(0, "rgba(255, 184, 107, 0.22)");
+        deskGlow.addColorStop(0.50, "rgba(255, 146, 72, 0.08)");
+        deskGlow.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = deskGlow;
+        ctx.fillRect(0, 1180, W, 740);
+
+        // Subtle dark desk edge at very bottom (outside safe zone, purely atmospheric framing)
+        ctx.fillStyle = "rgba(10, 13, 24, 0.85)";
+        ctx.fillRect(0, 1690, W, 230);
+        const deskRim = ctx.createLinearGradient(120, 1690, 960, 1690);
+        deskRim.addColorStop(0, "rgba(255, 184, 107, 0.04)");
+        deskRim.addColorStop(0.5, "rgba(255, 184, 107, 0.42)");
+        deskRim.addColorStop(1, "rgba(255, 184, 107, 0.04)");
+        ctx.fillStyle = deskRim;
+        ctx.fillRect(0, 1690, W, 2.5);
+
+        // ---- TOP HEADER PILL & BOLD HEADLINE (100% BRIGHT ON FRAME 0!) ----
+        drawSeriesPill(CX, 250, "FIVE SEATS · PART 1 / 3", 1.0, 1.0);
+
+        // Headline: "5 SEATS. 2 BEST FRIENDS." strictly inside [80..920]
+        const hlY = 338;
+        ctx.save();
+        ctx.textBaseline = "middle";
+        const partA = "5 SEATS. ";
+        const partB = "2 BEST FRIENDS.";
+        let hlSize = 54;
+        ctx.font = `800 ${hlSize}px ${FONT_DISPLAY}`;
+        let totalW = ctx.measureText(partA + partB).width;
+        while (totalW > SAFE_W - 24 && hlSize > 38) {
+          hlSize -= 2;
+          ctx.font = `800 ${hlSize}px ${FONT_DISPLAY}`;
+          totalW = ctx.measureText(partA + partB).width;
+        }
+        const startX = CX - totalW * 0.5;
+        ctx.textAlign = "left";
+        ctx.shadowColor = "rgba(53, 230, 255, 0.28)";
+        ctx.shadowBlur = 18;
+        ctx.fillStyle = COL_WHITE;
+        ctx.fillText(partA, startX, hlY);
+
+        const wA = ctx.measureText(partA).width;
+        ctx.shadowColor = "rgba(255, 184, 107, 0.34)";
+        ctx.shadowBlur = 18;
+        ctx.fillStyle = COL_AMBER;
+        ctx.fillText(partB, startX + wA, hlY);
+        ctx.restore();
+
+        // Compute reactive story pulses (always bright at t=0, pulsing on key cues!)
+        const tFive = cues.cue_five_seats ?? 0.36;
+        const tFifth = cues.cue_fifth ?? 4.56;
+        const tSixth = cues.cue_sixth ?? 6.66;
+
+        const cutPulse = 0.45 + 0.55 * Math.exp(-Math.pow((t - (tFive + 0.35)) / 0.75, 2))
+          + 0.35 * smoothstep(tFifth - 0.1, tFifth + 0.5, t);
+        const youPulse = 0.35 + 0.65 * smoothstep(tFifth - 0.15, tFifth + 0.35, t)
+          * (1 - 0.35 * smoothstep(tSixth - 0.2, tSixth + 0.4, t));
+        const friendPulse = 0.25 + 0.75 * smoothstep(tSixth - 0.55, tSixth + 0.25, t);
+
+        // Gentle floating parallax drift
+        const floatY = Math.sin(t * 0.85) * 4.5;
+        drawStandingsPanel(CX, 404 + floatY, 788, t, {
+          alpha: 1.0,
+          youPulse: clamp(youPulse, 0, 1),
+          friendPulse: clamp(friendPulse, 0, 1),
+          cutoffPulse: clamp(cutPulse, 0, 1),
+        });
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // BEAT 2 — THE TWO-YEAR PACT (Two friends across library desk + floating notes)
+      // =========================================================================
+      function drawLibraryStudent(x, y, facingRight, warmRim, coolRim, breathe, variant = "left") {
+        ctx.save();
+        ctx.translate(x, y + breathe);
+        ctx.scale(facingRight ? 1 : -1, 1);
+
+        const p = new Path2D();
+        p.moveTo(-118, 152);
+        p.bezierCurveTo(-114, 58, -94, -14, -48, -42);
+        p.bezierCurveTo(-34, -52, -24, -66, -22, -84);
+
+        if (variant === "left") {
+          // Tousled hair profile leaning slightly forward
+          p.bezierCurveTo(-42, -96, -54, -118, -48, -140);
+          p.lineTo(-56, -150);
+          p.bezierCurveTo(-50, -176, -30, -196, -4, -200);
+          p.lineTo(6, -208);
+          p.bezierCurveTo(30, -204, 52, -188, 62, -162);
+          p.lineTo(70, -152);
+          p.lineTo(60, -142);
+          p.lineTo(68, -124); // nose
+          p.lineTo(60, -116);
+          p.bezierCurveTo(56, -100, 48, -88, 32, -84);
+        } else {
+          // Slightly softer tousled hair + subtle glasses rim silhouette
+          p.bezierCurveTo(-46, -92, -60, -112, -52, -138);
+          p.bezierCurveTo(-56, -168, -36, -192, -6, -198);
+          p.bezierCurveTo(24, -202, 50, -188, 60, -160);
+          p.lineTo(68, -148);
+          p.lineTo(58, -140);
+          p.lineTo(65, -122);
+          p.lineTo(58, -115);
+          p.bezierCurveTo(56, -100, 46, -88, 32, -84);
+        }
+
+        // Collar, shoulder, bent forearm toward open notebook on desk
+        p.bezierCurveTo(24, -72, 28, -56, 42, -40);
+        p.bezierCurveTo(68, -10, 86, 44, 98, 98);
+        p.bezierCurveTo(126, 108, 152, 124, 166, 144);
+        p.lineTo(166, 152);
+        p.closePath();
+
+        const fillG = ctx.createLinearGradient(-100, -190, 140, 140);
+        fillG.addColorStop(0, "#0A0E1B");
+        fillG.addColorStop(0.55, "#101628");
+        fillG.addColorStop(1, "#070913");
+        ctx.fillStyle = fillG;
+        ctx.fill(p);
+
+        ctx.save();
+        ctx.clip(p);
+
+        // Subtle hoodie/jacket fold
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.055)";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(-20, -56);
+        ctx.quadraticCurveTo(14, -26, 42, -40);
+        ctx.moveTo(26, 32);
+        ctx.quadraticCurveTo(60, 74, 102, 100);
+        ctx.stroke();
+
+        // Warm amber desk lamp rim light along face, front bangs, chest & forearm
+        ctx.strokeStyle = warmRim;
+        ctx.lineWidth = 4.4;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(60, -142);
+        ctx.lineTo(67, -124);
+        ctx.lineTo(59, -115);
+        ctx.bezierCurveTo(55, -98, 45, -86, 30, -80);
+        ctx.moveTo(46, -34);
+        ctx.bezierCurveTo(72, 4, 88, 52, 100, 98);
+        ctx.lineTo(156, 138);
+        ctx.stroke();
+
+        // Cool midnight starlight window rim along back of head & shoulder
+        ctx.strokeStyle = coolRim;
+        ctx.lineWidth = 3.4;
+        ctx.beginPath();
+        ctx.moveTo(-110, 134);
+        ctx.bezierCurveTo(-104, 48, -84, -18, -42, -44);
+        ctx.moveTo(-46, -144);
+        ctx.bezierCurveTo(-42, -176, -18, -198, 20, -196);
+        ctx.stroke();
+
+        ctx.restore();
+        ctx.restore();
+      }
+
+      function drawCenterLibraryLamp(cx, deskY, glow) {
+        ctx.save();
+        ctx.translate(cx, deskY);
+
+        // Rich warm amber cone pooling across BOTH sides of the desk
+        const cone = ctx.createRadialGradient(0, -175, 16, 0, -20, 440);
+        cone.addColorStop(0.0, `rgba(255, 224, 158, ${(0.40 * glow).toFixed(3)})`);
+        cone.addColorStop(0.32, `rgba(255, 184, 107, ${(0.20 * glow).toFixed(3)})`);
+        cone.addColorStop(0.68, `rgba(255, 148, 74, ${(0.065 * glow).toFixed(3)})`);
+        cone.addColorStop(1.0, "rgba(0,0,0,0)");
+        ctx.fillStyle = cone;
+        ctx.beginPath();
+        ctx.moveTo(-64, -186);
+        ctx.lineTo(64, -186);
+        ctx.lineTo(395, 24);
+        ctx.lineTo(-395, 24);
+        ctx.closePath();
+        ctx.fill();
+
+        // Lamp base & slender brass-slate stem
+        ctx.fillStyle = "#192033";
+        ctx.beginPath();
+        ctx.roundRect(-42, -12, 84, 12, 6);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255, 184, 107, 0.35)";
+        ctx.fillRect(-34, -12, 68, 2);
+
+        ctx.strokeStyle = "#202940";
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.moveTo(0, -12);
+        ctx.lineTo(0, -188);
+        ctx.stroke();
+
+        // Classic domed banker's/library shade
+        const shadeG = ctx.createLinearGradient(-76, -220, 76, -170);
+        shadeG.addColorStop(0, "#1D2842");
+        shadeG.addColorStop(0.5, "#2A395B");
+        shadeG.addColorStop(1, "#161E34");
+        ctx.fillStyle = shadeG;
+        ctx.strokeStyle = "rgba(255, 206, 138, 0.38)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-78, -174);
+        ctx.quadraticCurveTo(-68, -226, 0, -230);
+        ctx.quadraticCurveTo(68, -226, 78, -174);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Luminous warm underside bulb glow
+        ctx.fillStyle = `rgba(255, 232, 180, ${(0.95 * glow).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.ellipse(0, -174, 62, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawDriftingNoteCard(x, y, rot, scale, tintRgb, label, alpha) {
+        if (alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.scale(scale, scale);
+
+        const nw = 112, nh = 136;
+
+        // Soft ambient glow behind floating sketched page (circular arc)
+        const g = ctx.createRadialGradient(0, 0, 8, 0, 0, 96);
+        g.addColorStop(0, `rgba(${tintRgb}, 0.28)`);
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 0, 96, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Frosted glowing star-chart note page
+        ctx.fillStyle = "rgba(13, 21, 42, 0.88)";
+        ctx.strokeStyle = `rgba(${tintRgb}, 0.64)`;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.roundRect(-nw * 0.5, -nh * 0.5, nw, nh, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        // Sketched star-chart circle inside upper page
+        ctx.strokeStyle = `rgba(${tintRgb}, 0.72)`;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.arc(0, -18, 28, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(0, -18, 28, 11, -0.35, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Tiny glowing stars & constellation line
+        const pts = [[-12, -24], [2, -16], [14, -22], [6, -6]];
+        ctx.strokeStyle = "rgba(245, 247, 250, 0.55)";
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        ctx.lineTo(pts[1][0], pts[1][1]);
+        ctx.lineTo(pts[2][0], pts[2][1]);
+        ctx.lineTo(pts[3][0], pts[3][1]);
+        ctx.stroke();
+        for (const [px, py] of pts) {
+          ctx.fillStyle = "#F5F7FA";
+          ctx.beginPath();
+          ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Sketched equation lines below chart
+        ctx.fillStyle = `rgba(${tintRgb}, 0.55)`;
+        ctx.fillRect(-34, 24, 68, 3);
+        ctx.fillStyle = "rgba(225, 236, 252, 0.36)";
+        ctx.fillRect(-34, 34, 52, 2.5);
+        ctx.fillRect(-34, 43, 60, 2.5);
+
+        ctx.font = `700 11px ${FONT_MONO}`;
+        ctx.fillStyle = `rgba(${tintRgb}, 0.90)`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(label, 0, 56);
+
+        ctx.restore();
+      }
+
+      // Pre-rendered clean transparent crescent moon sprite (zero dark-disc mismatch!)
+      const moonSprite = document.createElement("canvas");
+      moonSprite.width = 80;
+      moonSprite.height = 80;
+      {
+        const mctx = moonSprite.getContext("2d");
+        mctx.fillStyle = "#EEF6FF";
+        mctx.beginPath();
+        mctx.arc(40, 40, 23, 0, Math.PI * 2);
+        mctx.fill();
+        mctx.globalCompositeOperation = "destination-out";
+        mctx.beginPath();
+        mctx.arc(49, 35, 20.5, 0, Math.PI * 2);
+        mctx.fill();
+      }
+
+      function drawBeat2(t, cues, alpha) {
+        if (alpha <= 0.004) return;
+        const t0 = cues.beat2_pact ?? 8.18;
+        const localT = Math.max(0, t - t0);
+        const ruleReveal = smoothstep((cues.cue_one_rule ?? 9.68) - 0.3, (cues.cue_one_rule ?? 9.68) + 0.6, t);
+        const notesBoost = 0.65 + 0.35 * smoothstep((cues.cue_cracks_topic ?? 11.88) - 0.4, (cues.cue_send_immediately ?? 13.88) + 0.5, t);
+        const lampGlow = 0.92 + 0.08 * Math.sin(t * 2.1);
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        // Subtle warm library interior wall framing the starry window
+        const wallG = ctx.createLinearGradient(0, 0, 0, H);
+        wallG.addColorStop(0, "rgba(7, 9, 20, 0.72)");
+        wallG.addColorStop(0.55, "rgba(11, 14, 28, 0.54)");
+        wallG.addColorStop(1, "rgba(6, 8, 16, 0.90)");
+        ctx.fillStyle = wallG;
+        ctx.fillRect(0, 0, W, H);
+
+        // Tall library starry night window behind the shared desk (inside safe horizontal area)
+        const wx = 104, wy = 304, ww = 792, wh = 684;
+        const transomY = wy + 82;
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(wx, wy, ww, wh, [28, 28, 6, 6]);
+        ctx.clip();
+
+        // Deep cosmos sky visible through window
+        const winSky = ctx.createLinearGradient(wx, wy, wx, wy + wh);
+        winSky.addColorStop(0.0, "#040715");
+        winSky.addColorStop(0.60, "#09132B");
+        winSky.addColorStop(1.0, "#121E3C");
+        ctx.fillStyle = winSky;
+        ctx.fillRect(wx, wy, ww, wh);
+
+        // Crisp twinkling stars inside library window (skip top center label strip)
+        const rW = mulberry32(202602);
+        for (let i = 0; i < 85; i++) {
+          const sx = wx + 18 + rW() * (ww - 36);
+          const sy = wy + 18 + rW() * (wh * 0.76);
+          const sr = 0.75 + Math.pow(rW(), 2.2) * 1.8;
+          const tw = 0.55 + 0.45 * Math.sin(t * (1.1 + rW() * 2.0) + i);
+          if (sy < transomY && Math.abs(sx - CX) < 220) continue;
+          ctx.fillStyle = `rgba(226, 242, 255, ${(tw * 0.88).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Clean transparent crescent moon in upper-right pane below transom
+        const mx = wx + ww - 114, my = transomY + 86;
+        const mGlow = ctx.createRadialGradient(mx, my, 8, mx, my, 92);
+        mGlow.addColorStop(0, "rgba(218, 236, 255, 0.24)");
+        mGlow.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = mGlow;
+        ctx.beginPath();
+        ctx.arc(mx, my, 92, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.drawImage(moonSprite, mx - 40, my - 40);
+
+        // Distant quiet campus / pine silhouette along window bottom
+        ctx.fillStyle = "#060A16";
+        ctx.beginPath();
+        ctx.moveTo(wx, wy + wh);
+        ctx.lineTo(wx, wy + wh - 84);
+        ctx.lineTo(wx + 95, wy + wh - 112);
+        ctx.lineTo(wx + 190, wy + wh - 78);
+        ctx.lineTo(wx + 310, wy + wh - 98);
+        ctx.lineTo(wx + 425, wy + wh - 72);
+        ctx.lineTo(wx + 560, wy + wh - 118);
+        ctx.lineTo(wx + 680, wy + wh - 86);
+        ctx.lineTo(wx + ww, wy + wh - 102);
+        ctx.lineTo(wx + ww, wy + wh);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
+
+        // Window frame & clean transom mullions (vertical bar starts BELOW transom so top label stays clear!)
+        ctx.strokeStyle = "#18213A";
+        ctx.lineWidth = 12;
+        ctx.beginPath();
+        ctx.roundRect(wx, wy, ww, wh, [28, 28, 6, 6]);
+        ctx.stroke();
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(wx, transomY);
+        ctx.lineTo(wx + ww, transomY);
+        ctx.moveTo(CX, transomY);
+        ctx.lineTo(CX, wy + wh);
+        ctx.moveTo(wx, wy + wh * 0.58);
+        ctx.lineTo(wx + ww, wy + wh * 0.58);
+        ctx.stroke();
+
+        // Subtle warm bounce glow across interior wall behind lamp
+        const wallBounce = ctx.createRadialGradient(CX, 950, 20, CX, 950, 480);
+        wallBounce.addColorStop(0, `rgba(255, 184, 107, ${(0.22 * lampGlow).toFixed(3)})`);
+        wallBounce.addColorStop(0.55, `rgba(255, 148, 72, ${(0.07 * lampGlow).toFixed(3)})`);
+        wallBounce.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = wallBounce;
+        ctx.fillRect(0, 500, W, 920);
+
+        // Quiet Pact label centered cleanly inside unobstructed top transom pane
+        if (ruleReveal > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = alpha * ruleReveal * 0.88;
+          ctx.font = `700 18px ${FONT_MONO}`;
+          ctx.fillStyle = COL_GOLD;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          drawTextTracked("TWO YEARS · ONE RULE", CX, wy + 42, 2.8, "center");
+          ctx.restore();
+        }
+
+        // ---- SHARED LIBRARY DESK SURFACE ----
+        const deskY = 1142;
+        const deskG = ctx.createLinearGradient(0, deskY, 0, deskY + 260);
+        deskG.addColorStop(0, "#171D30");
+        deskG.addColorStop(0.35, "#101423");
+        deskG.addColorStop(1, "#080A14");
+        ctx.fillStyle = deskG;
+        ctx.fillRect(0, deskY, W, H - deskY);
+
+        // Warm amber desk highlight bar
+        const dRim = ctx.createLinearGradient(90, deskY, 910, deskY);
+        dRim.addColorStop(0, "rgba(255,184,107,0.04)");
+        dRim.addColorStop(0.5, `rgba(255,198,128,${(0.68 * lampGlow).toFixed(3)})`);
+        dRim.addColorStop(1, "rgba(255,184,107,0.04)");
+        ctx.fillStyle = dRim;
+        ctx.fillRect(0, deskY, W, 3);
+
+        // Open notebooks on the desk
+        ctx.fillStyle = "rgba(240, 228, 208, 0.16)";
+        ctx.beginPath();
+        ctx.moveTo(270, deskY + 14);
+        ctx.lineTo(395, deskY + 14);
+        ctx.lineTo(410, deskY + 46);
+        ctx.lineTo(256, deskY + 46);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(605, deskY + 14);
+        ctx.lineTo(730, deskY + 14);
+        ctx.lineTo(744, deskY + 46);
+        ctx.lineTo(590, deskY + 46);
+        ctx.closePath();
+        ctx.fill();
+
+        // Subtle warm desk mugs flanking the lamp
+        for (const mugX of [414, 586]) {
+          ctx.fillStyle = "#182036";
+          ctx.strokeStyle = "rgba(255, 198, 128, 0.34)";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.roundRect(mugX - 11, deskY - 26, 22, 25, 4);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Center Brass/Amber Library Lamp
+        drawCenterLibraryLamp(CX, deskY + 2, lampGlow);
+
+        // Two Friends Seated Opposite Each Other at the Shared Desk
+        const br1 = Math.sin(t * 1.45) * 2.2;
+        const br2 = Math.sin(t * 1.45 + 1.8) * 2.2;
+        drawLibraryStudent(
+          216,
+          deskY - 126,
+          true,
+          `rgba(255, 192, 118, ${(0.64 * lampGlow).toFixed(3)})`,
+          "rgba(128, 206, 255, 0.36)",
+          br1,
+          "left"
+        );
+        drawLibraryStudent(
+          784,
+          deskY - 126,
+          false,
+          `rgba(255, 192, 118, ${(0.64 * lampGlow).toFixed(3)})`,
+          "rgba(128, 206, 255, 0.36)",
+          br2,
+          "right"
+        );
+
+        // Subtle role labels gently below desk edge (still inside y <= 1350, zero subtitle clash)
+        ctx.font = `700 17px ${FONT_MONO}`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "rgba(53, 230, 255, 0.78)";
+        ctx.fillText("YOU", 232, deskY + 96);
+        ctx.fillStyle = "rgba(255, 184, 107, 0.82)";
+        ctx.fillText("BEST FRIEND", 768, deskY + 96);
+
+        // ---- GLOWING SKETCHED STAR-CHART NOTES DRIFTING CLEANLY ABOVE BOTH STUDENTS ----
+        ctx.save();
+        ctx.strokeStyle = `rgba(255, 204, 138, ${(0.22 * notesBoost).toFixed(3)})`;
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([6, 8]);
+        ctx.beginPath();
+        ctx.moveTo(295, 765);
+        ctx.quadraticCurveTo(CX, 480, 705, 765);
+        ctx.stroke();
+        ctx.strokeStyle = `rgba(53, 230, 255, ${(0.22 * notesBoost).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.moveTo(705, 790);
+        ctx.quadraticCurveTo(CX, 595, 295, 790);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // 4 cycling sketched star-chart notes drifting smoothly L->R and R->L well above heads
+        const notes = [
+          { dir: 1, phase: 0.14, speed: 0.24, rgb: "53, 230, 255", label: "ORBITAL.PDF", arcPeak: 505 },
+          { dir: -1, phase: 0.62, speed: 0.24, rgb: "255, 184, 107", label: "SPHERICAL.PDF", arcPeak: 600 },
+          { dir: 1, phase: 0.42, speed: 0.22, rgb: "139, 233, 255", label: "MAGNITUDE.MD", arcPeak: 545 },
+          { dir: -1, phase: 0.88, speed: 0.22, rgb: "255, 214, 146", label: "PARALLAX.TEX", arcPeak: 635 },
+        ];
+        for (const n of notes) {
+          const u = (localT * n.speed + n.phase) % 1.0;
+          const easeU = easeInOutCubic(u);
+          const xStart = n.dir > 0 ? 295 : 705;
+          const xEnd = n.dir > 0 ? 705 : 295;
+          const yBase = n.dir > 0 ? 765 : 790;
+          const inv = 1 - easeU;
+          const nx = inv * inv * xStart + 2 * inv * easeU * CX + easeU * easeU * xEnd;
+          const ny = inv * inv * yBase + 2 * inv * easeU * n.arcPeak + easeU * easeU * yBase;
+          const envAlpha = Math.sin(Math.PI * u);
+          const rot = n.dir * (easeU - 0.5) * 0.24;
+          drawDriftingNoteCard(nx, ny, rot, 0.84 + 0.14 * envAlpha, n.rgb, n.label, envAlpha * notesBoost * 0.94);
+        }
+
+        // Subtle quiet top badge for series continuity
+        drawSeriesPill(CX, 248, "FIVE SEATS · PART 1 / 3", 0.58, 0.90);
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // BEAT 3 — 3:00 AM BREAKTHROUGH (03:04 AM clock + Blind-Sky Star Chart + PDF)
+      // =========================================================================
+      function drawBeat3(t, cues, alpha) {
+        if (alpha <= 0.004) return;
+        const t0 = cues.beat3_breakthrough ?? 15.96;
+        const tTrick = cues.cue_blind_sky ?? 20.92;
+        const tTenPts = cues.cue_ten_points ?? 23.46;
+
+        const snapProg = easeOutCubic(clamp((t - (tTrick - 0.15)) / 1.15, 0, 1));
+        const pdfAppear = easeOutCubic(clamp((t - (tTrick + 0.95)) / 0.85, 0, 1));
+        const pdfCompile = easeInOutCubic(clamp((t - (tTrick + 1.15)) / 1.65, 0, 1));
+        const pdfReady = smoothstep(tTenPts - 0.35, tTenPts + 0.25, t);
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        // Subtle quiet top badge
+        drawSeriesPill(CX, 248, "FIVE SEATS · PART 1 / 3", 0.55, 0.88);
+
+        // ---- GLOWING DIGITAL DESK CLOCK: 03:04 AM (razor-centered around CX) ----
+        const clkY = 330;
+        const clkW = 344, clkH = 82;
+        const clkX = CX - clkW * 0.5;
+
+        const clkAura = ctx.createRadialGradient(CX, clkY, 12, CX, clkY, 220);
+        clkAura.addColorStop(0, "rgba(255, 184, 107, 0.20)");
+        clkAura.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = clkAura;
+        ctx.beginPath();
+        ctx.arc(CX, clkY, 220, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(8, 12, 24, 0.90)";
+        ctx.strokeStyle = "rgba(255, 184, 107, 0.34)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(clkX, clkY - clkH * 0.5, clkW, clkH, 16);
+        ctx.fill();
+        ctx.stroke();
+
+        const colonAlpha = Math.sin(t * Math.PI * 2.0) > -0.25 ? 1.0 : 0.35;
+        ctx.save();
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.shadowColor = "rgba(255, 184, 107, 0.65)";
+        ctx.shadowBlur = 16;
+        ctx.font = `700 40px ${FONT_MONO}`;
+        const w03 = ctx.measureText("03").width;
+        const wCol = ctx.measureText(":").width;
+        const w04 = ctx.measureText("04").width;
+        ctx.font = `700 24px ${FONT_MONO}`;
+        const wAm = ctx.measureText("AM").width;
+        const gapAm = 12;
+        const clkTextW = w03 + wCol + w04 + gapAm + wAm;
+        const tx0 = CX - clkTextW * 0.5;
+
+        ctx.font = `700 40px ${FONT_MONO}`;
+        ctx.fillStyle = COL_AMBER;
+        ctx.fillText("03", tx0, clkY - 5);
+        ctx.globalAlpha = alpha * colonAlpha;
+        ctx.fillText(":", tx0 + w03, clkY - 7);
+        ctx.globalAlpha = alpha;
+        ctx.fillText("04", tx0 + w03 + wCol, clkY - 5);
+        ctx.font = `700 24px ${FONT_MONO}`;
+        ctx.fillStyle = "rgba(255, 220, 170, 0.88)";
+        ctx.fillText("AM", tx0 + w03 + wCol + w04 + gapAm, clkY - 3);
+        ctx.restore();
+
+        ctx.font = `700 13px ${FONT_MONO}`;
+        ctx.fillStyle = "rgba(210, 224, 246, 0.52)";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        drawTextTracked("2 WEEKS BEFORE SELECTION", CX, clkY + 28, 1.4, "center");
+
+        // ---- DARK-MODE BLIND-SKY STAR CHART BROWSER WINDOW ----
+        const winX = 104, winY = 398, winW = 792, winH = 736;
+        ctx.save();
+        ctx.shadowColor = snapProg > 0.1 ? `rgba(53, 230, 255, ${(0.20 * snapProg).toFixed(3)})` : "rgba(0,0,0,0.5)";
+        ctx.shadowBlur = 32;
+        ctx.fillStyle = "rgba(8, 12, 24, 0.92)";
+        ctx.strokeStyle = snapProg > 0.1
+          ? `rgba(53, 230, 255, ${(0.22 + 0.34 * snapProg).toFixed(3)})`
+          : "rgba(148, 184, 235, 0.22)";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.roundRect(winX, winY, winW, winH, 22);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // Completely understated browser tab bar (supernovaguide.com)
+        const tabH = 42;
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(winX, winY, winW, tabH, [22, 22, 0, 0]);
+        ctx.fillStyle = "#101628";
+        ctx.fill();
+        ctx.fillStyle = "rgba(165, 198, 240, 0.12)";
+        ctx.fillRect(winX, winY + tabH, winW, 1);
+
+        // Window dots
+        for (let i = 0; i < 3; i++) {
+          ctx.fillStyle = "rgba(210, 224, 248, 0.22)";
+          ctx.beginPath();
+          ctx.arc(winX + 24 + i * 16, winY + tabH * 0.5, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Subtle URL pill
+        ctx.fillStyle = "rgba(255, 255, 255, 0.04)";
+        ctx.beginPath();
+        ctx.roundRect(CX - 135, winY + 8, 270, 26, 8);
+        ctx.fill();
+        ctx.font = `400 14px ${FONT_MONO}`;
+        ctx.fillStyle = "rgba(182, 210, 245, 0.58)";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("supernovaguide.com", CX, winY + 21.5);
+        ctx.restore();
+
+        // ---- CELESTIAL BLIND-SKY SPHERE INSIDE WINDOW ----
+        const scx = CX;
+        const scy = winY + tabH + (winH - tabH) * 0.5;
+        const R = 286;
+
+        // Subtle outer ring & star-sphere interior
+        const sphG = ctx.createRadialGradient(scx, scy, 18, scx, scy, R * 1.15);
+        sphG.addColorStop(0.0, "#0B1530");
+        sphG.addColorStop(0.75, "#060C1D");
+        sphG.addColorStop(1.0, "#040713");
+        ctx.fillStyle = sphG;
+        ctx.beginPath();
+        ctx.arc(scx, scy, R, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = snapProg > 0.05
+          ? `rgba(53, 230, 255, ${(0.24 + 0.52 * snapProg).toFixed(3)})`
+          : "rgba(155, 190, 238, 0.22)";
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.arc(scx, scy, R, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Clip to celestial sphere
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(scx, scy, R - 1, 0, Math.PI * 2);
+        ctx.clip();
+
+        // Subtle rotation drift before snap, locking crisp once figured out
+        const skyRot = lerp((t - t0) * 0.032, 0.16, snapProg);
+
+        // Pre-snap faint searching reticle (fades out once aligned)
+        const searchAlpha = (1 - snapProg) * 0.35;
+        if (searchAlpha > 0.01) {
+          const scanAng = (t - t0) * 0.9;
+          ctx.strokeStyle = `rgba(180, 210, 248, ${searchAlpha.toFixed(3)})`;
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([5, 8]);
+          ctx.beginPath();
+          ctx.arc(scx, scy, R * 0.62, scanAng, scanAng + 1.4);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Scattered blind-sky stars
+        for (const st of blindSkyStars) {
+          const rx = st.nx * Math.cos(skyRot) - st.ny * Math.sin(skyRot);
+          const ry = st.nx * Math.sin(skyRot) + st.ny * Math.cos(skyRot);
+          const px = scx + rx * R;
+          const py = scy + ry * R;
+          const tw = 0.72 + 0.28 * Math.sin(t * 2.2 + st.phase);
+          ctx.fillStyle = st.warm
+            ? `rgba(255, 224, 178, ${(st.a * tw).toFixed(3)})`
+            : `rgba(222, 240, 255, ${(st.a * tw).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(px, py, st.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // ---- THE EUREKA SNAP: CRISP CYAN ALIGNMENT ARCS & CELESTIAL EQUATOR TICKS ----
+        if (snapProg > 0.005) {
+          // Expanding cyan lock-on shockwave ring
+          const waveR = R * 1.15 * snapProg;
+          const waveA = Math.sin(Math.PI * clamp((t - (tTrick - 0.1)) / 0.9, 0, 1)) * 0.65;
+          if (waveA > 0.01) {
+            ctx.strokeStyle = `rgba(53, 230, 255, ${waveA.toFixed(3)})`;
+            ctx.lineWidth = 3.0;
+            ctx.beginPath();
+            ctx.arc(scx, scy, waveR, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          ctx.save();
+          ctx.globalAlpha = alpha * snapProg;
+
+          // Subtle RA/Dec grid arcs
+          ctx.strokeStyle = "rgba(53, 230, 255, 0.20)";
+          ctx.lineWidth = 1.2;
+          for (const frac of [0.35, 0.68]) {
+            ctx.beginPath();
+            ctx.arc(scx, scy, R * frac, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          // Hour circles
+          for (let a = 0; a < 4; a++) {
+            const ang = a * Math.PI * 0.25 + 0.18;
+            ctx.beginPath();
+            ctx.moveTo(scx - Math.cos(ang) * R, scy - Math.sin(ang) * R);
+            ctx.lineTo(scx + Math.cos(ang) * R, scy + Math.sin(ang) * R);
+            ctx.stroke();
+          }
+
+          // Primary Glowing Cyan CELESTIAL EQUATOR Great Circle Arc
+          ctx.save();
+          ctx.translate(scx, scy);
+          ctx.rotate(-0.32);
+          ctx.strokeStyle = COL_CYAN;
+          ctx.lineWidth = 2.8;
+          ctx.shadowColor = "rgba(53, 230, 255, 0.85)";
+          ctx.shadowBlur = 14;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, R * 0.98, R * 0.34, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Precision degree ticks along Celestial Equator
+          ctx.shadowBlur = 0;
+          ctx.lineWidth = 1.8;
+          for (let k = 0; k < 24; k++) {
+            const th = (k / 24) * Math.PI * 2;
+            const ex = Math.cos(th) * R * 0.98;
+            const ey = Math.sin(th) * R * 0.34;
+            const major = k % 6 === 0;
+            const tl = major ? 12 : 6;
+            const nx = Math.cos(th) * 0.34;
+            const ny = Math.sin(th) * 0.98;
+            const nl = Math.hypot(nx, ny) || 1;
+            ctx.strokeStyle = major ? "rgba(53, 230, 255, 0.95)" : "rgba(53, 230, 255, 0.45)";
+            ctx.beginPath();
+            ctx.moveTo(ex - (nx / nl) * tl * 0.5, ey - (ny / nl) * tl * 0.5);
+            ctx.lineTo(ex + (nx / nl) * tl * 0.5, ey + (ny / nl) * tl * 0.5);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // Secondary Dashed Warm Amber ECLIPTIC Arc
+          ctx.save();
+          ctx.translate(scx, scy);
+          ctx.rotate(0.14);
+          ctx.strokeStyle = "rgba(255, 184, 107, 0.78)";
+          ctx.lineWidth = 2.0;
+          ctx.setLineDash([8, 7]);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, R * 0.97, R * 0.28, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+
+          // Crisp cyan spherical alignment triangle locking onto Guide Stars
+          const gPts = GUIDE_STARS.map((gs) => {
+            const rx = gs.nx * Math.cos(skyRot) - gs.ny * Math.sin(skyRot);
+            const ry = gs.nx * Math.sin(skyRot) + gs.ny * Math.cos(skyRot);
+            return { x: scx + rx * R, y: scy + ry * R, label: gs.label };
+          });
+
+          ctx.strokeStyle = "rgba(53, 230, 255, 0.90)";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(gPts[0].x, gPts[0].y);
+          ctx.lineTo(gPts[1].x, gPts[1].y);
+          ctx.lineTo(gPts[2].x, gPts[2].y);
+          ctx.lineTo(gPts[3].x, gPts[3].y);
+          ctx.lineTo(gPts[4].x, gPts[4].y);
+          ctx.closePath();
+          ctx.stroke();
+
+          // Highlight guide star reticles
+          for (const gp of gPts) {
+            ctx.strokeStyle = "rgba(53, 230, 255, 0.85)";
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(gp.x, gp.y, 11, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.fillStyle = "#FFFFFF";
+            ctx.beginPath();
+            ctx.arc(gp.x, gp.y, 3.8, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.font = `700 16px ${FONT_MONO}`;
+            ctx.fillStyle = "#C8F5FF";
+            ctx.textAlign = "left";
+            ctx.textBaseline = "middle";
+            ctx.fillText(gp.label, gp.x + 15, gp.y - 8);
+          }
+
+          ctx.restore();
+        }
+        ctx.restore(); // end sphere clip
+
+        // Outer subtle degree compass ticks around sphere rim
+        ctx.save();
+        ctx.strokeStyle = snapProg > 0.1
+          ? `rgba(53, 230, 255, ${(0.25 + 0.45 * snapProg).toFixed(3)})`
+          : "rgba(160, 190, 235, 0.18)";
+        for (let d = 0; d < 36; d++) {
+          const ang = (d / 36) * Math.PI * 2;
+          const maj = d % 9 === 0;
+          const r0 = R + 4;
+          const r1 = R + (maj ? 16 : 9);
+          ctx.lineWidth = maj ? 2.0 : 1.1;
+          ctx.beginPath();
+          ctx.moveTo(scx + Math.cos(ang) * r0, scy + Math.sin(ang) * r0);
+          ctx.lineTo(scx + Math.cos(ang) * r1, scy + Math.sin(ang) * r1);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Corner status tags inside chart window
+        ctx.font = `700 15px ${FONT_MONO}`;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "rgba(182, 208, 240, 0.62)";
+        ctx.fillText("BLIND-SKY CHART", winX + 26, winY + tabH + 28);
+
+        if (snapProg > 0.15) {
+          ctx.save();
+          ctx.globalAlpha = alpha * snapProg;
+          ctx.textAlign = "right";
+          ctx.fillStyle = COL_CYAN;
+          ctx.fillText("CELESTIAL EQUATOR LOCKED", winX + winW - 26, winY + tabH + 28);
+          ctx.restore();
+        }
+
+        // ---- COMPILED FILE CARD: blind_sky_notes.pdf (y = 1168..1336) ----
+        if (pdfAppear > 0.005) {
+          const cardW = 736, cardH = 156;
+          const cardX = CX - cardW * 0.5;
+          const cardY = 1172 + (1 - pdfAppear) * 34;
+
+          ctx.save();
+          ctx.globalAlpha = alpha * pdfAppear;
+
+          ctx.shadowColor = `rgba(53, 230, 255, ${(0.18 + 0.18 * pdfReady).toFixed(3)})`;
+          ctx.shadowBlur = 26;
+          ctx.fillStyle = "rgba(10, 18, 36, 0.92)";
+          ctx.strokeStyle = `rgba(53, 230, 255, ${(0.45 + 0.35 * pdfReady).toFixed(3)})`;
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.roundRect(cardX, cardY, cardW, cardH, 20);
+          ctx.fill();
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+
+          // Left PDF icon
+          drawPdfIcon(cardX + 64, cardY + cardH * 0.5 - 4, 74, COL_CYAN);
+
+          // Filename & metadata
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.font = `700 28px ${FONT_MONO}`;
+          ctx.fillStyle = COL_WHITE;
+          ctx.fillText("blind_sky_notes.pdf", cardX + 124, cardY + 52);
+
+          ctx.font = `500 18px ${FONT_SANS}`;
+          ctx.fillStyle = "rgba(196, 218, 245, 0.72)";
+          ctx.fillText("Gridless Equator Alignment · 4 pages", cardX + 124, cardY + 86);
+
+          // Progress bar compiling smoothly -> 100%
+          const pbX = cardX + 124, pbY = cardY + 116, pbW = cardW - 294, pbH = 7;
+          ctx.fillStyle = "rgba(255, 255, 255, 0.10)";
+          ctx.beginPath();
+          ctx.roundRect(pbX, pbY, pbW, pbH, 4);
+          ctx.fill();
+          ctx.fillStyle = COL_CYAN;
+          ctx.beginPath();
+          ctx.roundRect(pbX, pbY, pbW * pdfCompile, pbH, 4);
+          ctx.fill();
+
+          // Right badge: +10 PTS / READY
+          const tagW = 132, tagH = 42;
+          const tagX = cardX + cardW - tagW - 24;
+          const tagY = cardY + cardH * 0.5 - tagH * 0.5;
+          ctx.fillStyle = pdfReady > 0.3 ? "rgba(53, 230, 255, 0.16)" : "rgba(255, 255, 255, 0.05)";
+          ctx.strokeStyle = pdfReady > 0.3 ? "rgba(53, 230, 255, 0.70)" : "rgba(160, 190, 230, 0.26)";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.roundRect(tagX, tagY, tagW, tagH, 10);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.font = `700 17px ${FONT_MONO}`;
+          ctx.fillStyle = pdfReady > 0.3 ? COL_CYAN : "rgba(200, 220, 245, 0.7)";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(pdfReady > 0.3 ? "+10 PTS" : `${Math.round(pdfCompile * 100)}%`, tagX + tagW * 0.5, tagY + tagH * 0.5 + 0.5);
+
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // BEAT 4 — THE FREEZE (Dark-mode chat + attached PDF + cursor frozen 2px away)
+      // =========================================================================
+      function drawBeat4(t, cues, alpha) {
+        if (alpha <= 0.004) return;
+        const t0 = cues.beat4_freeze ?? 25.50;
+        const tAttach = cues.cue_attached ?? 27.04;
+        const tFroze = cues.cue_froze ?? 28.64;
+        const tWeak = cues.cue_weak_spot ?? 30.56;
+        const tOnlySeat = cues.cue_only_seat_mine ?? 32.52;
+        const tIsMine = cues.cue_is_mine ?? 33.84;
+
+        // Ghost standings emerging smoothly behind the open center of the frosted chat window
+        const ghostAlpha = smoothstep(tWeak - 0.25, tOnlySeat + 0.35, t) * 0.78;
+        const rank6Rise = easeInOutCubic(clamp((t - tWeak) / Math.max(0.5, (tIsMine + 0.5) - tWeak), 0, 1));
+        const threatTint = smoothstep(tOnlySeat - 0.1, tIsMine + 0.35, t);
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        // Subtle top series badge
+        drawSeriesPill(CX, 248, "FIVE SEATS · PART 1 / 3", 0.55, 0.88);
+
+        // ---- DARK-MODE CHAT WINDOW SHELL (x = 114..886, y = 310..1316) ----
+        const cw = 772, ch = 1006;
+        const cx0 = CX - cw * 0.5;
+        const cy0 = 310;
+
+        ctx.save();
+        // Soft dramatic ambient glow
+        ctx.shadowColor = threatTint > 0.2
+          ? `rgba(255, 92, 119, ${(0.22 * threatTint).toFixed(3)})`
+          : "rgba(53, 230, 255, 0.14)";
+        ctx.shadowBlur = 34;
+        // Translucent dark-glass interior so ghost standings show crisply through the middle space
+        ctx.fillStyle = ghostAlpha > 0.04 ? "rgba(8, 13, 26, 0.66)" : "rgba(9, 14, 28, 0.92)";
+        ctx.strokeStyle = threatTint > 0.25
+          ? `rgba(255, 92, 119, ${(0.30 + 0.36 * threatTint).toFixed(3)})`
+          : "rgba(148, 190, 245, 0.26)";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.roundRect(cx0, cy0, cw, ch, 26);
+        ctx.fill();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // Chat Header Bar (y = 310..398)
+        const hdrH = 88;
+        ctx.fillStyle = "rgba(14, 22, 42, 0.94)";
+        ctx.beginPath();
+        ctx.roundRect(cx0, cy0, cw, hdrH, [26, 26, 0, 0]);
+        ctx.fill();
+        ctx.fillStyle = "rgba(165, 198, 240, 0.12)";
+        ctx.fillRect(cx0, cy0 + hdrH, cw, 1);
+
+        // Avatar circle (warm amber)
+        const avX = cx0 + 52, avY = cy0 + hdrH * 0.5;
+        ctx.fillStyle = "rgba(255, 184, 107, 0.18)";
+        ctx.strokeStyle = "rgba(255, 184, 107, 0.65)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(avX, avY, 25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Tiny silhouette icon inside avatar
+        ctx.fillStyle = COL_AMBER;
+        ctx.beginPath();
+        ctx.arc(avX, avY - 6, 7.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(avX, avY + 14, 12, Math.PI * 1.12, Math.PI * 1.88);
+        ctx.fill();
+
+        // Name & rank subtitle
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.font = `700 27px ${FONT_SANS}`;
+        ctx.fillStyle = COL_WHITE;
+        ctx.fillText("Best Friend", cx0 + 94, avY - 11);
+
+        ctx.font = `500 16px ${FONT_MONO}`;
+        ctx.fillStyle = "rgba(255, 198, 132, 0.80)";
+        ctx.fillText("RANK #06 · STUDY PARTNER", cx0 + 94, avY + 15);
+
+        // Quiet timestamp on right
+        ctx.textAlign = "right";
+        ctx.font = `700 16px ${FONT_MONO}`;
+        ctx.fillStyle = "rgba(182, 206, 238, 0.50)";
+        ctx.fillText("03:05 AM", cx0 + cw - 28, avY);
+
+        // ---- QUIET PREVIOUS MESSAGES (y = 420..594) ----
+        const msg1Y = cy0 + 110;
+        ctx.fillStyle = "rgba(22, 32, 58, 0.80)";
+        ctx.strokeStyle = "rgba(148, 184, 235, 0.16)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(cx0 + 28, msg1Y, 514, 66, [18, 18, 18, 6]);
+        ctx.fill();
+        ctx.stroke();
+        ctx.font = `500 22px ${FONT_SANS}`;
+        ctx.fillStyle = "rgba(228, 238, 252, 0.84)";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText("still stuck on the blind-sky problem", cx0 + 48, msg1Y + 33);
+
+        const msg2Y = msg1Y + 78;
+        ctx.fillStyle = "rgba(22, 32, 58, 0.80)";
+        ctx.strokeStyle = "rgba(148, 184, 235, 0.16)";
+        ctx.beginPath();
+        ctx.roundRect(cx0 + 28, msg2Y, 476, 66, [18, 18, 18, 6]);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "rgba(228, 238, 252, 0.84)";
+        ctx.fillText("if you crack it, send me the notes?", cx0 + 48, msg2Y + 33);
+
+        ctx.font = `500 15px ${FONT_MONO}`;
+        ctx.fillStyle = "rgba(168, 192, 224, 0.46)";
+        ctx.fillText("11:42 PM", cx0 + 34, msg2Y + 84);
+
+        // ---- GHOST STANDINGS CUTOFF MATERIALIZING CLEANLY IN OPEN CHAT HEART (y = 636..940) ----
+        // Zero overlap with messages above (end y=594) or attachment tray below (start y=994)!
+        if (ghostAlpha > 0.01) {
+          drawStandingsPanel(CX, 636, 816, t, {
+            alpha: alpha * ghostAlpha,
+            ghostMode: true,
+            youPulse: 0.45,
+            friendPulse: 0.90,
+            cutoffPulse: 0.95,
+            rank6Rise,
+            threatTint,
+          });
+        }
+
+        // ---- ATTACHED FILE CARD IN COMPOSER (y = 994..1168) ----
+        const attachP = easeOutBack(clamp((t - (tAttach - 0.35)) / 0.65, 0, 1));
+        const trayY = cy0 + ch - 322; // y = 994
+        ctx.fillStyle = "rgba(165, 198, 240, 0.12)";
+        ctx.fillRect(cx0 + 1, trayY, cw - 2, 1);
+
+        if (attachP > 0.01) {
+          const attW = cw - 56, attH = 140;
+          const attX = cx0 + 28;
+          const attY = trayY + 24 + (1 - clamp(attachP, 0, 1)) * 22;
+
+          ctx.save();
+          ctx.globalAlpha = alpha * clamp(attachP, 0, 1);
+          ctx.fillStyle = "rgba(14, 30, 52, 0.92)";
+          ctx.strokeStyle = "rgba(53, 230, 255, 0.56)";
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.roundRect(attX, attY, attW, attH, 18);
+          ctx.fill();
+          ctx.stroke();
+
+          drawPdfIcon(attX + 60, attY + attH * 0.5, 68, COL_CYAN);
+
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.font = `700 28px ${FONT_MONO}`;
+          ctx.fillStyle = COL_WHITE;
+          ctx.fillText("blind_sky_notes.pdf", attX + 118, attY + 50);
+
+          ctx.font = `500 19px ${FONT_SANS}`;
+          ctx.fillStyle = "rgba(53, 230, 255, 0.88)";
+          ctx.fillText("Attached · Ready to send", attX + 118, attY + 90);
+
+          // Tiny check badge right
+          ctx.fillStyle = "rgba(53, 230, 255, 0.16)";
+          ctx.beginPath();
+          ctx.arc(attX + attW - 48, attY + attH * 0.5, 22, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = COL_CYAN;
+          ctx.lineWidth = 2.6;
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          ctx.beginPath();
+          ctx.moveTo(attX + attW - 56, attY + attH * 0.5);
+          ctx.lineTo(attX + attW - 50, attY + attH * 0.5 + 7);
+          ctx.lineTo(attX + attW - 38, attY + attH * 0.5 - 7);
+          ctx.stroke();
+
+          ctx.restore();
+        }
+
+        // ---- COMPOSE INPUT BAR + GLOWING CYAN SEND BUTTON (y = 1188..1280) ----
+        const barY = cy0 + ch - 128;
+        const barH = 92;
+        const btnW = 208, btnH = 84;
+        const btnX = cx0 + cw - 28 - btnW;
+        const btnY = barY + (barH - btnH) * 0.5;
+
+        // Input field left of SEND
+        const inpW = btnX - (cx0 + 28) - 18;
+        ctx.fillStyle = "rgba(14, 21, 38, 0.92)";
+        ctx.strokeStyle = "rgba(145, 182, 232, 0.22)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(cx0 + 28, barY + 4, inpW, btnH, 16);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.font = `500 22px ${FONT_SANS}`;
+        ctx.fillStyle = "rgba(218, 232, 250, 0.76)";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText("Here's the blind-sky trick", cx0 + 52, barY + barH * 0.5);
+
+        // Blinking caret inside compose bar (freezes solid after tFroze!)
+        const caretVis = t >= tFroze ? 0.9 : (Math.sin(t * 5.2) > 0 ? 0.9 : 0.15);
+        const caretX = cx0 + 52 + ctx.measureText("Here's the blind-sky trick").width + 4;
+        ctx.fillStyle = `rgba(53, 230, 255, ${caretVis.toFixed(2)})`;
+        ctx.fillRect(caretX, barY + 30, 2.5, 32);
+
+        // Glowing Cyan SEND Button
+        const frozenState = t >= tFroze - 0.02;
+        const sendGlow = frozenState
+          ? 0.55 + 0.18 * Math.sin((t - tFroze) * 4.0)
+          : 0.42;
+
+        ctx.save();
+        ctx.shadowColor = `rgba(53, 230, 255, ${sendGlow.toFixed(3)})`;
+        ctx.shadowBlur = frozenState ? 28 : 20;
+        const btnGrad = ctx.createLinearGradient(btnX, btnY, btnX + btnW, btnY + btnH);
+        btnGrad.addColorStop(0, "#35E6FF");
+        btnGrad.addColorStop(1, "#18C5EC");
+        ctx.fillStyle = btnGrad;
+        ctx.beginPath();
+        ctx.roundRect(btnX, btnY, btnW, btnH, 18);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.font = `800 30px ${FONT_DISPLAY}`;
+        ctx.fillStyle = "#04111D";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("SEND", btnX + btnW * 0.5 - 12, btnY + btnH * 0.5 + 1);
+
+        // Crisp send arrow glyph inside button
+        const ax = btnX + btnW * 0.5 + 48;
+        const ay = btnY + btnH * 0.5;
+        ctx.fillStyle = "#04111D";
+        ctx.beginPath();
+        ctx.moveTo(ax - 8, ay - 9);
+        ctx.lineTo(ax + 12, ay);
+        ctx.lineTo(ax - 8, ay + 9);
+        ctx.lineTo(ax - 3, ay);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore(); // end chat card save
+
+        // ---- MINIMALIST WHITE CURSOR GLIDING & ABRUPTLY FREEZING 2PX FROM SEND ----
+        const moveStart = tAttach + 0.05;
+        const freezeTime = tFroze - 0.02; // exact sub-thump impact!
+        const moveU = easeOutCubic(clamp((t - moveStart) / Math.max(0.25, freezeTime - moveStart), 0, 1));
+        const curStartX = cx0 + 250;
+        const curStartY = cy0 + ch + 18;
+        // Exact stop: 2 pixels left of the SEND button edge (btnX - 2)
+        const curStopX = btnX - 2;
+        const curStopY = btnY + btnH * 0.52;
+
+        // Smooth curved approach, then DEAD STOP at freezeTime!
+        let curX, curY;
+        if (t < freezeTime) {
+          const arcLift = Math.sin(Math.PI * moveU) * -42;
+          curX = lerp(curStartX, curStopX, moveU);
+          curY = lerp(curStartY, curStopY, moveU) + arcLift;
+        } else {
+          // Frozen dead 2px away — zero forward progress, microscopic taut tension (<0.8px damped)
+          const dtF = t - freezeTime;
+          curX = curStopX;
+          curY = curStopY + Math.sin(dtF * 18.0) * Math.exp(-dtF * 3.5) * 0.8;
+        }
+
+        // Restrained sub-thump shockwave ring right at cursor tip on freezeTime!
+        if (t >= freezeTime && t <= freezeTime + 0.95) {
+          const dt = (t - freezeTime) / 0.95;
+          const ringR = 12 + easeOutCubic(dt) * 105;
+          const ringA = (1 - dt) * (1 - dt) * 0.72;
+          ctx.save();
+          ctx.strokeStyle = `rgba(255, 92, 119, ${ringA.toFixed(3)})`;
+          ctx.lineWidth = 2.6 * (1 - dt * 0.5);
+          ctx.beginPath();
+          ctx.arc(curStopX + 2, curStopY + 2, ringR, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = `rgba(245, 247, 250, ${(ringA * 0.55).toFixed(3)})`;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(curStopX + 2, curStopY + 2, ringR * 0.62, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        const curAlpha = smoothstep(t0 + 0.5, tAttach + 0.3, t);
+        drawCursorPointer(curX, curY, 1.38, alpha * curAlpha, -0.06);
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // BEAT 5 — THE 50/50 CHOICE HOLD (SEND vs KEEP IT + hesitating cursor + footer)
+      // =========================================================================
+      function drawChoicePill(cx, cy, w, h, label, accentHex, accentRgb, intensity, alpha) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        // Soft outer radial aura (circular arc so radial gradient NEVER clips!)
+        const auraR = w * 0.86;
+        const aura = ctx.createRadialGradient(cx, cy, 18, cx, cy, auraR);
+        aura.addColorStop(0, `rgba(${accentRgb}, ${(0.22 + 0.24 * intensity).toFixed(3)})`);
+        aura.addColorStop(0.55, `rgba(${accentRgb}, ${(0.07 + 0.08 * intensity).toFixed(3)})`);
+        aura.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(cx, cy, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        const bg = ctx.createLinearGradient(cx - w * 0.5, cy - h * 0.5, cx + w * 0.5, cy + h * 0.5);
+        bg.addColorStop(0, `rgba(${accentRgb}, ${(0.16 + 0.14 * intensity).toFixed(3)})`);
+        bg.addColorStop(1, "rgba(8, 13, 26, 0.90)");
+
+        ctx.shadowColor = `rgba(${accentRgb}, ${(0.45 + 0.35 * intensity).toFixed(3)})`;
+        ctx.shadowBlur = 24 + 18 * intensity;
+        ctx.fillStyle = bg;
+        ctx.strokeStyle = `rgba(${accentRgb}, ${(0.68 + 0.32 * intensity).toFixed(3)})`;
+        ctx.lineWidth = 2.6 + 0.8 * intensity;
+        ctx.beginPath();
+        ctx.roundRect(cx - w * 0.5, cy - h * 0.5, w, h, h * 0.5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // Crisp top specular highlight
+        ctx.strokeStyle = `rgba(255, 255, 255, ${(0.20 + 0.14 * intensity).toFixed(3)})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(cx - w * 0.5 + 3, cy - h * 0.5 + 3, w - 6, h - 6, h * 0.5 - 3);
+        ctx.stroke();
+
+        // Label
+        ctx.font = `800 46px ${FONT_DISPLAY}`;
+        ctx.fillStyle = COL_WHITE;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.shadowColor = `rgba(${accentRgb}, 0.55)`;
+        ctx.shadowBlur = 14;
+        ctx.fillText(label, cx, cy + 2);
+
+        ctx.restore();
+      }
+
+      function drawBeat5(t, cues, alpha) {
+        if (alpha <= 0.004) return;
+        const t0 = cues.beat5_choice ?? 35.32;
+        const tFiveEnd = cues.cue_five_seats_end ?? 37.66;
+        const tHitSend = cues.cue_hit_send ?? 42.02;
+        const tKeepIt = cues.cue_or_keep_it ?? 43.28;
+        const tHold = cues.cue_final_hold ?? 44.22;
+
+        const enter = easeOutCubic(clamp((t - t0) / 0.85, 0, 1));
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        // Subtle atmospheric horizon line across starry cosmos behind the decision graphic
+        const horG = ctx.createLinearGradient(60, 740, W - 60, 740);
+        horG.addColorStop(0, "rgba(53,230,255,0)");
+        horG.addColorStop(0.28, "rgba(53,230,255,0.22)");
+        horG.addColorStop(0.50, "rgba(245,247,250,0.26)");
+        horG.addColorStop(0.72, "rgba(255,92,119,0.22)");
+        horG.addColorStop(1, "rgba(255,92,119,0)");
+        ctx.fillStyle = horG;
+        ctx.fillRect(60, 740, W - 120, 1.5);
+
+        // ---- FLOATING UNSENT FILE CHIP ABOVE DECISION GRAPHIC (y = 432..560) ----
+        const chipW = 540, chipH = 104;
+        const chipX = CX - chipW * 0.5;
+        const chipY = 446 + (1 - enter) * 18;
+        ctx.save();
+        ctx.globalAlpha = alpha * enter;
+        ctx.fillStyle = "rgba(10, 16, 34, 0.84)";
+        ctx.strokeStyle = "rgba(150, 194, 245, 0.28)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(chipX, chipY, chipW, chipH, 20);
+        ctx.fill();
+        ctx.stroke();
+
+        drawPdfIcon(chipX + 52, chipY + chipH * 0.5, 52, COL_CYAN);
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.font = `700 24px ${FONT_MONO}`;
+        ctx.fillStyle = COL_WHITE;
+        ctx.fillText("blind_sky_notes.pdf", chipX + 98, chipY + 38);
+
+        ctx.font = `700 15px ${FONT_MONO}`;
+        ctx.fillStyle = "rgba(255, 214, 146, 0.80)";
+        const chipMeta = t >= tFiveEnd - 0.1
+          ? "5 SEATS · 1 EXAM LEFT · UNSENT"
+          : "ATTACHED · WAITING TO SEND";
+        ctx.fillText(chipMeta, chipX + 98, chipY + 70);
+        ctx.restore();
+
+        // Subtle vertical stem connecting file card down to 50/50 choice fulcrum
+        ctx.save();
+        const stemG = ctx.createLinearGradient(CX, chipY + chipH, CX, 668);
+        stemG.addColorStop(0, "rgba(180, 212, 250, 0.34)");
+        stemG.addColorStop(1, "rgba(180, 212, 250, 0.05)");
+        ctx.strokeStyle = stemG;
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([4, 6]);
+        ctx.beginPath();
+        ctx.moveTo(CX, chipY + chipH + 8);
+        ctx.lineTo(CX, 668);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // ---- STARK 50/50 DECISION GRAPHIC (SEND vs KEEP IT) ----
+        // Strictly inside x = [94..906], centered at CX = 500
+        const pillY = 740;
+        const pillW = 352, pillH = 144;
+        const leftCx = CX - 210;   // 290 -> [114..466]
+        const rightCx = CX + 210;  // 710 -> [534..886]
+
+        // Cursor hesitation choreography:
+        // Dead-center -> drifts slightly left on "hit send" -> slightly right on "keep it" ->
+        // subtle agonizing drift left then right during the final 2.2s hold — NEVER clicking!
+        let driftNorm = 0; // -1 toward SEND, +1 toward KEEP IT
+        if (t < tHitSend - 0.15) {
+          driftNorm = Math.sin((t - t0) * 1.15) * 0.14;
+        } else if (t < tKeepIt - 0.05) {
+          const u = smoothstep(tHitSend - 0.15, tHitSend + 0.55, t);
+          driftNorm = lerp(0, -0.78, u);
+        } else if (t < tHold) {
+          const u = smoothstep(tKeepIt - 0.05, tKeepIt + 0.60, t);
+          driftNorm = lerp(-0.78, 0.78, u);
+        } else {
+          // 2.2s final hold: subtle pendulum drift left -> pause -> slight right -> never clicks
+          const ht = t - tHold;
+          driftNorm = 0.78 * Math.exp(-ht * 2.6)
+            - 0.42 * Math.sin(ht * 1.95) * (0.85 + 0.15 * Math.cos(ht * 0.9));
+        }
+
+        const sendIntensity = clamp(0.28 + Math.max(0, -driftNorm) * 0.72, 0, 1);
+        const keepIntensity = clamp(0.28 + Math.max(0, driftNorm) * 0.72, 0, 1);
+
+        drawChoicePill(leftCx, pillY, pillW, pillH, "SEND", COL_CYAN, "53, 230, 255", sendIntensity, alpha * enter);
+        drawChoicePill(rightCx, pillY, pillW, pillH, "KEEP IT", COL_CRIMSON, "255, 92, 119", keepIntensity, alpha * enter);
+
+        // Center equilibrium vertical hair-divider
+        const divG = ctx.createLinearGradient(CX, pillY - 64, CX, pillY + 64);
+        divG.addColorStop(0, "rgba(245,247,250,0)");
+        divG.addColorStop(0.5, "rgba(245,247,250,0.42)");
+        divG.addColorStop(1, "rgba(245,247,250,0)");
+        ctx.fillStyle = divG;
+        ctx.fillRect(CX - 1, pillY - 64, 2, 128);
+
+        // Subtle horizontal tension track beneath pills
+        const trackY = pillY + 124;
+        const trG = ctx.createLinearGradient(leftCx, trackY, rightCx, trackY);
+        trG.addColorStop(0, "rgba(53, 230, 255, 0.45)");
+        trG.addColorStop(0.5, "rgba(245, 247, 250, 0.20)");
+        trG.addColorStop(1, "rgba(255, 92, 119, 0.45)");
+        ctx.fillStyle = trG;
+        ctx.fillRect(leftCx + 40, trackY, (rightCx - leftCx) - 80, 2);
+
+        // Center tick mark on tension track
+        ctx.fillStyle = "rgba(245, 247, 250, 0.45)";
+        ctx.fillRect(CX - 1, trackY - 7, 2, 16);
+
+        // Hesitating White Cursor hovering dead-center between SEND and KEEP IT
+        const curX = CX + driftNorm * 108;
+        const curY = pillY + 116 + Math.sin(t * 2.2) * 3.0;
+        const curTilt = driftNorm * 0.14;
+
+        // Subtle halo around cursor tip
+        const cHalo = ctx.createRadialGradient(curX, curY, 2, curX, curY, 44);
+        cHalo.addColorStop(0, driftNorm < -0.15
+          ? "rgba(53, 230, 255, 0.28)"
+          : driftNorm > 0.15
+            ? "rgba(255, 92, 119, 0.28)"
+            : "rgba(245, 247, 250, 0.20)");
+        cHalo.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = cHalo;
+        ctx.beginPath();
+        ctx.arc(curX, curY, 44, 0, Math.PI * 2);
+        ctx.fill();
+
+        drawCursorPointer(curX - 6, curY - 4, 1.48, alpha * enter, curTilt);
+
+        // ---- QUIET UNDERSTATED SERIES FOOTER (fades in smoothly for final hold) ----
+        const footAlpha = smoothstep(tHitSend - 0.2, tHold + 0.35, t);
+        if (footAlpha > 0.005) {
+          ctx.save();
+          ctx.globalAlpha = alpha * footAlpha;
+
+          // Hairline separator
+          const fLine = ctx.createLinearGradient(CX - 180, 1124, CX + 180, 1124);
+          fLine.addColorStop(0, "rgba(245,247,250,0)");
+          fLine.addColorStop(0.5, "rgba(245,247,250,0.22)");
+          fLine.addColorStop(1, "rgba(245,247,250,0)");
+          ctx.fillStyle = fLine;
+          ctx.fillRect(CX - 180, 1124, 360, 1.2);
+
+          ctx.font = `700 22px ${FONT_MONO}`;
+          ctx.fillStyle = "rgba(245, 247, 250, 0.86)";
+          ctx.textBaseline = "middle";
+          drawTextTracked("FIVE SEATS · PART 1 / 3", CX, 1168, 3.0, "center");
+
+          ctx.font = `500 24px ${FONT_SANS}`;
+          ctx.fillStyle = "rgba(198, 214, 238, 0.72)";
+          ctx.textAlign = "center";
+          ctx.fillText("Part 2 drops tomorrow.", CX, 1214);
+
+          // Minimal 3-part dot indicator (Part 1 lit cyan, Parts 2-3 muted)
+          const dotY = 1260;
+          for (let d = 0; d < 3; d++) {
+            const dx = CX + (d - 1) * 24;
+            ctx.fillStyle = d === 0 ? COL_CYAN : "rgba(200, 218, 245, 0.26)";
+            ctx.beginPath();
+            ctx.arc(dx, dotY, d === 0 ? 4.5 : 3.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // MAIN DETERMINISTIC FRAME RENDERER: window.renderFrame(timeSec, timeline)
+      // =========================================================================
+      window.renderFrame = function renderFrame(timeSec, timeline) {
+        const t = Math.max(0, Number(timeSec) || 0);
+        const cues = (timeline && timeline.cues) || {};
+        const total = Number(cues.total_duration) || 46.37;
+
+        const tB2 = cues.beat2_pact ?? 8.18;
+        const tB3 = cues.beat3_breakthrough ?? 15.96;
+        const tB4 = cues.beat4_freeze ?? 25.50;
+        const tB5 = cues.beat5_choice ?? 35.32;
+        const tFroze = cues.cue_froze ?? 28.64;
+        const tIsMine = cues.cue_is_mine ?? 33.84;
+
+        // Smooth overlapping crossfades (Beat 1 starts at alpha=1.000 at t=0.00s — ZERO fade from black!)
+        const x12 = smoothstep(tB2 - 0.35, tB2 + 0.35, t);
+        const x23 = smoothstep(tB3 - 0.30, tB3 + 0.32, t);
+        const x34 = smoothstep(tB4 - 0.28, tB4 + 0.30, t);
+        const x45 = smoothstep(tB5 - 0.35, tB5 + 0.42, t);
+
+        const a1 = 1 - x12;
+        const a2 = x12 * (1 - x23);
+        const a3 = x23 * (1 - x34);
+        const a4 = x34 * (1 - x45);
+        const a5 = x45;
+
+        // Slow atmospheric camera drift across the cosmos
+        const skyZoom = 1.02 + 0.045 * (t / Math.max(total, 1));
+        const skyPanX = Math.sin(t * 0.08) * 18;
+        const skyPanY = -t * 1.4;
+
+        drawSkyBackdrop(t, { zoom: skyZoom, panX: skyPanX, panY: skyPanY, alpha: 1.0 });
+
+        drawBeat1(t, cues, a1);
+        drawBeat2(t, cues, a2);
+        drawBeat3(t, cues, a3);
+        drawBeat4(t, cues, a4);
+        drawBeat5(t, cues, a5);
+
+        // Subtle crimson tension edge vignette peaking on freeze -> "is mine" -> Beat 5 choice
+        const freezePulse = Math.exp(-Math.pow((t - (tFroze + 0.12)) / 0.55, 2)) * 0.65;
+        const threatVignette = smoothstep(tIsMine - 1.2, tIsMine + 0.3, t) * (1 - x45) * 0.55;
+        const choiceVignette = x45 * 0.22;
+        drawVignetteAndGrain(t, clamp(freezePulse + threatVignette + choiceVignette, 0, 0.85));
+      };
+
+      // =========================================================================
+      // DEDICATED 1080x1920 COVER RENDERER (4:5 Profile Grid Safe Zone: y=285..1635)
+      // Tile 1 of a matching 3-part narrative series row
+      // =========================================================================
+      window.renderCover = function renderCover(timeline) {
+        const CCX = W * 0.5; // 540 (profile grid crops 4:5 centered horizontally)
+        drawSkyBackdrop(2.4, { zoom: 1.06, panX: 0, panY: -20, alpha: 1.0 });
+
+        // Soft central cosmos radiance (cyan left / crimson right equilibrium)
+        const gL = ctx.createRadialGradient(280, 1150, 30, 280, 1150, 520);
+        gL.addColorStop(0, "rgba(53, 230, 255, 0.18)");
+        gL.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = gL;
+        ctx.fillRect(0, 0, W, H);
+
+        const gR = ctx.createRadialGradient(800, 1150, 30, 800, 1150, 520);
+        gR.addColorStop(0, "rgba(255, 92, 119, 0.18)");
+        gR.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = gR;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle continuous celestial horizon line at y=1170 (aligns seamlessly across Parts 1, 2, 3 grid tiles!)
+        const hor = ctx.createLinearGradient(0, 1170, W, 1170);
+        hor.addColorStop(0.0, "rgba(53, 230, 255, 0.25)");
+        hor.addColorStop(0.5, "rgba(245, 247, 250, 0.34)");
+        hor.addColorStop(1.0, "rgba(255, 92, 119, 0.25)");
+        ctx.fillStyle = hor;
+        ctx.fillRect(0, 1170, W, 1.5);
+
+        // Faint celestial blind-sky compass rings behind hero visual
+        ctx.save();
+        ctx.strokeStyle = "rgba(130, 178, 245, 0.10)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(CCX, 980, 390, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(53, 230, 255, 0.08)";
+        ctx.beginPath();
+        ctx.ellipse(CCX, 980, 440, 145, -0.24, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // 1. TOP SERIES BADGE (y = 398, well inside 4:5 safe zone top = 285)
+        drawSeriesPill(CCX, 398, "FIVE SEATS · PART 1 / 3", 1.0, 1.15);
+
+        // 2. BOLD CLEAN HEADLINE (y = 508..636)
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = `800 88px ${FONT_DISPLAY}`;
+        ctx.shadowColor = "rgba(53, 230, 255, 0.28)";
+        ctx.shadowBlur = 24;
+        ctx.fillStyle = COL_WHITE;
+        ctx.fillText("5 SEATS.", CCX, 514);
+
+        ctx.font = `800 76px ${FONT_DISPLAY}`;
+        ctx.shadowColor = "rgba(255, 184, 107, 0.36)";
+        ctx.shadowBlur = 24;
+        ctx.fillStyle = COL_AMBER;
+        ctx.fillText("2 BEST FRIENDS.", CCX, 608);
+        ctx.restore();
+
+        // 3. CENTER HERO: GLOWING blind_sky_notes.pdf FILE CARD (y = 738..914)
+        const cardW = 730, cardH = 176;
+        const cardX = CCX - cardW * 0.5;
+        const cardY = 740;
+
+        ctx.save();
+        ctx.shadowColor = "rgba(53, 230, 255, 0.30)";
+        ctx.shadowBlur = 34;
+        ctx.fillStyle = "rgba(10, 17, 36, 0.92)";
+        ctx.strokeStyle = "rgba(53, 230, 255, 0.65)";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.roundRect(cardX, cardY, cardW, cardH, 24);
+        ctx.fill();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        drawPdfIcon(cardX + 74, cardY + cardH * 0.5, 86, COL_CYAN);
+
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.font = `700 33px ${FONT_MONO}`;
+        ctx.fillStyle = COL_WHITE;
+        ctx.fillText("blind_sky_notes.pdf", cardX + 144, cardY + 62);
+
+        ctx.font = `700 18px ${FONT_MONO}`;
+        ctx.fillStyle = "rgba(53, 230, 255, 0.88)";
+        ctx.fillText("ATTACHED · 03:04 AM · +10 PTS", cardX + 144, cardY + 114);
+        ctx.restore();
+
+        // Delicate dashed vertical drop from PDF card into 50/50 decision fulcrum
+        ctx.save();
+        ctx.strokeStyle = "rgba(206, 226, 252, 0.34)";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 7]);
+        ctx.beginPath();
+        ctx.moveTo(CCX, cardY + cardH + 14);
+        ctx.lineTo(CCX, 1084);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // 4. 50/50 DECISION PILLS: SEND (CYAN) vs KEEP IT (CRIMSON) (y = 1094..1246)
+        const pillY = 1170;
+        const pillW = 396, pillH = 152;
+        drawChoicePill(CCX - 242, pillY, pillW, pillH, "SEND", COL_CYAN, "53, 230, 255", 0.72, 1.0);
+        drawChoicePill(CCX + 242, pillY, pillW, pillH, "KEEP IT", COL_CRIMSON, "255, 92, 119", 0.72, 1.0);
+
+        // Cursor hovering dead-center between SEND and KEEP IT with concentric hesitation halo
+        const curCx = CCX, curCy = 1236;
+        ctx.save();
+        ctx.strokeStyle = "rgba(245, 247, 250, 0.34)";
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.arc(curCx, curCy - 18, 36, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(245, 247, 250, 0.14)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(curCx, curCy - 18, 62, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        drawCursorPointer(curCx - 12, curCy - 24, 1.75, 1.0, 0.0);
+
+        // 5. QUIET EPISODE LABEL + 3-PART GRID SERIES DOTS (y = 1468..1532, inside 4:5 bottom = 1635!)
+        ctx.save();
+        ctx.font = `700 22px ${FONT_MONO}`;
+        ctx.fillStyle = "rgba(220, 234, 252, 0.78)";
+        ctx.textBaseline = "middle";
+        drawTextTracked("EPISODE 01 · THE UNSENT FILE", CCX, 1474, 3.2, "center");
+
+        const dotY = 1524;
+        for (let d = 0; d < 3; d++) {
+          const dx = CCX + (d - 1) * 30;
+          ctx.fillStyle = d === 0 ? COL_CYAN : "rgba(205, 222, 248, 0.28)";
+          if (d === 0) {
+            ctx.shadowColor = "rgba(53, 230, 255, 0.85)";
+            ctx.shadowBlur = 12;
+          } else {
+            ctx.shadowBlur = 0;
+          }
+          ctx.beginPath();
+          ctx.arc(dx, dotY, d === 0 ? 5.5 : 4.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        drawVignetteAndGrain(1.2, 0.14);
+      };
+
+      // =========================================================================
+      // FONT LOADING & DETERMINISTIC READY GATE
+      // =========================================================================
+      async function boot() {
+        try {
+          await Promise.all([
+            document.fonts.load('800 54px "Bricolage Grotesque"'),
+            document.fonts.load('700 32px "Bricolage Grotesque"'),
+            document.fonts.load('600 24px "Inter"'),
+            document.fonts.load('500 20px "Inter"'),
+            document.fonts.load('700 24px "Space Mono"'),
+            document.fonts.load('400 16px "Space Mono"'),
+            document.fonts.ready,
+          ]);
+        } catch (err) {
+          console.error("Font loading warning:", err);
+        }
+
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("mode") === "cover") {
+          window.renderCover({});
+        } else {
+          window.renderFrame(0.0, {});
+        }
+        window.__SCENE_READY__ = true;
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>
