@@ -143,6 +143,20 @@ export const difficultyMap = {
     'potm_2026_m1': 'hard',
     'potm_2026_m2': 'hard',
 
+    // --- Winter Observatory Edition: 12 Nights of Astrophysics (Dec 21, 2026 - Jan 1, 2027) ---
+    'christmas2026_night_01': 'easy',
+    'christmas2026_night_02': 'easy',
+    'christmas2026_night_03': 'medium',
+    'christmas2026_night_04': 'medium',
+    'christmas2026_night_05': 'medium',
+    'christmas2026_night_06': 'medium',
+    'christmas2026_night_07': 'medium',
+    'christmas2026_night_08': 'easy',
+    'christmas2026_night_09': 'hard',
+    'christmas2026_night_10': 'easy',
+    'christmas2026_night_11': 'medium',
+    'christmas2026_night_12': 'hard',
+
     // --- USAAAO 2026 (Q1 - Q30) ---
     'q1_usaaao_2026': 'easy',
     'q2_usaaao_2026': 'theory',

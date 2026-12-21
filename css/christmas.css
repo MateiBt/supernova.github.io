@@ -1,0 +1,452 @@
+/* css/christmas.css
+ * Supernova Guide — "Winter Observatory Edition" (Dec 21, 2026 – Jan 7, 2027 UTC)
+ * Tasteful astronomical winter atmosphere: translucent starlight snowfall,
+ * one-click snow toggle pill, frosted-gold event nav item, and homepage banner.
+ * Strictly preserves the canonical dark observatory palette (#0A0A0C..#1C1D22).
+ */
+
+/* --- NON-BLOCKING STARLIGHT SNOWFALL CANVAS --- */
+#sng-winter-snow {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 4;
+    pointer-events: none;
+    opacity: 1;
+    transition: opacity 0.35s ease;
+}
+
+body[data-winter-snow="off"] #sng-winter-snow {
+    opacity: 0;
+}
+
+/* Subtle solstice frost hairline on topbar & navigation when seasonal mode is active */
+body.sng-winter-active .mobile-topbar {
+    border-bottom-color: rgba(127, 232, 255, 0.18);
+}
+
+/* --- TEMPORARY SIDEBAR NAV ITEM: ❄ WINTER EVENT --- */
+.nav-item.nav-item-winter {
+    color: #E8F8FF;
+    background: linear-gradient(90deg, rgba(255, 207, 92, 0.08) 0%, rgba(53, 230, 255, 0.05) 100%);
+    border: 1px solid rgba(255, 207, 92, 0.22);
+    margin-top: 2px;
+    gap: 10px;
+    white-space: nowrap;
+}
+
+.nav-item.nav-item-winter i {
+    color: #FFCF5C;
+}
+
+.nav-item.nav-item-winter:hover {
+    background: linear-gradient(90deg, rgba(255, 207, 92, 0.14) 0%, rgba(53, 230, 255, 0.09) 100%);
+    border-color: rgba(255, 207, 92, 0.42);
+    color: #FFFFFF;
+}
+
+.nav-item.nav-item-winter.active {
+    background: linear-gradient(90deg, rgba(255, 207, 92, 0.16) 0%, rgba(53, 230, 255, 0.1) 100%);
+    color: #FFCF5C;
+    border-color: rgba(255, 207, 92, 0.45);
+    border-left: 3px solid #FFCF5C;
+}
+
+.nav-winter-pill {
+    margin-left: auto;
+    font-family: var(--font-mono, 'Space Mono', monospace);
+    font-size: 0.56rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #FFCF5C;
+    background: rgba(255, 207, 92, 0.12);
+    border: 1px solid rgba(255, 207, 92, 0.3);
+    border-radius: 99px;
+    padding: 2px 6px;
+    line-height: 1.2;
+    flex-shrink: 0;
+}
+
+/* Adapt cleanly inside planetarium's collapsed slim rail */
+.sidebar.rail-collapsed .nav-winter-pill,
+.sidebar.rail-collapsed .sng-winter-toggle-text,
+.sidebar.rail-collapsed .sng-winter-state {
+    display: none;
+}
+
+.sidebar.rail-collapsed .sng-winter-footer {
+    padding-top: 12px;
+}
+
+.sidebar.rail-collapsed .sng-winter-toggle {
+    justify-content: center;
+    padding: 9px 0;
+}
+
+/* --- ONE-CLICK WINTER TOGGLE PILL (SIDEBAR FOOTER) --- */
+.sng-winter-footer {
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+}
+
+.sng-winter-toggle {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: var(--radius-sm, 8px);
+    background: rgba(21, 22, 26, 0.9);
+    border: 1px solid rgba(127, 232, 255, 0.2);
+    color: var(--text-main, #EDEDED);
+    font-family: var(--font-mono, 'Space Mono', monospace);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    text-align: left;
+}
+
+.sng-winter-toggle:hover,
+.sng-winter-toggle:focus-visible {
+    border-color: rgba(127, 232, 255, 0.5);
+    background: var(--bg-card-hover, #1C1D22);
+    color: #FFFFFF;
+    outline: none;
+}
+
+.sng-winter-glyph {
+    color: #7FE8FF;
+    font-size: 0.92rem;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+.sng-winter-toggle[aria-pressed="false"] {
+    border-color: rgba(255, 255, 255, 0.1);
+    color: var(--text-muted, #8A94A6);
+}
+
+.sng-winter-toggle[aria-pressed="false"] .sng-winter-glyph {
+    color: var(--text-muted, #8A94A6);
+    opacity: 0.7;
+}
+
+.sng-winter-toggle-text {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sng-winter-state {
+    font-size: 0.62rem;
+    padding: 2px 6px;
+    border-radius: 99px;
+    background: rgba(127, 232, 255, 0.12);
+    color: #7FE8FF;
+    border: 1px solid rgba(127, 232, 255, 0.28);
+    flex-shrink: 0;
+}
+
+.sng-winter-toggle[aria-pressed="false"] .sng-winter-state {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-muted, #8A94A6);
+    border-color: rgba(255, 255, 255, 0.12);
+}
+
+/* Compact topbar & navbar winter toggle pills */
+.sng-winter-icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-sm, 8px);
+    background: var(--bg-card, #15161A);
+    border: 1px solid rgba(127, 232, 255, 0.28);
+    color: #7FE8FF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.96rem;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+
+.sng-winter-icon-btn:hover,
+.sng-winter-icon-btn:focus-visible {
+    border-color: #7FE8FF;
+    background: var(--bg-card-hover, #1C1D22);
+    color: #E8F8FF;
+    outline: none;
+}
+
+.sng-winter-icon-btn[aria-pressed="false"] {
+    border-color: var(--border-light, rgba(255, 255, 255, 0.15));
+    color: var(--text-muted, #8A94A6);
+    opacity: 0.78;
+}
+
+.mobile-topbar .sng-winter-icon-btn {
+    width: 40px;
+    height: 40px;
+    margin-right: 8px;
+}
+
+.nav-actions .sng-winter-nav-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 13px;
+    border-radius: var(--radius-sm, 8px);
+    background: rgba(21, 22, 26, 0.9);
+    border: 1px solid rgba(127, 232, 255, 0.26);
+    color: #E8F8FF;
+    font-family: var(--font-mono, 'Space Mono', monospace);
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    white-space: nowrap;
+}
+
+.nav-actions .sng-winter-nav-pill:hover,
+.nav-actions .sng-winter-nav-pill:focus-visible {
+    border-color: #7FE8FF;
+    background: var(--bg-card-hover, #1C1D22);
+    outline: none;
+}
+
+.nav-actions .sng-winter-nav-pill[aria-pressed="false"] {
+    border-color: var(--border-light, rgba(255, 255, 255, 0.15));
+    color: var(--text-muted, #8A94A6);
+}
+
+.nav-actions .sng-winter-nav-pill .sng-winter-glyph {
+    font-size: 0.88rem;
+}
+
+@media (max-width: 800px) {
+    .nav-actions .sng-winter-nav-pill span.sng-winter-nav-label {
+        display: none;
+    }
+    .nav-actions .sng-winter-nav-pill {
+        padding: 9px 11px;
+    }
+}
+
+/* --- HOMEPAGE FROSTED-GOLD WINTER OBSERVATORY BANNER (index.html) --- */
+.winter-hero-banner {
+    grid-column: 1 / -1;
+    position: relative;
+    z-index: 12;
+    background: linear-gradient(135deg, rgba(255, 207, 92, 0.08) 0%, rgba(21, 22, 26, 0.94) 48%, rgba(53, 230, 255, 0.07) 100%);
+    border: 1px solid rgba(255, 207, 92, 0.28);
+    border-radius: 16px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px 20px;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    margin-bottom: 12px;
+}
+
+.winter-hero-banner[hidden] {
+    display: none !important;
+}
+
+.winter-banner-main {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    flex: 1 1 420px;
+}
+
+.winter-banner-top {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+}
+
+.winter-eyebrow-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono, 'Space Mono', monospace);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #FFCF5C;
+    background: rgba(255, 207, 92, 0.12);
+    border: 1px solid rgba(255, 207, 92, 0.32);
+    border-radius: 99px;
+    padding: 3px 10px;
+}
+
+.winter-live-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono, 'Space Mono', monospace);
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #35E6FF;
+    background: rgba(53, 230, 255, 0.1);
+    border: 1px solid rgba(53, 230, 255, 0.28);
+    border-radius: 99px;
+    padding: 3px 10px;
+}
+
+.winter-live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #2BE38A;
+    box-shadow: 0 0 8px rgba(43, 227, 138, 0.8);
+}
+
+.winter-banner-title {
+    font-family: var(--font-display, 'Bricolage Grotesque', sans-serif);
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+}
+
+.winter-banner-title span {
+    color: #8A94A6;
+    font-weight: 500;
+    font-size: 0.9rem;
+    margin-left: 6px;
+}
+
+.winter-status-pills {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.winter-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: rgba(16, 17, 21, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    color: #EDEDED;
+    font-family: var(--font-mono, 'Space Mono', monospace);
+    font-size: 0.69rem;
+    text-decoration: none;
+    transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+    max-width: 100%;
+}
+
+.winter-status-pill i {
+    color: #B39CD0;
+    font-size: 0.72rem;
+}
+
+.winter-status-pill.pill-cup i {
+    color: #FFCF5C;
+}
+
+.winter-status-pill:hover {
+    border-color: rgba(53, 230, 255, 0.45);
+    color: #35E6FF;
+    background: rgba(28, 29, 34, 0.95);
+}
+
+.winter-banner-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.winter-banner-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #FFCF5C 0%, #FFE296 100%);
+    color: #0A0A0C;
+    font-family: var(--font-body, 'Inter', sans-serif);
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.winter-banner-cta:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 22px rgba(255, 207, 92, 0.28);
+    filter: brightness(1.04);
+}
+
+.winter-banner-dismiss {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: rgba(16, 17, 21, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #8A94A6;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.88rem;
+    transition: border-color 0.18s ease, color 0.18s ease;
+}
+
+.winter-banner-dismiss:hover {
+    border-color: rgba(255, 255, 255, 0.3);
+    color: #FFFFFF;
+}
+
+@media (max-width: 800px) {
+    .winter-hero-banner {
+        padding: 14px 14px;
+        gap: 12px;
+        margin-bottom: 6px;
+    }
+
+    .winter-banner-main {
+        flex: 1 1 100%;
+    }
+
+    .winter-banner-title {
+        font-size: 0.98rem;
+    }
+
+    .winter-banner-title span {
+        display: block;
+        margin-left: 0;
+        margin-top: 2px;
+        font-size: 0.82rem;
+    }
+
+    .winter-banner-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .winter-banner-cta {
+        flex: 1;
+        justify-content: center;
+    }
+}

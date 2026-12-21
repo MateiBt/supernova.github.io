@@ -123,6 +123,9 @@
                 <button type="button" class="hud-mode-btn" data-drawer-tab="records">
                     <i class="fa-solid fa-ranking-star"></i><span>Records</span>
                 </button>
+                <button type="button" class="hud-winter-btn" id="btn-winter-sky-drawer" aria-expanded="false" aria-controls="winter-sky-drawer" title="Winter Sky Targets Reference Guide">
+                    <i class="fa-regular fa-snowflake" aria-hidden="true"></i><span>Winter Sky</span>
+                </button>
             </div>
 
             <button type="button" class="hud-telemetry-pill" id="btn-site-popover" title="Observer location &amp; sidereal clock">
@@ -704,12 +707,32 @@
         </div>
     </div>
 
+    <!-- WINTER SKY REFERENCE GUIDE DRAWER (Non-invasive seasonal guide) -->
+    <aside class="winter-sky-drawer" id="winter-sky-drawer" aria-label="Winter Sky Reference Guide">
+        <div class="wsky-header">
+            <h2><i class="fa-regular fa-snowflake" aria-hidden="true"></i> Winter Sky Targets</h2>
+            <button type="button" class="icon-close-btn" id="btn-winter-sky-close" aria-label="Close Winter Sky Guide">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <p class="wsky-intro">
+            Curated December–January highlights across Orion, Taurus, and the Winter Hexagon. Click any target to slew the 3D celestial sphere and inspect live coordinates.
+        </p>
+        <div class="wsky-body" id="winter-sky-target-list"></div>
+        <div class="wsky-footer">
+            <a href="christmas.html" class="wsky-advent-link">
+                <i class="fa-regular fa-snowflake" aria-hidden="true"></i> 12 Nights of Astrophysics Hub <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </a>
+        </div>
+    </aside>
+
     <!-- NON-BLOCKING OBSERVATORY TOAST -->
     <div class="obs-toast" id="obs-toast" role="status" aria-live="polite"></div>
 
-    <!-- MODULAR ES6 SCRIPTS (Auth + Planetarium + Quick Search) -->
+    <!-- MODULAR ES6 SCRIPTS (Auth + Planetarium + Quick Search + Seasonal Layer) -->
     <script type="module" src="js/auth.js"></script>
     <script type="module" src="js/planetarium/app.js"></script>
     <script type="module" src="js/quick_search.js"></script>
+    <script type="module" src="js/christmas_theme.js"></script>
 </body>
 </html>
