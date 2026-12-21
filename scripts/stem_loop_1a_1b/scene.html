@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Problem 1a vs. Problem 1b — Supernova Guide</title>
+  <link rel="stylesheet" href="./vendor/fonts/fonts.css" />
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
+  <style>
+    :root {
+      --bg-base: #0A0A0C;
+      --bg-deep: #0D111E;
+      --gold: #FFCF5C;
+      --gold-warm: #FF9F43;
+      --cyan: #35E6FF;
+      --crimson: #FF4E6A;
+      --crimson-soft: #FF6B81;
+      --violet: #B39CD0;
+      --text: #F5F7FA;
+      --muted: rgba(215, 228, 248, 0.68);
+      --font-display: 'Bricolage Grotesque', 'Inter', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-mono: 'Space Mono', 'JetBrains Mono', monospace;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: var(--bg-base);
+      color: var(--text);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #viewport {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: var(--bg-base);
+    }
+
+    /* Camera shake wrapper (wraps both canvas and UI overlays during 2.80s impact) */
+    #camera-rig {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      transform-origin: 505px 890px;
+      will-change: transform;
+    }
+
+    #stage {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 1080px;
+      height: 1920px;
+    }
+
+    /* =====================================================================
+       REELS SAFE-ZONE OVERLAYS (strictly x: 80..920, y: 220..1520)
+       ===================================================================== */
+    #reel-ui {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* Persistent subtle brand mark in upper-right safe margin */
+    #brand-mark {
+      position: absolute;
+      top: 238px;
+      left: 0;
+      width: 916px;
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 400;
+      letter-spacing: 0.6px;
+      color: rgba(245, 247, 250, 0.55);
+      z-index: 30;
+    }
+
+    /* Problem Header Pill (left-aligned inside safe zone x >= 84, y >= 226) */
+    .problem-pill {
+      position: absolute;
+      top: 226px;
+      left: 84px;
+      display: inline-flex;
+      align-items: center;
+      gap: 13px;
+      padding: 11px 24px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      white-space: nowrap;
+      z-index: 25;
+    }
+
+    .problem-pill .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .problem-pill .sep {
+      opacity: 0.48;
+      font-weight: 400;
+    }
+
+    .problem-pill.pill-1a {
+      background: rgba(16, 17, 26, 0.84);
+      border: 1.5px solid rgba(255, 207, 92, 0.45);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), 0 0 24px rgba(255, 207, 92, 0.10);
+      color: var(--gold);
+    }
+
+    .problem-pill.pill-1a .dot {
+      background: var(--gold);
+      box-shadow: 0 0 12px rgba(255, 207, 92, 0.9);
+    }
+
+    .problem-pill.pill-1a .pts {
+      color: rgba(255, 228, 158, 0.92);
+    }
+
+    .problem-pill.pill-1b {
+      background: rgba(34, 10, 18, 0.90);
+      border: 1.8px solid rgba(255, 78, 106, 0.78);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.58), 0 0 32px rgba(255, 78, 106, 0.28);
+      color: #FF6B81;
+    }
+
+    .problem-pill.pill-1b .dot {
+      background: var(--crimson);
+      box-shadow: 0 0 16px rgba(255, 78, 106, 1.0);
+    }
+
+    .problem-pill.pill-1b .pts {
+      color: #FFFFFF;
+      background: rgba(255, 78, 106, 0.26);
+      padding: 2px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 107, 129, 0.45);
+    }
+
+    /* Phase A Copy & Equation */
+    #phase-a-layer {
+      position: absolute;
+      inset: 0;
+      transform-origin: 505px 890px;
+    }
+
+    #copy-1a {
+      position: absolute;
+      top: 304px;
+      left: 84px;
+      width: 832px;
+      font-family: var(--font-display);
+      font-size: 46px;
+      font-weight: 700;
+      line-height: 1.22;
+      letter-spacing: -0.015em;
+      color: var(--text);
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.65);
+    }
+
+    #eq-1a-wrap {
+      position: absolute;
+      top: 1278px;
+      left: 84px;
+      width: 832px;
+      display: flex;
+      justify-content: center;
+    }
+
+    #eq-1a-card {
+      padding: 22px 44px;
+      border-radius: 18px;
+      background: rgba(13, 17, 30, 0.80);
+      border: 1.5px solid rgba(255, 207, 92, 0.30);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45), 0 0 28px rgba(255, 207, 92, 0.08);
+      color: var(--text);
+      font-size: 46px;
+    }
+
+    /* Phase B Copy, Staggered KaTeX Cascade & Deadpan Kicker */
+    #phase-b-layer {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform-origin: 505px 885px;
+    }
+
+    #copy-1b {
+      position: absolute;
+      top: 300px;
+      left: 84px;
+      width: 832px;
+      font-family: var(--font-display);
+      font-size: 40px;
+      font-weight: 800;
+      line-height: 1.20;
+      letter-spacing: -0.015em;
+      color: var(--text);
+      text-shadow: 0 4px 26px rgba(0, 0, 0, 0.78);
+    }
+
+    .hl-cyan {
+      color: var(--cyan);
+      text-shadow: 0 0 22px rgba(53, 230, 255, 0.38);
+    }
+
+    .hl-crimson {
+      color: var(--crimson-soft);
+      text-shadow: 0 0 22px rgba(255, 78, 106, 0.42);
+    }
+
+    /* Floating dark-glass KaTeX badges around the AGN (all strictly inside x:84..916, y:500..1195) */
+    .agn-badge {
+      position: absolute;
+      padding: 13px 22px;
+      border-radius: 14px;
+      background: rgba(10, 14, 26, 0.86);
+      border: 1.4px solid rgba(53, 230, 255, 0.40);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 28px;
+      white-space: nowrap;
+      opacity: 0;
+      transform-origin: center center;
+    }
+
+    .agn-badge.badge-crimson {
+      border-color: rgba(255, 78, 106, 0.48);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.56), 0 0 20px rgba(255, 78, 106, 0.14);
+    }
+
+    .agn-badge.badge-cyan {
+      border-color: rgba(53, 230, 255, 0.48);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.56), 0 0 20px rgba(53, 230, 255, 0.14);
+    }
+
+    .agn-badge.badge-violet {
+      border-color: rgba(179, 156, 208, 0.52);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.56), 0 0 20px rgba(179, 156, 208, 0.14);
+    }
+
+    .agn-badge.badge-gold {
+      border-color: rgba(255, 207, 92, 0.46);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.56), 0 0 20px rgba(255, 207, 92, 0.12);
+    }
+
+    .badge-tag {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+      opacity: 0.85;
+    }
+
+    /* Exact mathematically cleared quadrants around AGN center (500, 865) */
+    #badge-1 { left: 84px;  top: 492px; }                     /* Doppler beaming: upper-left */
+    #badge-2 { left: 572px; top: 626px; }                     /* Limb darkening: upper-right (ends <= 916px) */
+    #badge-3 { left: 416px; top: 1066px; font-size: 25px; }   /* Dust extinction: lower-right (ends <= 916px) */
+    #badge-4 { left: 84px;  top: 1008px; }                    /* Stress-energy: lower-left */
+
+    /* Deadpan Kicker beneath the absorption spectrum (y = 1432..1490, safely <= 1520) */
+    #kicker-1b {
+      position: absolute;
+      top: 1434px;
+      left: 84px;
+      width: 832px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 400;
+      letter-spacing: 1.1px;
+      color: rgba(236, 241, 250, 0.88);
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.75);
+      opacity: 0;
+    }
+
+    /* =====================================================================
+       DEDICATED 1080x1920 SPLIT COVER (strictly inside 4:5 grid y=285..1635)
+       ===================================================================== */
+    #cover-ui {
+      position: absolute;
+      inset: 0;
+      display: none;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    .cover-pill-top {
+      position: absolute;
+      top: 332px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 30px;
+      border-radius: 999px;
+      background: rgba(16, 17, 26, 0.86);
+      border: 1.8px solid rgba(255, 207, 92, 0.56);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 28px rgba(255, 207, 92, 0.16);
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    .cover-eq-top {
+      position: absolute;
+      top: 804px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 14px 34px;
+      border-radius: 16px;
+      background: rgba(12, 16, 28, 0.82);
+      border: 1.4px solid rgba(255, 207, 92, 0.34);
+      font-size: 38px;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .cover-vs-badge {
+      position: absolute;
+      top: 944px;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      padding: 8px 22px;
+      border-radius: 999px;
+      background: #0A0D18;
+      border: 1.8px solid rgba(245, 247, 250, 0.55);
+      box-shadow: 0 0 28px rgba(53, 230, 255, 0.35), 0 0 18px rgba(255, 78, 106, 0.30);
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: #FFFFFF;
+    }
+
+    .cover-pill-bottom {
+      position: absolute;
+      top: 988px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 30px;
+      border-radius: 999px;
+      background: rgba(34, 10, 18, 0.90);
+      border: 2px solid rgba(255, 78, 106, 0.82);
+      box-shadow: 0 10px 34px rgba(0, 0, 0, 0.6), 0 0 34px rgba(255, 78, 106, 0.30);
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #FF6B81;
+      white-space: nowrap;
+    }
+
+    .cover-pill-bottom .pts {
+      color: #FFFFFF;
+      background: rgba(255, 78, 106, 0.28);
+      padding: 2px 12px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 107, 129, 0.45);
+    }
+
+    .cover-eq-b {
+      position: absolute;
+      padding: 11px 20px;
+      border-radius: 13px;
+      background: rgba(10, 14, 26, 0.86);
+      border: 1.4px solid rgba(53, 230, 255, 0.44);
+      font-size: 26px;
+      color: var(--text);
+      white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.56);
+    }
+
+    #cov-eq-1 { left: 64px;  top: 1098px; border-color: rgba(53, 230, 255, 0.54); }
+    #cov-eq-2 { right: 64px; top: 1126px; border-color: rgba(255, 207, 92, 0.50); }
+    #cov-eq-3 { left: 64px;  top: 1420px; border-color: rgba(179, 156, 208, 0.54); }
+    #cov-eq-4 { right: 64px; top: 1412px; border-color: rgba(255, 78, 106, 0.54); font-size: 23px; }
+
+    .cover-footer {
+      position: absolute;
+      top: 1546px;
+      left: 0;
+      width: 1080px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 23px;
+      letter-spacing: 1.4px;
+      color: rgba(245, 247, 250, 0.78);
+    }
+
+    .cover-footer .handle {
+      color: rgba(245, 247, 250, 0.48);
+      margin-left: 18px;
+    }
+
+    /* KaTeX fine polish */
+    .katex {
+      font-size: 1em !important;
+      color: inherit;
+    }
+    .katex-display {
+      margin: 0 !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="viewport">
+    <div id="camera-rig">
+      <canvas id="stage" width="1080" height="1920"></canvas>
+
+      <!-- Main Reel Safe-Zone Overlays -->
+      <div id="reel-ui">
+        <div id="brand-mark">@supernovaguide</div>
+
+        <!-- Phase A: Serene Illusion -->
+        <div id="phase-a-layer">
+          <div class="problem-pill pill-1a">
+            <span class="dot"></span>
+            <span>PROBLEM 1a</span>
+            <span class="sep">&middot;</span>
+            <span class="pts">[2 pts]</span>
+          </div>
+
+          <div id="copy-1a">
+            Assume a spherical, non-rotating,<br />unmagnetized star in vacuum.
+          </div>
+
+          <div id="eq-1a-wrap">
+            <div id="eq-1a-card">
+              <div id="katex-1a"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phase B: Instant Exam Chaos -->
+        <div id="phase-b-layer">
+          <div class="problem-pill pill-1b">
+            <span class="dot"></span>
+            <span>PROBLEM 1b</span>
+            <span class="sep">&middot;</span>
+            <span class="pts">[2 pts]</span>
+          </div>
+
+          <div id="copy-1b">
+            Now include <span class="hl-cyan">relativistic beaming</span>,<br />
+            <span class="hl-crimson">limb darkening</span>, <span class="hl-cyan">differential rotation</span>,<br />
+            and <span class="hl-crimson">interstellar dust extinction</span>.
+          </div>
+
+          <!-- 4 Staggered Authentic KaTeX Badges -->
+          <div id="badge-1" class="agn-badge badge-cyan">
+            <span class="badge-tag" style="color:#35E6FF;">Relativistic Doppler</span>
+            <div id="katex-b1"></div>
+          </div>
+
+          <div id="badge-2" class="agn-badge badge-gold">
+            <span class="badge-tag" style="color:#FFCF5C;">Limb Darkening</span>
+            <div id="katex-b2"></div>
+          </div>
+
+          <div id="badge-3" class="agn-badge badge-crimson">
+            <span class="badge-tag" style="color:#FF6B81;">Dust Extinction</span>
+            <div id="katex-b3"></div>
+          </div>
+
+          <div id="badge-4" class="agn-badge badge-violet">
+            <span class="badge-tag" style="color:#B39CD0;">GRMHD Conservation</span>
+            <div id="katex-b4"></div>
+          </div>
+
+          <div id="kicker-1b">Show all work. No calculator.</div>
+        </div>
+      </div>
+
+      <!-- Dedicated 1080x1920 Split-Comparison Cover (4:5 Profile Grid Safe Zone y=285..1635) -->
+      <div id="cover-ui">
+        <div class="cover-pill-top">
+          <span style="width:11px;height:11px;border-radius:50%;background:#FFCF5C;box-shadow:0 0 12px #FFCF5C;"></span>
+          <span>PROBLEM 1a</span>
+          <span style="opacity:0.45;font-weight:400;">&middot;</span>
+          <span style="color:#FFE59E;">[2 pts]</span>
+        </div>
+
+        <div class="cover-eq-top">
+          <div id="katex-cov-1a"></div>
+        </div>
+
+        <div class="cover-vs-badge">VS</div>
+
+        <div class="cover-pill-bottom">
+          <span style="width:11px;height:11px;border-radius:50%;background:#FF4E6A;box-shadow:0 0 16px #FF4E6A;"></span>
+          <span>PROBLEM 1b</span>
+          <span style="opacity:0.45;font-weight:400;">&middot;</span>
+          <span class="pts">[2 pts]</span>
+        </div>
+
+        <div id="cov-eq-1" class="cover-eq-b"><div id="katex-cov-b1"></div></div>
+        <div id="cov-eq-2" class="cover-eq-b"><div id="katex-cov-b2"></div></div>
+        <div id="cov-eq-3" class="cover-eq-b"><div id="katex-cov-b4"></div></div>
+        <div id="cov-eq-4" class="cover-eq-b"><div id="katex-cov-b3"></div></div>
+
+        <div class="cover-footer">
+          Show all work. No calculator.<span class="handle">@supernovaguide</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./vendor/katex/katex.min.js"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const W = 1080;
+      const H = 1920;
+      const DURATION = 7.50;
+      const T_DROP = 2.80;
+      const T_LOOP_SNAP = 7.30;
+      const BPM = 136.0;
+      const BEAT_SEC = 60.0 / BPM;
+
+      const canvas = document.getElementById("stage");
+      const ctx = canvas.getContext("2d", { alpha: false });
+      const cameraRig = document.getElementById("camera-rig");
+      const reelUi = document.getElementById("reel-ui");
+      const coverUi = document.getElementById("cover-ui");
+      const phaseALayer = document.getElementById("phase-a-layer");
+      const phaseBLayer = document.getElementById("phase-b-layer");
+      const copy1bEl = document.getElementById("copy-1b");
+      const kicker1bEl = document.getElementById("kicker-1b");
+      const badges = [
+        { el: document.getElementById("badge-1"), start: 3.10, dx: -26, dy: -16 },
+        { el: document.getElementById("badge-2"), start: 3.55, dx:  26, dy: -14 },
+        { el: document.getElementById("badge-3"), start: 4.00, dx:  26, dy:  16 },
+        { el: document.getElementById("badge-4"), start: 4.45, dx: -26, dy:  16 },
+      ];
+
+      // =====================================================================
+      // DETERMINISTIC PRNG (Mulberry32) & MATH HELPERS
+      // =====================================================================
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const smoothstep = (e0, e1, x) => {
+        if (e1 <= e0) return x >= e1 ? 1 : 0;
+        const t = clamp((x - e0) / (e1 - e0), 0, 1);
+        return t * t * (3 - 2 * t);
+      };
+      const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+      const easeOutBack = (t) => {
+        const u = clamp(t, 0, 1) - 1;
+        return 1 + 2.35 * u * u * u + 1.35 * u * u;
+      };
+      const easeInQuad = (t) => {
+        const u = clamp(t, 0, 1);
+        return u * u;
+      };
+      const easeInOutCubic = (t) => {
+        const u = clamp(t, 0, 1);
+        return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+      };
+
+      const FONT_MONO = "'Space Mono', 'JetBrains Mono', monospace";
+
+      // =====================================================================
+      // PRE-GENERATED DETERMINISTIC ASTROPHYSICS DATA
+      // =====================================================================
+      const rng = mulberry32(20260401);
+
+      // 160 background stars
+      const STARS = Array.from({ length: 160 }, () => {
+        const tier = rng();
+        return {
+          x: rng() * W,
+          y: rng() * H,
+          r: tier > 0.92 ? 2.2 + rng() * 1.3 : tier > 0.65 ? 1.2 + rng() * 0.9 : 0.65 + rng() * 0.6,
+          baseAlpha: 0.24 + rng() * 0.66,
+          twinkleSpeed: 0.8 + rng() * 2.4,
+          twinklePhase: rng() * Math.PI * 2,
+          tint: tier > 0.85 ? "#FFDF9B" : tier > 0.68 ? "#B9EEFF" : "#F5F7FA",
+        };
+      });
+
+      // 240 Keplerian accretion-disk particles (true differential rotation Omega ~ r^(-3/2))
+      const DISK_PARTICLES = Array.from({ length: 240 }, () => {
+        const u = Math.pow(rng(), 0.72); // denser toward ISCO
+        const normR = 0.26 + u * 0.74;   // 0.26..1.00 of outer disk radius
+        return {
+          normR,
+          theta0: rng() * Math.PI * 2,
+          omega: 1.55 * Math.pow(normR, -1.45), // faster near black hole
+          size: 1.1 + (1 - u) * 2.4 + rng() * 1.4,
+          arcLen: 0.14 + rng() * 0.30,
+          brightness: 0.45 + rng() * 0.55,
+          zOff: (rng() - 0.5) * 14,
+          hot: rng(),
+        };
+      });
+
+      // 38 concentric spiral plasma filaments in the accretion disk
+      const DISK_FILAMENTS = Array.from({ length: 38 }, (_, i) => {
+        const normR = 0.27 + (i / 37) * 0.72;
+        return {
+          normR,
+          phase0: rng() * Math.PI * 2,
+          omega: 1.15 * Math.pow(normR, -1.35),
+          width: 1.4 + (1 - normR) * 3.8,
+          wobble: 0.03 + rng() * 0.05,
+          alpha: 0.22 + (1 - normR) * 0.46,
+        };
+      });
+
+      // Superluminal relativistic jet shock knots (approaching & counter-jet)
+      const JET_KNOTS = Array.from({ length: 16 }, (_, i) => ({
+        phase0: (i / 16) + rng() * 0.05,
+        speed: 0.62 + rng() * 0.34,
+        lateral: (rng() - 0.5) * 0.36,
+        size: 3.5 + rng() * 6.5,
+        alpha: 0.48 + rng() * 0.52,
+      }));
+
+      // Swirling interstellar dust lane wisps obscuring the lower foreground disk rim
+      const DUST_CLOUDS = Array.from({ length: 34 }, (_, i) => ({
+        u: (i / 33) * 1.92 - 0.96, // -0.96 .. +0.96 across disk width
+        yJitter: (rng() - 0.5) * 14,
+        rx: 26 + rng() * 38,
+        ry: 4.5 + rng() * 7.5,
+        driftSpeed: 0.25 + rng() * 0.35,
+        phase: rng() * Math.PI * 2,
+        opacity: 0.46 + rng() * 0.34,
+        rot: (rng() - 0.5) * 0.16,
+      }));
+
+      // Absorption spectrum continuum + deep Voigt spectral absorption lines + realistic photon noise
+      const SPEC_SAMPLES = 220;
+      const ABS_LINES = [
+        { pos: 0.13, depth: 0.58, width: 0.013, label: "Lyα" },
+        { pos: 0.27, depth: 0.44, width: 0.010, label: "C IV" },
+        { pos: 0.39, depth: 0.30, width: 0.008, label: "" },
+        { pos: 0.51, depth: 0.66, width: 0.015, label: "Mg II" },
+        { pos: 0.64, depth: 0.38, width: 0.009, label: "" },
+        { pos: 0.74, depth: 0.54, width: 0.012, label: "Hβ" },
+        { pos: 0.87, depth: 0.46, width: 0.011, label: "Na D" },
+      ];
+      const SPEC_NOISE = Array.from({ length: SPEC_SAMPLES }, () => (rng() - 0.5) * 2.0);
+      const SPEC_FINE_NOISE = Array.from({ length: SPEC_SAMPLES }, () => (rng() - 0.5) * 2.0);
+
+      function sampleSpectrum(idx, t) {
+        const u = idx / (SPEC_SAMPLES - 1);
+        // Slightly reddened sloped power-law continuum with broad emission bump around 0.42
+        let flux = 0.78 - 0.13 * u + 0.07 * Math.exp(-Math.pow((u - 0.42) / 0.12, 2));
+        // Sharp absorption troughs (Voigt-like Gaussian + Lorentzian core)
+        for (const ln of ABS_LINES) {
+          const d = (u - ln.pos) / ln.width;
+          const gauss = Math.exp(-0.5 * d * d);
+          const lorentz = 1.0 / (1.0 + d * d * 2.2);
+          flux -= ln.depth * (0.65 * gauss + 0.35 * lorentz);
+        }
+        // High-frequency jittered observational noise (scintillates subtly over time)
+        const scint = Math.sin(t * 14.0 + idx * 0.9) * 0.015;
+        flux += SPEC_NOISE[idx] * 0.062 + SPEC_FINE_NOISE[(idx * 7) % SPEC_SAMPLES] * 0.028 + scint;
+        return clamp(flux, 0.14, 0.94);
+      }
+
+      // =====================================================================
+      // RENDER ALL KATEX FORMULAS ONCE AT STARTUP (ZERO ASCII MATH)
+      // =====================================================================
+      function renderAllKaTeX() {
+        const formulas = [
+          ["katex-1a",     String.raw`\frac{dP}{dr} = -\frac{G M(r)\,\rho(r)}{r^2}`, true],
+          ["katex-b1",     String.raw`\mathcal{D} = \left[\Gamma(1 - \beta\cos\theta)\right]^{-1}`, false],
+          ["katex-b2",     String.raw`I(\mu) = I_0\left(1 - u + u\mu\right)`, false],
+          ["katex-b3",     String.raw`m_V = M_V + 5\log_{10}\!\left(\frac{d}{10\,\mathrm{pc}}\right) + A_V`, false],
+          ["katex-b4",     String.raw`\nabla_\mu T^{\mu\nu} = 0`, false],
+          ["katex-cov-1a", String.raw`\frac{dP}{dr} = -\frac{G M(r)\,\rho(r)}{r^2}`, false],
+          ["katex-cov-b1", String.raw`\mathcal{D} = \left[\Gamma(1 - \beta\cos\theta)\right]^{-1}`, false],
+          ["katex-cov-b2", String.raw`I(\mu) = I_0\left(1 - u + u\mu\right)`, false],
+          ["katex-cov-b3", String.raw`m_V = M_V + 5\log_{10}\!\left(\frac{d}{10\,\mathrm{pc}}\right) + A_V`, false],
+          ["katex-cov-b4", String.raw`\nabla_\mu T^{\mu\nu} = 0`, false],
+        ];
+        for (const [id, tex, displayMode] of formulas) {
+          const el = document.getElementById(id);
+          if (el) {
+            window.katex.render(tex, el, {
+              displayMode,
+              throwOnError: true,
+              strict: "ignore",
+            });
+          }
+        }
+      }
+
+      // =====================================================================
+      // CANVAS DRAWING PRIMITIVES
+      // =====================================================================
+      function drawSkyBackdrop(t, mode, pulse = 0) {
+        // Canonical dark-cosmos observatory gradient (#0A0A0C -> #0D111E)
+        const bg = ctx.createLinearGradient(0, 0, 0, H);
+        if (mode === "calm") {
+          bg.addColorStop(0.0, "#0A0A0C");
+          bg.addColorStop(0.48, "#0D111E");
+          bg.addColorStop(1.0, "#090B12");
+        } else {
+          bg.addColorStop(0.0, "#08090E");
+          bg.addColorStop(0.45, "#0D1020");
+          bg.addColorStop(0.78, "#120D1B");
+          bg.addColorStop(1.0, "#0A0A0C");
+        }
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Twinkling starfield
+        for (const s of STARS) {
+          const tw = 0.72 + 0.28 * Math.sin(t * s.twinkleSpeed + s.twinklePhase);
+          const a = clamp(s.baseAlpha * tw * (mode === "chaos" ? 0.72 : 1.0), 0.05, 0.95);
+          ctx.fillStyle = s.tint;
+          ctx.globalAlpha = a;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1.0;
+
+        if (mode === "chaos") {
+          // Moody synchrotron ambient glow locked subtly to 136 BPM beat pulse
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          const gCyan = ctx.createRadialGradient(575, 650, 10, 575, 650, 440);
+          gCyan.addColorStop(0, `rgba(53, 230, 255, ${(0.14 + pulse * 0.06).toFixed(3)})`);
+          gCyan.addColorStop(0.55, `rgba(53, 230, 255, ${(0.04 + pulse * 0.02).toFixed(3)})`);
+          gCyan.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = gCyan;
+          ctx.fillRect(0, 200, W, 1100);
+
+          const gCrim = ctx.createRadialGradient(455, 960, 10, 455, 960, 460);
+          gCrim.addColorStop(0, `rgba(255, 78, 106, ${(0.16 + pulse * 0.07).toFixed(3)})`);
+          gCrim.addColorStop(0.50, `rgba(179, 156, 208, ${(0.05 + pulse * 0.02).toFixed(3)})`);
+          gCrim.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = gCrim;
+          ctx.fillRect(0, 420, W, 1150);
+          ctx.restore();
+        }
+      }
+
+      /**
+       * Draw the serene golden spherical star + minimalist dashed balance arrows.
+       * Used in Phase A, Phase C loop reset, and top half of the cover.
+       */
+      function drawSereneStar(cx, cy, radius, t, alpha = 1.0, options = {}) {
+        if (alpha <= 0.002) return;
+        const showArrows = options.showArrows !== false;
+        const showGuideRing = options.showGuideRing !== false;
+        const tension = options.tension || 0;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        // 1. Calm warm radial golden aura
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        const auraR = radius * (2.45 - tension * 0.25);
+        const aura = ctx.createRadialGradient(cx, cy, radius * 0.45, cx, cy, auraR);
+        aura.addColorStop(0.0, `rgba(255, 207, 92, ${(0.28 + tension * 0.08).toFixed(3)})`);
+        aura.addColorStop(0.38, `rgba(255, 159, 67, ${(0.12 + tension * 0.04).toFixed(3)})`);
+        aura.addColorStop(0.72, "rgba(255, 159, 67, 0.03)");
+        aura.addColorStop(1.0, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(cx, cy, auraR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Subtle academic reference orbit circle
+        if (showGuideRing) {
+          ctx.save();
+          ctx.strokeStyle = "rgba(255, 207, 92, 0.10)";
+          ctx.lineWidth = 1.25;
+          ctx.setLineDash([4, 10]);
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius * 1.38, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 2. Soft outer limb bloom
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        const limb = ctx.createRadialGradient(cx, cy, radius * 0.82, cx, cy, radius * 1.24);
+        limb.addColorStop(0.0, "rgba(255, 215, 115, 0.42)");
+        limb.addColorStop(0.55, "rgba(255, 159, 67, 0.16)");
+        limb.addColorStop(1.0, "rgba(255, 159, 67, 0)");
+        ctx.fillStyle = limb;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius * 1.24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 3. Perfectly smooth golden sphere body (#FFF4CE -> #FFCF5C -> #FF9F43 -> #C96E1E)
+        const gx = cx - radius * 0.28;
+        const gy = cy - radius * 0.28;
+        const sphereGrad = ctx.createRadialGradient(gx, gy, radius * 0.08, cx, cy, radius);
+        sphereGrad.addColorStop(0.00, "#FFF6D6");
+        sphereGrad.addColorStop(0.28, "#FFDF7E");
+        sphereGrad.addColorStop(0.62, "#FFCF5C");
+        sphereGrad.addColorStop(0.88, "#FF9F43");
+        sphereGrad.addColorStop(1.00, "#CF6D1E");
+
+        ctx.fillStyle = sphereGrad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Crisp subtle rim highlight
+        ctx.strokeStyle = "rgba(255, 236, 178, 0.52)";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius - 0.8, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // 4. Two minimalist thin dashed balance arrows (gravity inward, pressure outward)
+        if (showArrows) {
+          const arrowLen = Math.round(radius * 0.64);
+          const gap = Math.round(radius * 0.13);
+          const arrowAlpha = 1.0 - tension * 0.2;
+
+          // Helper for dashed vector arrow + Space Mono label
+          const drawDashedArrow = (x1, y1, x2, y2, color, label, labelYOffset) => {
+            ctx.save();
+            ctx.globalAlpha = alpha * arrowAlpha;
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = 2.4;
+            ctx.lineCap = "round";
+            ctx.setLineDash([7, 7]);
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Crisp arrowhead
+            const ang = Math.atan2(y2 - y1, x2 - x1);
+            const hl = 12;
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - hl * Math.cos(ang - 0.44), y2 - hl * Math.sin(ang - 0.44));
+            ctx.lineTo(x2 - hl * Math.cos(ang + 0.44), y2 - hl * Math.sin(ang + 0.44));
+            ctx.closePath();
+            ctx.fill();
+
+            // Clean micro-label
+            ctx.font = `400 20px ${FONT_MONO}`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "bottom";
+            ctx.fillText(label, (x1 + x2) * 0.5, y1 + labelYOffset);
+            ctx.restore();
+          };
+
+          // Subtle internal dashed radii hinting equilibrium inside the sphere
+          ctx.save();
+          ctx.globalAlpha = alpha * 0.20;
+          ctx.strokeStyle = "#2A1604";
+          ctx.lineWidth = 1.8;
+          ctx.setLineDash([5, 6]);
+          ctx.beginPath();
+          ctx.moveTo(cx - radius + 12, cy);
+          ctx.lineTo(cx - 22, cy);
+          ctx.moveTo(cx + 22, cy);
+          ctx.lineTo(cx + radius - 12, cy);
+          ctx.stroke();
+          ctx.restore();
+
+          // Left inward arrow: gravity ->
+          const lx1 = cx - radius - gap - arrowLen;
+          const lx2 = cx - radius - gap;
+          drawDashedArrow(lx1, cy, lx2, cy, "rgba(220, 232, 248, 0.84)", "gravity", -15);
+
+          // Right outward arrow: -> pressure
+          const rx1 = cx + radius + gap;
+          const rx2 = cx + radius + gap + arrowLen;
+          drawDashedArrow(rx1, cy, rx2, cy, "rgba(255, 207, 92, 0.92)", "pressure", -15);
+        }
+
+        ctx.restore();
+      }
+
+      /**
+       * Draw the blazing Relativistic Active Galactic Nucleus / Blazar:
+       *  - Gravitational-lensing Einstein halo (upper & lower warped arcs)
+       *  - Spinning warped accretion disk with differential rotation & Doppler beaming
+       *  - Pitch-black Kerr event horizon + razor-crisp blazing photon ring
+       *  - Blinding diagonal cyan-white approaching relativistic jet + shock knots
+       *  - Dim crimson receding counter-jet
+       *  - Wispy swirling interstellar dust lanes obscuring the foreground rim
+       */
+      function drawRelativisticAGN(cx, cy, scale, t, alpha = 1.0, options = {}) {
+        if (alpha <= 0.002 || scale <= 0.01) return;
+
+        const diskTilt = (options.tiltDeg !== undefined ? options.tiltDeg : -16) * (Math.PI / 180);
+        const beatPulse = options.beatPulse || 0;
+        const spinTime = t;
+
+        const rxOuter = 222 * scale;
+        const ryOuter = 60 * scale;
+        const bhR = 45 * scale;
+        const jetLenUp = (options.jetLenUp || 285) * scale;
+        const jetLenDown = (options.jetLenDown || 210) * scale;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(cx, cy);
+        ctx.rotate(diskTilt);
+
+        // -------------------------------------------------------------------
+        // 1. DIM CRIMSON RECEDING COUNTER-JET (behind & downward along -spin)
+        // -------------------------------------------------------------------
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        const cjGrad = ctx.createLinearGradient(0, bhR * 0.75, 0, jetLenDown);
+        cjGrad.addColorStop(0.0, "rgba(255, 78, 106, 0.65)");
+        cjGrad.addColorStop(0.42, "rgba(255, 58, 92, 0.28)");
+        cjGrad.addColorStop(0.82, "rgba(180, 24, 58, 0.06)");
+        cjGrad.addColorStop(1.0, "rgba(180, 24, 58, 0.0)");
+        ctx.fillStyle = cjGrad;
+        ctx.beginPath();
+        ctx.moveTo(-6 * scale, bhR * 0.75);
+        ctx.lineTo(6 * scale, bhR * 0.75);
+        ctx.lineTo(28 * scale, jetLenDown);
+        ctx.lineTo(-28 * scale, jetLenDown);
+        ctx.closePath();
+        ctx.fill();
+
+        const cjCore = ctx.createLinearGradient(0, bhR * 0.75, 0, jetLenDown * 0.86);
+        cjCore.addColorStop(0.0, "rgba(255, 165, 180, 0.56)");
+        cjCore.addColorStop(0.48, "rgba(255, 78, 106, 0.24)");
+        cjCore.addColorStop(1.0, "rgba(255, 78, 106, 0)");
+        ctx.fillStyle = cjCore;
+        ctx.beginPath();
+        ctx.moveTo(-2.6 * scale, bhR * 0.75);
+        ctx.lineTo(2.6 * scale, bhR * 0.75);
+        ctx.lineTo(9 * scale, jetLenDown * 0.86);
+        ctx.lineTo(-9 * scale, jetLenDown * 0.86);
+        ctx.closePath();
+        ctx.fill();
+
+        // Counter-jet crimson shock knots moving downward
+        for (let i = 0; i < 6; i++) {
+          const k = JET_KNOTS[i];
+          const prog = (k.phase0 + spinTime * k.speed * 0.72) % 1.0;
+          const ky = bhR * 0.95 + prog * (jetLenDown - bhR * 1.15);
+          const halfW = (4 + prog * 16) * scale;
+          const kx = k.lateral * halfW;
+          const kr = k.size * scale * (0.62 + 0.45 * prog);
+          const ka = Math.sin(prog * Math.PI) * 0.44 * k.alpha;
+          const kg = ctx.createRadialGradient(kx, ky, 0, kx, ky, kr * 2.1);
+          kg.addColorStop(0, `rgba(255, 155, 175, ${ka.toFixed(3)})`);
+          kg.addColorStop(0.5, `rgba(255, 78, 106, ${(ka * 0.5).toFixed(3)})`);
+          kg.addColorStop(1, "rgba(255, 78, 106, 0)");
+          ctx.fillStyle = kg;
+          ctx.beginPath();
+          ctx.arc(kx, ky, kr * 2.1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // -------------------------------------------------------------------
+        // 2. GRAVITATIONAL-LENSING EINSTEIN HALO (back-disk bent over top/bottom)
+        // -------------------------------------------------------------------
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        // Outer violet-crimson lensing scattering halo
+        const lensGlow = ctx.createRadialGradient(0, 0, bhR * 0.95, 0, 0, bhR * 3.15);
+        lensGlow.addColorStop(0.0, "rgba(255, 224, 155, 0.36)");
+        lensGlow.addColorStop(0.32, "rgba(255, 118, 66, 0.28)");
+        lensGlow.addColorStop(0.62, "rgba(255, 78, 106, 0.14)");
+        lensGlow.addColorStop(0.84, "rgba(179, 156, 208, 0.08)");
+        lensGlow.addColorStop(1.0, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = lensGlow;
+        ctx.beginPath();
+        ctx.arc(0, 0, bhR * 3.15, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Upper gravitationally lensed disk arch (curved over black hole pole)
+        for (let ring = 0; ring < 9; ring++) {
+          const u = ring / 8;
+          const rArch = bhR * (1.16 + u * 1.24);
+          const lw = (4.5 - u * 3.0) * scale;
+          const grad = ctx.createLinearGradient(-rArch, 0, rArch, 0);
+          grad.addColorStop(0.0, `rgba(255, 234, 168, ${(0.56 * (1 - u * 0.72)).toFixed(3)})`);
+          grad.addColorStop(0.42, `rgba(255, 148, 68, ${(0.48 * (1 - u * 0.72)).toFixed(3)})`);
+          grad.addColorStop(0.80, `rgba(255, 78, 106, ${(0.34 * (1 - u * 0.72)).toFixed(3)})`);
+          grad.addColorStop(1.0, "rgba(179, 156, 208, 0.05)");
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = lw;
+          ctx.beginPath();
+          ctx.ellipse(0, -3 * scale, rArch, rArch * (0.94 - u * 0.06), 0, Math.PI * 1.04, Math.PI * 1.96);
+          ctx.stroke();
+
+          // Lower gravitationally lensed secondary image arch
+          ctx.strokeStyle = `rgba(255, 102, 84, ${(0.28 * (1 - u * 0.76)).toFixed(3)})`;
+          ctx.lineWidth = lw * 0.76;
+          ctx.beginPath();
+          ctx.ellipse(0, 3 * scale, rArch * 0.88, rArch * 0.72, 0, Math.PI * 0.08, Math.PI * 0.92);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // -------------------------------------------------------------------
+        // 3. BACK HALF OF SPINNING WARPED ACCRETION DISK (behind BH)
+        // -------------------------------------------------------------------
+        drawAccretionDiskHalf(rxOuter, ryOuter, scale, spinTime, true, beatPulse);
+
+        // -------------------------------------------------------------------
+        // 4. BLINDING DIAGONAL CYAN-WHITE APPROACHING RELATIVISTIC JET
+        //    (launches cleanly from polar funnel above the black hole shadow!)
+        // -------------------------------------------------------------------
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+
+        const jetBaseY = -bhR * 0.92;
+        // Wide cyan synchrotron sheath with smooth tip dissipation
+        const jOuter = ctx.createLinearGradient(0, jetBaseY, 0, -jetLenUp);
+        jOuter.addColorStop(0.0, `rgba(185, 250, 255, ${(0.82 + beatPulse * 0.14).toFixed(3)})`);
+        jOuter.addColorStop(0.24, `rgba(53, 230, 255, ${(0.56 + beatPulse * 0.14).toFixed(3)})`);
+        jOuter.addColorStop(0.62, "rgba(53, 230, 255, 0.18)");
+        jOuter.addColorStop(0.88, "rgba(53, 230, 255, 0.03)");
+        jOuter.addColorStop(1.0, "rgba(53, 230, 255, 0.0)");
+        ctx.fillStyle = jOuter;
+        ctx.beginPath();
+        ctx.moveTo(-8 * scale, jetBaseY);
+        ctx.lineTo(8 * scale, jetBaseY);
+        ctx.lineTo(44 * scale, -jetLenUp);
+        ctx.lineTo(-44 * scale, -jetLenUp);
+        ctx.closePath();
+        ctx.fill();
+
+        // Blinding cyan-white collimated relativistic spine
+        const jCore = ctx.createLinearGradient(0, jetBaseY, 0, -jetLenUp * 0.92);
+        jCore.addColorStop(0.0, "#FFFFFF");
+        jCore.addColorStop(0.28, "rgba(220, 252, 255, 0.94)");
+        jCore.addColorStop(0.64, "rgba(53, 230, 255, 0.48)");
+        jCore.addColorStop(0.88, "rgba(53, 230, 255, 0.08)");
+        jCore.addColorStop(1.0, "rgba(53, 230, 255, 0.0)");
+        ctx.fillStyle = jCore;
+        ctx.beginPath();
+        ctx.moveTo(-4.5 * scale, jetBaseY);
+        ctx.lineTo(4.5 * scale, jetBaseY);
+        ctx.lineTo(13 * scale, -jetLenUp * 0.92);
+        ctx.lineTo(-13 * scale, -jetLenUp * 0.92);
+        ctx.closePath();
+        ctx.fill();
+
+        // Helical magnetic field lines twisting up the relativistic jet (smoothly fading at tip)
+        for (let strand = 0; strand < 2; strand++) {
+          const phOff = strand * Math.PI;
+          const steps = 40;
+          for (let i = 0; i < steps; i++) {
+            const u0 = i / steps;
+            const u1 = (i + 1) / steps;
+            const y0 = jetBaseY - u0 * (jetLenUp - bhR * 1.05);
+            const y1 = jetBaseY - u1 * (jetLenUp - bhR * 1.05);
+            const w0 = (7 + u0 * 21) * scale;
+            const w1 = (7 + u1 * 21) * scale;
+            const x0 = Math.sin(u0 * 13.5 - spinTime * 9.5 + phOff) * w0;
+            const x1 = Math.sin(u1 * 13.5 - spinTime * 9.5 + phOff) * w1;
+            const fade = Math.sin(u0 * Math.PI) * (1 - u0 * 0.35);
+            ctx.strokeStyle =
+              strand === 0
+                ? `rgba(180, 250, 255, ${(0.48 * fade).toFixed(3)})`
+                : `rgba(179, 156, 208, ${(0.38 * fade).toFixed(3)})`;
+            ctx.lineWidth = 1.5 * scale;
+            ctx.beginPath();
+            ctx.moveTo(x0, y0);
+            ctx.lineTo(x1, y1);
+            ctx.stroke();
+          }
+        }
+
+        // Racing superluminal cyan-white shock knots
+        for (let i = 0; i < JET_KNOTS.length; i++) {
+          const k = JET_KNOTS[i];
+          const prog = (k.phase0 + spinTime * k.speed * 1.15) % 1.0;
+          const ky = jetBaseY - prog * (jetLenUp - bhR * 1.15);
+          const halfW = (5 + prog * 22) * scale;
+          const kx = k.lateral * halfW;
+          const kr = k.size * scale * (0.68 + 0.55 * (1 - prog * 0.5));
+          const ka = Math.sin(prog * Math.PI) * (0.76 + beatPulse * 0.24) * k.alpha;
+
+          const kg = ctx.createRadialGradient(kx, ky, 0, kx, ky, kr * 2.2);
+          kg.addColorStop(0.0, `rgba(255, 255, 255, ${clamp(ka * 1.15, 0, 1).toFixed(3)})`);
+          kg.addColorStop(0.38, `rgba(53, 230, 255, ${(ka * 0.80).toFixed(3)})`);
+          kg.addColorStop(1.0, "rgba(53, 230, 255, 0)");
+          ctx.fillStyle = kg;
+          ctx.beginPath();
+          ctx.arc(kx, ky, kr * 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Focused polar jet nozzle flare (just above the photon ring, preserving BH silhouette!)
+        const launchR = (34 + beatPulse * 9) * scale;
+        const launchFlare = ctx.createRadialGradient(0, jetBaseY - 6 * scale, 0, 0, jetBaseY - 6 * scale, launchR);
+        launchFlare.addColorStop(0.0, "rgba(255, 255, 255, 0.90)");
+        launchFlare.addColorStop(0.36, "rgba(53, 230, 255, 0.52)");
+        launchFlare.addColorStop(1.0, "rgba(53, 230, 255, 0)");
+        ctx.fillStyle = launchFlare;
+        ctx.beginPath();
+        ctx.arc(0, jetBaseY - 6 * scale, launchR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // -------------------------------------------------------------------
+        // 5. PITCH-BLACK KERR EVENT HORIZON SHADOW + BLAZING PHOTON RING
+        //    (ISCO outer glow drawn FIRST, then obsidian shadow, then crisp photon ring!)
+        // -------------------------------------------------------------------
+        ctx.save();
+        // Outer orange-crimson ISCO inner ring glow (drawn BEFORE black hole fill!)
+        ctx.globalCompositeOperation = "lighter";
+        const irGrad = ctx.createRadialGradient(0, 0, bhR * 0.92, 0, 0, bhR * 1.56);
+        irGrad.addColorStop(0.0, "rgba(0, 0, 0, 0)");
+        irGrad.addColorStop(0.14, "rgba(255, 240, 195, 0.78)");
+        irGrad.addColorStop(0.40, "rgba(255, 132, 54, 0.46)");
+        irGrad.addColorStop(0.74, "rgba(255, 78, 106, 0.18)");
+        irGrad.addColorStop(1.0, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = irGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, bhR * 1.56, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Pitch-black Kerr event horizon shadow core (solid obsidian center!)
+        ctx.globalCompositeOperation = "source-over";
+        const bhShadow = ctx.createRadialGradient(0, 0, bhR * 0.72, 0, 0, bhR * 1.02);
+        bhShadow.addColorStop(0.0, "#020205");
+        bhShadow.addColorStop(0.88, "#030307");
+        bhShadow.addColorStop(1.0, "rgba(3, 3, 7, 0.0)");
+        ctx.fillStyle = bhShadow;
+        ctx.beginPath();
+        ctx.arc(0, 0, bhR * 1.02, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Razor-crisp Doppler-beamed photon ring on the horizon circumference
+        ctx.globalCompositeOperation = "lighter";
+        const prGrad = ctx.createLinearGradient(-bhR, 0, bhR, 0);
+        prGrad.addColorStop(0.0, "#FFFFFF");
+        prGrad.addColorStop(0.34, "#FFCF5C");
+        prGrad.addColorStop(0.72, "#FF6E44");
+        prGrad.addColorStop(1.0, "#FF4E6A");
+        ctx.strokeStyle = prGrad;
+        ctx.lineWidth = 3.6 * scale;
+        ctx.beginPath();
+        ctx.arc(0, 0, bhR + 1.0 * scale, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // -------------------------------------------------------------------
+        // 6. FRONT HALF OF SPINNING WARPED ACCRETION DISK (sweeping across front)
+        // -------------------------------------------------------------------
+        drawAccretionDiskHalf(rxOuter, ryOuter, scale, spinTime, false, beatPulse);
+
+        // -------------------------------------------------------------------
+        // 7. WISPY SWIRLING INTERSTELLAR DUST LANES (foreground equatorial rim)
+        //    Obscures lower foreground disk plasma while keeping Kerr BH sharp!
+        // -------------------------------------------------------------------
+        ctx.save();
+        for (const d of DUST_CLOUDS) {
+          const drift = Math.sin(spinTime * d.driftSpeed + d.phase) * 14 * scale;
+          const px = d.u * rxOuter * 0.94 + drift;
+          // Follow the lower front rim arc of the disk so center shadow stays clearly visible
+          const rimCurve = Math.sqrt(Math.max(0.05, 1 - 0.82 * d.u * d.u));
+          const py = ryOuter * (0.48 + 0.36 * rimCurve) + d.yJitter * scale * 0.45;
+          const drx = d.rx * scale;
+          const dry = d.ry * scale;
+
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(d.rot);
+          const dustGrad = ctx.createRadialGradient(0, 0, dry * 0.15, 0, 0, drx);
+          dustGrad.addColorStop(0.0, `rgba(6, 4, 10, ${(d.opacity * 0.92).toFixed(3)})`);
+          dustGrad.addColorStop(0.54, `rgba(20, 8, 18, ${(d.opacity * 0.68).toFixed(3)})`);
+          dustGrad.addColorStop(0.82, `rgba(128, 30, 52, ${(d.opacity * 0.24).toFixed(3)})`);
+          dustGrad.addColorStop(1.0, "rgba(0, 0, 0, 0)");
+          ctx.fillStyle = dustGrad;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, drx, dry, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      /**
+       * Helper: renders either the back half (sin(theta) < 0) or front half (sin(theta) >= 0)
+       * of the warped, differentially rotating, Doppler-beamed accretion disk.
+       */
+      function drawAccretionDiskHalf(rxOuter, ryOuter, scale, t, isBack, beatPulse) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+
+        // 1. Continuous glowing plasma ribbons
+        for (const f of DISK_FILAMENTS) {
+          const rx = rxOuter * f.normR;
+          const ry = ryOuter * f.normR;
+          const aStart = isBack ? Math.PI : 0;
+          const aEnd = isBack ? Math.PI * 2 : Math.PI;
+          const segs = 28;
+
+          for (let s = 0; s < segs; s++) {
+            const u0 = s / segs;
+            const u1 = (s + 1) / segs;
+            const th0 = lerp(aStart, aEnd, u0);
+            const th1 = lerp(aStart, aEnd, u1);
+            const thMid = (th0 + th1) * 0.5;
+
+            const warp0 = 1 + f.wobble * Math.sin(th0 * 2 - t * f.omega + f.phase0);
+            const warp1 = 1 + f.wobble * Math.sin(th1 * 2 - t * f.omega + f.phase0);
+            const x0 = Math.cos(th0) * rx * warp0;
+            const y0 = Math.sin(th0) * ry * warp0;
+            const x1 = Math.cos(th1) * rx * warp1;
+            const y1 = Math.sin(th1) * ry * warp1;
+
+            const doppler = clamp(0.62 - 0.52 * Math.cos(thMid), 0.14, 1.15);
+            const heat = 1.0 - (f.normR - 0.26) / 0.74;
+            const a = clamp(f.alpha * doppler * (isBack ? 0.65 : 1.0) * (0.92 + beatPulse * 0.18), 0.03, 0.92);
+
+            let col;
+            if (heat > 0.68 && doppler > 0.72) {
+              col = `rgba(255, 240, 190, ${a.toFixed(3)})`;
+            } else if (heat > 0.42) {
+              col = `rgba(255, 162, 68, ${a.toFixed(3)})`;
+            } else if (doppler > 0.65) {
+              col = `rgba(255, 110, 82, ${a.toFixed(3)})`;
+            } else {
+              col = `rgba(235, 58, 96, ${(a * 0.85).toFixed(3)})`;
+            }
+
+            ctx.strokeStyle = col;
+            ctx.lineWidth = f.width * scale * (0.7 + 0.5 * doppler);
+            ctx.beginPath();
+            ctx.moveTo(x0, y0);
+            ctx.lineTo(x1, y1);
+            ctx.stroke();
+          }
+        }
+
+        // 2. Differentially rotating sheared orbital plasma streaks
+        for (const p of DISK_PARTICLES) {
+          const th = (p.theta0 + t * p.omega) % (Math.PI * 2);
+          const inBack = th >= Math.PI;
+          if (inBack !== isBack) continue;
+
+          const rx = rxOuter * p.normR;
+          const ry = ryOuter * p.normR;
+          const doppler = clamp(0.60 - 0.54 * Math.cos(th), 0.15, 1.18);
+          const heat = 1.0 - (p.normR - 0.26) / 0.74;
+          const a = clamp(p.brightness * doppler * (isBack ? 0.60 : 0.95), 0.06, 0.95);
+
+          const thPrev = th - p.arcLen * (0.6 + heat * 0.8);
+          const x0 = Math.cos(thPrev) * rx;
+          const y0 = Math.sin(thPrev) * ry + p.zOff * scale * 0.25;
+          const x1 = Math.cos(th) * rx;
+          const y1 = Math.sin(th) * ry + p.zOff * scale * 0.25;
+
+          if (heat > 0.65 && p.hot > 0.45) {
+            ctx.strokeStyle = `rgba(255, 246, 214, ${a.toFixed(3)})`;
+          } else if (p.hot > 0.72 && doppler > 0.75) {
+            ctx.strokeStyle = `rgba(115, 238, 255, ${(a * 0.78).toFixed(3)})`;
+          } else if (heat > 0.35) {
+            ctx.strokeStyle = `rgba(255, 152, 62, ${a.toFixed(3)})`;
+          } else {
+            ctx.strokeStyle = `rgba(255, 78, 106, ${(a * 0.86).toFixed(3)})`;
+          }
+          ctx.lineWidth = p.size * scale;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          ctx.lineTo(x1, y1);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      /**
+       * Draw the jagged, noisy live-plotting absorption spectrum cutting horizontally
+       * across the lower diagram region (strictly inside safe zone x: 84..916, y: 1220..1396).
+       */
+      function drawAbsorptionSpectrum(t, alpha, revealProg) {
+        if (alpha <= 0.002 || revealProg <= 0.002) return;
+
+        const x0 = 84;
+        const y0 = 1220;
+        const w = 832;
+        const h = 176;
+        const padL = 56;
+        const padR = 18;
+        const padT = 32;
+        const padB = 46;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+        const px0 = x0 + padL;
+        const py0 = y0 + padT;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        // Observatory glass plot container
+        ctx.fillStyle = "rgba(10, 14, 26, 0.82)";
+        ctx.strokeStyle = "rgba(53, 230, 255, 0.30)";
+        ctx.lineWidth = 1.4;
+        roundRect(ctx, x0, y0, w, h, 14);
+        ctx.fill();
+        ctx.stroke();
+
+        // Subtle horizontal continuum reference gridlines
+        ctx.strokeStyle = "rgba(245, 247, 250, 0.08)";
+        ctx.lineWidth = 1;
+        for (let g = 0; g <= 3; g++) {
+          const gy = py0 + (g / 3) * plotH;
+          ctx.beginPath();
+          ctx.moveTo(px0, gy);
+          ctx.lineTo(px0 + plotW, gy);
+          ctx.stroke();
+        }
+
+        // Header telemetry strip (Space Mono)
+        ctx.font = `700 13px ${FONT_MONO}`;
+        ctx.fillStyle = "rgba(53, 230, 255, 0.82)";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.fillText("OBS. ABSORPTION SPECTRUM  ·  SNR = 6.4", x0 + 18, y0 + 9);
+
+        ctx.fillStyle = "rgba(255, 107, 129, 0.80)";
+        ctx.textAlign = "right";
+        ctx.fillText("E(B-V) = 0.84 mag", x0 + w - 18, y0 + 9);
+
+        ctx.font = `400 13px ${FONT_MONO}`;
+        ctx.fillStyle = "rgba(215, 228, 248, 0.56)";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        ctx.fillText("Fλ", px0 - 10, py0 + plotH * 0.5);
+
+        // Live-plotting jagged noisy waveform
+        const maxIdx = Math.max(2, Math.floor(revealProg * (SPEC_SAMPLES - 1)));
+
+        // Subtle under-curve gradient fill
+        ctx.save();
+        ctx.beginPath();
+        for (let i = 0; i <= maxIdx; i++) {
+          const u = i / (SPEC_SAMPLES - 1);
+          const sx = px0 + u * plotW;
+          const sy = py0 + (1.0 - sampleSpectrum(i, t)) * plotH;
+          if (i === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        }
+        const lastX = px0 + (maxIdx / (SPEC_SAMPLES - 1)) * plotW;
+        ctx.lineTo(lastX, py0 + plotH);
+        ctx.lineTo(px0, py0 + plotH);
+        ctx.closePath();
+        const areaGrad = ctx.createLinearGradient(0, py0, 0, py0 + plotH);
+        areaGrad.addColorStop(0.0, "rgba(53, 230, 255, 0.22)");
+        areaGrad.addColorStop(0.65, "rgba(255, 78, 106, 0.10)");
+        areaGrad.addColorStop(1.0, "rgba(10, 14, 26, 0.0)");
+        ctx.fillStyle = areaGrad;
+        ctx.fill();
+        ctx.restore();
+
+        // Crisp glowing jagged waveform stroke
+        const lineGrad = ctx.createLinearGradient(px0, 0, px0 + plotW, 0);
+        lineGrad.addColorStop(0.0, "#35E6FF");
+        lineGrad.addColorStop(0.55, "#8CEBFF");
+        lineGrad.addColorStop(0.82, "#FF6B81");
+        lineGrad.addColorStop(1.0, "#FF4E6A");
+
+        ctx.save();
+        ctx.strokeStyle = lineGrad;
+        ctx.lineWidth = 2.4;
+        ctx.lineJoin = "round";
+        ctx.shadowColor = "rgba(53, 230, 255, 0.55)";
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        let leadX = px0;
+        let leadY = py0 + plotH * 0.5;
+        for (let i = 0; i <= maxIdx; i++) {
+          const u = i / (SPEC_SAMPLES - 1);
+          const sx = px0 + u * plotW;
+          const sy = py0 + (1.0 - sampleSpectrum(i, t)) * plotH;
+          if (i === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+          leadX = sx;
+          leadY = sy;
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Dedicated non-overlapping absorption-line label rail directly below plot floor
+        ctx.font = `700 12px ${FONT_MONO}`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        for (const ln of ABS_LINES) {
+          if (!ln.label || ln.pos > revealProg) continue;
+          const lx = px0 + ln.pos * plotW;
+          ctx.strokeStyle = "rgba(255, 107, 129, 0.34)";
+          ctx.lineWidth = 1;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(lx, py0 + 2);
+          ctx.lineTo(lx, py0 + plotH + 4);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = "rgba(255, 175, 190, 0.92)";
+          ctx.fillText(ln.label, lx, py0 + plotH + 6);
+        }
+
+        // Wavelength axis ticks cleanly along bottom edge
+        ctx.font = `400 12px ${FONT_MONO}`;
+        ctx.fillStyle = "rgba(215, 228, 248, 0.50)";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        const ticks = [
+          [0.06, "1200 Å"],
+          [0.37, "2800 Å"],
+          [0.64, "4860 Å"],
+          [0.94, "5890 Å"],
+        ];
+        for (const [tu, txt] of ticks) {
+          ctx.fillText(txt, px0 + tu * plotW, y0 + h - 6);
+        }
+
+        // Glowing live plotting head cursor
+        if (revealProg < 0.995) {
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          const cg = ctx.createRadialGradient(leadX, leadY, 0, leadX, leadY, 16);
+          cg.addColorStop(0, "rgba(255, 255, 255, 1.0)");
+          cg.addColorStop(0.4, "rgba(53, 230, 255, 0.85)");
+          cg.addColorStop(1, "rgba(53, 230, 255, 0)");
+          ctx.fillStyle = cg;
+          ctx.beginPath();
+          ctx.arc(leadX, leadY, 16, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      function roundRect(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.lineTo(x + w - r, y);
+        c.quadraticCurveTo(x + w, y, x + w, y + r);
+        c.lineTo(x + w, y + h - r);
+        c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        c.lineTo(x + r, y + h);
+        c.quadraticCurveTo(x, y + h, x, y + h - r);
+        c.lineTo(x, y + r);
+        c.quadraticCurveTo(x, y, x + r, y);
+        c.closePath();
+      }
+
+      function drawSubtleVignette() {
+        const vig = ctx.createRadialGradient(W * 0.5, H * 0.48, W * 0.36, W * 0.5, H * 0.48, H * 0.64);
+        vig.addColorStop(0.0, "rgba(0,0,0,0)");
+        vig.addColorStop(1.0, "rgba(4, 5, 9, 0.42)");
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      // =====================================================================
+      // MAIN DETERMINISTIC FRAME RENDERER: window.renderFrame(timeSec)
+      // =====================================================================
+      window.renderFrame = function renderFrame(timeSec) {
+        const t = ((timeSec % DURATION) + DURATION) % DURATION;
+
+        reelUi.style.display = "block";
+        coverUi.style.display = "none";
+
+        // Reset camera rig transform by default
+        let shakeX = 0;
+        let shakeY = 0;
+        let shakeRot = 0;
+
+        // -----------------------------------------------------------------
+        // PHASE A: SERENE ILLUSION (0.00s <= t < 2.80s | Frames 0 - 83)
+        // -----------------------------------------------------------------
+        if (t < T_DROP) {
+          // Subtle 0.25s zoom-in tension (2.55s - 2.80s)
+          const tension = smoothstep(2.55, 2.80, t);
+          const zoomScale = 1.0 + easeInQuad(tension) * 0.13;
+
+          // Gentle sinusoidal hover (equals 0 at t = 0.00s for exact loop match!)
+          const hoverY = Math.sin(t * 2.15) * 11.0 * (1.0 - tension * 0.6);
+          const starCx = 505;
+          const starCy = 890 + hoverY;
+          const starR = 204 * zoomScale;
+
+          drawSkyBackdrop(t, "calm", 0);
+          drawSereneStar(starCx, starCy, starR, t, 1.0, {
+            showArrows: true,
+            showGuideRing: true,
+            tension,
+          });
+
+          // Subtle concentric tension ring tightening during 2.55s - 2.80s
+          if (tension > 0.001) {
+            ctx.save();
+            ctx.globalCompositeOperation = "lighter";
+            const ringR = lerp(350, 225, easeInQuad(tension));
+            ctx.strokeStyle = `rgba(255, 207, 92, ${(tension * 0.34).toFixed(3)})`;
+            ctx.lineWidth = 2.0 + tension * 2.0;
+            ctx.beginPath();
+            ctx.arc(starCx, starCy, ringR, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          drawSubtleVignette();
+
+          // Frame 0 is 100% illuminated, sharp, immediately readable!
+          cameraRig.style.transform = "none";
+          phaseALayer.style.opacity = "1";
+          phaseALayer.style.transform = "none";
+          phaseBLayer.style.opacity = "0";
+          copy1bEl.style.textShadow = "0 4px 26px rgba(0, 0, 0, 0.78)";
+          kicker1bEl.style.opacity = "0";
+          for (const b of badges) {
+            b.el.style.opacity = "0";
+          }
+          return;
+        }
+
+        // -----------------------------------------------------------------
+        // PHASE B: INSTANT EXAM CHAOS (2.80s <= t < 7.30s | Frames 84 - 218)
+        // -----------------------------------------------------------------
+        if (t < T_LOOP_SNAP) {
+          const dt = t - T_DROP; // 0.00s .. 4.50s
+
+          // 136 BPM visual beat pulse synchronized to the Reese-bass groove
+          const beatPhase = (dt % BEAT_SEC) / BEAT_SEC;
+          const beatPulse = Math.exp(-beatPhase * 5.2);
+
+          // Punchy damped camera shake (2.80s - 3.25s)
+          if (dt < 0.46) {
+            const decay = Math.exp(-dt / 0.115) * (1 - smoothstep(0.36, 0.46, dt));
+            shakeX = Math.sin(dt * 92.0) * 24.0 * decay + Math.cos(dt * 148.0) * 9.0 * decay;
+            shakeY = Math.cos(dt * 78.0) * 19.0 * decay - Math.sin(dt * 130.0) * 7.0 * decay;
+            shakeRot = Math.sin(dt * 66.0) * 1.45 * decay;
+          }
+
+          // Subtle RGB chromatic split on impact frames (2.80s - 3.10s)
+          const chromAmp = dt < 0.30 ? Math.exp(-dt / 0.085) * (1 - smoothstep(0.22, 0.30, dt)) : 0;
+
+          // Instant explosive scale punch settling onto full AGN
+          const agnScale = 1.0 + 0.16 * Math.exp(-dt / 0.095) + beatPulse * 0.022;
+          const agnCx = 500;
+          const agnCy = 858;
+
+          drawSkyBackdrop(t, "chaos", beatPulse);
+
+          // Chromatic split ghost passes on impact frames (cyan left, crimson right)
+          if (chromAmp > 0.03) {
+            const sep = chromAmp * 14.0;
+            ctx.save();
+            ctx.globalCompositeOperation = "lighter";
+            drawRelativisticAGN(agnCx - sep, agnCy - sep * 0.3, agnScale, dt, chromAmp * 0.36, {
+              tiltDeg: -16,
+              beatPulse,
+            });
+            drawRelativisticAGN(agnCx + sep, agnCy + sep * 0.3, agnScale, dt, chromAmp * 0.32, {
+              tiltDeg: -16,
+              beatPulse,
+            });
+            ctx.restore();
+          }
+
+          // Primary razor-crisp Relativistic Blazar / AGN
+          drawRelativisticAGN(agnCx, agnCy, agnScale, dt + 1.2, 1.0, {
+            tiltDeg: -16,
+            beatPulse,
+          });
+
+          // Live-plotting absorption spectrum cutting across lower diagram region (2.84s - 5.55s)
+          const specAlpha = smoothstep(2.82, 2.94, t);
+          const specReveal = clamp((t - 2.84) / 2.65, 0.04, 1.0);
+          drawAbsorptionSpectrum(t, specAlpha, specReveal);
+
+          // Crisp 2-frame white-cyan impact flash at 2.80s (Frames 84-85, swift afterglow by Frame 86)
+          if (dt < 0.14) {
+            let flashAlpha = 0;
+            if (dt < 0.04) flashAlpha = 0.52;        // Frame 84 (t=2.800s)
+            else if (dt < 0.072) flashAlpha = 0.32;  // Frame 85 (t=2.833s)
+            else flashAlpha = 0.18 * (1 - (dt - 0.072) / 0.068); // Frame 86+ rapid decay
+
+            ctx.save();
+            ctx.globalCompositeOperation = "lighter";
+            const fg = ctx.createRadialGradient(agnCx, agnCy, 30, agnCx, agnCy, 1180);
+            fg.addColorStop(0.0, `rgba(240, 253, 255, ${flashAlpha.toFixed(3)})`);
+            fg.addColorStop(0.45, `rgba(53, 230, 255, ${(flashAlpha * 0.72).toFixed(3)})`);
+            fg.addColorStop(1.0, `rgba(255, 78, 106, ${(flashAlpha * 0.20).toFixed(3)})`);
+            ctx.fillStyle = fg;
+            ctx.fillRect(0, 0, W, H);
+
+            // Expanding cyan-white impact shockwave ring
+            const shockR = 140 + easeOutCubic(dt / 0.14) * 520;
+            ctx.strokeStyle = `rgba(180, 250, 255, ${(flashAlpha * 1.1).toFixed(3)})`;
+            ctx.lineWidth = 4.5 * (1 - dt / 0.14);
+            ctx.beginPath();
+            ctx.arc(agnCx, agnCy, shockR, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          drawSubtleVignette();
+
+          // Update DOM layers (instant snap cut — Phase A off, Phase B full!)
+          const shakeMag = Math.hypot(shakeX, shakeY);
+          const isShaking = shakeMag > 0.05;
+          const shakeScale = 1.0 + Math.min(0.05, shakeMag * 0.0028 + Math.abs(shakeRot) * 0.022);
+          cameraRig.style.transform = isShaking
+            ? `translate3d(${shakeX.toFixed(1)}px, ${shakeY.toFixed(1)}px, 0) rotate(${shakeRot.toFixed(2)}deg) scale(${shakeScale.toFixed(4)})`
+            : "none";
+
+          phaseALayer.style.opacity = "0";
+          phaseBLayer.style.opacity = "1";
+          phaseBLayer.style.transform = "none";
+
+          // Chromatic RGB split on headline during impact frames
+          if (chromAmp > 0.03) {
+            const s = (chromAmp * 6.5).toFixed(1);
+            copy1bEl.style.textShadow = `${-s}px 0 rgba(53,230,255,0.85), ${s}px 0 rgba(255,78,106,0.85), 0 4px 26px rgba(0,0,0,0.8)`;
+          } else {
+            copy1bEl.style.textShadow = "0 4px 26px rgba(0, 0, 0, 0.78)";
+          }
+
+          // Rapid Staggered KaTeX Equation Cascade (3.10s, 3.55s, 4.00s, 4.45s)
+          for (let i = 0; i < badges.length; i++) {
+            const b = badges[i];
+            const prog = clamp((t - b.start) / 0.34, 0, 1);
+            if (prog <= 0) {
+              b.el.style.opacity = "0";
+              b.el.style.transform = `translate3d(${b.dx}px, ${b.dy}px, 0) scale(0.86)`;
+            } else {
+              const e = easeOutBack(prog);
+              const op = smoothstep(0, 0.45, prog);
+              const floatY = Math.sin((t - b.start) * 2.4 + i * 1.7) * 3.8;
+              const tx = b.dx * (1 - e);
+              const ty = b.dy * (1 - e) + floatY;
+              const sc = 0.86 + 0.14 * e;
+              b.el.style.opacity = op.toFixed(3);
+              b.el.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${sc.toFixed(3)})`;
+            }
+          }
+
+          // Deadpan Kicker (5.40s - 7.30s)
+          const kAlpha = smoothstep(5.40, 5.76, t);
+          kicker1bEl.style.opacity = kAlpha.toFixed(3);
+          kicker1bEl.style.transform = `translate3d(0, ${((1 - kAlpha) * 10).toFixed(1)}px, 0)`;
+          return;
+        }
+
+        // -----------------------------------------------------------------
+        // PHASE C: SEAMLESS LOOP SNAP (7.30s <= t < 7.50s | Frames 219 - 224)
+        // Collapses the blazing AGN + equations smoothly back into Frame 0's
+        // exact calm golden sphere (cx=505, cy=890, R=204) for addictive looping.
+        // -----------------------------------------------------------------
+        const u = clamp((t - T_LOOP_SNAP) / (DURATION - T_LOOP_SNAP), 0, 1);
+        const p = easeInOutCubic(u);
+        const chaosFade = 1.0 - smoothstep(0.0, 0.56, u);
+        const calmAppear = smoothstep(0.32, 0.88, u);
+
+        // Backdrop smoothly calms back into tranquil midnight sky
+        drawSkyBackdrop(t, u < 0.45 ? "chaos" : "calm", 0);
+
+        // Imploding AGN spirals rapidly inward toward Frame 0 sphere center (505, 890)
+        if (chaosFade > 0.005) {
+          const implScale = lerp(1.0, 0.18, easeInQuad(clamp(u / 0.62, 0, 1)));
+          const implCx = lerp(500, 505, p);
+          const implCy = lerp(858, 890, p);
+          const extraSpin = u * 95; // tight angular collapse spin
+          drawRelativisticAGN(implCx, implCy, implScale, 5.7 + u * 2.5, chaosFade, {
+            tiltDeg: -16 + extraSpin,
+            beatPulse: 0,
+          });
+          drawAbsorptionSpectrum(t, chaosFade * 0.85, 1.0);
+        }
+
+        // Warm golden sphere blooms seamlessly out of implosion back to exact Frame 0 state!
+        if (calmAppear > 0.005) {
+          const rSnap = lerp(96, 204, easeOutCubic(clamp((u - 0.25) / 0.65, 0, 1)));
+          drawSereneStar(505, 890, rSnap, 0.0, calmAppear, {
+            showArrows: u > 0.55,
+            showGuideRing: true,
+            tension: 0,
+          });
+        }
+
+        // Clean golden settle pulse right at midpoint of loop snap
+        const snapFlash = Math.sin(clamp((u - 0.18) / 0.58, 0, 1) * Math.PI) * 0.28;
+        if (snapFlash > 0.01) {
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          const sg = ctx.createRadialGradient(505, 890, 20, 505, 890, 340);
+          sg.addColorStop(0, `rgba(255, 232, 165, ${snapFlash.toFixed(3)})`);
+          sg.addColorStop(0.55, `rgba(255, 207, 92, ${(snapFlash * 0.45).toFixed(3)})`);
+          sg.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = sg;
+          ctx.beginPath();
+          ctx.arc(505, 890, 340, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        drawSubtleVignette();
+
+        cameraRig.style.transform = "none";
+
+        // Collapse Phase B DOM rapidly inward, snap Phase A cleanly back to Frame 0 state
+        phaseBLayer.style.opacity = chaosFade.toFixed(3);
+        const bSc = lerp(1.0, 0.78, easeInQuad(clamp(u / 0.58, 0, 1)));
+        phaseBLayer.style.transform = `scale(${bSc.toFixed(3)})`;
+        for (const b of badges) {
+          b.el.style.opacity = chaosFade.toFixed(3);
+        }
+        kicker1bEl.style.opacity = chaosFade.toFixed(3);
+
+        phaseALayer.style.opacity = calmAppear.toFixed(3);
+        const aSc = lerp(0.94, 1.0, easeOutCubic(calmAppear));
+        phaseALayer.style.transform = `scale(${aSc.toFixed(3)})`;
+      };
+
+      // =====================================================================
+      // DEDICATED 1080x1920 SPLIT-COMPARISON COVER (4:5 Grid Safe y=285..1635)
+      // =====================================================================
+      window.renderCover = function renderCover() {
+        cameraRig.style.transform = "none";
+        reelUi.style.display = "none";
+        coverUi.style.display = "block";
+
+        // 1. Top half: Serene midnight sky + golden aura (clipped above diagonal divider)
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(W, 0);
+        ctx.lineTo(W, 924);
+        ctx.lineTo(0, 964);
+        ctx.closePath();
+        ctx.clip();
+
+        drawSkyBackdrop(0.4, "calm", 0);
+        drawSereneStar(540, 608, 150, 0.0, 1.0, {
+          showArrows: true,
+          showGuideRing: true,
+          tension: 0,
+        });
+        ctx.restore();
+
+        // 2. Bottom half: Deep synchrotron cosmos + blazing Relativistic Blazar (clipped below divider)
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(0, 964);
+        ctx.lineTo(W, 924);
+        ctx.lineTo(W, H);
+        ctx.lineTo(0, H);
+        ctx.closePath();
+        ctx.clip();
+
+        drawSkyBackdrop(4.8, "chaos", 0.45);
+        // Subtle faint background spectrum trace at bottom bleed (below 4:5 text for 9:16 richness)
+        ctx.save();
+        ctx.globalAlpha = 0.28;
+        ctx.strokeStyle = "#35E6FF";
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        for (let i = 0; i < SPEC_SAMPLES; i++) {
+          const sx = 90 + (i / (SPEC_SAMPLES - 1)) * 900;
+          const sy = 1690 + (1 - sampleSpectrum(i, 5.2)) * 120;
+          if (i === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        drawRelativisticAGN(540, 1316, 0.88, 4.9, 1.0, {
+          tiltDeg: -16,
+          beatPulse: 0.42,
+          jetLenUp: 242,
+          jetLenDown: 190,
+        });
+        ctx.restore();
+
+        // 3. Razor-thin glowing diagonal divider separating 1a (calm) and 1b (chaos)
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        // Soft wide glow along divider
+        const divGlow = ctx.createLinearGradient(0, 964, W, 924);
+        divGlow.addColorStop(0.0, "rgba(255, 207, 92, 0.52)");
+        divGlow.addColorStop(0.5, "rgba(53, 230, 255, 0.72)");
+        divGlow.addColorStop(1.0, "rgba(255, 78, 106, 0.58)");
+        ctx.strokeStyle = divGlow;
+        ctx.lineWidth = 10;
+        ctx.filter = "blur(6px)";
+        ctx.beginPath();
+        ctx.moveTo(-20, 965);
+        ctx.lineTo(W + 20, 923);
+        ctx.stroke();
+        ctx.filter = "none";
+
+        // Crisp razor-thin white-gold-cyan core line
+        const divCore = ctx.createLinearGradient(0, 964, W, 924);
+        divCore.addColorStop(0.0, "#FFCF5C");
+        divCore.addColorStop(0.48, "#FFFFFF");
+        divCore.addColorStop(0.68, "#35E6FF");
+        divCore.addColorStop(1.0, "#FF4E6A");
+        ctx.strokeStyle = divCore;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(0, 964);
+        ctx.lineTo(W, 924);
+        ctx.stroke();
+        ctx.restore();
+
+        drawSubtleVignette();
+      };
+
+      // =====================================================================
+      // STARTUP & READINESS SIGNAL
+      // =====================================================================
+      renderAllKaTeX();
+
+      const params = new URLSearchParams(window.location.search);
+      const isCover = params.get("mode") === "cover";
+      const isRender = params.get("render") === "1";
+
+      const markReady = () => {
+        if (isCover) {
+          window.renderCover();
+        } else {
+          window.renderFrame(0.0);
+        }
+        requestAnimationFrame(() => {
+          window.__SCENE_READY__ = true;
+        });
+      };
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(markReady, markReady);
+      } else {
+        markReady();
+      }
+
+      // Live interactive loop preview when opened directly in a browser
+      if (!isRender && !isCover) {
+        const t0 = performance.now();
+        function tick(now) {
+          const sec = ((now - t0) / 1000) % DURATION;
+          window.renderFrame(sec);
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      }
+    })();
+  </script>
+</body>
+</html>
