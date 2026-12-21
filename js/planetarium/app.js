@@ -34,6 +34,7 @@ import {
     renderConstellationLeaderboard,
     renderPersonalRecordsAndHistory
 } from './leaderboards.js';
+import { initWinterSkyGuide } from './winter_tour.js';
 
 const PRESET_SITES = [
     { label: 'Bucharest Observatory', lat: 44.43, lon: 26.10 },
@@ -1429,6 +1430,25 @@ async function bootstrapPlanetarium() {
 
     engine.start();
 
+    const winterSkyGuide = initWinterSkyGuide({
+        isDrillActive: () => Boolean(State.isSessionActive),
+        onCloseOtherDrawers: () => {
+            closeObservatoryDrawer();
+            closeSitePopover();
+            closeOpticsPopover();
+        },
+        onSlewTarget: (query, preferredKind) => {
+            if (!State.catalog || State.isSessionActive) return;
+            const hits = searchCatalog(query, State.catalog, 8);
+            const match = (preferredKind && hits.find((h) => h.kind === preferredKind)) || hits[0];
+            if (match) {
+                executeGoToResult(match);
+            } else {
+                showToast(`Target "${query}" not found in catalog.`, 'warn');
+            }
+        }
+    });
+
     // Load HYG starfield + verified Messier/Caldwell DSOs
     try {
         const catalog = await loadCatalog();
@@ -1449,6 +1469,7 @@ async function bootstrapPlanetarium() {
 
         // Parse ?seed=XXXXXX (and optional ?optics=) after catalog is ready
         applyUrlChallengeParams();
+        winterSkyGuide.handleUrlTarget();
     } catch (err) {
         if (loadingBadge) {
             loadingBadge.textContent = 'Catalog load failed — check data/hyg_catalog.csv';
