@@ -1,0 +1,211 @@
+{
+  "episode_id": "part1",
+  "series_title": "Five Seats",
+  "episode_number": 1,
+  "episode_total": 3,
+  "episode_title": "The Unsent File",
+  "badge_label": "FIVE SEATS · PART 1 / 3",
+  "headline": "5 SEATS. 2 BEST FRIENDS.",
+  "scene_file": "scenes/part1.html",
+  "exports": {
+    "full_mp4": "exports/reels/five_seats_p1_full.mp4",
+    "ig_music_mp4": "exports/reels/five_seats_p1_ig_music.mp4",
+    "cover_png": "exports/reels/five_seats_p1_cover.png"
+  },
+  "audio": {
+    "voice_stems": [
+      "fs1_voice_1",
+      "fs1_voice_2"
+    ],
+    "music_stems": [
+      "five_seats_music"
+    ],
+    "music_fallback_files": [
+      "scripts/vega_altair_reel/audio/vega_altair_music.mp3",
+      "scripts/vega_altair_reel/audio/vega_altair_music.wav",
+      "scripts/vega_altair_reel/audio/vega_altair_music.m4a"
+    ],
+    "part_pauses_sec": [
+      0.32
+    ],
+    "outro_tail_sec": 2.20,
+    "music_fade_in_sec": 0.30,
+    "music_fade_out_sec": 2.00,
+    "voice_target_lufs": -15.0,
+    "music_target_lufs": -22.5,
+    "silence_threshold_db": -48,
+    "whisper_model": "small.en",
+    "tension_pulse": {
+      "enabled": true,
+      "cue_key": "cue_froze",
+      "offset_sec": -0.02,
+      "freq_start_hz": 55.0,
+      "freq_end_hz": 36.0,
+      "duration_sec": 0.45,
+      "peak_db": -20.0
+    }
+  },
+  "transcript": {
+    "parts": [
+      "There are five seats on the national astronomy team. Right now, I'm fifth, and my best friend is sixth. For two years, we had one rule: if one of us cracks a hard topic, we send the notes immediately. At three AM, two weeks before selection, I finally figured out the blind-sky trick that costs everyone ten points every year.",
+      "I opened his chat, attached the file, and just froze. Because if I fix his one weak spot, the only seat he can take is mine. So don't give me the polite answer. Five seats, one exam left, and it's your best friend. Do you hit send, or do you keep it?"
+    ],
+    "part_signatures": [
+      ["five", "seats", "astronomy", "fifth", "sixth", "rule", "blindsky"],
+      ["opened", "chat", "attached", "froze", "weak", "polite", "keep"]
+    ],
+    "align_equiv": {
+      "5": "five",
+      "five": "five",
+      "5th": "fifth",
+      "fifth": "fifth",
+      "6th": "sixth",
+      "sixth": "sixth",
+      "2": "two",
+      "two": "two",
+      "1": "one",
+      "one": "one",
+      "3": "three",
+      "three": "three",
+      "10": "ten",
+      "ten": "ten",
+      "am": "am",
+      "im": "im",
+      "dont": "dont",
+      "its": "its",
+      "blindsky": "blindsky"
+    },
+    "pair_merges": [
+      [["blind", "sky"], ["blind-sky", "blindsky"]],
+      [["a", "m"], ["AM", "am"]],
+      [["i", "am"], ["I'm", "im"]],
+      [["do", "not"], ["don't", "dont"]],
+      [["it", "is"], ["it's", "its"]]
+    ],
+    "split_compounds": {
+      "3am": [["3", "three"], ["AM", "am"]],
+      "threeam": [["three", "three"], ["AM", "am"]]
+    }
+  },
+  "cues": [
+    {"key": "cue_five_seats", "phrase": ["five", "seats"]},
+    {"key": "cue_fifth", "phrase": ["fifth"]},
+    {"key": "cue_best_friend_sixth", "phrase": ["best", "friend", "is", "sixth"]},
+    {"key": "cue_sixth", "phrase": ["sixth"]},
+    {"key": "beat2_pact", "phrase": ["for", "two", "years"]},
+    {"key": "cue_one_rule", "phrase": ["one", "rule"]},
+    {"key": "cue_cracks_topic", "phrase": ["cracks", "a", "hard", "topic"]},
+    {"key": "cue_send_immediately", "phrase": ["send", "the", "notes", "immediately"]},
+    {"key": "beat3_breakthrough", "phrase": ["at", "three", "am"]},
+    {"key": "cue_two_weeks", "phrase": ["two", "weeks", "before"]},
+    {"key": "cue_blind_sky", "phrase": ["blindsky", "trick"]},
+    {"key": "cue_ten_points", "phrase": ["ten", "points", "every", "year"]},
+    {"key": "beat4_freeze", "phrase": ["i", "opened", "his", "chat"]},
+    {"key": "cue_attached", "phrase": ["attached", "the", "file"]},
+    {"key": "cue_and_just_froze", "phrase": ["and", "just", "froze"]},
+    {"key": "cue_froze", "phrase": ["froze"]},
+    {"key": "cue_weak_spot", "phrase": ["fix", "his", "one", "weak"]},
+    {"key": "cue_only_seat_mine", "phrase": ["the", "only", "seat", "he", "can", "take"]},
+    {"key": "cue_is_mine", "phrase": ["is", "mine"]},
+    {"key": "beat5_choice", "phrase": ["so", "dont", "give", "me"]},
+    {"key": "cue_five_seats_end", "phrase": ["five", "seats", "one", "exam"]},
+    {"key": "cue_your_best_friend", "phrase": ["your", "best", "friend"]},
+    {"key": "cue_hit_send", "phrase": ["do", "you", "hit", "send"]},
+    {"key": "cue_or_keep_it", "phrase": ["or", "do", "you", "keep", "it"]}
+  ],
+  "subtitles": {
+    "font_name": "Inter SemiBold",
+    "font_size": 43,
+    "margin_l": 84,
+    "margin_r": 164,
+    "margin_v": 350,
+    "fade_ms": 100,
+    "phrases": [
+      {
+        "start": ["there", "are", "five"],
+        "end": ["team"],
+        "lines": ["There are five seats", "on the national astronomy team."]
+      },
+      {
+        "start": ["right", "now"],
+        "end": ["sixth"],
+        "lines": ["Right now, I'm fifth,", "and my best friend is sixth."]
+      },
+      {
+        "start": ["for", "two", "years"],
+        "end": ["rule"],
+        "lines": ["For two years, we had one rule:"]
+      },
+      {
+        "start": ["if", "one", "of"],
+        "end": ["topic"],
+        "lines": ["if one of us", "cracks a hard topic,"]
+      },
+      {
+        "start": ["we", "send", "the"],
+        "end": ["immediately"],
+        "lines": ["we send the notes immediately."]
+      },
+      {
+        "start": ["at", "three", "am"],
+        "end": ["selection"],
+        "lines": ["At three AM,", "two weeks before selection,"]
+      },
+      {
+        "start": ["i", "finally", "figured"],
+        "end": ["trick"],
+        "lines": ["I finally figured out", "the blind-sky trick"]
+      },
+      {
+        "start": ["that", "costs", "everyone"],
+        "end": ["year"],
+        "lines": ["that costs everyone", "ten points every year."]
+      },
+      {
+        "start": ["i", "opened", "his"],
+        "end": ["file"],
+        "lines": ["I opened his chat,", "attached the file,"]
+      },
+      {
+        "start": ["and", "just", "froze"],
+        "end": ["froze"],
+        "lines": ["and just froze."]
+      },
+      {
+        "start": ["because", "if", "i"],
+        "end": ["spot"],
+        "lines": ["Because if I fix", "his one weak spot,"]
+      },
+      {
+        "start": ["the", "only", "seat"],
+        "end": ["mine"],
+        "lines": ["the only seat", "he can take is mine."]
+      },
+      {
+        "start": ["so", "dont", "give"],
+        "end": ["answer"],
+        "lines": ["So don't give me the polite answer."]
+      },
+      {
+        "start": ["five", "seats", "one"],
+        "end": ["friend"],
+        "lines": ["Five seats, one exam left,", "and it's your best friend."]
+      },
+      {
+        "start": ["do", "you", "hit"],
+        "end": ["it"],
+        "lines": ["Do you hit send,", "or do you keep it?"]
+      }
+    ],
+    "highlights": [
+      {"pattern": "\\bfive seats\\b", "color": "cyan", "ignore_case": true},
+      {"pattern": "\\bfifth\\b", "color": "cyan", "ignore_case": true},
+      {"pattern": "\\bsixth\\b", "color": "gold", "ignore_case": true},
+      {"pattern": "\\bthree AM\\b", "color": "gold", "ignore_case": false},
+      {"pattern": "\\bjust froze\\b", "color": "crimson", "ignore_case": true},
+      {"pattern": "\\bis mine\\b", "color": "crimson", "ignore_case": true},
+      {"pattern": "\\bsend\\b", "color": "cyan", "ignore_case": true},
+      {"pattern": "\\bkeep it\\b", "color": "crimson", "ignore_case": true}
+    ]
+  }
+}
