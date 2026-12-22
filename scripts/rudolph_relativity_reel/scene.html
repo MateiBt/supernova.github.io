@@ -1,0 +1,2367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>If Santa Flew at 0.6c — Rudolph Relativity Reel</title>
+  <link rel="stylesheet" href="./vendor/fonts/fonts.css" />
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #050712;
+      color: #F5F7FA;
+      font-family: "Inter", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    #viewport {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #050712;
+    }
+    #stage {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 1080px;
+      height: 1920px;
+    }
+
+    /* Reels safe-zone horizontal bounds: left=80px, right=920px (width=840px, center=500px) */
+    .safe-overlay {
+      position: absolute;
+      left: 80px;
+      width: 840px;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    /* BEAT 1: Immediate 100% bright upper headline + physics pill (y = 228..455) */
+    #beat1-header {
+      top: 228px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 18px;
+      opacity: 1;
+    }
+    .cyan-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 26px;
+      border-radius: 999px;
+      background: rgba(8, 15, 32, 0.86);
+      border: 1.6px solid rgba(53, 230, 255, 0.56);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.48), 0 0 24px rgba(53, 230, 255, 0.16);
+      font-family: "Space Mono", monospace;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: 2.2px;
+      color: #35E6FF;
+      white-space: nowrap;
+    }
+    .cyan-pill .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #35E6FF;
+      box-shadow: 0 0 12px rgba(53, 230, 255, 0.95);
+    }
+    .hero-title {
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-size: 74px;
+      font-weight: 800;
+      line-height: 1.04;
+      letter-spacing: -1.4px;
+      color: #F5F7FA;
+      text-shadow: 0 8px 34px rgba(4, 7, 18, 0.92), 0 0 36px rgba(53, 230, 255, 0.16);
+    }
+    .hero-title .accent-red {
+      color: #FF5B77;
+      text-shadow: 0 0 30px rgba(255, 59, 92, 0.42), 0 8px 28px rgba(4, 7, 18, 0.9);
+    }
+
+    /* BEAT 2: Top kicker + KaTeX Relativity Equation Card (y = 1090..1315) */
+    #beat2-top {
+      top: 228px;
+      display: flex;
+      justify-content: center;
+      opacity: 0;
+    }
+    #beat2-math {
+      top: 1098px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      opacity: 0;
+    }
+    .math-card {
+      width: 100%;
+      padding: 22px 26px 24px;
+      border-radius: 22px;
+      background: linear-gradient(155deg, rgba(12, 18, 36, 0.88), rgba(8, 11, 23, 0.92));
+      border: 1.5px solid rgba(139, 92, 246, 0.42);
+      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.52), 0 0 28px rgba(139, 92, 246, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .math-kicker {
+      font-family: "Space Mono", monospace;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 2.6px;
+      text-transform: uppercase;
+      color: #B39CD0;
+    }
+    .eq-main {
+      font-size: 38px;
+      color: #F5F7FA;
+      line-height: 1.3;
+    }
+    .eq-sub {
+      font-size: 25px;
+      color: rgba(210, 224, 245, 0.86);
+      line-height: 1.25;
+      opacity: 0;
+    }
+    .katex {
+      font-size: 1em !important;
+      color: inherit;
+    }
+
+    /* BEAT 3: Ultraviolet Vanishing Top Pill + Bottom Comparison Pill */
+    #beat3-top {
+      top: 232px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      text-align: center;
+      opacity: 0;
+    }
+    .uv-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 26px;
+      border-radius: 999px;
+      background: rgba(18, 12, 38, 0.88);
+      border: 1.6px solid rgba(179, 156, 208, 0.62);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.48), 0 0 28px rgba(139, 92, 246, 0.24);
+      font-family: "Space Mono", monospace;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: 2.1px;
+      color: #D2C2F0;
+      white-space: nowrap;
+    }
+    .uv-pill .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #A78BFA;
+      box-shadow: 0 0 12px rgba(167, 139, 250, 0.95);
+    }
+    .uv-title {
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-size: 62px;
+      font-weight: 800;
+      line-height: 1.06;
+      letter-spacing: -1.1px;
+      color: #F5F7FA;
+      text-shadow: 0 8px 28px rgba(4, 7, 18, 0.9);
+    }
+    .uv-title span {
+      color: #B39CD0;
+      text-shadow: 0 0 28px rgba(139, 92, 246, 0.48);
+    }
+
+    #beat3-bottom {
+      top: 1152px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      opacity: 0;
+    }
+    .vision-bar-card {
+      width: 100%;
+      padding: 18px 28px 20px;
+      border-radius: 18px;
+      background: rgba(11, 15, 30, 0.84);
+      border: 1.2px solid rgba(179, 156, 208, 0.34);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.46);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .vision-metric {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .vision-metric.right {
+      text-align: right;
+    }
+    .vm-kicker {
+      font-family: "Space Mono", monospace;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      color: rgba(196, 212, 236, 0.72);
+    }
+    .vm-val {
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-size: 32px;
+      font-weight: 700;
+      color: #F5F7FA;
+    }
+    .vm-val.uv {
+      color: #C4B5FD;
+    }
+    .vm-val.vis {
+      color: #35E6FF;
+    }
+
+    /* BEAT 4: High-Contrast Centered Dark-Glass Comment Trigger Card (y = 236..580) */
+    #beat4-prompt {
+      top: 236px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      opacity: 0;
+    }
+    .prompt-card {
+      width: 100%;
+      padding: 30px 34px 32px;
+      border-radius: 26px;
+      background: linear-gradient(155deg, rgba(13, 20, 39, 0.93), rgba(7, 11, 24, 0.95));
+      border: 1.8px solid rgba(53, 230, 255, 0.44);
+      box-shadow:
+        0 22px 54px rgba(0, 0, 0, 0.62),
+        0 0 38px rgba(53, 230, 255, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+    }
+    .prompt-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 20px;
+      border-radius: 999px;
+      background: rgba(255, 207, 92, 0.12);
+      border: 1.2px solid rgba(255, 207, 92, 0.48);
+      font-family: "Space Mono", monospace;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 3.0px;
+      color: #FFCF5C;
+    }
+    .prompt-headline {
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-size: 54px;
+      font-weight: 800;
+      line-height: 1.09;
+      letter-spacing: -0.9px;
+      color: #F5F7FA;
+      text-shadow: 0 6px 22px rgba(3, 6, 16, 0.85);
+    }
+    .prompt-sub {
+      font-family: "Inter", sans-serif;
+      font-size: 29px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+      color: #35E6FF;
+      text-shadow: 0 0 20px rgba(53, 230, 255, 0.35);
+    }
+
+    /* Final 2.2s Hold Quiet Credit (strictly bottom <= 1520, fades in after final subtitle ends) */
+    #final-credit {
+      top: 1456px;
+      display: flex;
+      justify-content: center;
+      opacity: 0;
+      z-index: 16;
+    }
+    .credit-pill {
+      padding: 10px 22px;
+      border-radius: 999px;
+      background: rgba(8, 12, 24, 0.78);
+      border: 1px solid rgba(180, 206, 242, 0.18);
+      font-family: "Space Mono", monospace;
+      font-size: 17px;
+      letter-spacing: 0.6px;
+      color: rgba(214, 226, 244, 0.78);
+      white-space: nowrap;
+    }
+    .credit-pill .credit-url {
+      color: #35E6FF;
+      font-weight: 700;
+    }
+    .credit-pill .credit-gold {
+      color: #FFCF5C;
+      font-weight: 700;
+    }
+
+    /* DEDICATED 1080x1920 COVER OVERLAY (strictly centered in middle 1080x1350 4:5 grid safe zone: y = 285..1635) */
+    #cover-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      z-index: 30;
+    }
+    .cov-pill {
+      margin-top: 344px;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 30px;
+      border-radius: 999px;
+      background: rgba(8, 15, 32, 0.88);
+      border: 1.8px solid rgba(53, 230, 255, 0.58);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.52), 0 0 28px rgba(53, 230, 255, 0.18);
+      font-family: "Space Mono", monospace;
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: 2.8px;
+      color: #35E6FF;
+    }
+    .cov-pill .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #35E6FF;
+      box-shadow: 0 0 14px rgba(53, 230, 255, 0.95);
+    }
+    .cov-headline {
+      margin-top: 32px;
+      padding: 0 76px;
+      text-align: center;
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-size: 86px;
+      font-weight: 800;
+      line-height: 1.03;
+      letter-spacing: -1.8px;
+      color: #F5F7FA;
+      text-shadow: 0 10px 36px rgba(4, 7, 18, 0.94), 0 0 36px rgba(53, 230, 255, 0.14);
+    }
+    .cov-headline .red-glow {
+      color: #FF5B77;
+      text-shadow: 0 0 34px rgba(255, 59, 92, 0.45), 0 10px 30px rgba(4, 7, 18, 0.94);
+    }
+    .cov-shift-badge {
+      margin-top: 660px;
+      display: inline-flex;
+      align-items: center;
+      gap: 20px;
+      padding: 16px 34px;
+      border-radius: 20px;
+      background: rgba(9, 14, 29, 0.88);
+      border: 1.5px solid rgba(179, 156, 208, 0.40);
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.56);
+      font-family: "Space Mono", monospace;
+      font-size: 25px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+    }
+    .cov-shift-badge .nm-red {
+      color: #FF5B77;
+    }
+    .cov-shift-badge .nm-arrow {
+      color: #35E6FF;
+    }
+    .cov-shift-badge .nm-uv {
+      color: #C4B5FD;
+    }
+    .cov-footer {
+      margin-top: 30px;
+      font-family: "Space Mono", monospace;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 3.0px;
+      color: rgba(212, 226, 246, 0.72);
+    }
+  </style>
+</head>
+<body>
+  <div id="viewport">
+    <canvas id="stage" width="1080" height="1920"></canvas>
+
+    <!-- BEAT 1: 100% Bright Frame 0 Hook Header -->
+    <div id="beat1-header" class="safe-overlay">
+      <div class="cyan-pill">
+        <span class="dot"></span>
+        <span>v = 0.60c · γ = 1.25</span>
+      </div>
+      <div class="hero-title">
+        RUDOLPH'S NOSE<br />
+        <span class="accent-red" id="b1-accent-word">ISN'T RED.</span>
+      </div>
+    </div>
+
+    <!-- BEAT 2: Wavefront Compression Header + KaTeX Equation -->
+    <div id="beat2-top" class="safe-overlay">
+      <div class="cyan-pill">
+        <span class="dot"></span>
+        <span>RELATIVISTIC DOPPLER SHIFT · β = 0.60</span>
+      </div>
+    </div>
+
+    <div id="beat2-math" class="safe-overlay">
+      <div class="math-card" id="b2-math-card">
+        <div class="math-kicker">APPROACHING WAVELENGTH</div>
+        <div class="eq-main" id="eq-doppler-row" style="display:flex;align-items:center;justify-content:center;gap:14px;">
+          <span id="eq-doppler-lhs" data-tex="\lambda_{\text{obs}} = \lambda_0 \sqrt{\frac{1 - \beta}{1 + \beta}}"></span>
+          <span id="eq-doppler-rhs" style="opacity:0;transition:none;" data-tex="= \color{#C4B5FD}{325\,\mathrm{nm}}"></span>
+        </div>
+        <div class="eq-sub" id="eq-doppler-sub" data-tex="\color{#FF6B84}{650\,\mathrm{nm}} \times \sqrt{\frac{0.40}{1.60}} = \color{#35E6FF}{\tfrac{1}{2}} \times 650\,\mathrm{nm} = \color{#C4B5FD}{325\,\mathrm{nm}}"></div>
+      </div>
+    </div>
+
+    <!-- BEAT 3: Ultraviolet Vanishing -->
+    <div id="beat3-top" class="safe-overlay">
+      <div class="uv-pill">
+        <span class="dot"></span>
+        <span>v = 0.60c · ULTRAVIOLET SHIFT</span>
+      </div>
+      <div class="uv-title">BEYOND <span>HUMAN VISION.</span></div>
+    </div>
+
+    <div id="beat3-bottom" class="safe-overlay">
+      <div class="vision-bar-card">
+        <div class="vision-metric">
+          <span class="vm-kicker">SHIFTED NOSE</span>
+          <span class="vm-val uv">325 nm (UV-A)</span>
+        </div>
+        <div class="vision-metric right">
+          <span class="vm-kicker">VISIBLE RANGE</span>
+          <span class="vm-val vis">380 – 700 nm</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- BEAT 4: On-Screen Comment Trigger Prompt Card -->
+    <div id="beat4-prompt" class="safe-overlay">
+      <div class="prompt-card" id="b4-card">
+        <div class="prompt-tag">PHYSICS CHECK</div>
+        <div class="prompt-headline">WHAT COLOR AFTER<br />HE PASSES YOUR HOUSE?</div>
+        <div class="prompt-sub" id="b4-sub">Comment it before scrolling.</div>
+      </div>
+    </div>
+
+    <!-- Final 2.2s Hold Understated Credit -->
+    <div id="final-credit" class="safe-overlay">
+      <div class="credit-pill">
+        <span class="credit-gold">Night 4</span> · 12 Nights of Astrophysics · <span class="credit-url">supernovaguide.com/christmas.html</span>
+      </div>
+    </div>
+
+    <!-- Dedicated Cover Mode Overlay (4:5 grid safe zone) -->
+    <div id="cover-overlay">
+      <div class="cov-pill">
+        <span class="dot"></span>
+        <span>v = 0.6c · RELATIVITY CHECK</span>
+      </div>
+      <div class="cov-headline">
+        RUDOLPH'S NOSE<br />
+        <span class="red-glow">ISN'T RED.</span>
+      </div>
+      <div class="cov-shift-badge">
+        <span class="nm-red">650 nm RED</span>
+        <span class="nm-arrow">→</span>
+        <span class="nm-uv">325 nm UV</span>
+      </div>
+      <div class="cov-footer">NIGHT 4 · SUPERNOVA GUIDE</div>
+    </div>
+  </div>
+
+  <script src="./vendor/katex/katex.min.js"></script>
+  <script>
+    (function () {
+      const W = 1080;
+      const H = 1920;
+      // Reels UI safe-zone horizontal geometry: [80 .. 920], center = 500
+      const SAFE_L = 80;
+      const SAFE_R = 920;
+      const SAFE_W = SAFE_R - SAFE_L;
+      const SAFE_CX = (SAFE_L + SAFE_R) * 0.5;
+
+      const canvas = document.getElementById("stage");
+      const ctx = canvas.getContext("2d");
+
+      const elB1Header = document.getElementById("beat1-header");
+      const elB1Accent = document.getElementById("b1-accent-word");
+      const elB2Top = document.getElementById("beat2-top");
+      const elB2Math = document.getElementById("beat2-math");
+      const elEqMain = document.getElementById("eq-doppler-main");
+      const elEqSub = document.getElementById("eq-doppler-sub");
+      const elB3Top = document.getElementById("beat3-top");
+      const elB3Bottom = document.getElementById("beat3-bottom");
+      const elB4Prompt = document.getElementById("beat4-prompt");
+      const elB4Sub = document.getElementById("b4-sub");
+      const elFinalCredit = document.getElementById("final-credit");
+      const elCoverOverlay = document.getElementById("cover-overlay");
+
+      const DEFAULT_CUES = {
+        beat1_start: 0.0,
+        cue_sixty_percent: 1.16,
+        cue_rudolphs_nose: 3.76,
+        cue_wouldnt_look_red: 4.88,
+        cue_wouldnt_look_red_end: 6.52,
+        cue_as_the_sleigh: 7.38,
+        cue_relativity_squeezes: 10.08,
+        cue_650_nm: 11.62,
+        cue_right_in_half: 14.18,
+        cue_325: 16.58,
+        cue_325_end: 18.08,
+        cue_ultraviolet: 18.90,
+        cue_invisible: 21.10,
+        cue_wait: 23.42,
+        cue_what_color: 24.28,
+        cue_passes_house: 26.22,
+        cue_comment: 28.12,
+        last_word_end: 29.54,
+        cue_final_hold: 29.66,
+        total_duration: 31.995
+      };
+
+      // =========================================================================
+      // MATH & COLOR UTILITIES
+      // =========================================================================
+      function clamp(x, lo, hi) {
+        return x < lo ? lo : x > hi ? hi : x;
+      }
+      function lerp(a, b, u) {
+        return a + (b - a) * u;
+      }
+      function smoothstep(e0, e1, x) {
+        const u = clamp((x - e0) / Math.max(e1 - e0, 1e-6), 0, 1);
+        return u * u * (3 - 2 * u);
+      }
+      function easeOutCubic(u) {
+        const c = clamp(u, 0, 1);
+        return 1 - Math.pow(1 - c, 3);
+      }
+      function rgba(rgb, a) {
+        return `rgba(${Math.round(rgb[0])}, ${Math.round(rgb[1])}, ${Math.round(rgb[2])}, ${clamp(a, 0, 1).toFixed(4)})`;
+      }
+      function mixRGB(a, b, u) {
+        const t = clamp(u, 0, 1);
+        return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+      }
+
+      // Smooth astronomical spectral color from wavelength (nm) in [280 .. 760]
+      function wavelengthToRGB(nm) {
+        const stops = [
+          [290, [132, 92, 246]],   // deep UV-A
+          [325, [158, 118, 252]],  // 325 nm UV-A
+          [380, [139, 92, 246]],   // Violet edge
+          [435, [92, 118, 255]],   // Indigo/Blue
+          [480, [53, 230, 255]],   // Electric Cyan
+          [525, [43, 227, 138]],   // Emerald Green
+          [578, [255, 207, 92]],   // Warm Gold/Yellow
+          [612, [255, 132, 74]],   // Orange
+          [650, [255, 59, 92]],    // Rudolph Crimson Red
+          [720, [186, 36, 68]]     // Deep Far-Red
+        ];
+        if (nm <= stops[0][0]) return stops[0][1];
+        if (nm >= stops[stops.length - 1][0]) return stops[stops.length - 1][1];
+        for (let i = 0; i < stops.length - 1; i++) {
+          const [w0, c0] = stops[i];
+          const [w1, c1] = stops[i + 1];
+          if (nm >= w0 && nm <= w1) {
+            return mixRGB(c0, c1, (nm - w0) / (w1 - w0));
+          }
+        }
+        return [255, 59, 92];
+      }
+
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      // Deterministic Starfield & Winter Dust
+      const rng = mulberry32(20261224);
+      const STAR_TINTS = [
+        [235, 244, 255],
+        [185, 224, 255],
+        [255, 246, 224],
+        [214, 198, 255],
+        [255, 224, 178]
+      ];
+      const STARS = [];
+      for (let i = 0; i < 210; i++) {
+        STARS.push({
+          x: rng() * W,
+          y: rng() * (H - 180),
+          r: 0.75 + Math.pow(rng(), 2.2) * 2.5,
+          alpha: 0.28 + rng() * 0.68,
+          phase: rng() * Math.PI * 2,
+          freq: 0.7 + rng() * 1.8,
+          speed: 0.35 + rng() * 1.4,
+          tint: STAR_TINTS[Math.floor(rng() * STAR_TINTS.length)],
+          hero: i < 16
+        });
+      }
+      const SNOW_DUST = [];
+      for (let i = 0; i < 42; i++) {
+        SNOW_DUST.push({
+          x: rng() * W,
+          y: 120 + rng() * 1400,
+          r: 1.0 + rng() * 2.1,
+          vx: -18 - rng() * 34,
+          vy: 14 + rng() * 24,
+          a: 0.08 + rng() * 0.16,
+          ph: rng() * Math.PI * 2
+        });
+      }
+
+      function roundRectPath(x, y, w, h, r) {
+        const rr = Math.min(r, w * 0.5, h * 0.5);
+        ctx.beginPath();
+        ctx.moveTo(x + rr, y);
+        ctx.lineTo(x + w - rr, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+        ctx.lineTo(x + w, y + h - rr);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+        ctx.lineTo(x + rr, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+        ctx.lineTo(x, y + rr);
+        ctx.quadraticCurveTo(x, y, x + rr, y);
+        ctx.closePath();
+      }
+
+      // =========================================================================
+      // BACKDROP: DEEP STARRY WINTER COSMOS (#050712 -> #0C1329) + AURORA
+      // =========================================================================
+      function drawCosmosBackdrop(t, streakFactor, uvMood, warmMood) {
+        // Base deep winter night sky gradient (bright & luminous from Frame 0!)
+        const bg = ctx.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0.0, "#050712");
+        bg.addColorStop(0.36, "#0A1024");
+        bg.addColorStop(0.68, "#0C1329");
+        bg.addColorStop(1.0, "#060916");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Soft Boreal Aurora / Cosmic Nebula Veils
+        const g1 = ctx.createRadialGradient(220, 420, 40, 240, 460, 680);
+        g1.addColorStop(0.0, `rgba(38, 128, 186, ${(0.18 - uvMood * 0.04).toFixed(3)})`);
+        g1.addColorStop(0.55, "rgba(26, 62, 124, 0.08)");
+        g1.addColorStop(1.0, "rgba(5, 7, 18, 0)");
+        ctx.fillStyle = g1;
+        ctx.fillRect(0, 0, W, H);
+
+        const g2 = ctx.createRadialGradient(820, 720, 30, 780, 760, 620);
+        g2.addColorStop(0.0, `rgba(118, 72, 224, ${(0.15 + uvMood * 0.10).toFixed(3)})`);
+        g2.addColorStop(0.5, "rgba(60, 36, 128, 0.07)");
+        g2.addColorStop(1.0, "rgba(5, 7, 18, 0)");
+        ctx.fillStyle = g2;
+        ctx.fillRect(0, 0, W, H);
+
+        if (warmMood > 0.01) {
+          const g3 = ctx.createRadialGradient(500, 1120, 20, 500, 1120, 440);
+          g3.addColorStop(0.0, `rgba(255, 196, 92, ${(0.11 * warmMood).toFixed(3)})`);
+          g3.addColorStop(1.0, "rgba(5, 7, 18, 0)");
+          ctx.fillStyle = g3;
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        // Subtle curved aurora ribbon sweeping across upper sky
+        ctx.save();
+        ctx.globalCompositeOperation = "screen";
+        for (let b = 0; b < 2; b++) {
+          ctx.beginPath();
+          const yBase = 340 + b * 170;
+          for (let x = -40; x <= W + 40; x += 36) {
+            const y =
+              yBase +
+              Math.sin(x * 0.0042 + t * 0.25 + b * 1.8) * 58 +
+              Math.cos(x * 0.009 - t * 0.18) * 24;
+            if (x === -40) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          const aurGrad = ctx.createLinearGradient(0, yBase - 80, W, yBase + 90);
+          aurGrad.addColorStop(0.0, "rgba(53, 230, 255, 0)");
+          aurGrad.addColorStop(0.32, b === 0 ? "rgba(53, 230, 255, 0.085)" : "rgba(139, 92, 246, 0.075)");
+          aurGrad.addColorStop(0.68, b === 0 ? "rgba(139, 92, 246, 0.07)" : "rgba(53, 230, 255, 0.065)");
+          aurGrad.addColorStop(1.0, "rgba(53, 230, 255, 0)");
+          ctx.strokeStyle = aurGrad;
+          ctx.lineWidth = 110 - b * 24;
+          ctx.lineCap = "round";
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Crisp Starfield with optional 0.6c relativistic streak parallax
+        const driftX = t * 42 * (0.25 + streakFactor * 1.45);
+        for (let i = 0; i < STARS.length; i++) {
+          const s = STARS[i];
+          const sx = ((s.x - driftX * s.speed) % W + W) % W;
+          const sy = s.y;
+          const tw = 0.72 + 0.28 * Math.sin(t * s.freq + s.phase);
+          const a = s.alpha * tw;
+
+          if (streakFactor > 0.06 && s.r > 1.05) {
+            const len = (10 + s.speed * 26) * streakFactor;
+            const sg = ctx.createLinearGradient(sx, sy, sx + len, sy);
+            sg.addColorStop(0, rgba(s.tint, a * 0.9));
+            sg.addColorStop(1, rgba(s.tint, 0));
+            ctx.strokeStyle = sg;
+            ctx.lineWidth = Math.max(1.0, s.r * 0.9);
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.lineTo(sx + len, sy);
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = rgba(s.tint, a);
+          ctx.beginPath();
+          ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (s.hero && streakFactor < 0.55) {
+            const sp = s.r * 3.4 * tw;
+            ctx.strokeStyle = rgba(s.tint, a * 0.36);
+            ctx.lineWidth = 0.9;
+            ctx.beginPath();
+            ctx.moveTo(sx - sp, sy);
+            ctx.lineTo(sx + sp, sy);
+            ctx.moveTo(sx, sy - sp);
+            ctx.lineTo(sx, sy + sp);
+            ctx.stroke();
+          }
+        }
+
+        // Subtle shimmering cosmic winter dust
+        for (let i = 0; i < SNOW_DUST.length; i++) {
+          const d = SNOW_DUST[i];
+          const dx = ((d.x + d.vx * t) % W + W) % W;
+          const dy = ((d.y + d.vy * t) % 1560 + 1560) % 1560;
+          ctx.fillStyle = `rgba(218, 236, 255, ${(d.a * (0.7 + 0.3 * Math.sin(t * 1.4 + d.ph))).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(dx, dy, d.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // =========================================================================
+      // SLEEK SNOW-DUSTED CURVED HORIZON ARC
+      // =========================================================================
+      function drawWinterHorizon(yPeak, alpha, glowColor) {
+        if (alpha <= 0.005) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        const cx = W * 0.5;
+        const R = 1850;
+        const cy = yPeak + R;
+
+        // Atmospheric limb glow strictly along the horizon rim (0 alpha inside planet & far above -> zero seam!)
+        const limb = ctx.createRadialGradient(cx, cy, R - 24, cx, cy, R + 175);
+        limb.addColorStop(0.0, "rgba(5, 7, 18, 0)");
+        limb.addColorStop(0.12, rgba(glowColor || [90, 175, 255], 0.30));
+        limb.addColorStop(0.42, rgba(glowColor || [70, 145, 230], 0.10));
+        limb.addColorStop(1.0, "rgba(5, 7, 18, 0)");
+        ctx.fillStyle = limb;
+        ctx.fillRect(0, 0, W, H);
+
+        // Dark winter planetary curve blending seamlessly to bottom edge
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, Math.PI * 1.18, Math.PI * 1.82);
+        ctx.lineTo(W, H);
+        ctx.lineTo(0, H);
+        ctx.closePath();
+        const earthGrad = ctx.createLinearGradient(0, yPeak, 0, H);
+        earthGrad.addColorStop(0.0, "#101B36");
+        earthGrad.addColorStop(0.18, "#0A1124");
+        earthGrad.addColorStop(0.55, "#060916");
+        earthGrad.addColorStop(1.0, "#050712");
+        ctx.fillStyle = earthGrad;
+        ctx.fill();
+
+        // Frosted snow-dusted bright rim highlight along horizon curve
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, Math.PI * 1.24, Math.PI * 1.76);
+        const rimGrad = ctx.createLinearGradient(120, yPeak, W - 120, yPeak);
+        rimGrad.addColorStop(0.0, "rgba(180, 218, 255, 0.0)");
+        rimGrad.addColorStop(0.28, "rgba(210, 234, 255, 0.58)");
+        rimGrad.addColorStop(0.5, "rgba(245, 250, 255, 0.85)");
+        rimGrad.addColorStop(0.72, "rgba(210, 234, 255, 0.58)");
+        rimGrad.addColorStop(1.0, "rgba(180, 218, 255, 0.0)");
+        ctx.strokeStyle = rimGrad;
+        ctx.lineWidth = 3.0;
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // SLEEK CUSTOM SLEIGH + LEAPING RUDOLPH SILHOUETTE (VECTOR CANVAS ART)
+      // Local coordinates: Rudolph's nose tip is at EXACTLY (0, 0) facing +X!
+      // Full sleigh + lead reindeer spans x = [-310 .. 0], y = [-72 .. +58] at scale 1.0
+      // =========================================================================
+      function drawSleighAndRudolph(noseX, noseY, scale, opts) {
+        const {
+          tiltRad = -0.055,
+          t = 0,
+          noseRGB = [255, 59, 92],
+          noseVisibility = 1.0,
+          ghostRingAlpha = 0.0,
+          shockAlpha = 0.0,
+          shockShift = 0.0, // 0 = crimson-cyan-violet, 1 = pure electric cyan-violet
+          airGlowAlpha = 0.0,
+          drawFullSleigh = true,
+          reindeerStride = 1.0
+        } = opts || {};
+
+        ctx.save();
+        ctx.translate(noseX, noseY);
+        ctx.rotate(tiltRad);
+        ctx.scale(scale, scale);
+
+        const stride = Math.sin(t * 7.2) * reindeerStride;
+        const rimColor = mixRGB([165, 212, 255], [140, 235, 255], shockShift);
+
+        // 1. Optional Relativistic Air-Compression Bow Glow ahead of runners & chest
+        if (airGlowAlpha > 0.01) {
+          ctx.save();
+          ctx.globalCompositeOperation = "screen";
+          for (let k = 0; k < 3; k++) {
+            ctx.beginPath();
+            ctx.moveTo(26 - k * 10, -48 - k * 14);
+            ctx.quadraticCurveTo(64 - k * 14, 0, 12 - k * 12, 62 + k * 14);
+            const ag = ctx.createLinearGradient(58, -60, -10, 70);
+            ag.addColorStop(0, "rgba(53, 230, 255, 0)");
+            ag.addColorStop(0.5, `rgba(110, 235, 255, ${((0.36 - k * 0.09) * airGlowAlpha).toFixed(3)})`);
+            ag.addColorStop(1, "rgba(139, 92, 246, 0)");
+            ctx.strokeStyle = ag;
+            ctx.lineWidth = 10 - k * 2.5;
+            ctx.lineCap = "round";
+            ctx.stroke();
+          }
+          // Subtle pale cyan bow-glow around front runners
+          const rg = ctx.createRadialGradient(-165, 42, 4, -165, 42, 74);
+          rg.addColorStop(0, `rgba(53, 230, 255, ${(0.28 * airGlowAlpha).toFixed(3)})`);
+          rg.addColorStop(1, "rgba(53, 230, 255, 0)");
+          ctx.fillStyle = rg;
+          ctx.fillRect(-250, -35, 180, 160);
+          ctx.restore();
+        }
+
+        // 2. Relativistic Doppler Bow-Shock Halo ahead of Rudolph's nose (feathered, zero hard edges!)
+        if (shockAlpha > 0.01) {
+          ctx.save();
+          ctx.globalCompositeOperation = "screen";
+          const innerCol = mixRGB([255, 72, 112], [95, 224, 255], shockShift);
+          const midCol = mixRGB([53, 230, 255], [148, 108, 255], shockShift);
+          const outerCol = [139, 92, 246];
+
+          // Smooth elliptical bow-shock plasma bloom centered slightly ahead/around nose
+          ctx.save();
+          ctx.scale(1.15, 1.32);
+          const bowBloom = ctx.createRadialGradient(8, 0, 4, -16, 0, 122);
+          bowBloom.addColorStop(0.0, rgba(innerCol, 0.50 * shockAlpha));
+          bowBloom.addColorStop(0.32, rgba(midCol, 0.24 * shockAlpha));
+          bowBloom.addColorStop(0.66, rgba(outerCol, 0.11 * shockAlpha));
+          bowBloom.addColorStop(1.0, "rgba(139, 92, 246, 0)");
+          ctx.fillStyle = bowBloom;
+          ctx.beginPath();
+          ctx.arc(-16, 0, 122, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // Sweeping feathered hyperbolic Doppler shock arcs (fade cleanly to 0 at wingtips)
+          const arcCols = [
+            mixRGB([255, 70, 105], [53, 230, 255], shockShift),
+            mixRGB([53, 230, 255], [139, 92, 246], shockShift),
+            [139, 92, 246],
+            [167, 139, 250]
+          ];
+          for (let i = 0; i < 4; i++) {
+            const dx = 18 + i * 16 + ((t * 44 + i * 14) % 16) * 0.35;
+            const spread = 46 + i * 26;
+            const back = -38 - i * 32;
+            const strokeG = ctx.createLinearGradient(back, 0, dx + 18, 0);
+            strokeG.addColorStop(0.0, rgba(arcCols[i], 0));
+            strokeG.addColorStop(0.45, rgba(arcCols[i], (0.34 - i * 0.06) * shockAlpha));
+            strokeG.addColorStop(0.88, rgba(arcCols[i], (0.86 - i * 0.14) * shockAlpha));
+            strokeG.addColorStop(1.0, rgba([255, 255, 255], (0.72 - i * 0.14) * shockAlpha));
+
+            // Soft glow sheath
+            ctx.beginPath();
+            ctx.moveTo(back, -spread);
+            ctx.quadraticCurveTo(dx + 22, 0, back, spread);
+            ctx.strokeStyle = strokeG;
+            ctx.lineWidth = (9.5 - i * 1.6);
+            ctx.lineCap = "round";
+            ctx.globalAlpha = 0.28;
+            ctx.stroke();
+
+            // Crisp luminous core arc
+            ctx.globalAlpha = 1.0;
+            ctx.lineWidth = (3.0 - i * 0.45);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 3. Sleek Starlight Speed Trail Behind Sleigh
+        if (drawFullSleigh) {
+          ctx.save();
+          ctx.globalCompositeOperation = "screen";
+          for (let i = 0; i < 3; i++) {
+            const ty = 14 + i * 16;
+            const tg = ctx.createLinearGradient(-290, ty, -540, ty);
+            tg.addColorStop(0.0, rgba(i === 0 ? [255, 207, 92] : [53, 230, 255], 0.34 - i * 0.08));
+            tg.addColorStop(1.0, "rgba(53, 230, 255, 0)");
+            ctx.strokeStyle = tg;
+            ctx.lineWidth = 3.2 - i * 0.8;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(-290 + i * 14, ty);
+            ctx.lineTo(-520 + i * 35, ty + 8);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 4. Taut Luminous Harness Reins (connecting sleigh front to Rudolph's collar)
+        if (drawFullSleigh) {
+          ctx.save();
+          ctx.strokeStyle = "rgba(182, 224, 255, 0.62)";
+          ctx.lineWidth = 1.9;
+          ctx.beginPath();
+          ctx.moveTo(-182, 16);
+          ctx.quadraticCurveTo(-132, 28, -54, 14);
+          ctx.stroke();
+
+          ctx.strokeStyle = "rgba(255, 207, 92, 0.45)";
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.moveTo(-190, 6);
+          ctx.quadraticCurveTo(-125, 14, -40, 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 5. Sleek Sculpted Sleigh + Santa Silhouette
+        if (drawFullSleigh) {
+          ctx.save();
+          // Metallic curved sleigh runner
+          ctx.strokeStyle = rgba(rimColor, 0.92);
+          ctx.lineWidth = 3.8;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(-318, 49);
+          ctx.lineTo(-176, 49);
+          ctx.bezierCurveTo(-152, 49, -142, 34, -154, 21);
+          ctx.stroke();
+
+          // Runner struts
+          ctx.lineWidth = 2.6;
+          ctx.strokeStyle = "rgba(175, 215, 255, 0.72)";
+          ctx.beginPath();
+          ctx.moveTo(-288, 48); ctx.lineTo(-280, 28);
+          ctx.moveTo(-212, 48); ctx.lineTo(-206, 28);
+          ctx.stroke();
+
+          // Sculpted aerodynamic sleigh hull
+          const hullGrad = ctx.createLinearGradient(-312, -16, -172, 36);
+          hullGrad.addColorStop(0.0, "#14203C");
+          hullGrad.addColorStop(0.55, "#0D152B");
+          hullGrad.addColorStop(1.0, "#18294A");
+          ctx.fillStyle = hullGrad;
+          ctx.strokeStyle = rgba(rimColor, 0.85);
+          ctx.lineWidth = 2.1;
+          ctx.beginPath();
+          ctx.moveTo(-314, -10);
+          ctx.bezierCurveTo(-300, -14, -288, 4, -264, 8);
+          ctx.lineTo(-218, 8);
+          ctx.bezierCurveTo(-196, 8, -184, -4, -170, -6);
+          ctx.bezierCurveTo(-176, 20, -190, 32, -214, 33);
+          ctx.lineTo(-288, 33);
+          ctx.bezierCurveTo(-306, 33, -318, 12, -314, -10);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Subtle gold racing trim line along sleigh flank
+          ctx.strokeStyle = "rgba(255, 207, 92, 0.78)";
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(-298, 18);
+          ctx.quadraticCurveTo(-244, 24, -186, 12);
+          ctx.stroke();
+
+          // Gift sack + Santa streamlined silhouette + flowing scarf
+          ctx.fillStyle = "#0F1930";
+          ctx.strokeStyle = rgba(rimColor, 0.65);
+          ctx.lineWidth = 1.6;
+          // Gift sack behind Santa
+          ctx.beginPath();
+          ctx.ellipse(-282, -8, 22, 18, -0.25, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          // Santa torso + head + leaning hat
+          ctx.beginPath();
+          ctx.moveTo(-258, 9);
+          ctx.quadraticCurveTo(-255, -24, -236, -28);
+          ctx.quadraticCurveTo(-218, -26, -218, 9);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          // Santa head
+          ctx.beginPath();
+          ctx.arc(-235, -35, 11.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          // Wind-swept hat tail
+          ctx.beginPath();
+          ctx.moveTo(-244, -41);
+          ctx.quadraticCurveTo(-266, -50, -284, -39 + Math.sin(t * 9.0) * 3.5);
+          ctx.quadraticCurveTo(-264, -36, -242, -33);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          // Hat pom-pom
+          ctx.fillStyle = "#F5F7FA";
+          ctx.beginPath();
+          ctx.arc(-286, -39 + Math.sin(t * 9.0) * 3.5, 3.6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 6. Sleek Leaping Lead Reindeer (Rudolph) — nose tip at EXACT (0, 0)
+        ctx.save();
+        const bodyGrad = ctx.createLinearGradient(-115, -25, 0, 35);
+        bodyGrad.addColorStop(0.0, "#101A33");
+        bodyGrad.addColorStop(0.6, "#172544");
+        bodyGrad.addColorStop(1.0, "#1D3056");
+        ctx.fillStyle = bodyGrad;
+        ctx.strokeStyle = rgba(rimColor, 0.88);
+        ctx.lineWidth = 2.0;
+        ctx.lineJoin = "round";
+
+        // Far legs (subtle darker silhouette)
+        ctx.save();
+        ctx.strokeStyle = "rgba(148, 195, 240, 0.52)";
+        ctx.lineWidth = 5.0;
+        ctx.lineCap = "round";
+        // Front far leg reaching forward
+        ctx.beginPath();
+        ctx.moveTo(-46, 22);
+        ctx.lineTo(-24 + stride * 7, 37);
+        ctx.lineTo(-8 + stride * 10, 49);
+        ctx.stroke();
+        // Back far leg kicking back
+        ctx.beginPath();
+        ctx.moveTo(-102, 24);
+        ctx.lineTo(-124 - stride * 7, 42);
+        ctx.lineTo(-144 - stride * 10, 47);
+        ctx.stroke();
+        ctx.restore();
+
+        // Main leaping torso + arching neck + sculpted head -> muzzle tip at (0, 0)
+        ctx.beginPath();
+        ctx.moveTo(-112, 16); // rump
+        ctx.bezierCurveTo(-98, 2, -68, 6, -54, 4); // back
+        ctx.bezierCurveTo(-44, -8, -37, -22, -27, -26); // back of neck
+        ctx.bezierCurveTo(-20, -29, -14, -22, -9, -14); // forehead
+        ctx.lineTo(0, -3); // bridge of muzzle to nose tip (0,0)
+        ctx.quadraticCurveTo(2, 2, -3, 5); // under nose
+        ctx.lineTo(-18, 4); // jaw
+        ctx.bezierCurveTo(-24, 14, -30, 24, -40, 28); // throat & chest
+        ctx.bezierCurveTo(-62, 33, -92, 31, -110, 26); // belly
+        ctx.quadraticCurveTo(-118, 22, -112, 16); // rump curve
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Short leaping tail
+        ctx.beginPath();
+        ctx.moveTo(-112, 15);
+        ctx.lineTo(-123, 8);
+        ctx.lineTo(-114, 20);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Near legs (crisp rim-lit leaping pose)
+        ctx.strokeStyle = rgba(rimColor, 0.88);
+        ctx.lineWidth = 5.4;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        // Front near leg
+        ctx.beginPath();
+        ctx.moveTo(-42, 23);
+        ctx.lineTo(-18 - stride * 6, 33);
+        ctx.lineTo(-2 - stride * 9, 46);
+        ctx.stroke();
+        // Back near leg
+        ctx.beginPath();
+        ctx.moveTo(-98, 24);
+        ctx.lineTo(-118 + stride * 6, 40);
+        ctx.lineTo(-138 + stride * 9, 52);
+        ctx.stroke();
+
+        // Crisp sculpted ear
+        ctx.fillStyle = "#162442";
+        ctx.strokeStyle = rgba(rimColor, 0.88);
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-25, -24);
+        ctx.lineTo(-34, -32);
+        ctx.lineTo(-29, -20);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Graceful swept antlers
+        ctx.strokeStyle = "rgba(218, 236, 255, 0.90)";
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = "round";
+        // Main antler beam 1
+        ctx.beginPath();
+        ctx.moveTo(-21, -24);
+        ctx.bezierCurveTo(-24, -44, -38, -58, -52, -62);
+        ctx.stroke();
+        // Tines
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(-25, -38); ctx.lineTo(-14, -48);
+        ctx.moveTo(-33, -49); ctx.lineTo(-26, -63);
+        ctx.moveTo(-42, -56); ctx.lineTo(-42, -69);
+        ctx.stroke();
+        // Secondary antler beam (depth)
+        ctx.strokeStyle = "rgba(165, 206, 248, 0.56)";
+        ctx.lineWidth = 2.1;
+        ctx.beginPath();
+        ctx.moveTo(-18, -23);
+        ctx.bezierCurveTo(-18, -40, -28, -52, -40, -56);
+        ctx.moveTo(-23, -41); ctx.lineTo(-15, -52);
+        ctx.stroke();
+
+        // Bright pinpoint eye gleam
+        ctx.fillStyle = "rgba(235, 246, 255, 0.85)";
+        ctx.beginPath();
+        ctx.arc(-15, -13, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 7. Rudolph's Luminous Relativistic Nose at (0, 0)
+        if (noseVisibility > 0.01) {
+          ctx.save();
+          ctx.globalCompositeOperation = "screen";
+          const pulse = 0.94 + 0.06 * Math.sin(t * 6.0);
+          const rOuter = 74 * pulse;
+
+          const bloom = ctx.createRadialGradient(0, 0, 2, 0, 0, rOuter);
+          bloom.addColorStop(0.0, `rgba(255, 255, 255, ${(0.98 * noseVisibility).toFixed(3)})`);
+          bloom.addColorStop(0.14, rgba(noseRGB, 0.92 * noseVisibility));
+          bloom.addColorStop(0.42, rgba(noseRGB, 0.42 * noseVisibility));
+          bloom.addColorStop(1.0, rgba(noseRGB, 0));
+          ctx.fillStyle = bloom;
+          ctx.beginPath();
+          ctx.arc(0, 0, rOuter, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Subtle 4-point astrophysical diffraction spikes
+          const spLen = 34 * pulse * noseVisibility;
+          ctx.strokeStyle = rgba(mixRGB(noseRGB, [255, 255, 255], 0.45), 0.72 * noseVisibility);
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.moveTo(-spLen, 0); ctx.lineTo(spLen, 0);
+          ctx.moveTo(0, -spLen * 0.75); ctx.lineTo(0, spLen * 0.75);
+          ctx.stroke();
+
+          // Solid luminous core
+          ctx.fillStyle = rgba(mixRGB(noseRGB, [255, 255, 255], 0.55), noseVisibility);
+          ctx.beginPath();
+          ctx.arc(0, 0, 7.6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 8. Beat 3 Ghostly Translucent Dashed Circle when UV-Invisible!
+        if (ghostRingAlpha > 0.01) {
+          ctx.save();
+          const pulse = 1.0 + 0.04 * Math.sin(t * 4.5);
+          // Subtle UV aura ring (not glowing red!)
+          const uvHalo = ctx.createRadialGradient(0, 0, 8, 0, 0, 38);
+          uvHalo.addColorStop(0, "rgba(139, 92, 246, 0)");
+          uvHalo.addColorStop(0.55, `rgba(179, 156, 208, ${(0.18 * ghostRingAlpha).toFixed(3)})`);
+          uvHalo.addColorStop(1, "rgba(139, 92, 246, 0)");
+          ctx.fillStyle = uvHalo;
+          ctx.beginPath();
+          ctx.arc(0, 0, 38, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Crisp translucent dashed circle
+          ctx.setLineDash([6, 5]);
+          ctx.lineDashOffset = -t * 16;
+          ctx.strokeStyle = `rgba(206, 190, 248, ${(0.88 * ghostRingAlpha).toFixed(3)})`;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.arc(0, 0, 18 * pulse, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Inner subtle crosshair ticks
+          ctx.strokeStyle = `rgba(53, 230, 255, ${(0.55 * ghostRingAlpha).toFixed(3)})`;
+          ctx.lineWidth = 1.6;
+          const cr = 24 * pulse;
+          ctx.beginPath();
+          ctx.moveTo(cr, 0); ctx.lineTo(cr + 7, 0);
+          ctx.moveTo(-cr, 0); ctx.lineTo(-cr - 7, 0);
+          ctx.moveTo(0, cr); ctx.lineTo(0, cr + 7);
+          ctx.moveTo(0, -cr); ctx.lineTo(0, -cr - 7);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // ELECTROMAGNETIC SPECTRUM BAR (Reusable for Beat 2 & Beat 4 Mystery Mode)
+      // =========================================================================
+      function drawSpectrumBar(x, y, w, h, opts) {
+        const {
+          alpha = 1.0,
+          markerNorm = 0.72,      // 0..1 across bar width
+          markerLabel = "650 nm",
+          markerSub = "RED",
+          markerRGB = [255, 59, 92],
+          mysteryMode = false,    // Beat 4: mask right side as "???", NEVER show IR/Infrared/1300 nm
+          pulse = 0.0,
+          showVisibleBracket = true
+        } = opts;
+
+        if (alpha <= 0.005) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        // Dark-glass instrument container
+        roundRectPath(x, y, w, h, 22);
+        const cardGrad = ctx.createLinearGradient(x, y, x, y + h);
+        cardGrad.addColorStop(0, "rgba(13, 19, 36, 0.88)");
+        cardGrad.addColorStop(1, "rgba(8, 12, 24, 0.92)");
+        ctx.fillStyle = cardGrad;
+        ctx.fill();
+        ctx.strokeStyle = mysteryMode
+          ? "rgba(255, 255, 255, 0.22)"
+          : "rgba(165, 198, 245, 0.22)";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        // Bar track geometry inside card
+        const padX = 32;
+        const barX = x + padX;
+        const barW = w - padX * 2;
+        const barY = y + 84;
+        const barH = 34;
+
+        // Regions along [0..1]:
+        //   0.00 .. 0.24 : UV (240 - 380 nm)
+        //   0.24 .. 0.80 : Visible Spectrum (380 - 700 nm)
+        //   0.80 .. 1.00 : Right edge (IR in Beat 2; ??? dark mystery in Beat 4)
+        const visStart = barX + barW * 0.24;
+        const visEnd = barX + barW * 0.80;
+
+        ctx.save();
+        roundRectPath(barX, barY, barW, barH, 11);
+        ctx.clip();
+
+        // UV zone (subtle indigo-violet with diagonal invisible-region hatch)
+        const uvGrad = ctx.createLinearGradient(barX, barY, visStart, barY);
+        uvGrad.addColorStop(0.0, "rgba(62, 34, 134, 0.55)");
+        uvGrad.addColorStop(1.0, "rgba(124, 77, 255, 0.85)");
+        ctx.fillStyle = uvGrad;
+        ctx.fillRect(barX, barY, barW * 0.24, barH);
+
+        // Visible continuous rainbow gradient
+        const visGrad = ctx.createLinearGradient(visStart, barY, visEnd, barY);
+        visGrad.addColorStop(0.00, "#7C4DFF"); // 380 nm Violet
+        visGrad.addColorStop(0.18, "#3B82F6"); // 440 nm Blue
+        visGrad.addColorStop(0.35, "#35E6FF"); // 490 nm Cyan
+        visGrad.addColorStop(0.54, "#2BE38A"); // 545 nm Green
+        visGrad.addColorStop(0.70, "#FFE055"); // 585 nm Yellow
+        visGrad.addColorStop(0.84, "#FF8A3D"); // 620 nm Orange
+        visGrad.addColorStop(1.00, "#FF3B5C"); // 700 nm Red
+        ctx.fillStyle = visGrad;
+        ctx.fillRect(visStart, barY, visEnd - visStart, barH);
+
+        // Right zone (>700 nm)
+        const rightGrad = ctx.createLinearGradient(visEnd, barY, barX + barW, barY);
+        if (mysteryMode) {
+          rightGrad.addColorStop(0.0, "rgba(190, 42, 68, 0.55)");
+          rightGrad.addColorStop(0.45, "rgba(42, 22, 38, 0.62)");
+          rightGrad.addColorStop(1.0, "rgba(18, 22, 38, 0.72)");
+        } else {
+          rightGrad.addColorStop(0.0, "rgba(195, 38, 66, 0.72)");
+          rightGrad.addColorStop(1.0, "rgba(72, 16, 30, 0.42)");
+        }
+        ctx.fillStyle = rightGrad;
+        ctx.fillRect(visEnd, barY, barX + barW - visEnd, barH);
+
+        // Subtle hatch lines on invisible UV & right zones
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
+        ctx.lineWidth = 1.5;
+        for (let hx = barX - 30; hx < visStart; hx += 12) {
+          ctx.beginPath();
+          ctx.moveTo(hx, barY + barH);
+          ctx.lineTo(hx + 18, barY);
+          ctx.stroke();
+        }
+        for (let hx = visEnd; hx < barX + barW + 20; hx += 12) {
+          ctx.beginPath();
+          ctx.moveTo(hx, barY + barH);
+          ctx.lineTo(hx + 18, barY);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Crisp track border + visible boundary divider ticks (380 nm & 700 nm)
+        roundRectPath(barX, barY, barW, barH, 11);
+        ctx.strokeStyle = "rgba(220, 236, 255, 0.28)";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        ctx.strokeStyle = "rgba(245, 247, 250, 0.65)";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(visStart, barY - 4); ctx.lineTo(visStart, barY + barH + 4);
+        ctx.moveTo(visEnd, barY - 4); ctx.lineTo(visEnd, barY + barH + 4);
+        ctx.stroke();
+
+        // Band Labels below bar
+        const labels = mysteryMode
+          ? [
+              { u: 0.12, txt: "UV", col: "#B39CD0" },
+              { u: 0.30, txt: "Violet", col: "#A78BFA" },
+              { u: 0.41, txt: "Blue", col: "#60A5FA" },
+              { u: 0.54, txt: "Green", col: "#34D399" },
+              { u: 0.65, txt: "Yellow", col: "#FFCF5C" },
+              { u: 0.75, txt: "Red", col: "#FF6B84" },
+              { u: 0.90, txt: "???", col: "#F5F7FA" }
+            ]
+          : [
+              { u: 0.12, txt: "UV", col: "#B39CD0" },
+              { u: 0.30, txt: "Violet", col: "#A78BFA" },
+              { u: 0.41, txt: "Blue", col: "#60A5FA" },
+              { u: 0.54, txt: "Green", col: "#34D399" },
+              { u: 0.65, txt: "Yellow", col: "#FFCF5C" },
+              { u: 0.75, txt: "Red", col: "#FF6B84" },
+              { u: 0.90, txt: "IR", col: "rgba(220, 150, 165, 0.75)" }
+            ];
+
+        ctx.font = "700 16px 'Space Mono', monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        for (let i = 0; i < labels.length; i++) {
+          ctx.fillStyle = labels[i].col;
+          ctx.fillText(labels[i].txt, barX + barW * labels[i].u, barY + barH + 14);
+        }
+
+        // Subtle visible boundary tick values (380 nm, 700 nm)
+        if (showVisibleBracket) {
+          ctx.font = "400 14px 'Space Mono', monospace";
+          ctx.fillStyle = "rgba(195, 212, 236, 0.62)";
+          ctx.fillText("380 nm", visStart, barY + barH + 38);
+          ctx.fillText("700 nm", visEnd, barY + barH + 38);
+        }
+
+        // Luminous Sliding Indicator Pin & Floating Pill Readout
+        const mx = barX + barW * clamp(markerNorm, 0.03, 0.97);
+        const pinCol = mysteryMode ? [255, 255, 255] : markerRGB;
+        const glowScale = 1.0 + pulse * 0.35;
+
+        // Vertical glowing needle across bar
+        ctx.save();
+        ctx.shadowColor = rgba(pinCol, 0.95);
+        ctx.shadowBlur = 18 * glowScale;
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.lineWidth = 4.2;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(mx, barY - 12);
+        ctx.lineTo(mx, barY + barH + 8);
+        ctx.stroke();
+
+        // Circular luminous bead on track center
+        ctx.fillStyle = rgba(pinCol, 1.0);
+        ctx.beginPath();
+        ctx.arc(mx, barY + barH * 0.5, 9.5 * (1 + pulse * 0.14), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.lineWidth = 2.8;
+        ctx.stroke();
+        ctx.restore();
+
+        // Floating readout pill above needle (clamped cleanly inside card)
+        const pillText = markerSub ? `${markerLabel} · ${markerSub}` : markerLabel;
+        ctx.font = "700 22px 'Space Mono', monospace";
+        const tw = ctx.measureText(pillText).width;
+        const pw = tw + 34;
+        const ph = 42;
+        const px = clamp(mx - pw * 0.5, x + 16, x + w - pw - 16);
+        const py = y + 20;
+
+        roundRectPath(px, py, pw, ph, 12);
+        ctx.fillStyle = "rgba(9, 14, 28, 0.94)";
+        ctx.fill();
+        ctx.strokeStyle = rgba(pinCol, 0.85);
+        ctx.lineWidth = 2.0;
+        ctx.stroke();
+
+        // Small pointer triangle down to needle
+        ctx.fillStyle = rgba(pinCol, 0.92);
+        ctx.beginPath();
+        ctx.moveTo(mx - 7, py + ph);
+        ctx.lineTo(mx + 7, py + ph);
+        ctx.lineTo(mx, py + ph + 9);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = mysteryMode ? "#FFFFFF" : rgba(mixRGB(pinCol, [255, 255, 255], 0.35), 1);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(pillText, px + pw * 0.5, py + ph * 0.5 + 1);
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // BEAT 1 VISUAL: SLEIGH STREAKING AT 0.60c WITH SHOCK CONE & COLOR SHIFT
+      // =========================================================================
+      function drawBeat1Visual(t, cues, weight) {
+        if (weight <= 0.005) return;
+        ctx.save();
+        ctx.globalAlpha = weight;
+
+        // Faint snow-dusted horizon arc in lower middle
+        drawWinterHorizon(1155, 0.92 * weight, [90, 175, 255]);
+
+        // Wavelength shift triggered smoothly on "wouldn't even look red."
+        const shiftU = smoothstep(cues.cue_wouldnt_look_red - 0.15, cues.cue_wouldnt_look_red_end + 0.10, t);
+        const curNm = lerp(650, 385, easeOutCubic(shiftU));
+        const noseRGB = wavelengthToRGB(curNm);
+
+        // Update headline accent color dynamically as the nose shifts away from red!
+        if (shiftU > 0.02) {
+          const ac = mixRGB([255, 91, 119], [167, 139, 250], shiftU);
+          elB1Accent.style.color = `rgb(${Math.round(ac[0])}, ${Math.round(ac[1])}, ${Math.round(ac[2])})`;
+          elB1Accent.style.textShadow = `0 0 32px ${rgba(ac, 0.52)}, 0 8px 28px rgba(4, 7, 18, 0.9)`;
+        } else {
+          elB1Accent.style.color = "#FF5B77";
+          elB1Accent.style.textShadow = "0 0 30px rgba(255, 59, 92, 0.42), 0 8px 28px rgba(4, 7, 18, 0.9)";
+        }
+
+        // Heroic zoomed-in sleigh + Rudolph streaking across y = 840 (strictly inside x = 80..920)
+        const bob = Math.sin(t * 2.2) * 11;
+        const noseX = 720 + Math.sin(t * 0.9) * 14;
+        const noseY = 825 + bob;
+
+        // Approaching chromatic wavefront pulses streaming ahead at Frame 0
+        ctx.save();
+        ctx.globalCompositeOperation = "screen";
+        for (let k = 0; k < 5; k++) {
+          const phase = ((t * 1.65 + k * 0.2) % 1.0);
+          const rx = 24 + phase * 120;
+          const ry = 32 + phase * 145;
+          const a = (1.0 - phase) * 0.52;
+          const arcCol = mixRGB(noseRGB, [139, 92, 246], phase * 0.75);
+          ctx.strokeStyle = rgba(arcCol, a);
+          ctx.lineWidth = 2.8 - phase * 1.4;
+          ctx.beginPath();
+          ctx.ellipse(noseX - phase * 22, noseY, rx, ry, 0, -Math.PI * 0.46, Math.PI * 0.46);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        drawSleighAndRudolph(noseX, noseY, 1.56, {
+          tiltRad: -0.065 + Math.cos(t * 2.2) * 0.012,
+          t,
+          noseRGB,
+          noseVisibility: 1.0,
+          shockAlpha: 1.0,
+          shockShift: shiftU,
+          airGlowAlpha: 0.45,
+          drawFullSleigh: true,
+          reindeerStride: 1.0
+        });
+
+        // Crisp floating wavelength readout badge cleanly below Rudolph's nose (y = 1010..1072)
+        const badgeText = shiftU < 0.08
+          ? "REST: λ₀ = 650 nm (RED)"
+          : `DOPPLER SHIFT: ${Math.round(curNm)} nm`;
+        ctx.font = "700 22px 'Space Mono', monospace";
+        const bw = ctx.measureText(badgeText).width + 44;
+        const bh = 48;
+        const bx = SAFE_CX - bw * 0.5;
+        const by = 1046;
+
+        roundRectPath(bx, by, bw, bh, 14);
+        ctx.fillStyle = "rgba(8, 13, 27, 0.86)";
+        ctx.fill();
+        ctx.strokeStyle = rgba(noseRGB, 0.72);
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        // Small glowing spectral dot inside badge
+        ctx.fillStyle = rgba(noseRGB, 1.0);
+        ctx.beginPath();
+        ctx.arc(bx + 22, by + bh * 0.5, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#F5F7FA";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(badgeText, bx + 38, by + bh * 0.5 + 1);
+
+        // Subtle velocity vector arrow cleanly above the sleigh
+        const vx0 = 420;
+        const vx1 = 680;
+        const vy = 626;
+        ctx.strokeStyle = "rgba(53, 230, 255, 0.72)";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(vx0, vy);
+        ctx.lineTo(vx1, vy);
+        ctx.stroke();
+        ctx.fillStyle = "#35E6FF";
+        ctx.beginPath();
+        ctx.moveTo(vx1 + 12, vy);
+        ctx.lineTo(vx1 - 4, vy - 8);
+        ctx.lineTo(vx1 - 4, vy + 8);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.font = "700 21px 'Space Mono', monospace";
+        ctx.fillStyle = "#35E6FF";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.fillText("v = 0.60 c  →", (vx0 + vx1) * 0.5, vy - 12);
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // BEAT 2 VISUAL: RELATIVISTIC DOPPLER WAVEFRONT COMPRESSION + SPECTRUM BAR
+      // =========================================================================
+      function drawBeat2Visual(t, cues, weight) {
+        if (weight <= 0.005) return;
+        ctx.save();
+        ctx.globalAlpha = weight;
+
+        // Ramp visual relativistic compression from beta=0.08 -> 0.60 as narrator explains
+        const squeezeU = smoothstep(cues.cue_relativity_squeezes - 0.35, cues.cue_325 + 0.15, t);
+        const betaVis = lerp(0.10, 0.60, easeOutCubic(squeezeU));
+
+        // Spectrum slider glides smoothly from 650 nm -> 325 nm, locking right on "three hundred twenty-five."
+        const slideU = smoothstep(cues.cue_650_nm + 0.35, cues.cue_325 + 0.35, t);
+        const curNm = lerp(650.0, 325.0, easeOutCubic(slideU));
+        const curRGB = wavelengthToRGB(curNm);
+
+        // Sub-pulse shock highlight synced exactly to "three hundred twenty-five." (t = cues.cue_325)
+        const pulseDt = t - cues.cue_325;
+        const subPulse = pulseDt >= 0 && pulseDt < 0.75
+          ? Math.sin(Math.min(pulseDt / 0.12, 1) * Math.PI * 0.5) * Math.exp(-pulseDt * 4.5)
+          : 0.0;
+
+        // 1. Dark-Glass Relativistic Wavefront Viewport (y = 304..818, x = 84..916)
+        const vpX = SAFE_L + 4;
+        const vpY = 306;
+        const vpW = SAFE_W - 8;
+        const vpH = 508;
+
+        roundRectPath(vpX, vpY, vpW, vpH, 26);
+        const vpBg = ctx.createLinearGradient(vpX, vpY, vpX, vpY + vpH);
+        vpBg.addColorStop(0, "rgba(10, 15, 30, 0.88)");
+        vpBg.addColorStop(1, "rgba(6, 10, 22, 0.93)");
+        ctx.fillStyle = vpBg;
+        ctx.fill();
+        ctx.strokeStyle = rgba(mixRGB([53, 230, 255], [167, 139, 250], slideU), 0.30 + subPulse * 0.35);
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        ctx.save();
+        roundRectPath(vpX, vpY, vpW, vpH, 26);
+        ctx.clip();
+
+        // Subtle astronomical coordinate crosshair grid inside viewport
+        ctx.strokeStyle = "rgba(165, 200, 245, 0.055)";
+        ctx.lineWidth = 1;
+        for (let gx = vpX + 60; gx < vpX + vpW; gx += 60) {
+          ctx.beginPath(); ctx.moveTo(gx, vpY); ctx.lineTo(gx, vpY + vpH); ctx.stroke();
+        }
+        for (let gy = vpY + 60; gy < vpY + vpH; gy += 60) {
+          ctx.beginPath(); ctx.moveTo(vpX, gy); ctx.lineTo(vpX + vpW, gy); ctx.stroke();
+        }
+
+        // Source nose position inside viewport (placed slightly right of center so stretched waves fit behind & compressed waves pile up cleanly in front!)
+        const srcX = vpX + vpW * 0.56;
+        const srcY = vpY + vpH * 0.50;
+
+        // Physically exact moving-source circular wavefronts!
+        // Wavefront k emitted age_k ago has center at (srcX - v*age_k, srcY) and radius c*age_k.
+        // Forward crest spacing = (c - v)*dt = (1 - beta)*lambda; backward = (1 + beta)*lambda.
+        const cPxPerSec = 175.0;
+        const vPxPerSec = betaVis * cPxPerSec;
+        const periodSec = 0.34;
+        const phaseFrac = (t / periodSec) % 1.0;
+
+        ctx.save();
+        ctx.globalCompositeOperation = "screen";
+        const nRings = 11;
+        for (let k = 0; k < nRings; k++) {
+          const age = (k + phaseFrac) * periodSec;
+          const cxRing = srcX - vPxPerSec * age;
+          const radius = cPxPerSec * age;
+          if (radius < 4) continue;
+          const fade = clamp(1.0 - radius / 440, 0, 1);
+
+          // Gradient across each ring: tightly compressed front edge glows shifted (cyan->UV),
+          // stretched trailing edge behind sleigh stays crimson-red!
+          const rg = ctx.createLinearGradient(cxRing - radius, srcY, cxRing + radius, srcY);
+          rg.addColorStop(0.0, rgba([255, 68, 98], fade * 0.52));
+          rg.addColorStop(0.55, rgba(mixRGB([255, 68, 98], curRGB, 0.5), fade * 0.65));
+          rg.addColorStop(1.0, rgba(curRGB, fade * (0.95 + subPulse * 0.2)));
+
+          ctx.strokeStyle = rg;
+          ctx.lineWidth = (2.6 + (k < 4 ? 0.9 : 0)) * (0.75 + 0.25 * fade);
+          ctx.beginPath();
+          ctx.arc(cxRing, srcY, radius, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Sub-pulse resonant UV ring burst right on "three hundred twenty-five."
+        if (subPulse > 0.01) {
+          const bR = 20 + (t - cues.cue_325) * 280;
+          ctx.strokeStyle = rgba([196, 181, 253], subPulse * 0.85);
+          ctx.lineWidth = 4.5 * subPulse;
+          ctx.beginPath();
+          ctx.arc(srcX, srcY, bR, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Compact sleek sleigh + Rudolph inside the wavefront viewport (nose at srcX, srcY)
+        drawSleighAndRudolph(srcX, srcY, 0.86, {
+          tiltRad: -0.02,
+          t,
+          noseRGB: curRGB,
+          noseVisibility: 1.0,
+          shockAlpha: 0.28 + squeezeU * 0.35,
+          shockShift: slideU,
+          airGlowAlpha: 0.25,
+          drawFullSleigh: true,
+          reindeerStride: 1.0
+        });
+
+        // Observer icon on right edge of viewport ("races toward you")
+        const obsX = vpX + vpW - 58;
+        const obsY = srcY;
+        ctx.save();
+        ctx.strokeStyle = "rgba(245, 247, 250, 0.85)";
+        ctx.lineWidth = 2.4;
+        // Clean minimal stylized eye icon looking left toward approaching sleigh
+        ctx.beginPath();
+        ctx.moveTo(obsX - 18, obsY);
+        ctx.quadraticCurveTo(obsX, obsY - 14, obsX + 18, obsY);
+        ctx.quadraticCurveTo(obsX, obsY + 14, obsX - 18, obsY);
+        ctx.stroke();
+        ctx.fillStyle = rgba(curRGB, 0.95);
+        ctx.beginPath();
+        ctx.arc(obsX - 3, obsY, 5.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = "700 15px 'Space Mono', monospace";
+        ctx.fillStyle = "rgba(220, 234, 255, 0.88)";
+        ctx.textAlign = "center";
+        ctx.fillText("YOU", obsX, obsY + 29);
+        ctx.restore();
+
+        // Top-left & Top-right Compression/Stretch Annotations inside viewport
+        ctx.font = "700 16px 'Space Mono', monospace";
+        ctx.textAlign = "left";
+        ctx.fillStyle = "rgba(255, 118, 140, 0.86)";
+        ctx.fillText("STRETCHED BEHIND", vpX + 24, vpY + 34);
+
+        ctx.textAlign = "right";
+        ctx.fillStyle = rgba(mixRGB([53, 230, 255], [196, 181, 253], slideU), 0.95);
+        ctx.fillText("COMPRESSED AHEAD", vpX + vpW - 24, vpY + 34);
+
+        // Live Wavelength Compression Callout Pill at bottom-right of viewport (clean math label, zero ASCII underscore)
+        const lamTag = slideU > 0.72
+          ? `λ = ${Math.round(curNm)} nm  (½ λ₀)`
+          : `λ = ${Math.round(curNm)} nm`;
+        ctx.font = "700 20px 'Space Mono', monospace";
+        const ltw = ctx.measureText(lamTag).width + 32;
+        const ltx = vpX + vpW - ltw - 20;
+        const lty = vpY + vpH - 56;
+        roundRectPath(ltx, lty, ltw, 40, 12);
+        ctx.fillStyle = "rgba(8, 12, 26, 0.90)";
+        ctx.fill();
+        ctx.strokeStyle = rgba(curRGB, 0.78);
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.fillStyle = "#F5F7FA";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(lamTag, ltx + ltw * 0.5, lty + 21);
+
+        ctx.restore(); // end viewport clip
+
+        // 2. Sleek Glowing Electromagnetic Spectrum Bar directly below (y = 842..1068)
+        // Map curNm (650 -> 325) smoothly to barNorm:
+        //   650 nm sits at u = 0.74 (Red); 380 nm sits at u = 0.24 (Violet edge); 325 nm sits at u = 0.13 (UV)
+        let markerNorm;
+        if (curNm >= 380) {
+          markerNorm = 0.24 + ((curNm - 380) / (700 - 380)) * (0.80 - 0.24);
+        } else {
+          markerNorm = 0.05 + ((curNm - 280) / (380 - 280)) * (0.24 - 0.05);
+        }
+        const bandSub = curNm > 615
+          ? "RED"
+          : curNm > 560
+            ? "YELLOW"
+            : curNm > 500
+              ? "GREEN"
+              : curNm > 445
+                ? "CYAN"
+                : curNm >= 380
+                  ? "VIOLET"
+                  : "UV-A";
+
+        drawSpectrumBar(SAFE_L + 4, 842, SAFE_W - 8, 226, {
+          alpha: weight,
+          markerNorm,
+          markerLabel: `${Math.round(curNm)} nm`,
+          markerSub: bandSub,
+          markerRGB: curRGB,
+          mysteryMode: false,
+          pulse: subPulse,
+          showVisibleBracket: true
+        });
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // BEAT 3 VISUAL: ULTRAVIOLET VANISHING (GHOSTLY DASHED NOSE + BOW GLOW)
+      // =========================================================================
+      function drawBeat3Visual(t, cues, weight) {
+        if (weight <= 0.005) return;
+        ctx.save();
+        ctx.globalAlpha = weight;
+
+        // Smooth vanishing right between "That's ultraviolet." and "Completely invisible."
+        const vanishU = smoothstep(cues.cue_ultraviolet + 0.45, cues.cue_invisible + 0.45, t);
+        const noseVis = 1.0 - easeOutCubic(vanishU);
+        const ghostAlpha = smoothstep(cues.cue_ultraviolet + 0.65, cues.cue_invisible + 0.35, t);
+
+        const noseX = 720 + Math.sin(t * 1.1) * 10;
+        const noseY = 768 + Math.sin(t * 1.9) * 9;
+
+        // Subtle pale-cyan atmospheric compression arc sweeping across the dark cosmos
+        ctx.save();
+        ctx.globalCompositeOperation = "screen";
+        const bow = ctx.createRadialGradient(noseX + 40, noseY, 20, noseX - 30, noseY, 340);
+        bow.addColorStop(0.0, `rgba(53, 230, 255, ${(0.18 + ghostAlpha * 0.08).toFixed(3)})`);
+        bow.addColorStop(0.45, `rgba(139, 92, 246, ${(0.11 + (1 - ghostAlpha) * 0.12).toFixed(3)})`);
+        bow.addColorStop(1.0, "rgba(5, 7, 18, 0)");
+        ctx.fillStyle = bow;
+        ctx.fillRect(SAFE_L - 40, 420, SAFE_W + 80, 680);
+
+        // Faint ghostly UV ripples radiating from invisible nose
+        for (let i = 0; i < 4; i++) {
+          const ph = ((t * 1.2 + i * 0.25) % 1.0);
+          const rr = 22 + ph * 170;
+          ctx.setLineDash([7, 7]);
+          ctx.strokeStyle = `rgba(179, 156, 208, ${((1 - ph) * 0.36).toFixed(3)})`;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(noseX - ph * 34, noseY, rr, -Math.PI * 0.58, Math.PI * 0.58);
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // Heroic zoomed-in sleigh + Rudolph (glowing nose fades smoothly into ghostly dashed circle!)
+        drawSleighAndRudolph(noseX, noseY, 1.72, {
+          tiltRad: -0.05 + Math.cos(t * 1.9) * 0.01,
+          t,
+          noseRGB: [158, 118, 252],
+          noseVisibility: noseVis,
+          ghostRingAlpha: ghostAlpha,
+          shockAlpha: 0.35 * (1 - vanishU * 0.72),
+          shockShift: 1.0,
+          airGlowAlpha: 0.85,
+          drawFullSleigh: true,
+          reindeerStride: 0.9
+        });
+
+        // Clean technical callout leader line routed clear of Rudolph's front leg to UV-A label pill
+        if (ghostAlpha > 0.05) {
+          ctx.save();
+          ctx.globalAlpha = weight * ghostAlpha;
+          const tag = "325 nm · UV-A (INVISIBLE)";
+          ctx.font = "700 22px 'Space Mono', monospace";
+          const tw = ctx.measureText(tag).width + 44;
+          const bx = SAFE_CX - tw * 0.5;
+          const by = noseY + 178;
+
+          const lx0 = noseX + 34;
+          const ly0 = noseY + 26;
+          const lx1 = noseX + 54;
+          const ly1 = by + 24;
+          const lx2 = bx + tw;
+
+          ctx.strokeStyle = "rgba(196, 181, 253, 0.76)";
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.moveTo(lx0, ly0);
+          ctx.lineTo(lx1, ly1);
+          ctx.lineTo(lx2, ly1);
+          ctx.stroke();
+
+          ctx.fillStyle = "#C4B5FD";
+          ctx.beginPath();
+          ctx.arc(lx0, ly0, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          roundRectPath(bx, by, tw, 48, 14);
+          ctx.fillStyle = "rgba(14, 12, 32, 0.92)";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(196, 181, 253, 0.80)";
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+
+          ctx.fillStyle = "#E9D5FF";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(tag, SAFE_CX, by + 25);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // BEAT 4 VISUAL: RECEDING FLYBY OVER ROOFTOP + STRETCHED WAVES + ? nm BAR
+      // STRICT ZERO-SPOILER RULE: NEVER display "1300 nm" or "Infrared"!
+      // =========================================================================
+      function drawWarmRooftop(cx, baseY, alpha) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        // Snowy hill mound underneath rooftop
+        ctx.beginPath();
+        ctx.moveTo(SAFE_L + 4, baseY + 56);
+        ctx.quadraticCurveTo(cx, baseY - 22, SAFE_R - 4, baseY + 56);
+        ctx.lineTo(SAFE_R - 4, baseY + 84);
+        ctx.lineTo(SAFE_L + 4, baseY + 84);
+        ctx.closePath();
+        const snowGrad = ctx.createLinearGradient(0, baseY - 10, 0, baseY + 84);
+        snowGrad.addColorStop(0.0, "#1D2C4F");
+        snowGrad.addColorStop(0.35, "#111A33");
+        snowGrad.addColorStop(1.0, "#080D1B");
+        ctx.fillStyle = snowGrad;
+        ctx.fill();
+
+        // Crisp snowy hill rim
+        ctx.beginPath();
+        ctx.moveTo(SAFE_L + 20, baseY + 50);
+        ctx.quadraticCurveTo(cx, baseY - 22, SAFE_R - 20, baseY + 50);
+        ctx.strokeStyle = "rgba(216, 236, 255, 0.55)";
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+
+        // Warm cozy amber spill glow onto snow around house
+        const spill = ctx.createRadialGradient(cx, baseY + 2, 6, cx, baseY + 4, 135);
+        spill.addColorStop(0.0, "rgba(255, 207, 92, 0.32)");
+        spill.addColorStop(0.5, "rgba(255, 178, 72, 0.10)");
+        spill.addColorStop(1.0, "rgba(255, 178, 72, 0)");
+        ctx.fillStyle = spill;
+        ctx.fillRect(cx - 140, baseY - 90, 280, 150);
+
+        // Tiny crisp house silhouette
+        const hw = 104;
+        const hh = 52;
+        const hx = cx - hw * 0.5;
+        const hy = baseY - 36;
+
+        // Chimney
+        ctx.fillStyle = "#0F172A";
+        ctx.fillRect(hx + hw - 26, hy - 34, 15, 28);
+        // Subtle chimney snow cap
+        ctx.fillStyle = "#DCEBFF";
+        ctx.fillRect(hx + hw - 28, hy - 36, 19, 4);
+
+        // House body
+        ctx.fillStyle = "#0D1426";
+        ctx.strokeStyle = "rgba(180, 212, 248, 0.48)";
+        ctx.lineWidth = 1.6;
+        ctx.fillRect(hx, hy, hw, hh);
+        ctx.strokeRect(hx, hy, hw, hh);
+
+        // Pitched snowy roof
+        ctx.beginPath();
+        ctx.moveTo(hx - 14, hy + 2);
+        ctx.lineTo(cx, hy - 42);
+        ctx.lineTo(hx + hw + 14, hy + 2);
+        ctx.closePath();
+        ctx.fillStyle = "#14203C";
+        ctx.fill();
+        ctx.strokeStyle = "#E8F2FF";
+        ctx.lineWidth = 3.6;
+        ctx.lineJoin = "round";
+        ctx.stroke();
+
+        // Two warm golden glowing windows
+        const winCols = [hx + 18, hx + hw - 40];
+        for (let i = 0; i < 2; i++) {
+          const wx = winCols[i];
+          const wy = hy + 15;
+          ctx.save();
+          ctx.shadowColor = "rgba(255, 207, 92, 0.92)";
+          ctx.shadowBlur = 16;
+          ctx.fillStyle = "#FFD773";
+          ctx.fillRect(wx, wy, 22, 20);
+          ctx.restore();
+          // Window mullions
+          ctx.strokeStyle = "#162038";
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(wx + 11, wy); ctx.lineTo(wx + 11, wy + 20);
+          ctx.moveTo(wx, wy + 10); ctx.lineTo(wx + 22, wy + 10);
+          ctx.stroke();
+        }
+
+        // Tiny subtle evergreen pines flanking rooftop
+        const trees = [
+          { x: cx - 122, y: baseY + 14, s: 1.0 },
+          { x: cx - 94, y: baseY + 8, s: 0.78 },
+          { x: cx + 104, y: baseY + 12, s: 0.95 },
+          { x: cx + 138, y: baseY + 20, s: 0.75 }
+        ];
+        ctx.fillStyle = "#0E1A32";
+        ctx.strokeStyle = "rgba(182, 214, 248, 0.35)";
+        ctx.lineWidth = 1.2;
+        for (let i = 0; i < trees.length; i++) {
+          const tr = trees[i];
+          ctx.beginPath();
+          ctx.moveTo(tr.x, tr.y - 36 * tr.s);
+          ctx.lineTo(tr.x - 15 * tr.s, tr.y + 8 * tr.s);
+          ctx.lineTo(tr.x + 15 * tr.s, tr.y + 8 * tr.s);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      function drawBeat4Visual(t, cues, weight) {
+        if (weight <= 0.005) return;
+        ctx.save();
+        ctx.globalAlpha = weight;
+
+        // Flyby choreography synced precisely to "passes your house?" (t = 26.22s) & Doppler swoosh (26.16s)
+        const flyU = smoothstep(cues.cue_what_color - 0.15, cues.cue_passes_house + 1.35, t);
+        const postPassU = smoothstep(cues.cue_passes_house - 0.10, cues.cue_passes_house + 1.15, t);
+        const holdDrift = Math.max(0, t - (cues.cue_passes_house + 1.35));
+
+        // 1. Dark-Glass Receding Flyby Stage (y = 608..1122, x = 84..916)
+        const stX = SAFE_L + 4;
+        const stY = 608;
+        const stW = SAFE_W - 8;
+        const stH = 514;
+
+        roundRectPath(stX, stY, stW, stH, 26);
+        const stBg = ctx.createLinearGradient(stX, stY, stX, stY + stH);
+        stBg.addColorStop(0, "rgba(10, 15, 30, 0.84)");
+        stBg.addColorStop(1, "rgba(7, 11, 24, 0.92)");
+        ctx.fillStyle = stBg;
+        ctx.fill();
+        ctx.strokeStyle = "rgba(165, 200, 245, 0.22)";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.save();
+        roundRectPath(stX, stY, stW, stH, 26);
+        ctx.clip();
+
+        // Warm-lit snowy rooftop centered cleanly near bottom of stage (x = 340 so sleigh races far away to upper-right!)
+        const roofX = stX + 210;
+        const roofY = stY + stH - 76;
+        drawWarmRooftop(roofX, roofY, weight);
+
+        // Sleigh streaks past rooftop from left-mid -> upper-right deep stars (staying cleanly inside viewport margin)
+        const sleighX = lerp(stX + 270, stX + stW - 122, easeOutCubic(flyU)) + Math.min(holdDrift * 8, 22);
+        const sleighY = lerp(stY + 260, stY + 134, easeOutCubic(flyU)) - Math.min(holdDrift * 3.5, 10);
+        const sleighScale = lerp(1.06, 0.72, easeOutCubic(flyU));
+
+        // Visibly STRETCHED trailing light waves radiating behind the receding sleigh toward the rooftop!
+        ctx.save();
+        ctx.globalCompositeOperation = "screen";
+        const dx = roofX - sleighX;
+        const dy = (roofY - 40) - sleighY;
+        const dist = Math.hypot(dx, dy);
+        const ux = dx / Math.max(dist, 1);
+        const uy = dy / Math.max(dist, 1);
+        const baseAngle = Math.atan2(uy, ux);
+
+        // Draw wide, unmistakably stretched trailing wave arcs behind sleigh!
+        const waveSpacing = lerp(42, 92, postPassU); // visibly stretches far apart!
+        const nArcs = 6;
+        const waveShift = (t * 1.15) % 1.0;
+        for (let k = 0; k < nArcs; k++) {
+          const r = (k + waveShift) * waveSpacing + 28;
+          if (r > dist + 140) continue;
+          const a = clamp(1.0 - r / (dist + 120), 0.12, 0.92) * (0.45 + 0.55 * postPassU);
+          // Shift color from crimson-red into deep mysterious dim ruby + white mystery shimmer
+          const wCol = mixRGB([255, 68, 98], [218, 86, 118], clamp(r / 420, 0, 1));
+          ctx.strokeStyle = rgba(wCol, a);
+          ctx.lineWidth = 3.2 - k * 0.28;
+          ctx.beginPath();
+          ctx.arc(sleighX, sleighY, r, baseAngle - 0.52, baseAngle + 0.52);
+          ctx.stroke();
+        }
+
+        // Stretched sinusoidal trailing light-wave ray from sleigh back to rooftop
+        if (postPassU > 0.08) {
+          ctx.save();
+          ctx.globalAlpha = postPassU * 0.85;
+          const px = -uy;
+          const py = ux;
+          ctx.beginPath();
+          const steps = 80;
+          for (let i = 0; i <= steps; i++) {
+            const f = i / steps;
+            const along = lerp(34, Math.max(dist - 36, 80), f);
+            // Wavelength gets visibly wider!
+            const amp = 16 * Math.sin(f * Math.PI) * (0.65 + 0.35 * postPassU);
+            const osc = Math.sin(along * 0.052 - t * 6.5) * amp;
+            const wx = sleighX + ux * along + px * osc;
+            const wy = sleighY + uy * along + py * osc;
+            if (i === 0) ctx.moveTo(wx, wy);
+            else ctx.lineTo(wx, wy);
+          }
+          const rayGrad = ctx.createLinearGradient(sleighX, sleighY, roofX, roofY);
+          rayGrad.addColorStop(0.0, "rgba(255, 92, 118, 0.90)");
+          rayGrad.addColorStop(0.55, "rgba(255, 130, 152, 0.65)");
+          rayGrad.addColorStop(1.0, "rgba(255, 255, 255, 0.52)");
+          ctx.strokeStyle = rayGrad;
+          ctx.lineWidth = 3.0;
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore();
+
+        // Draw receding sleigh
+        drawSleighAndRudolph(sleighX, sleighY, sleighScale, {
+          tiltRad: -0.22,
+          t,
+          noseRGB: mixRGB([255, 59, 92], [215, 52, 82], postPassU),
+          noseVisibility: 0.92,
+          shockAlpha: 0.25 * (1 - postPassU * 0.5),
+          shockShift: 0.0,
+          airGlowAlpha: 0.22,
+          drawFullSleigh: true,
+          reindeerStride: 0.95
+        });
+
+        // Clean pulsing "? nm" mystery badge over stretched trailing waves (NEVER 1300 nm or Infrared!)
+        if (postPassU > 0.15) {
+          const pulseM = 0.5 + 0.5 * Math.sin(t * 5.2);
+          const bx = stX + stW * 0.56;
+          const by = stY + stH * 0.61;
+          const bw = 198;
+          const bh = 54;
+          ctx.save();
+          ctx.globalAlpha = weight * smoothstep(0.15, 0.65, postPassU);
+          ctx.shadowColor = `rgba(255, 255, 255, ${(0.35 + pulseM * 0.35).toFixed(3)})`;
+          ctx.shadowBlur = 22;
+          roundRectPath(bx - bw * 0.5, by - bh * 0.5, bw, bh, 16);
+          ctx.fillStyle = "rgba(12, 17, 34, 0.94)";
+          ctx.fill();
+          ctx.strokeStyle = `rgba(255, 255, 255, ${(0.72 + pulseM * 0.28).toFixed(3)})`;
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.save();
+          ctx.globalAlpha = weight * smoothstep(0.15, 0.65, postPassU);
+          ctx.font = "700 24px 'Space Mono', monospace";
+          ctx.fillStyle = "#FFFFFF";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("λ = ? nm", bx, by + 1);
+          ctx.restore();
+        }
+
+        // Top-left stage tag
+        ctx.font = "700 16px 'Space Mono', monospace";
+        ctx.fillStyle = "rgba(255, 207, 92, 0.88)";
+        ctx.textAlign = "left";
+        ctx.fillText("RECEDING AT v = 0.60c · STRETCHED WAVES", stX + 24, stY + 34);
+
+        ctx.restore(); // end stage clip
+
+        // 2. Receding Mystery Spectrum Bar below (y = 1146..1368)
+        // Pulsing white "? nm" marker slides past Red (0.74) off the right edge into ??? (0.93)
+        const recSlideU = smoothstep(cues.cue_passes_house - 0.12, cues.cue_passes_house + 1.15, t);
+        const recMarkerNorm = lerp(0.74, 0.93, easeOutCubic(recSlideU));
+        const qPulse = 0.5 + 0.5 * Math.sin(t * 6.0);
+
+        drawSpectrumBar(SAFE_L + 4, 1146, SAFE_W - 8, 222, {
+          alpha: weight,
+          markerNorm: recMarkerNorm,
+          markerLabel: recSlideU > 0.30 ? "? nm" : "650 nm",
+          markerSub: recSlideU > 0.30 ? "MYSTERY" : "RED",
+          markerRGB: [255, 255, 255],
+          mysteryMode: true,
+          pulse: recSlideU > 0.30 ? qPulse : 0.0,
+          showVisibleBracket: true
+        });
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // SUBTLE CINEMA VIGNETTE FINISH
+      // =========================================================================
+      function drawVignette() {
+        const vig = ctx.createRadialGradient(W * 0.5, H * 0.48, 360, W * 0.5, H * 0.5, 1160);
+        vig.addColorStop(0.0, "rgba(0, 0, 0, 0)");
+        vig.addColorStop(0.75, "rgba(3, 5, 12, 0.16)");
+        vig.addColorStop(1.0, "rgba(2, 4, 10, 0.46)");
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      function setOverlay(el, alpha, ty) {
+        if (alpha <= 0.004) {
+          el.style.opacity = "0";
+          el.style.visibility = "hidden";
+          return;
+        }
+        el.style.visibility = "visible";
+        el.style.opacity = clamp(alpha, 0, 1).toFixed(3);
+        el.style.transform = `translate3d(0, ${(ty || 0).toFixed(1)}px, 0)`;
+      }
+
+      // =========================================================================
+      // MAIN FRAME RENDERER (100% Bright Frame 0 at t = 0.00s!)
+      // =========================================================================
+      window.renderFrame = function renderFrame(t, timeline) {
+        elCoverOverlay.style.display = "none";
+        const cues = Object.assign({}, DEFAULT_CUES, (timeline && timeline.cues) || {});
+
+        // Beat transition timestamps aligned to Whisper speech pauses
+        const tB2 = cues.cue_as_the_sleigh - 0.32;     // ~7.06s
+        const tB3 = cues.cue_ultraviolet - 0.32;       // ~18.58s
+        const tB4 = cues.cue_wait - 0.18;              // ~23.24s
+
+        // Smooth cross-fade weights (Beat 1 is 1.000 at t = 0.00s!)
+        const w1 = 1.0 - smoothstep(tB2, tB2 + 0.45, t);
+        const w2 = smoothstep(tB2, tB2 + 0.45, t) * (1.0 - smoothstep(tB3, tB3 + 0.45, t));
+        const w3 = smoothstep(tB3, tB3 + 0.45, t) * (1.0 - smoothstep(tB4, tB4 + 0.42, t));
+        const w4 = smoothstep(tB4, tB4 + 0.42, t);
+
+        const streakFactor = w1 * 0.95 + w2 * 0.35 + w3 * 0.72 + w4 * 0.40;
+        const uvMood = w3 + w2 * smoothstep(cues.cue_325 - 0.5, cues.cue_325 + 0.5, t) * 0.6;
+        const warmMood = w4;
+
+        drawCosmosBackdrop(t, streakFactor, uvMood, warmMood);
+
+        // Draw active visual beat(s)
+        drawBeat1Visual(t, cues, w1);
+        drawBeat2Visual(t, cues, w2);
+        drawBeat3Visual(t, cues, w3);
+        drawBeat4Visual(t, cues, w4);
+
+        drawVignette();
+
+        // Sync HTML/KaTeX Overlays
+        // Beat 1: 100% opaque at Frame 0!
+        setOverlay(elB1Header, w1, (1 - w1) * -14);
+
+        // Beat 2: Top pill + KaTeX Relativity Formula (progressive '= 325 nm' reveal on cue_325!)
+        setOverlay(elB2Top, w2, (1 - w2) * -10);
+        const mathIn = smoothstep(cues.cue_relativity_squeezes - 0.25, cues.cue_relativity_squeezes + 0.55, t);
+        setOverlay(elB2Math, w2 * mathIn, (1 - mathIn) * 18);
+        const rhsIn = smoothstep(cues.cue_325 - 0.25, cues.cue_325 + 0.35, t);
+        const elEqLhs = document.getElementById("eq-doppler-lhs");
+        const elEqRhs = document.getElementById("eq-doppler-rhs");
+        if (elEqLhs) {
+          elEqLhs.style.transform = `translate3d(${((1 - rhsIn) * 88).toFixed(1)}px, 0, 0)`;
+        }
+        if (elEqRhs) {
+          elEqRhs.style.opacity = clamp(rhsIn, 0, 1).toFixed(3);
+          elEqRhs.style.transform = `translate3d(0, ${((1 - rhsIn) * 8).toFixed(1)}px, 0)`;
+        }
+        const subIn = smoothstep(cues.cue_right_in_half - 0.15, cues.cue_325 + 0.35, t);
+        elEqSub.style.opacity = clamp(subIn, 0, 1).toFixed(3);
+        elEqSub.style.transform = `translate3d(0, ${((1 - subIn) * 10).toFixed(1)}px, 0)`;
+
+        // Beat 3: UV-A Invisible Header + Visible Range Comparison Card
+        setOverlay(elB3Top, w3, (1 - w3) * -12);
+        const visCardIn = smoothstep(cues.cue_ultraviolet + 0.35, cues.cue_invisible + 0.25, t);
+        setOverlay(elB3Bottom, w3 * visCardIn, (1 - visCardIn) * 16);
+
+        // Beat 4: Centered Dark-Glass Comment Prompt Card
+        const promptIn = smoothstep(tB4 + 0.05, cues.cue_what_color + 0.25, t);
+        setOverlay(elB4Prompt, w4 * promptIn, (1 - promptIn) * -16);
+        const commentPulse = t >= cues.cue_comment
+          ? 0.85 + 0.15 * Math.sin((t - cues.cue_comment) * 5.5)
+          : 0.78;
+        elB4Sub.style.opacity = commentPulse.toFixed(3);
+
+        // Final 2.2s Hold Quiet Credit (fades in ONLY after final subtitle ends!)
+        const creditStart = Math.max(cues.last_word_end + 0.34, cues.cue_final_hold + 0.22);
+        const creditAlpha = smoothstep(creditStart, creditStart + 0.45, t);
+        setOverlay(elFinalCredit, creditAlpha, (1 - creditAlpha) * 10);
+      };
+
+      // =========================================================================
+      // DEDICATED 1080x1920 COVER RENDERER (Centered in 4:5 Grid Safe Zone: y = 285..1635)
+      // =========================================================================
+      window.renderCover = function renderCover() {
+        setOverlay(elB1Header, 0);
+        setOverlay(elB2Top, 0);
+        setOverlay(elB2Math, 0);
+        setOverlay(elB3Top, 0);
+        setOverlay(elB3Bottom, 0);
+        setOverlay(elB4Prompt, 0);
+        setOverlay(elFinalCredit, 0);
+        elCoverOverlay.style.display = "flex";
+
+        const t = 1.4;
+        drawCosmosBackdrop(t, 0.85, 0.45, 0.0);
+        drawWinterHorizon(1220, 0.88, [105, 170, 255]);
+
+        // Centered iconic compressed relativistic wavefronts shifting Red (650 nm) -> UV (325 nm)
+        const noseX = 768;
+        const noseY = 995;
+
+        ctx.save();
+        ctx.globalCompositeOperation = "screen";
+        const cR = 190;
+        const vR = 0.60 * cR;
+        const dt = 0.30;
+        for (let k = 0; k < 10; k++) {
+          const age = (k + 0.35) * dt;
+          const cxRing = noseX - vR * age;
+          const radius = cR * age;
+          const fade = clamp(1.0 - radius / 520, 0, 1);
+          const rg = ctx.createLinearGradient(cxRing - radius, noseY, cxRing + radius, noseY);
+          rg.addColorStop(0.0, rgba([255, 65, 98], fade * 0.58));
+          rg.addColorStop(0.55, rgba([53, 230, 255], fade * 0.72));
+          rg.addColorStop(1.0, rgba([167, 139, 250], fade * 0.96));
+          ctx.strokeStyle = rg;
+          ctx.lineWidth = 3.2 - k * 0.18;
+          ctx.beginPath();
+          ctx.arc(cxRing, noseY, radius, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Sleek Hero Sleigh + Rudolph Silhouette
+        drawSleighAndRudolph(noseX, noseY, 1.72, {
+          tiltRad: -0.06,
+          t,
+          noseRGB: [158, 118, 252],
+          noseVisibility: 1.0,
+          shockAlpha: 0.92,
+          shockShift: 0.68,
+          airGlowAlpha: 0.65,
+          drawFullSleigh: true,
+          reindeerStride: 0.4
+        });
+
+        drawVignette();
+      };
+
+      // =========================================================================
+      // KATEX RENDER & READY SIGNAL
+      // =========================================================================
+      function renderKaTeXElements() {
+        const nodes = document.querySelectorAll("[data-tex]");
+        nodes.forEach((node) => {
+          const tex = node.getAttribute("data-tex") || "";
+          window.katex.render(tex, node, {
+            displayMode: false,
+            throwOnError: true,
+            strict: false
+          });
+        });
+      }
+
+      renderKaTeXElements();
+
+      const params = new URLSearchParams(window.location.search);
+      const isCover = params.get("mode") === "cover";
+      const isRender = params.get("render") === "1";
+
+      const markReady = () => {
+        if (isCover) {
+          window.renderCover();
+        } else {
+          window.renderFrame(0, { cues: DEFAULT_CUES });
+        }
+        requestAnimationFrame(() => {
+          window.__SCENE_READY__ = true;
+        });
+      };
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(markReady, markReady);
+      } else {
+        markReady();
+      }
+
+      if (!isRender && !isCover) {
+        const t0 = performance.now();
+        function loop(now) {
+          const elapsed = ((now - t0) / 1000) % DEFAULT_CUES.total_duration;
+          window.renderFrame(elapsed, { cues: DEFAULT_CUES });
+          requestAnimationFrame(loop);
+        }
+        requestAnimationFrame(loop);
+      }
+    })();
+  </script>
+</body>
+</html>
