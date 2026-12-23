@@ -63,15 +63,26 @@ AUDIO_DIR = SCRIPT_DIR / "audio"
 SAMPLE_RATE = 44100
 SUPPORTED_AUDIO_EXTS = (".mp3", ".wav", ".m4a")
 
-OUTRO_TAIL_SEC = 1.40
-MAX_SPEECH_SEC = 17.45
-TARGET_SPEECH_SEC = 17.35
-HARD_MAX_TOTAL_SEC = 19.50
+OUTRO_TAIL_SEC = 1.50
+TARGET_TOTAL_SEC = 23.85
+HARD_MIN_TOTAL_SEC = 21.50
+HARD_MAX_TOTAL_SEC = 24.50
+
+# Deliberate dramatic pause targets (in seconds) spliced AFTER gentle speech-only atempo,
+# keyed by (phrase_before, phrase_after) in the canonical transcript:
+DELIBERATE_PAUSES: list[tuple[str, list[str], list[str], float]] = [
+    ("after_brakes", ["hit", "the", "brakes"], ["Three"], 0.55),
+    ("after_three", ["Three"], ["Two"], 0.70),
+    ("after_two", ["Two"], ["One"], 0.70),
+    ("after_one", ["One"], ["Picked", "A?"], 0.55),
+    ("after_case_a", ["higher", "slower", "orbit"], ["Hit", "the", "brakes"], 0.45),
+    ("after_catch_it", ["and", "catch", "it"], ["In", "space"], 0.40),
+]
 
 VOICE_TARGET_LUFS = -15.0
 MUSIC_TARGET_LUFS = -21.5
 MUSIC_FADE_IN_SEC = 0.20
-MUSIC_FADE_OUT_SEC = 1.40
+MUSIC_FADE_OUT_SEC = 1.50
 WHISPER_MODEL_NAME = "small.en"
 
 CANONICAL_TRANSCRIPT = (
@@ -630,18 +641,116 @@ def _build_atempo_chain(factor: float) -> str:
     return ",".join(stages)
 
 
+def _locate_phrase_word_span(
+    words: list[dict[str, Any]],
+    phrase: list[str],
+    cursor: int,
+) -> tuple[int, int]:
+    target = [_norm_token(p) for p in phrase]
+    m = len(target)
+    for i in range(cursor, len(words) - m + 1):
+        if all(_norm_token(words[i + j]["text"]) == target[j] for j in range(m)):
+            return i, i + m - 1
+    raise ValueError(f"Could not locate phrase {phrase!r} after index {cursor}")
+
+
+def _find_clean_pause_cut(
+    rms_db: np.ndarray,
+    w_prev: dict[str, Any],
+    w_next: dict[str, Any],
+    total_sec: float,
+) -> tuple[float, float]:
+    """Find click-free (chunk_end_sec, next_chunk_start_sec) inside the quiet trough
+    between two adjacent words without clipping consonants or breath attacks.
+    """
+    n_bins = len(rms_db)
+    t_lo = max(float(w_prev["start"]) + 0.04, float(w_prev["end"]) - 0.14)
+    t_hi = min(total_sec - 0.02, float(w_next["end"]) - 0.04, float(w_next["start"]) + 0.14)
+    if t_hi <= t_lo + 0.03:
+        mid = 0.5 * (float(w_prev["end"]) + float(w_next["start"]))
+        return mid, mid
+
+    b0 = max(0, int(round(t_lo / 0.010)))
+    b1 = min(n_bins, int(round(t_hi / 0.010)))
+    if b1 <= b0 + 2:
+        mid = 0.5 * (t_lo + t_hi)
+        return mid, mid
+
+    seg = rms_db[b0:b1]
+    sil_thresh = max(-40.0, float(np.min(seg)) + 7.0)
+    quiet = np.where(seg <= sil_thresh)[0]
+    if len(quiet) == 0:
+        min_idx = int(np.argmin(seg))
+        t_mid = (b0 + min_idx + 0.5) * 0.010
+        return t_mid, t_mid
+
+    # Pick the longest contiguous quiet run inside the gap window
+    best_s, best_e = int(quiet[0]), int(quiet[0])
+    cur_s = int(quiet[0])
+    for k in range(1, len(quiet)):
+        if quiet[k] == quiet[k - 1] + 1:
+            continue
+        cur_e = int(quiet[k - 1])
+        if (cur_e - cur_s) > (best_e - best_s):
+            best_s, best_e = cur_s, cur_e
+        cur_s = int(quiet[k])
+    cur_e = int(quiet[-1])
+    if (cur_e - cur_s) > (best_e - best_s):
+        best_s, best_e = cur_s, cur_e
+
+    t_sil_start = (b0 + best_s) * 0.010
+    t_sil_end = (b0 + best_e + 1) * 0.010
+    t_mid = 0.5 * (t_sil_start + t_sil_end)
+    # Preserve natural 30ms consonant decay tail + 25ms pre-onset breath without crossing midpoint
+    t_left = min(t_sil_start + 0.030, t_mid)
+    t_right = max(t_sil_end - 0.025, t_mid)
+    return t_left, t_right
+
+
+def _read_stereo_wav_f64(path: Path) -> tuple[np.ndarray, int]:
+    with wave.open(str(path), "rb") as wf:
+        sr = wf.getframerate()
+        ch = wf.getnchannels()
+        pcm = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16).astype(np.float64) / 32768.0
+    stereo = np.stack([pcm, pcm], axis=1) if ch == 1 else pcm.reshape(-1, ch)[:, :2].copy()
+    return stereo, sr
+
+
+def _write_stereo_wav_f64(path: Path, stereo: np.ndarray, sr: int = SAMPLE_RATE) -> None:
+    pcm16 = np.clip(np.round(stereo * 32767.0), -32768, 32767).astype(np.int16)
+    with wave.open(str(path), "wb") as wf:
+        wf.setnchannels(2)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        wf.writeframes(pcm16.tobytes())
+
+
+def _apply_edge_fade(buf: np.ndarray, sr: int, fade_ms: float = 12.0) -> np.ndarray:
+    out = buf.copy()
+    n = len(out)
+    fn = min(int(round(fade_ms / 1000.0 * sr)), n // 4)
+    if fn > 2:
+        u = np.linspace(0.0, 1.0, fn, dtype=np.float64)[:, None]
+        ramp = 0.5 * (1.0 - np.cos(np.pi * u))
+        out[:fn] *= ramp
+        out[-fn:] *= ramp[::-1]
+    return out
+
+
 def build_voice_master(
     voice_clip: Path,
     out_dir: Path,
     whisper_model: WhisperModel,
 ) -> tuple[Path, float, float, dict[str, Any]]:
-    """Trim dead edge silence (-48 dB), tighten internal silences (>0.35s -> 0.18s)
-    preserving 'Three. Two. One.' beats, apply pitch-preserving atempo so speech lands
-    cleanly inside [15.0s, 17.2s], two-pass loudnorm to -15 LUFS, and append 1.40s hold.
+    """Trim dead edge silence (-48 dB), locate exact canonical pause boundaries via Whisper
+    on the raw 1.00x voice, apply gentle speech-only pitch-preserving atempo (~1.44x)
+    without stripping natural inter-sentence pauses, splice full un-compressed deliberate
+    pauses (0.55s, 0.70s, 0.70s, 0.55s, 0.45s, 0.40s), two-pass loudnorm to -15 LUFS,
+    and append 1.50s trailing hold -> voice_master.wav (target 23.5-24.2s, gate 21.5-24.5s).
     """
     raw_dur = _probe_duration(voice_clip)
 
-    # Step 1a: Trim dead leading/trailing silence at -48 dB
+    # Step 1a: Trim dead leading/trailing silence at -48 dB (do NOT strip internal pauses)
     edge_trimmed = out_dir / "voice_edge_trimmed.wav"
     edge_filter = (
         "silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.03,"
@@ -670,51 +779,120 @@ def build_voice_master(
     )
     edge_dur = _probe_duration(edge_trimmed)
 
-    # Step 1b: Locate "Three. Two. One." before tightening internal silences
-    countdown_win = _detect_countdown_window(whisper_model, edge_trimmed)
-    if countdown_win:
-        print(
-            f"[audio] Protected 'Three. Two. One.' countdown beats at "
-            f"[{countdown_win[0]:.2f}s .. {countdown_win[1]:.2f}s] before pause tightening"
+    # Step 1b: Run Whisper on raw 1.00x edge-trimmed voice to locate exact pause splice points
+    print("[audio] Aligning raw 1.00x voice to locate exact deliberate pause boundaries...")
+    raw_words, _, _ = transcribe_and_align(whisper_model, edge_trimmed, edge_dur, edge_dur)
+
+    stereo_raw, sr = _read_stereo_wav_f64(edge_trimmed)
+    mono_raw = stereo_raw.mean(axis=1)
+    hop = int(round(0.010 * sr))
+    n_bins = len(mono_raw) // hop
+    frames = mono_raw[: n_bins * hop].reshape(n_bins, hop)
+    rms_db = 20.0 * np.log10(np.sqrt(np.mean(frames * frames, axis=1)) + 1e-12)
+
+    # Compute exact cut pairs (t_left, t_right) for all 6 deliberate pauses
+    splice_cuts: list[tuple[str, float, float, float]] = []
+    cursor = 0
+    for label, phrase_before, phrase_after, pause_sec in DELIBERATE_PAUSES:
+        _, prev_end_idx = _locate_phrase_word_span(raw_words, phrase_before, cursor)
+        next_st_idx, _ = _locate_phrase_word_span(raw_words, phrase_after, prev_end_idx + 1)
+        t_left, t_right = _find_clean_pause_cut(
+            rms_db, raw_words[prev_end_idx], raw_words[next_st_idx], edge_dur
+        )
+        splice_cuts.append((label, t_left, t_right, pause_sec))
+        cursor = next_st_idx
+
+    # Build 7 contiguous spoken chunks (keeping ALL internal inter-sentence pauses intact!)
+    chunk_bounds: list[tuple[float, float]] = []
+    cur_t = 0.0
+    for _, t_left, t_right, _ in splice_cuts:
+        chunk_bounds.append((cur_t, max(cur_t + 0.05, t_left)))
+        cur_t = t_right
+    chunk_bounds.append((cur_t, edge_dur))
+
+    raw_chunks_total = sum(b - a for a, b in chunk_bounds)
+    total_spliced_pauses = sum(p[3] for p in splice_cuts)
+    target_chunks_dur = TARGET_TOTAL_SEC - total_spliced_pauses - OUTRO_TAIL_SEC
+
+    # Gentle speech-only pitch-preserving atempo (never speeds up the spliced dramatic pauses!)
+    tempo_factor = 1.0
+    if raw_chunks_total > target_chunks_dur:
+        tempo_factor = min(1.52, raw_chunks_total / target_chunks_dur)
+
+    print(
+        f"[audio] Raw chunks total={raw_chunks_total:.3f}s | 6 spliced pauses={total_spliced_pauses:.2f}s | "
+        f"outro hold={OUTRO_TAIL_SEC:.2f}s -> speech-only atempo={tempo_factor:.4f}x "
+        f"(projected total={raw_chunks_total / tempo_factor + total_spliced_pauses + OUTRO_TAIL_SEC:.2f}s)"
+    )
+
+    # Step 1c: Time-scale each spoken chunk cleanly and splice full un-compressed silent pauses
+    atempo_filter = _build_atempo_chain(tempo_factor)
+    stitched_parts: list[np.ndarray] = []
+    chunk_meta: list[dict[str, Any]] = []
+
+    for idx, (t0, t1) in enumerate(chunk_bounds):
+        s0 = max(0, int(round(t0 * sr)))
+        s1 = min(len(stereo_raw), int(round(t1 * sr)))
+        seg = _apply_edge_fade(stereo_raw[s0:s1], sr, fade_ms=12.0)
+
+        if atempo_filter:
+            in_chunk = out_dir / f"chunk_{idx}_in.wav"
+            out_chunk = out_dir / f"chunk_{idx}_out.wav"
+            _write_stereo_wav_f64(in_chunk, seg, sr)
+            _run_ffmpeg(
+                [
+                    "ffmpeg",
+                    "-y",
+                    "-hide_banner",
+                    "-i",
+                    str(in_chunk),
+                    "-af",
+                    atempo_filter,
+                    "-ar",
+                    str(sr),
+                    "-ac",
+                    "2",
+                    "-c:a",
+                    "pcm_s16le",
+                    str(out_chunk),
+                ]
+            )
+            proc_seg, _ = _read_stereo_wav_f64(out_chunk)
+            proc_seg = _apply_edge_fade(proc_seg, sr, fade_ms=10.0)
+            in_chunk.unlink(missing_ok=True)
+            out_chunk.unlink(missing_ok=True)
+        else:
+            proc_seg = seg
+
+        stitched_parts.append(proc_seg)
+        chunk_meta.append(
+            {
+                "chunk_index": idx,
+                "raw_span_sec": [round(t0, 3), round(t1, 3)],
+                "scaled_dur_sec": round(len(proc_seg) / sr, 3),
+            }
         )
 
-    tightened = out_dir / "voice_tightened.wav"
-    _, trimmed_dur, n_cuts = _tighten_internal_silences(
-        edge_trimmed,
-        tightened,
-        protect_window=countdown_win,
-    )
-    print(
-        f"[audio] Silence cleanup ({voice_clip.name}): raw={raw_dur:.3f}s -> "
-        f"edge-trimmed={edge_dur:.3f}s -> tightened={trimmed_dur:.3f}s ({n_cuts} internal gaps tightened)"
-    )
+        if idx < len(splice_cuts):
+            label, _, _, pause_sec = splice_cuts[idx]
+            # Subtract tiny ~30ms edge breath tail already retained on chunk edges so perceived gap is exact
+            net_sil_sec = max(0.05, pause_sec - 0.030)
+            sil_samples = int(round(net_sil_sec * sr))
+            stitched_parts.append(np.zeros((sil_samples, 2), dtype=np.float64))
+            print(f"[audio] Spliced deliberate pause '{label}': {pause_sec:.2f}s (net silence={net_sil_sec:.3f}s)")
 
-    # Step 1c: Strict <= 19.5s pacing guard via pitch-preserving FFmpeg atempo
-    # Prefer atempo = min(1.30, D / 16.8) when that brings speech <= 17.2s;
-    # if uploaded speech is much slower (e.g. ~30s raw), scale cleanly to hit TARGET_SPEECH_SEC (17.0s)
-    # so final duration (speech + 1.4s hold) ALWAYS stays strictly inside 16.5s - 19.0s (<= 19.5s).
-    tempo_factor = 1.0
-    if trimmed_dur > MAX_SPEECH_SEC:
-        mild_factor = min(1.30, trimmed_dur / 16.8)
-        if trimmed_dur / mild_factor <= MAX_SPEECH_SEC:
-            tempo_factor = mild_factor
-        else:
-            tempo_factor = min(1.90, trimmed_dur / TARGET_SPEECH_SEC)
-    pre_chain = _build_atempo_chain(tempo_factor)
-    print(
-        f"[audio] Pacing guard: D={trimmed_dur:.3f}s -> pitch-preserving atempo={tempo_factor:.4f}x "
-        f"(projected speech={trimmed_dur / tempo_factor:.3f}s)"
-    )
+    stitched_speech = np.concatenate(stitched_parts, axis=0)
+    stitched_wav = out_dir / "voice_stitched_raw.wav"
+    _write_stereo_wav_f64(stitched_wav, stitched_speech, sr)
 
-    # Step 1d: Two-pass EBU R128 loudness normalization (-15.0 LUFS)
+    # Step 1d: Two-pass EBU R128 loudness normalization (-15.0 LUFS) BEFORE appending 1.50s hold
     part_wav = out_dir / "voice_trimmed_norm.wav"
     _two_pass_loudnorm(
-        tightened,
+        stitched_wav,
         part_wav,
         target_i=VOICE_TARGET_LUFS,
         target_tp=-1.5,
         target_lra=11.0,
-        pre_filter=pre_chain,
     )
     speech_dur = _probe_duration(part_wav)
     vd_speech = measure_volumedetect(part_wav)
@@ -723,7 +901,7 @@ def build_voice_master(
         f"mean={vd_speech['mean_volume_db']:.1f} dB, max={vd_speech['max_volume_db']:.1f} dB"
     )
 
-    # Step 1e: Append tight 1.40s trailing hold -> voice_master.wav
+    # Step 1e: Append 1.50s trailing hold -> voice_master.wav
     voice_master = out_dir / "voice_master.wav"
     _run_ffmpeg(
         [
@@ -748,27 +926,30 @@ def build_voice_master(
             str(voice_master),
         ]
     )
-    for tmp in (edge_trimmed, tightened, part_wav):
+    for tmp in (edge_trimmed, stitched_wav, part_wav):
         tmp.unlink(missing_ok=True)
 
     total_dur = _probe_duration(voice_master)
     print(
         f"[audio] Built voice_master.wav ({total_dur:.3f}s = "
-        f"{speech_dur:.3f}s voice + {OUTRO_TAIL_SEC:.2f}s hold)"
+        f"{speech_dur:.3f}s voice+pauses + {OUTRO_TAIL_SEC:.2f}s hold)"
     )
-    assert total_dur <= HARD_MAX_TOTAL_SEC, (
-        f"RUNTIME CAP FAILED: voice_master.wav is {total_dur:.3f}s (> {HARD_MAX_TOTAL_SEC:.1f}s)!"
+    assert HARD_MIN_TOTAL_SEC <= total_dur <= HARD_MAX_TOTAL_SEC, (
+        f"DURATION GATE FAILED: voice_master.wav is {total_dur:.3f}s "
+        f"(expected [{HARD_MIN_TOTAL_SEC:.1f}s, {HARD_MAX_TOTAL_SEC:.1f}s])!"
     )
 
     pacing_meta = {
         "raw_voice_duration_sec": round(raw_dur, 3),
         "edge_trimmed_duration_sec": round(edge_dur, 3),
-        "silence_tightened_duration_sec": round(trimmed_dur, 3),
-        "internal_gaps_tightened": n_cuts,
-        "atempo_factor": round(tempo_factor, 4),
-        "speech_duration_sec": round(speech_dur, 3),
+        "raw_spoken_chunks_sec": round(raw_chunks_total, 3),
+        "speech_only_atempo_factor": round(tempo_factor, 4),
+        "spliced_pauses_sec": {label: pause_sec for label, _, _, pause_sec in splice_cuts},
+        "total_spliced_pauses_sec": round(total_spliced_pauses, 3),
+        "speech_plus_pauses_sec": round(speech_dur, 3),
         "outro_tail_sec": OUTRO_TAIL_SEC,
         "total_duration_sec": round(total_dur, 3),
+        "chunks": chunk_meta,
     }
     return voice_master, speech_dur, total_dur, pacing_meta
 
@@ -1491,19 +1672,24 @@ def mix_full_and_verify(
             f"  {name:18s} -> mean_volume: {vals['mean_volume_db']:6.1f} dB | "
             f"max_volume: {vals['max_volume_db']:5.1f} dB"
         )
-    print(f"  total_duration     -> {mix_dur:.3f}s (cap <= {HARD_MAX_TOTAL_SEC:.1f}s)")
+    print(
+        f"  total_duration     -> {mix_dur:.3f}s "
+        f"(gate [{HARD_MIN_TOTAL_SEC:.1f}s, {HARD_MAX_TOTAL_SEC:.1f}s])"
+    )
 
     music_mean = readouts["music_stem.wav"]["mean_volume_db"]
     assert -24.5 <= music_mean <= -18.5, (
         f"LOUDNESS GATE FAILED: music_stem.wav mean_volume ({music_mean:.1f} dB) "
         "is outside required [-24.5 dB, -18.5 dB] range!"
     )
-    assert mix_dur <= HARD_MAX_TOTAL_SEC, (
-        f"DURATION GATE FAILED: mix_full.wav duration ({mix_dur:.3f}s) exceeds {HARD_MAX_TOTAL_SEC:.1f}s!"
+    assert HARD_MIN_TOTAL_SEC <= mix_dur <= HARD_MAX_TOTAL_SEC, (
+        f"DURATION GATE FAILED: mix_full.wav duration ({mix_dur:.3f}s) is outside "
+        f"[{HARD_MIN_TOTAL_SEC:.1f}s, {HARD_MAX_TOTAL_SEC:.1f}s]!"
     )
     print(
         f"[audio] ALL AUDIO GATES PASSED: music_stem.wav = {music_mean:.1f} dB "
-        f"(within [-24.5, -18.5] dB), duration = {mix_dur:.3f}s (<= {HARD_MAX_TOTAL_SEC:.1f}s)\n"
+        f"(within [-24.5, -18.5] dB), duration = {mix_dur:.3f}s "
+        f"(within [{HARD_MIN_TOTAL_SEC:.1f}s, {HARD_MAX_TOTAL_SEC:.1f}s])\n"
     )
     return readouts
 

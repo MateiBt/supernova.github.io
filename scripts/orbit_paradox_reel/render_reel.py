@@ -51,7 +51,8 @@ FPS = 30
 WIDTH = 1080
 HEIGHT = 1920
 RECYCLE_EVERY = 150
-HARD_MAX_TOTAL_SEC = 19.50
+HARD_MIN_TOTAL_SEC = 21.50
+HARD_MAX_TOTAL_SEC = 24.50
 
 # ASS BGR color tags (&HBBGGRR&):
 #   #F5F7FA off-white -> &HFAF7F5&
@@ -515,8 +516,8 @@ def verify_exports(
         assert int(v["width"]) == WIDTH and int(v["height"]) == HEIGHT
         assert v["pix_fmt"] == "yuv420p"
         dur = float(info["format"]["duration"])
-        assert dur <= HARD_MAX_TOTAL_SEC, (
-            f"{mp4.name} duration {dur:.3f}s exceeds hard cap {HARD_MAX_TOTAL_SEC:.1f}s!"
+        assert HARD_MIN_TOTAL_SEC <= dur <= HARD_MAX_TOTAL_SEC, (
+            f"{mp4.name} duration {dur:.3f}s is outside [{HARD_MIN_TOTAL_SEC:.1f}s, {HARD_MAX_TOTAL_SEC:.1f}s]!"
         )
         assert abs(dur - expected_duration) <= 0.15, (
             f"{mp4.name} duration {dur:.3f}s vs expected {expected_duration:.3f}s"
