@@ -93,7 +93,11 @@ Which of the following is true?<br><br>
         icon: "bolt",
         difficultyText: "1.5 / 10.0",
         title: "Telescope Magnification & Field of View Comparison",
-        description: `Orion is observing the sky with two telescopes that he just made. Orion wrote down that the first telescope has a primary mirror with focal length \\(F_p = 2\\text{ m}\\) and an eyepiece with focal length \\(F_e = 30\\text{ mm}\\). However, he does not know the specifications of his second telescope. Given that the full-field image from the second telescope shows the same pair of reference star groups (marked with a red circle and a green oval) separated by 3 times the linear distance across the frame compared to the first telescope, which of the following choices could be the specifications of the second telescope?<br><br>
+        description: `Orion is observing the sky with two telescopes that he just made. Orion wrote down that the first telescope has a primary mirror with focal length \\(F_p = 2\\text{ m}\\) and an eyepiece with focal length \\(F_e = 30\\text{ mm}\\). However, he does not know the specifications of his second telescope. Given that the full-field image on the left (top) was taken by the first telescope, and the full-field image on the right (bottom) was taken by the second telescope, which of the following choices could be the specifications of the second telescope?<br><br>
+<img src="assets/img/USAAAO_2024/Q04_1_USAAAO_2024.jpeg" class="problem-diagram" onclick="window.openImageModal(this)" alt="USAAAO 2024 Q4 First Telescope Field of View"><br>
+<div style="text-align: center; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">First Telescope (\\(F_p = 2\\text{ m},\\ F_e = 30\\text{ mm}\\))</div>
+<img src="assets/img/USAAAO_2024/Q04_2_USAAAO_2024.jpeg" class="problem-diagram" onclick="window.openImageModal(this)" alt="USAAAO 2024 Q4 Second Telescope Field of View"><br>
+<div style="text-align: center; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;">Second Telescope</div>
 (a) \\(F_p = 1\\text{ m},\\ F_e = 15\\text{ mm}\\) <br>
 (b) \\(F_p = 1\\text{ m},\\ F_e = 30\\text{ mm}\\) <br>
 (c) \\(F_p = 1\\text{ m},\\ F_e = 90\\text{ mm}\\) <br>
@@ -147,13 +151,17 @@ Which of the following is true?<br><br>
         icon: "bolt",
         difficultyText: "2.3 / 10.0",
         title: "Angular Momentum of Intersecting Orbits",
-        description: `Newly discovered planets DDP and CJ are found to orbit a nearby star. Planet CJ has a circular orbit with a radius of \\(2d\\), while planet DDP moves in an elliptical orbit with an aphelion of \\(5d\\) and a perihelion of \\(d\\). Their orbits intersect at location B. Additionally, through external analysis, planet DDP is found to be three times more massive than planet CJ. From the perspective of the star, what is the ratio of the angular momentum of planet DDP when it passes through point B to the angular momentum of planet CJ when it passes through point B? You may assume that the masses of both planets are significantly smaller than the mass of the star they orbit.<br><br>
+        description: `Newly discovered planets DDP and CJ are found to orbit a nearby star, as shown in the figure below.<br><br>
+<img src="assets/img/USAAAO_2024/Q06_exam_USAAAO_2024.jpeg" class="problem-diagram" onclick="window.openImageModal(this)" alt="USAAAO 2024 Q6 Intersecting Orbits of Planets DDP and CJ"><br>
+Planet CJ has a circular orbit with a radius of \\(2d\\), while planet DDP moves in an elliptical orbit with an aphelion of \\(5d\\) and a perihelion of \\(d\\). Their orbits intersect at location B. Additionally, through external analysis, planet DDP is found to be three times more massive than planet CJ. From the perspective of the star, what is the ratio of the angular momentum of planet DDP when it passes through point B to the angular momentum of planet CJ when it passes through point B? You may assume that the masses of both planets are significantly smaller than the mass of the star they orbit.<br><br>
 (a) \\(\\frac{3\\sqrt{3}}{2}\\) <br>
 (b) \\(\\sqrt{\\frac{15}{2}}\\) <br>
 (c) \\(2\\sqrt{3}\\) <br>
 (d) \\(\\sqrt{30}\\) <br>
 (e) \\(\\sqrt{\\frac{10}{3}}\\)`,
-        solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Conservation of angular momentum. The orbital angular momentum \\(L\\) of a planet is constant throughout its orbit and depends on the mass of the body and the semi-latus rectum \\(p\\) of its orbit.</p>
+        solutionHtml: `<img src="../assets/img/USAAAO_2024/Q06_USAAAO_2024.jpeg" alt="Angular Momentum of Intersecting Orbits Diagram" class="user-diagram" onclick="window.openImageModal(this)">
+<div style="text-align: center; font-size: 0.8rem; color: #888; margin-top: -20px; margin-bottom: 20px;">(Click image to enlarge)</div>
+<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Conservation of angular momentum. The orbital angular momentum \\(L\\) of a planet is constant throughout its orbit and depends on the mass of the body and the semi-latus rectum \\(p\\) of its orbit.</p>
 <p><strong>Step 1: Angular Momentum of the Circular Orbit</strong></p>
 <p>For planet CJ (circular orbit), the radius is \\(r_c = 2d\\). For a circular orbit, the semi-latus rectum is equal to the radius: \\(p_c = 2d\\). Its angular momentum is:</p>
 <p>$$ L_{CJ} = m_{CJ} \\sqrt{GM p_c} = m_{CJ} \\sqrt{2GMd} $$</p>
@@ -221,7 +229,9 @@ Which of the following is true?<br><br>
 (c) \\( \\sqrt{r} \\) <br>
 (d) \\( r \\) <br>
 (e) \\( r^{3/2} \\)`,
-        solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Dimensional analysis and enclosed mass scaling in a uniform 2D surface-density disk.</p>
+        solutionHtml: `<img src="../assets/img/USAAAO_2024/Q08_USAAAO_2024.jpeg" alt="Orbital Velocity in a Uniform Disk Diagram" class="user-diagram" onclick="window.openImageModal(this)">
+<div style="text-align: center; font-size: 0.8rem; color: #888; margin-top: -20px; margin-bottom: 20px;">(Click image to enlarge)</div>
+<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Dimensional analysis and enclosed mass scaling in a uniform 2D surface-density disk.</p>
 <p><strong>Solution:</strong></p>
 <p>The mass enclosed within a radius \\(r\\) of a uniform disk with constant surface mass density \\(\\sigma\\) scales as \\(M_{enc} = \\pi r^2 \\sigma\\). Using the circular velocity scaling \\(v(r) \\sim \\sqrt{\\frac{GM_{enc}}{r}}\\):</p>
 <p>$$ v(r) \\sim \\sqrt{\\frac{G(\\pi r^2 \\sigma)}{r}} = \\sqrt{G \\pi \\sigma r} \\propto \\sqrt{r} $$</p>
@@ -409,7 +419,9 @@ What could Samvit hypothesize to be the position and mass of the other star at t
 (c) 46.7 days <br>
 (d) 50.5 days <br>
 (e) 53.1 days`,
-        solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Synodic period calculation. The length of a lunar cycle (the time between consecutive identical phases, such as full moons) is the synodic period of the moon.</p>
+        solutionHtml: `<img src="../assets/img/USAAAO_2024/Q16_USAAAO_2024.jpeg" alt="Synodic Lunar Month Diagram" class="user-diagram" onclick="window.openImageModal(this)">
+<div style="text-align: center; font-size: 0.8rem; color: #888; margin-top: -20px; margin-bottom: 20px;">(Click image to enlarge)</div>
+<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Synodic period calculation. The length of a lunar cycle (the time between consecutive identical phases, such as full moons) is the synodic period of the moon.</p>
 <p><strong>Solution:</strong></p>
 <p>Let \\(T_m = 42\\text{ days}\\) be the sidereal period of the moon around the planet and \\(T_p = 420\\text{ days}\\) be the sidereal period of the planet around the star. For prograde orbits, the synodic period \\(T_{syn}\\) is:</p>
 <p>$$ \\frac{1}{T_{syn}} = \\frac{1}{T_m} - \\frac{1}{T_p} = \\frac{1}{42} - \\frac{1}{420} = \\frac{9}{420} \\implies T_{syn} = \\frac{420}{9} \\approx 46.67 \\text{ days} $$</p>
