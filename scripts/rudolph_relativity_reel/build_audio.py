@@ -51,11 +51,19 @@ AUDIO_DIR = SCRIPT_DIR / "audio"
 SAMPLE_RATE = 44100
 SUPPORTED_AUDIO_EXTS = (".mp3", ".wav", ".m4a")
 
-OUTRO_TAIL_SEC = 2.20
+OUTRO_TAIL_SEC = 1.10
+PAUSE_DETECT_THRESHOLD_DB = -46.0
+PAUSE_TRIM_TRIGGER_SEC = 0.30
+PAUSE_TARGET_SEC = 0.15
+PRE_WAIT_PAUSE_TARGET_SEC = 0.35
+ATEMPO_MIN = 1.26
+ATEMPO_MAX = 1.32
+TARGET_SPEECH_SEC = 20.50
+
 VOICE_TARGET_LUFS = -15.0
 MUSIC_TARGET_LUFS = -22.5
 MUSIC_FADE_IN_SEC = 0.30
-MUSIC_FADE_OUT_SEC = 1.80
+MUSIC_FADE_OUT_SEC = 1.40
 WHISPER_MODEL_NAME = "small.en"
 
 CANONICAL_TRANSCRIPT = (
@@ -441,28 +449,216 @@ def discover_and_stage_audio() -> tuple[Path, Path | None]:
     return voice_path, music_path
 
 
-def build_voice_master(voice_clip: Path, out_dir: Path) -> tuple[Path, float, float]:
-    """Trim dead edge silence (-48 dB), normalize to -15 LUFS, append 2.2s trailing hold."""
-    part_wav = out_dir / "voice_trimmed_norm.wav"
-    trim_filter = (
-        "silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.04,"
+def _find_raw_wait_time(model: WhisperModel, wav_path: Path) -> float | None:
+    """Locate the end time of 'Wait' in the raw trimmed clip (immune to Whisper absorbing
+    the preceding pause into w.start) so the silent beat right before 'Wait:' is preserved.
+    """
+    audio16 = _load_16k_mono_f32(wav_path)
+    segs, _ = model.transcribe(
+        audio16,
+        word_timestamps=True,
+        vad_filter=False,
+        initial_prompt=CANONICAL_TRANSCRIPT,
+    )
+    for seg in segs:
+        if not seg.words:
+            continue
+        for w in seg.words:
+            if _norm_token(w.word) == "wait":
+                return float(w.end)
+    return None
+
+
+def _tighten_internal_pauses(
+    in_wav: Path,
+    out_wav: Path,
+    raw_wait_end_sec: float | None,
+) -> tuple[float, list[dict[str, Any]]]:
+    """Trim internal dead pauses > 0.30s down to exact post-atempo targets (0.15s standard,
+    0.35s right before 'Wait:') with 18ms raised-cosine crossfades, and compute optimal
+    pitch-preserving atempo within [1.26, 1.32] to hit 19.5s - 21.0s spoken narration.
+    """
+    with wave.open(str(in_wav), "rb") as wf:
+        sr = wf.getframerate()
+        ch = wf.getnchannels()
+        sw = wf.getsampwidth()
+        raw_pcm = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16).astype(np.float64) / 32768.0
+    stereo = np.stack([raw_pcm, raw_pcm], axis=1) if ch == 1 else raw_pcm.reshape(-1, ch)[:, :2]
+    n_samples = len(stereo)
+    mono = stereo.mean(axis=1)
+
+    hop = int(round(0.010 * sr))  # 10ms RMS analysis bins
+    n_bins = n_samples // hop
+    frames = mono[: n_bins * hop].reshape(n_bins, hop)
+    rms_db = 10.0 * np.log10(np.mean(frames * frames, axis=1) + 1e-12)
+    is_silent = rms_db < PAUSE_DETECT_THRESHOLD_DB
+
+    # Find contiguous internal silent runs strictly inside the clip (excluding leading/trailing edges)
+    pauses: list[tuple[float, float]] = []
+    i = 0
+    while i < n_bins:
+        if not is_silent[i]:
+            i += 1
+            continue
+        j = i
+        while j < n_bins and is_silent[j]:
+            j += 1
+        st_sec = i * 0.010
+        en_sec = j * 0.010
+        dur = en_sec - st_sec
+        if i > 2 and j < n_bins - 2 and dur > PAUSE_TRIM_TRIGGER_SEC:
+            pauses.append((st_sec, en_sec))
+        i = j
+
+    # Identify the pause sitting immediately before "Wait:" (latest pause ending <= raw_wait_end_sec)
+    pre_wait_idx = -1
+    if raw_wait_end_sec is not None and pauses:
+        best_dist = 1e9
+        for idx, (st_sec, en_sec) in enumerate(pauses):
+            if en_sec <= raw_wait_end_sec + 0.05:
+                dist = raw_wait_end_sec - en_sec
+                if 0.0 <= dist <= 0.75 and dist < best_dist:
+                    best_dist = dist
+                    pre_wait_idx = idx
+
+    # Compute exact atempo in [ATEMPO_MIN, ATEMPO_MAX] so post-tempo speech hits ~TARGET_SPEECH_SEC
+    raw_total_sec = n_samples / float(sr)
+    sum_pause_raw = sum(en - st for st, en in pauses)
+    active_dur = raw_total_sec - sum_pause_raw
+    pause_targets_final = [
+        PRE_WAIT_PAUSE_TARGET_SEC if idx == pre_wait_idx else PAUSE_TARGET_SEC
+        for idx in range(len(pauses))
+    ]
+    sum_pause_final = sum(pause_targets_final)
+    solved_atempo = active_dur / max(TARGET_SPEECH_SEC - sum_pause_final, 12.0)
+    atempo = max(ATEMPO_MIN, min(ATEMPO_MAX, round(solved_atempo, 3)))
+
+    # Splice each oversized pause cleanly down to (target_final * atempo) using 18ms raised-cosine crossfade
+    xfade_n = int(round(0.018 * sr))
+    segments: list[np.ndarray] = []
+    cursor = 0
+    pause_log: list[dict[str, Any]] = []
+
+    for idx, ((st_sec, en_sec), target_final) in enumerate(zip(pauses, pause_targets_final)):
+        keep_raw = min(en_sec - st_sec, target_final * atempo)
+        cut_raw = (en_sec - st_sec) - keep_raw
+        if cut_raw <= 0.02:
+            continue
+        # Preserve half the kept silence at the left edge (natural decay) and half at right edge (breath)
+        cut_start_sec = st_sec + keep_raw * 0.50
+        cut_end_sec = en_sec - keep_raw * 0.50
+        c0 = max(cursor, int(round(cut_start_sec * sr)))
+        c1 = min(n_samples, int(round(cut_end_sec * sr)))
+        if c1 <= c0 + xfade_n:
+            continue
+        segments.append(stereo[cursor:c0])
+        cursor = c1
+        pause_log.append(
+            {
+                "raw_start": round(st_sec, 3),
+                "raw_end": round(en_sec, 3),
+                "raw_dur": round(en_sec - st_sec, 3),
+                "final_dur": round(target_final, 3),
+                "is_pre_wait": idx == pre_wait_idx,
+            }
+        )
+    segments.append(stereo[cursor:])
+
+    # Concatenate segments with smooth raised-cosine crossfades (zero clicks)
+    if len(segments) == 1:
+        tight = segments[0]
+    else:
+        pieces: list[np.ndarray] = [segments[0]]
+        for nxt in segments[1:]:
+            prev = pieces[-1]
+            ov = min(xfade_n, len(prev) // 2, len(nxt) // 2)
+            if ov > 4:
+                u = np.linspace(0.0, 1.0, ov, dtype=np.float64)[:, None]
+                fade_out = 0.5 * (1.0 + np.cos(np.pi * u))
+                fade_in = 1.0 - fade_out
+                blended = prev[-ov:] * fade_out + nxt[:ov] * fade_in
+                pieces[-1] = prev[:-ov]
+                pieces.append(blended)
+                pieces.append(nxt[ov:])
+            else:
+                pieces.append(nxt)
+        tight = np.concatenate(pieces, axis=0)
+
+    pcm16 = np.clip(np.round(tight * 32767.0), -32768, 32767).astype(np.int16)
+    with wave.open(str(out_wav), "wb") as wf:
+        wf.setnchannels(2)
+        wf.setsampwidth(sw)
+        wf.setframerate(sr)
+        wf.writeframes(pcm16.tobytes())
+
+    print(
+        f"[audio] Tightened {len(pause_log)} internal pauses (>0.30s -> 0.15s, pre-Wait -> 0.35s): "
+        f"{raw_total_sec:.3f}s -> {len(tight)/sr:.3f}s pre-tempo | solved atempo={atempo:.3f}"
+    )
+    for pl in pause_log:
+        tag = " [PRE-WAIT BEAT]" if pl["is_pre_wait"] else ""
+        print(f"        pause {pl['raw_start']:.2f}s..{pl['raw_end']:.2f}s ({pl['raw_dur']:.2f}s) -> {pl['final_dur']:.2f}s{tag}")
+    return atempo, pause_log
+
+
+def build_voice_master(
+    model: WhisperModel,
+    voice_clip: Path,
+    out_dir: Path,
+) -> tuple[Path, float, float, float, list[dict[str, Any]]]:
+    """Trim dead edge silence, tighten internal pauses (>0.30s -> 0.15s, pre-Wait -> 0.35s),
+    apply pitch-preserving atempo (1.26-1.32x), normalize to -15 LUFS, and append 1.10s hold.
+    """
+    raw_trimmed_wav = out_dir / "voice_raw_trimmed.wav"
+    edge_trim = (
+        "silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.03,"
         "areverse,"
-        "silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.07,"
+        "silenceremove=start_periods=1:start_threshold=-46dB:start_silence=0.04,"
         "areverse"
     )
+    _run_ffmpeg(
+        [
+            "ffmpeg",
+            "-y",
+            "-hide_banner",
+            "-vn",
+            "-i",
+            str(voice_clip),
+            "-af",
+            edge_trim,
+            "-ar",
+            str(SAMPLE_RATE),
+            "-ac",
+            "2",
+            "-c:a",
+            "pcm_s16le",
+            str(raw_trimmed_wav),
+        ]
+    )
+
+    raw_wait_sec = _find_raw_wait_time(model, raw_trimmed_wav)
+    print(f"[audio] Raw 'Wait:' onset located at {raw_wait_sec:.3f}s" if raw_wait_sec else "[audio] 'Wait:' not found in pre-scan")
+
+    pauses_trimmed_wav = out_dir / "voice_pauses_trimmed.wav"
+    atempo, pause_log = _tighten_internal_pauses(raw_trimmed_wav, pauses_trimmed_wav, raw_wait_sec)
+
+    part_wav = out_dir / "voice_tempo_norm.wav"
     _two_pass_loudnorm(
-        voice_clip,
+        pauses_trimmed_wav,
         part_wav,
         target_i=VOICE_TARGET_LUFS,
         target_tp=-1.5,
         target_lra=11.0,
-        pre_filter=trim_filter,
+        pre_filter=(
+            f"atempo={atempo:.4f},"
+            "areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03,areverse"
+        ),
     )
     speech_dur = _probe_duration(part_wav)
     vd_speech = measure_volumedetect(part_wav)
     print(
-        f"[audio] Trimmed & normalized voice ({voice_clip.name}): {speech_dur:.3f}s | "
-        f"mean={vd_speech['mean_volume_db']:.1f} dB, max={vd_speech['max_volume_db']:.1f} dB"
+        f"[audio] Tightened & tempo-scaled voice ({voice_clip.name}, atempo={atempo:.3f}): "
+        f"{speech_dur:.3f}s | mean={vd_speech['mean_volume_db']:.1f} dB, max={vd_speech['max_volume_db']:.1f} dB"
     )
 
     voice_master = out_dir / "voice_master.wav"
@@ -489,10 +685,15 @@ def build_voice_master(voice_clip: Path, out_dir: Path) -> tuple[Path, float, fl
             str(voice_master),
         ]
     )
+    raw_trimmed_wav.unlink(missing_ok=True)
+    pauses_trimmed_wav.unlink(missing_ok=True)
     part_wav.unlink(missing_ok=True)
+
     total_dur = _probe_duration(voice_master)
     print(f"[audio] Built voice_master.wav ({total_dur:.3f}s = {speech_dur:.3f}s voice + {OUTRO_TAIL_SEC:.2f}s hold)")
-    return voice_master, speech_dur, total_dur
+    assert 19.5 <= speech_dur <= 21.0, f"Spoken narration {speech_dur:.3f}s outside required [19.5, 21.0]s!"
+    assert 21.0 <= total_dur <= 22.5, f"Total duration {total_dur:.3f}s outside required [21.0, 22.5]s!"
+    return voice_master, speech_dur, total_dur, atempo, pause_log
 
 
 def _norm_token(word: str) -> str:
@@ -736,12 +937,12 @@ def refine_word_onsets(words: list[dict[str, Any]], voice_master: Path) -> list[
 
 
 def transcribe_and_align(
+    model: WhisperModel,
     voice_master: Path,
     speech_duration: float,
     total_duration: float,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, float]]:
-    print(f"[whisper] Loading faster-whisper '{WHISPER_MODEL_NAME}' (cpu, int8)...")
-    model = WhisperModel(WHISPER_MODEL_NAME, device="cpu", compute_type="int8")
+    print(f"[whisper] Aligning tightened {voice_master.name} with faster-whisper '{WHISPER_MODEL_NAME}' (cpu, int8)...")
     audio16 = _load_16k_mono_f32(voice_master)
     segs, info = model.transcribe(
         audio16,
@@ -1237,8 +1438,11 @@ def build_audio(out_dir: Path) -> dict[str, Any]:
     else:
         print("[audio] No music file found; synthesizing D-minor 76 BPM Interstellar-style felt-piano + pad.")
 
-    voice_master, speech_dur, total_dur = build_voice_master(voice_clip, out_dir)
-    words, raw_whisper_words, cues = transcribe_and_align(voice_master, speech_dur, total_dur)
+    print(f"[whisper] Loading faster-whisper '{WHISPER_MODEL_NAME}' (cpu, int8)...")
+    model = WhisperModel(WHISPER_MODEL_NAME, device="cpu", compute_type="int8")
+
+    voice_master, speech_dur, total_dur, atempo, pause_log = build_voice_master(model, voice_clip, out_dir)
+    words, raw_whisper_words, cues = transcribe_and_align(model, voice_master, speech_dur, total_dur)
 
     voice_plus_fx = out_dir / "voice_plus_fx.wav"
     fx_info = synthesize_and_mix_physics_fx(voice_master, voice_plus_fx, cues)
@@ -1260,6 +1464,8 @@ def build_audio(out_dir: Path) -> dict[str, Any]:
         "voice_source": str(voice_clip.relative_to(REPO_ROOT)),
         "music_source": music_source_desc,
         "whisper_model": WHISPER_MODEL_NAME,
+        "atempo": round(atempo, 4),
+        "pauses_trimmed": pause_log,
         "speech_duration": round(speech_dur, 3),
         "outro_tail_sec": OUTRO_TAIL_SEC,
         "total_duration": round(total_dur, 3),
