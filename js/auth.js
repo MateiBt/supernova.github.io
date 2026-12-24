@@ -569,7 +569,85 @@ export const difficultyMap = {
     'q17_usaaao_2015_practice': 'easy',
     'q18_usaaao_2015_practice': 'easy',
     'q19_usaaao_2015_practice': 'easy',
-    'q20_usaaao_2015_practice': 'easy'
+    'q20_usaaao_2015_practice': 'easy',
+
+    // --- USAAAO NAO 2026 (P1 - P9) ---
+    'p1_usaaao_nao_2026': 'medium',
+    'p2_usaaao_nao_2026': 'medium',
+    'p3_usaaao_nao_2026': 'medium',
+    'p4_usaaao_nao_2026': 'medium',
+    'p5_usaaao_nao_2026': 'medium',
+    'p6_usaaao_nao_2026': 'hard',
+    'p7_usaaao_nao_2026': 'hard',
+    'p8_usaaao_nao_2026': 'hard',
+    'p9_usaaao_nao_2026': 'hard',
+
+    // --- USAAAO NAO 2025 (P1 - P7) ---
+    'p1_usaaao_nao_2025': 'medium',
+    'p2_usaaao_nao_2025': 'medium',
+    'p3_usaaao_nao_2025': 'medium',
+    'p4_usaaao_nao_2025': 'medium',
+    'p5_usaaao_nao_2025': 'hard',
+    'p6_usaaao_nao_2025': 'hard',
+    'p7_usaaao_nao_2025': 'hard',
+
+    // --- USAAAO NAO 2024 (P1 - P8) ---
+    'p1_usaaao_nao_2024': 'medium',
+    'p2_usaaao_nao_2024': 'medium',
+    'p3_usaaao_nao_2024': 'hard',
+    'p4_usaaao_nao_2024': 'medium',
+    'p5_usaaao_nao_2024': 'hard',
+    'p6_usaaao_nao_2024': 'hard',
+    'p7_usaaao_nao_2024': 'hard',
+    'p8_usaaao_nao_2024': 'hard',
+
+    // --- USAAAO NAO 2023 (P1 - P9) ---
+    'p1_usaaao_nao_2023': 'medium',
+    'p2_usaaao_nao_2023': 'medium',
+    'p3_usaaao_nao_2023': 'medium',
+    'p4_usaaao_nao_2023': 'medium',
+    'p5_usaaao_nao_2023': 'hard',
+    'p6_usaaao_nao_2023': 'medium',
+    'p7_usaaao_nao_2023': 'hard',
+    'p8_usaaao_nao_2023': 'hard',
+    'p9_usaaao_nao_2023': 'hard',
+
+    // --- USAAAO NAO 2022 (P1 - P9) ---
+    'p1_usaaao_nao_2022': 'medium',
+    'p2_usaaao_nao_2022': 'medium',
+    'p3_usaaao_nao_2022': 'medium',
+    'p4_usaaao_nao_2022': 'medium',
+    'p5_usaaao_nao_2022': 'medium',
+    'p6_usaaao_nao_2022': 'medium',
+    'p7_usaaao_nao_2022': 'hard',
+    'p8_usaaao_nao_2022': 'hard',
+    'p9_usaaao_nao_2022': 'hard',
+
+    // --- USAAAO NAO 2021 (P1 - P10) ---
+    'p1_usaaao_nao_2021': 'medium',
+    'p2_usaaao_nao_2021': 'medium',
+    'p3_usaaao_nao_2021': 'medium',
+    'p4_usaaao_nao_2021': 'medium',
+    'p5_usaaao_nao_2021': 'medium',
+    'p6_usaaao_nao_2021': 'medium',
+    'p7_usaaao_nao_2021': 'hard',
+    'p8_usaaao_nao_2021': 'hard',
+    'p9_usaaao_nao_2021': 'hard',
+    'p10_usaaao_nao_2021': 'hard',
+
+    // --- USAAAO NAO 2020 (P1 - P12) ---
+    'p1_usaaao_nao_2020': 'medium',
+    'p2_usaaao_nao_2020': 'medium',
+    'p3_usaaao_nao_2020': 'medium',
+    'p4_usaaao_nao_2020': 'medium',
+    'p5_usaaao_nao_2020': 'medium',
+    'p6_usaaao_nao_2020': 'medium',
+    'p7_usaaao_nao_2020': 'hard',
+    'p8_usaaao_nao_2020': 'hard',
+    'p9_usaaao_nao_2020': 'hard',
+    'p10_usaaao_nao_2020': 'medium',
+    'p11_usaaao_nao_2020': 'hard',
+    'p12_usaaao_nao_2020': 'hard'
 };
 
 export const RANKS = [

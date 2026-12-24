@@ -42,11 +42,28 @@ const FILE_TO_MODULE = {
 const currentFileKey = window.location.pathname.split('/').pop().replace('.html', '');
 const activeModuleCode = FILE_TO_MODULE[currentFileKey] || null;
 
+const ROUND_ORDER_ASC = {
+    'Practice Round': 0,
+    'First Round': 1,
+    'NAO / Second Round': 2
+};
+
 // Unified registry (js/data/usaaao_index.js). Keep the historical oldest-year-first
 // display order on module pages; Array#sort is stable so paper order is preserved.
 const rawProblems = [...USAAAO_PROBLEMS].sort((a, b) =>
-    (a.year - b.year) || (a.round === 'Practice Round' ? -1 : b.round === 'Practice Round' ? 1 : 0)
+    (a.year - b.year) || ((ROUND_ORDER_ASC[a.round] ?? 9) - (ROUND_ORDER_ASC[b.round] ?? 9))
 );
+
+function isNaoProblem(problem) {
+    return problem && (problem.round === 'NAO / Second Round' || problem.format === 'free-response');
+}
+
+function buildSourceBadgeHtml(problem) {
+    if (isNaoProblem(problem)) {
+        return `<span class="source-badge round-badge-nao">${problem.id} · USAAAO NAO · ${problem.year} · Free-Response</span>`;
+    }
+    return `<span class="source-badge">${problem.id} / ${problem.competition} ${problem.year}</span>`;
+}
 
 // Filter problems for the current module page (defaults untagged legacy problems to T1)
 const allProblems = activeModuleCode
@@ -102,7 +119,7 @@ function syncPracticeSidebar() {
 function normalizeDiagramHtml(html) {
     if (!html) return '';
     return html
-        .replace(/src="assets\//g, 'src="../assets/')
+        .replace(/src=(["'])assets\//g, 'src=$1../assets/')
         .replace(/(USAAAO_\d{4}\/Q[\d-]+_USAAAO_\d{4})\.png/gi, '$1.jpeg');
 }
 
@@ -167,11 +184,11 @@ function buildAuthenticatedCard(problem) {
     const solveBtnText = solved ? 'Solved' : 'Mark as Solved';
 
     const card = document.createElement('div');
-    card.className = 'problem-card';
+    card.className = isNaoProblem(problem) ? 'problem-card nao-card' : 'problem-card';
 
     card.innerHTML = `
         <div class="card-header-badges">
-            <span class="source-badge">${problem.id} / ${problem.competition} ${problem.year}</span>
+            ${buildSourceBadgeHtml(problem)}
             <span class="diff-badge diff-${problem.difficultyClass}"><i class="fas fa-${problem.icon}"></i> Diff: ${problem.difficultyText}</span>
         </div>
         <div class="problem-text">
@@ -184,7 +201,7 @@ function buildAuthenticatedCard(problem) {
             </button>
         </div>
         <details>
-            <summary>View Solution</summary>
+            <summary>${isNaoProblem(problem) ? 'View Official Step-by-Step Solution' : 'View Solution'}</summary>
             <div class="solution-box">
                 ${normalizeDiagramHtml(problem.solutionHtml)}
             </div>
@@ -205,13 +222,13 @@ function buildAuthenticatedCard(problem) {
 
 function buildGuestUnlockedSampleCard(problem) {
     const card = document.createElement('div');
-    card.className = 'problem-card';
+    card.className = isNaoProblem(problem) ? 'problem-card nao-card' : 'problem-card';
     card.dataset.guestSample = problem.uniqueId;
 
     card.innerHTML = `
         <div class="card-header-badges">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <span class="source-badge">${problem.id} / ${problem.competition} ${problem.year}</span>
+                ${buildSourceBadgeHtml(problem)}
                 <span class="sn-guest-badge"><i class="fa-solid fa-unlock"></i> Guest Sample Unlocked</span>
             </div>
             <span class="diff-badge diff-${problem.difficultyClass}"><i class="fas fa-${problem.icon}"></i> Diff: ${problem.difficultyText}</span>
@@ -247,7 +264,9 @@ function buildGuestUnlockedSampleCard(problem) {
 
 function buildGuestLockedProblemCard(problem) {
     const card = document.createElement('div');
-    card.className = 'problem-card sn-problem-locked';
+    card.className = isNaoProblem(problem)
+        ? 'problem-card nao-card sn-problem-locked'
+        : 'problem-card sn-problem-locked';
     card.dataset.guestLocked = problem.uniqueId;
 
     // Anti-abuse: do NOT inject problem.description or problem.solutionHtml into the DOM for guests.
@@ -260,7 +279,7 @@ function buildGuestLockedProblemCard(problem) {
     card.innerHTML = `
         <div class="card-header-badges">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <span class="source-badge">${problem.id} / ${problem.competition} ${problem.year}</span>
+                ${buildSourceBadgeHtml(problem)}
                 <span class="sn-locked-badge"><i class="fa-solid fa-lock"></i> Sign In Required</span>
             </div>
             <span class="diff-badge diff-${problem.difficultyClass}"><i class="fas fa-${problem.icon}"></i> Diff: ${problem.difficultyText}</span>
@@ -423,6 +442,31 @@ function renderPaginationControls() {
     }
 }
 
+function mountRoundFilter() {
+    if (document.getElementById('roundFilter')) return;
+    const filtersBox = document.querySelector('.filters-container');
+    if (!filtersBox) return;
+
+    const group = document.createElement('div');
+    group.className = 'filter-group';
+    group.innerHTML = `
+        <label class="filter-label" for="roundFilter">Exam Round</label>
+        <select id="roundFilter" class="filter-select">
+            <option value="all">All Rounds</option>
+            <option value="first">First Round (MCQ)</option>
+            <option value="nao">NAO / Second Round (Free-Response)</option>
+        </select>
+    `;
+
+    const searchInput = document.getElementById('searchFilter');
+    const searchGroup = searchInput ? searchInput.closest('.filter-group') : null;
+    if (searchGroup && searchGroup.parentElement === filtersBox) {
+        searchGroup.insertAdjacentElement('afterend', group);
+    } else {
+        filtersBox.appendChild(group);
+    }
+}
+
 window.applyFilters = function(resetPage = false) {
     if (allProblems.length === 0) {
         renderGuestBar();
@@ -430,10 +474,12 @@ window.applyFilters = function(resetPage = false) {
     }
 
     const searchInput = document.getElementById('searchFilter');
+    const roundInput = document.getElementById('roundFilter');
     const diffInput = document.getElementById('diffFilter');
     const statusInput = document.getElementById('statusFilter');
 
     const searchVal = searchInput ? searchInput.value.toLowerCase() : '';
+    const roundVal = roundInput ? roundInput.value : 'all';
     const diffVal = diffInput ? diffInput.value : 'all';
     const statusVal = statusInput ? statusInput.value : 'all';
 
@@ -443,8 +489,17 @@ window.applyFilters = function(resetPage = false) {
         const searchableDesc = (authed || isGuestSampleProblem(problem.uniqueId))
             ? problem.description
             : '';
-        const textToSearch = `${problem.id} ${problem.competition} ${problem.year} ${problem.title} ${searchableDesc}`.toLowerCase();
+        const textToSearch = `${problem.id} ${problem.competition} ${problem.year} ${problem.round || ''} ${problem.format || ''} ${problem.title} ${searchableDesc}`.toLowerCase();
         const matchSearch = textToSearch.includes(searchVal);
+
+        let matchRound = false;
+        if (roundVal === 'all') {
+            matchRound = true;
+        } else if (roundVal === 'nao') {
+            matchRound = isNaoProblem(problem);
+        } else if (roundVal === 'first') {
+            matchRound = !isNaoProblem(problem);
+        }
 
         let matchDiff = false;
         if (diffVal === 'all') {
@@ -463,7 +518,7 @@ window.applyFilters = function(resetPage = false) {
             matchStatus = true;
         }
 
-        return matchSearch && matchDiff && matchStatus;
+        return matchSearch && matchRound && matchDiff && matchStatus;
     });
 
     // Pin whitelisted guest sample problem first for unauthenticated visitors
@@ -543,12 +598,15 @@ document.addEventListener('keydown', function(event) {
 
 function init() {
     syncPracticeSidebar();
+    mountRoundFilter();
 
     const sEl = document.getElementById('searchFilter');
+    const rEl = document.getElementById('roundFilter');
     const dEl = document.getElementById('diffFilter');
     const stEl = document.getElementById('statusFilter');
 
     if (sEl) sEl.addEventListener('keyup', () => window.applyFilters(true));
+    if (rEl) rEl.addEventListener('change', () => window.applyFilters(true));
     if (dEl) dEl.addEventListener('change', () => window.applyFilters(true));
     if (stEl) stEl.addEventListener('change', () => window.applyFilters(true));
 
