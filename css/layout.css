@@ -749,3 +749,94 @@
     user-select: none;
 }
 
+/* --- USAAAO NAO / SECOND ROUND FREE-RESPONSE CARDS & TABLES --- */
+.problem-card.nao-card {
+    border-color: rgba(255, 207, 92, 0.24);
+    box-shadow: inset 3px 0 0 0 rgba(255, 207, 92, 0.55);
+}
+
+.problem-card.nao-card:hover {
+    border-color: rgba(255, 207, 92, 0.45);
+}
+
+.source-badge.round-badge-nao {
+    background: rgba(255, 207, 92, 0.11);
+    color: #FFCF5C;
+    border: 1px solid rgba(255, 207, 92, 0.38);
+    letter-spacing: 0.02em;
+}
+
+.nao-card .problem-text img,
+.nao-card .solution-box img {
+    width: auto;
+    height: auto;
+    max-width: min(640px, 100%);
+    max-height: 460px;
+    aspect-ratio: auto;
+    object-fit: contain;
+}
+
+.nao-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    margin: 16px 0;
+    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.1));
+    border-radius: 8px;
+    background: var(--bg-sidebar, #101115);
+}
+
+.nao-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+    font-family: var(--font-mono, 'Space Mono', monospace);
+    color: var(--text-main, #EDEDED);
+}
+
+.nao-table th,
+.nao-table td {
+    padding: 9px 14px;
+    text-align: left;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    white-space: nowrap;
+}
+
+.nao-table thead th {
+    background: rgba(255, 207, 92, 0.08);
+    color: #FFCF5C;
+    font-weight: 700;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.nao-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.nao-table tbody tr:hover td {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.nao-points-tag {
+    font-family: var(--font-mono, 'Space Mono', monospace);
+    font-size: 0.78rem;
+    color: #FFCF5C;
+    font-weight: 700;
+}
+
+.nao-subpart {
+    margin: 12px 0;
+}
+
+.nao-card .problem-text ol,
+.nao-card .problem-text ul {
+    padding-left: 22px;
+    margin: 10px 0 14px;
+}
+
+.nao-card .problem-text li {
+    margin-bottom: 8px;
+}
+
+

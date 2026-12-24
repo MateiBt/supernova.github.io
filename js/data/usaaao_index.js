@@ -22,17 +22,25 @@ import { usaaao_2023 } from './usaaao_2023.js';
 import { usaaao_2024 } from './usaaao_2024.js';
 import { usaaao_2025 } from './usaaao_2025.js';
 import { usaaao_2026 } from './usaaao_2026.js';
+import { usaaao_nao_2020 } from './usaaao_nao_2020.js';
+import { usaaao_nao_2021 } from './usaaao_nao_2021.js';
+import { usaaao_nao_2022 } from './usaaao_nao_2022.js';
+import { usaaao_nao_2023 } from './usaaao_nao_2023.js';
+import { usaaao_nao_2024 } from './usaaao_nao_2024.js';
+import { usaaao_nao_2025 } from './usaaao_nao_2025.js';
+import { usaaao_nao_2026 } from './usaaao_nao_2026.js';
 
 /**
  * @typedef {'T1'|'T2'|'T3'|'T4'|'T5'|'T6'|'T7'|'T8'|'T9'|'T10'|'T11'|'T12'|'D1'|'D2'|'O1'|'O2'} ModuleId
  * @typedef {'easy'|'medium'|'hard'|'theory'} DifficultyClass
  *
  * @typedef {Object} RegistryProblem   Original year-file entry plus normalized tags.
- * @property {string}          uniqueId         Stable progress key, e.g. "q17_18_usaaao_2022".
- * @property {string}          id               Display label, e.g. "Q17".
+ * @property {string}          uniqueId         Stable progress key, e.g. "q17_18_usaaao_2022" or "p1_usaaao_nao_2024".
+ * @property {string}          id               Display label, e.g. "Q17" or "P1".
  * @property {string}          competition      "USAAAO" or "USAAAO Practice".
  * @property {number}          year             2015 … 2026.
- * @property {string}          round            Paper the problem comes from ("First Round" or "Practice Round").
+ * @property {string}          round            Paper the problem comes from ("First Round", "Practice Round", or "NAO / Second Round").
+ * @property {'mcq'|'free-response'} format     Question format.
  * @property {ModuleId}        module           Curriculum module code (legacy untagged → "T1").
  * @property {string}          moduleName
  * @property {DifficultyClass} difficulty       Same value as the original `difficultyClass`.
@@ -45,10 +53,17 @@ import { usaaao_2026 } from './usaaao_2026.js';
 export { MODULES, MODULE_IDS };
 
 export const DEFAULT_ROUND = 'First Round';
+export const NAO_ROUND = 'NAO / Second Round';
+
+const ROUND_ORDER_DESC = {
+    'NAO / Second Round': 0,
+    'First Round': 1,
+    'Practice Round': 2
+};
 
 /**
- * Per-paper sources covering the complete USAAAO First Round archive
- * (2015 Practice Round + 2015–2026 First Rounds).
+ * Per-paper sources covering the USAAAO First Round archive (2015 Practice + 2015–2026)
+ * and the USAAAO NAO / Second Round archive (2020–2026).
  * Individual problems may override with their own `round` field.
  */
 const YEAR_SOURCES = [
@@ -64,7 +79,14 @@ const YEAR_SOURCES = [
     { year: 2023, round: DEFAULT_ROUND, problems: usaaao_2023 },
     { year: 2024, round: DEFAULT_ROUND, problems: usaaao_2024 },
     { year: 2025, round: DEFAULT_ROUND, problems: usaaao_2025 },
-    { year: 2026, round: DEFAULT_ROUND, problems: usaaao_2026 }
+    { year: 2026, round: DEFAULT_ROUND, problems: usaaao_2026 },
+    { year: 2020, round: NAO_ROUND, problems: usaaao_nao_2020 },
+    { year: 2021, round: NAO_ROUND, problems: usaaao_nao_2021 },
+    { year: 2022, round: NAO_ROUND, problems: usaaao_nao_2022 },
+    { year: 2023, round: NAO_ROUND, problems: usaaao_nao_2023 },
+    { year: 2024, round: NAO_ROUND, problems: usaaao_nao_2024 },
+    { year: 2025, round: NAO_ROUND, problems: usaaao_nao_2025 },
+    { year: 2026, round: NAO_ROUND, problems: usaaao_nao_2026 }
 ];
 
 function parseDifficultyScore(text) {
@@ -73,7 +95,7 @@ function parseDifficultyScore(text) {
 }
 
 function parseQuestionNumbers(uniqueId, id) {
-    const m = /^q(\d+)(?:_(\d+))?_/i.exec(uniqueId || '');
+    const m = /^[qp](\d+)(?:_(\d+))?_/i.exec(uniqueId || '');
     if (m) {
         const start = Number(m[1]);
         const end = m[2] ? Number(m[2]) : start;
@@ -87,11 +109,14 @@ function parseQuestionNumbers(uniqueId, id) {
 
 function normalize(problem, source) {
     const module = MODULE_IDS.includes(problem.module) ? problem.module : 'T1';
+    const round = problem.round || source.round;
+    const format = problem.format || (round === NAO_ROUND ? 'free-response' : 'mcq');
     return Object.freeze({
         ...problem,
         competition: problem.competition || 'USAAAO',
         year: Number(problem.year) || source.year,
-        round: problem.round || source.round,
+        round,
+        format,
         module,
         difficulty: problem.difficultyClass || 'easy',
         difficultyScore: parseDifficultyScore(problem.difficultyText),
@@ -99,10 +124,10 @@ function normalize(problem, source) {
     });
 }
 
-/** @type {ReadonlyArray<RegistryProblem>} Newest year first (First Round before Practice Round on same-year ties), paper order within a paper. */
+/** @type {ReadonlyArray<RegistryProblem>} Newest year first (NAO → First Round → Practice Round on same-year ties), paper order within a paper. */
 export const USAAAO_PROBLEMS = Object.freeze(
     [...YEAR_SOURCES]
-        .sort((a, b) => (b.year - a.year) || (a.round === 'Practice Round' ? 1 : b.round === 'Practice Round' ? -1 : 0))
+        .sort((a, b) => (b.year - a.year) || ((ROUND_ORDER_DESC[a.round] ?? 9) - (ROUND_ORDER_DESC[b.round] ?? 9)))
         .flatMap((src) => src.problems.map((p) => normalize(p, src)))
 );
 
