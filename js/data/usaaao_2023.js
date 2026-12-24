@@ -404,7 +404,8 @@ where \\(T\\) is the stellar lifetime and \\(M\\) is the mass of the star. If th
         icon: "bolt",
         difficultyText: "1.7 / 10.0",
         title: "Blind Sky Map Constellation Identification",
-        description: `A wide-field southern/equatorial star chart displays the Milky Way running through Centaurus (with \\(\\alpha\\) and \\(\\beta\\) Centauri prominent near the right), Crux at the bottom-right, Lupus and Libra in the upper-right/center, and Virgo (with Spica) toward the left. Which of the following constellations is NOT on this sky map?<br><br>
+        description: `Which of the following constellations is NOT on this sky map?<br><br>
+<img src="assets/img/USAAAO_2023/Q16_USAAAO_2023.jpeg" class="problem-diagram" onclick="window.openImageModal(this)" alt="USAAAO 2023 Q16 Sky Map"><br>
 (a) Virgo <br>
 (b) Crux <br>
 (c) Lupus <br>
@@ -736,14 +737,15 @@ where \\(T\\) is the stellar lifetime and \\(M\\) is the mass of the star. If th
         icon: "bolt",
         difficultyText: "2.8 / 10.0",
         title: "Harvard Bridge Solar Azimuth Alignment & Diurnal Altitude",
-        description: `On a map of MIT and the Charles River where North points directly upwards, the Harvard Bridge runs NNW–SSE and the Charles River runs perpendicular to it, angled from West-Southwest (upriver, left) to East-Northeast (downriver, right, azimuth \\(A \\approx 68^\\circ\\)).<br><br>
-<strong>29.</strong> Leo is biking along the Harvard Bridge in the morning when he stops and looks out downriver (East-Northeast) parallel to the banks. He sees the Sun straight in front of him, peeking out from above the buildings. What part of the academic year is it?<br>
+        description: `Here is a map of MIT and the surrounding area, where North points directly upwards (Harvard Bridge is marked as "A"):<br><br>
+<img src="assets/img/USAAAO_2023/Q29-30_USAAAO_2023.jpeg" class="problem-diagram" onclick="window.openImageModal(this)" alt="USAAAO 2023 Q29-30 Map of MIT and the Charles River"><br>
+<strong>29.</strong> Leo is biking along the Harvard Bridge (marked as "A") in the morning when he stops and looks out at the river. Looking out downriver (to the right on this map) and parallel to the banks, he sees the Sun straight in front of him, peeking out from above the buildings, and has to avert his eyes to not be blinded. What part of the academic year is it?<br>
 (a) Early fall semester (late September–early October) <br>
 (b) Late fall semester (late November–early December) <br>
 (c) Independent Activities Period (January) <br>
 (d) Early spring semester (late February–early March) <br>
 (e) Late spring semester (late April–early May)<br><br>
-<strong>30.</strong> After a day spent showing a visiting friend around Boston, Leo is walking back along the bridge when the Sun aligns perfectly upriver (West-Southwest, opposite to the morning direction). How high in the sky is the Sun relative to the morning?<br>
+<strong>30.</strong> After a day spent showing a visiting friend around Boston, Leo is walking back along the bridge when the Sun aligns perfectly upriver (to the left on this map, opposite to the morning direction). How high in the sky is the Sun relative to the morning?<br>
 (a) Above the horizon, and higher than in the morning <br>
 (b) Above the horizon, at the same altitude as in the morning <br>
 (c) Above the horizon, but lower than in the morning <br>

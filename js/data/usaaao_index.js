@@ -9,6 +9,10 @@
 // Adding a new year: create js/data/usaaao_<year>.js and append it to YEAR_SOURCES.
 
 import { MODULES, MODULE_IDS } from './modules.js';
+import { usaaao_2015_practice } from './usaaao_2015_practice.js';
+import { usaaao_2015 } from './usaaao_2015.js';
+import { usaaao_2016 } from './usaaao_2016.js';
+import { usaaao_2017 } from './usaaao_2017.js';
 import { usaaao_2018 } from './usaaao_2018.js';
 import { usaaao_2019 } from './usaaao_2019.js';
 import { usaaao_2020 } from './usaaao_2020.js';
@@ -26,9 +30,9 @@ import { usaaao_2026 } from './usaaao_2026.js';
  * @typedef {Object} RegistryProblem   Original year-file entry plus normalized tags.
  * @property {string}          uniqueId         Stable progress key, e.g. "q17_18_usaaao_2022".
  * @property {string}          id               Display label, e.g. "Q17".
- * @property {'USAAAO'}        competition
- * @property {number}          year             2018 … 2026.
- * @property {string}          round            Paper the problem comes from (e.g. "First Round").
+ * @property {string}          competition      "USAAAO" or "USAAAO Practice".
+ * @property {number}          year             2015 … 2026.
+ * @property {string}          round            Paper the problem comes from ("First Round" or "Practice Round").
  * @property {ModuleId}        module           Curriculum module code (legacy untagged → "T1").
  * @property {string}          moduleName
  * @property {DifficultyClass} difficulty       Same value as the original `difficultyClass`.
@@ -43,11 +47,15 @@ export { MODULES, MODULE_IDS };
 export const DEFAULT_ROUND = 'First Round';
 
 /**
- * Per-year sources. `round` documents which paper the year file transcribes;
- * every indexed year is currently the 30-question USAAAO First Round.
+ * Per-paper sources covering the complete USAAAO First Round archive
+ * (2015 Practice Round + 2015–2026 First Rounds).
  * Individual problems may override with their own `round` field.
  */
 const YEAR_SOURCES = [
+    { year: 2015, round: 'Practice Round', problems: usaaao_2015_practice },
+    { year: 2015, round: DEFAULT_ROUND, problems: usaaao_2015 },
+    { year: 2016, round: DEFAULT_ROUND, problems: usaaao_2016 },
+    { year: 2017, round: DEFAULT_ROUND, problems: usaaao_2017 },
     { year: 2018, round: DEFAULT_ROUND, problems: usaaao_2018 },
     { year: 2019, round: DEFAULT_ROUND, problems: usaaao_2019 },
     { year: 2020, round: DEFAULT_ROUND, problems: usaaao_2020 },
@@ -91,15 +99,15 @@ function normalize(problem, source) {
     });
 }
 
-/** @type {ReadonlyArray<RegistryProblem>} Newest year first, paper order within a year. */
+/** @type {ReadonlyArray<RegistryProblem>} Newest year first (First Round before Practice Round on same-year ties), paper order within a paper. */
 export const USAAAO_PROBLEMS = Object.freeze(
     [...YEAR_SOURCES]
-        .sort((a, b) => b.year - a.year)
+        .sort((a, b) => (b.year - a.year) || (a.round === 'Practice Round' ? 1 : b.round === 'Practice Round' ? -1 : 0))
         .flatMap((src) => src.problems.map((p) => normalize(p, src)))
 );
 
-export const USAAAO_YEARS = YEAR_SOURCES.map((s) => s.year);
-export const INDEXED_YEARS = YEAR_SOURCES.filter((s) => s.problems.length > 0).map((s) => s.year);
+export const USAAAO_YEARS = [...new Set(YEAR_SOURCES.map((s) => s.year))];
+export const INDEXED_YEARS = [...new Set(YEAR_SOURCES.filter((s) => s.problems.length > 0).map((s) => s.year))];
 export const TOTAL_PROBLEMS = USAAAO_PROBLEMS.length;
 
 const BY_ID = new Map(USAAAO_PROBLEMS.map((p) => [p.uniqueId, p]));

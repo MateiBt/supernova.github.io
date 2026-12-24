@@ -725,3 +725,27 @@
         display: none;
     }
 }
+
+/* --- PRACTICE ARCHIVE GRID & PAGINATION SAFETY (Desktop & Mobile) --- */
+.layout-wrapper > .problem-section {
+    min-width: 0;
+}
+
+.problem-card {
+    min-width: 0;
+}
+
+.pagination-container {
+    flex-wrap: wrap;
+    align-items: center;
+    max-width: 100%;
+}
+
+.page-ellipsis {
+    color: var(--text-muted, #8A94A6);
+    font-family: var(--font-mono, 'Space Mono', monospace);
+    font-size: 0.85rem;
+    padding: 0 4px;
+    user-select: none;
+}
+

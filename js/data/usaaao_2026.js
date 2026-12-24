@@ -104,7 +104,8 @@ Define \\(\\vec{a}(t) = \\frac{d\\vec{v}}{dt}\\). Which of the following stateme
         icon: "bolt",
         difficultyText: "2.0 / 10.0",
         title: "Stranded Island: Latitude Estimation",
-        description: `You are stranded on a remote island somewhere on Earth, at an unknown date and time (in the \\(21^{\\text{st}}\\) century). You look up and see the night sky (where the center of the chart is the zenith, the boundary is the horizon, and the illuminated side of the Moon is on the left). Which of the following is the best estimate of your latitude?<br><br>
+        description: `You are stranded on a remote island somewhere on Earth, at an unknown date and time (in the \\(21^{\\text{st}}\\) century). You look up and see the night sky below (where the center of the chart is the zenith, the boundary is the horizon, and the illuminated side of the Moon is on the left). Which of the following is the best estimate of your latitude?<br><br>
+<img src="assets/img/USAAAO_2026/Q04-06_USAAAO_2026.jpeg" class="problem-diagram" onclick="window.openImageModal(this)" alt="USAAAO 2026 Q4-Q6 All-Sky Night Map"><br>
 (a) \\(40^\\circ\\text{ N}\\) <br>
 (b) \\(20^\\circ\\text{ N}\\) <br>
 (c) \\(0^\\circ\\) <br>
@@ -132,7 +133,8 @@ Define \\(\\vec{a}(t) = \\frac{d\\vec{v}}{dt}\\). Which of the following stateme
         icon: "bolt",
         difficultyText: "2.6 / 10.0",
         title: "Stranded Island: Month Estimation",
-        description: `Using the same night sky map from Question 4 (where the illuminated side of the crescent Moon is on the left), which of the following is the best estimate of the month of the year?<br><br>
+        description: `Using the same night sky map from Question 4 (shown below, where the illuminated side of the crescent Moon is on the left), which of the following is the best estimate of the month of the year?<br><br>
+<img src="assets/img/USAAAO_2026/Q04-06_USAAAO_2026.jpeg" class="problem-diagram" onclick="window.openImageModal(this)" alt="USAAAO 2026 Q4-Q6 All-Sky Night Map"><br>
 (a) January <br>
 (b) April <br>
 (c) July <br>
@@ -160,7 +162,8 @@ Define \\(\\vec{a}(t) = \\frac{d\\vec{v}}{dt}\\). Which of the following stateme
         icon: "bolt",
         difficultyText: "2.4 / 10.0",
         title: "Stranded Island: Local Solar Time",
-        description: `Using the same night sky map from Questions 4 and 5, which of the following is the best estimate of the time of day (relative to local solar noon)?<br><br>
+        description: `Using the same night sky map from Questions 4 and 5 (shown below), which of the following is the best estimate of the time of day (relative to local solar noon)?<br><br>
+<img src="assets/img/USAAAO_2026/Q04-06_USAAAO_2026.jpeg" class="problem-diagram" onclick="window.openImageModal(this)" alt="USAAAO 2026 Q4-Q6 All-Sky Night Map"><br>
 (a) 8:00 PM <br>
 (b) 10:00 PM <br>
 (c) 12:00 AM <br>
@@ -244,7 +247,9 @@ Define \\(\\vec{a}(t) = \\frac{d\\vec{v}}{dt}\\). Which of the following stateme
 (c) \\( (2.77)^{5/2} \\)<br>
 (d) \\( (2.77)^{2/3} \\)<br>
 (e) \\( (2.77)^{2/5} \\)`,
-        solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Application of Kepler's Third Law of Planetary Motion simplified for the Solar System.</p>
+        solutionHtml: `<img src="../assets/img/USAAAO_2026/Q09_USAAAO_2026.jpeg" alt="Asteroid Pallas Orbit Diagram" class="user-diagram" onclick="window.openImageModal(this)">
+<div style="text-align: center; font-size: 0.8rem; color: #888; margin-top: -20px; margin-bottom: 20px;">(Click image to enlarge)</div>
+<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Application of Kepler's Third Law of Planetary Motion simplified for the Solar System.</p>
 <p><strong>Solution:</strong></p>
 <p>The generalized form of Kepler's Third Law is:</p>
 <p>$$ T^2 = \\frac{4\\pi^2}{GM_\\odot} a^3 $$</p>
@@ -303,7 +308,8 @@ Define \\(\\vec{a}(t) = \\frac{d\\vec{v}}{dt}\\). Which of the following stateme
         icon: "bolt",
         difficultyText: "2.2 / 10.0",
         title: "Erased Bright Stars on Sky Map",
-        description: `Four bright stars were erased from the sky map. All of these stars have magnitudes lower than 3.0. Select the alternative with the four stars that were erased from the sky map.<br><br>
+        description: `Four bright stars were erased from the sky map below. All of these stars have magnitudes lower than 3.0. Select the alternative with the four stars that were erased from the sky map.<br><br>
+<img src="assets/img/USAAAO_2026/Q11_USAAAO_2026.jpeg" class="problem-diagram" onclick="window.openImageModal(this)" alt="USAAAO 2026 Q11 Sky Map with Four Erased Bright Stars"><br>
 (a) \\(\\alpha\\) And, \\(\\alpha\\) CrB, \\(\\beta\\) Her, and \\(\\alpha\\) PsA <br>
 (b) \\(\\alpha\\) And, \\(\\alpha\\) Aql, \\(\\beta\\) Cet, and \\(\\alpha\\) Lyr <br>
 (c) \\(\\alpha\\) Aql, \\(\\alpha\\) CrB, \\(\\beta\\) Her, and \\(\\alpha\\) Peg <br>
@@ -330,12 +336,17 @@ Define \\(\\vec{a}(t) = \\frac{d\\vec{v}}{dt}\\). Which of the following stateme
         icon: "bolt",
         difficultyText: "2.5 / 10.0",
         title: "Extraterrestrial Transit of Jupiter",
-        description: `An extraterrestrial form of life from a distant planetary system observed a transit of Jupiter across the Sun. The transit was central, which means that the center of Jupiter's disk intersected with the center of the Sun's disk throughout the transit. Neglecting the effect of limb darkening, which of the light curves could correspond to the transit of Jupiter seen by the extraterrestrial? (The x-axis corresponds to time difference in hours from mid-transit, and the y-axis corresponds to the apparent bolometric magnitude of the star.)<br><br>
-(a) Baseline \\(m \\approx 9.740\\), transit depth \\(\\Delta m \\approx 0.011\\), total duration \\(\\approx 32.6\\text{ h}\\) (from \\(-16.3\\text{ h}\\) to \\(+16.3\\text{ h}\\)) <br>
-(b) Baseline \\(m \\approx 4.750\\), transit depth \\(\\Delta m \\approx 0.200\\), total duration \\(\\approx 16\\text{ h}\\) <br>
-(c) Baseline \\(m \\approx 7.1255\\), transit depth \\(\\Delta m \\approx 0.0115\\), total duration \\(\\approx 46\\text{ h}\\) (from \\(-23\\text{ h}\\) to \\(+23\\text{ h}\\)) <br>
-(d) Baseline \\(m \\approx 8.23485\\), transit depth \\(\\Delta m \\approx 0.00045\\), total duration \\(\\approx 34\\text{ h}\\) <br>
-(e) Baseline \\(m \\approx 8.235\\), transit depth \\(\\Delta m \\approx 0.200\\), total duration \\(\\approx 38\\text{ h}\\)`,
+        description: `An extraterrestrial form of life from a distant planetary system observed a transit of Jupiter across the Sun. The transit was central, which means that the center of Jupiter's disk intersected with the center of the Sun's disk throughout the transit. Neglecting the effect of limb darkening, which of the light curves below could correspond to the transit of Jupiter seen by the extraterrestrial? (The x-axis on the plots corresponds to the time difference in hours from the middle of the transit, and the y-axis corresponds to the apparent bolometric magnitude of the star.)<br><br>
+<strong>(a)</strong><br>
+<img src="assets/img/USAAAO_2026/Q12_a_USAAAO_2026.jpeg" class="problem-diagram" onclick="window.openImageModal(this)" alt="USAAAO 2026 Q12 Light Curve Option (a)"><br>
+<strong>(b)</strong><br>
+<img src="assets/img/USAAAO_2026/Q12_b_USAAAO_2026.jpeg" class="problem-diagram" onclick="window.openImageModal(this)" alt="USAAAO 2026 Q12 Light Curve Option (b)"><br>
+<strong>(c)</strong><br>
+<img src="assets/img/USAAAO_2026/Q12_c_USAAAO_2026.jpeg" class="problem-diagram" onclick="window.openImageModal(this)" alt="USAAAO 2026 Q12 Light Curve Option (c)"><br>
+<strong>(d)</strong><br>
+<img src="assets/img/USAAAO_2026/Q12_d_USAAAO_2026.jpeg" class="problem-diagram" onclick="window.openImageModal(this)" alt="USAAAO 2026 Q12 Light Curve Option (d)"><br>
+<strong>(e)</strong><br>
+<img src="assets/img/USAAAO_2026/Q12_e_USAAAO_2026.jpeg" class="problem-diagram" onclick="window.openImageModal(this)" alt="USAAAO 2026 Q12 Light Curve Option (e)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Exoplanet transit photometry; calculating bolometric magnitude depth from the planet-to-star radius ratio and transit duration from orbital speed.</p>
 <p><strong>Solution:</strong></p>
 <p><strong>1. Transit Depth (\\(\\Delta m\\)):</strong></p>
@@ -466,7 +477,9 @@ Define \\(\\vec{a}(t) = \\frac{d\\vec{v}}{dt}\\). Which of the following stateme
 (c) 29.5 days <br>
 (d) 30.2 days <br>
 (e) 33.6 days`,
-        solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Derivation of the sidereal period of a satellite using Newtonian gravity, followed by the calculation of the synodic period for a prograde orbit to determine the phase cycle.</p>
+        solutionHtml: `<img src="../assets/img/USAAAO_2026/Q16_USAAAO_2026.jpeg" alt="Synodic Lunar Month on Kepler-22b Diagram" class="user-diagram" onclick="window.openImageModal(this)">
+<div style="text-align: center; font-size: 0.8rem; color: #888; margin-top: -20px; margin-bottom: 20px;">(Click image to enlarge)</div>
+<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Derivation of the sidereal period of a satellite using Newtonian gravity, followed by the calculation of the synodic period for a prograde orbit to determine the phase cycle.</p>
 <p><strong>Solution:</strong></p>
 <p>First, we determine the sidereal period \\(T_{sid}\\) of the moon around Kepler-22b:</p>
 <p>$$ T_{sid} = 2\\pi \\sqrt{\\frac{a^3}{GM_p}} = 2\\pi \\sqrt{\\frac{(7.70 \\times 10^8)^3}{(6.674 \\times 10^{-11})(4.84 \\times 10^{25})}} \\approx 2,361,860 \\text{ s} \\approx 27.336 \\text{ days} $$</p>
@@ -593,7 +606,9 @@ Find \\(\\rho_c\\) in terms of the total mass, \\(M\\), and the radius of the st
         icon: "bolt",
         difficultyText: "1.6 / 10.0",
         title: "Inner Galactic Rotation Curve Power Law",
-        description: `Consider orbital radii within the most luminous part of the galactic disk, at around \\(r \\le 5000\\text{ ly}\\). Let \\(M(r)\\) be the total mass (of all forms) enclosed within a distance \\(r\\) from the galactic center. Approximating the rotation curve by the low-radius best fit (dot-dash) straight line through the origin, we can infer that \\(M(r)\\) is roughly proportional to \\(r^n\\) for some value of \\(n\\) (over small \\(r\\)). In light of the value of \\(n\\), and for \\(r \\le 5000\\text{ ly}\\), which of the following hypotheses is MOST consistent with the data?<br><br>
+        description: `Consider the galactic rotation curve below, which shows the mean orbital velocity of stars around a galaxy's center as a function of distance from the center, alongside the expected orbital velocities (dashed line) from visible matter.<br><br>
+<img src="assets/img/USAAAO_2026/Q22_USAAAO_2026.jpeg" class="problem-diagram" onclick="window.openImageModal(this)" alt="USAAAO 2026 Q21-Q23 Galactic Rotation Curve"><br>
+Consider orbital radii within the most luminous part of the galactic disk, at around \\(r \\le 5000\\text{ ly}\\). Let \\(M(r)\\) be the total mass (of all forms) enclosed within a distance \\(r\\) from the galactic center. Approximating the rotation curve by the low-radius best fit (dot-dash) straight line through the origin, we can infer that \\(M(r)\\) is roughly proportional to \\(r^n\\) for some value of \\(n\\) (over small \\(r\\)). In light of the value of \\(n\\), and for \\(r \\le 5000\\text{ ly}\\), which of the following hypotheses is MOST consistent with the data?<br><br>
 (a) Near the galactic center, the mass is concentrated in and is nearly uniform over the 2D galactic plane. <br>
 (b) The majority of the contribution to \\(M(r)\\) comes from the existence of a supermassive black hole at the galactic center. <br>
 (c) Dark energy-based repulsion from the galactic center induces a mass distribution of the form \\(\\rho(r) \\propto r^2\\). <br>
@@ -617,7 +632,8 @@ Find \\(\\rho_c\\) in terms of the total mass, \\(M\\), and the radius of the st
         icon: "bolt",
         difficultyText: "1.6 / 10.0",
         title: "Dark-to-Baryonic Enclosed Mass Ratio",
-        description: `For larger values of \\(r\\), the discrepancy between the observed and expected rotation curves becomes significant. Assume that the expected rotation curve (dashed gray) is calculated from all baryonic matter, while the observed rotation curve (solid white) is due to the combination of baryonic matter and dark matter. Within a radius of \\(r = 40,000\\text{ ly}\\) from the galactic center, according to the graph (where \\(v_{\\text{obs}} \\approx 130\\text{ km s}^{-1}\\) and \\(v_{\\text{bary}} \\approx 38\\text{ km s}^{-1}\\)), which of the following is closest to the ratio between the dark matter mass and the baryonic matter mass enclosed?<br><br>
+        description: `For larger values of \\(r\\), the discrepancy between the observed and expected rotation curves becomes significant. Assume that the expected rotation curve (dashed gray) is calculated from the distribution of all baryonic ("standard") matter, while the observed rotation curve (solid white) is due to the combination of baryonic matter and dark matter. Within a radius of \\(r = 40,000\\text{ ly}\\) from the galactic center, and according to the graph below, which of the following is closest to the ratio between the dark matter mass and the baryonic matter mass enclosed?<br><br>
+<img src="assets/img/USAAAO_2026/Q22_USAAAO_2026.jpeg" class="problem-diagram" onclick="window.openImageModal(this)" alt="USAAAO 2026 Q21-Q23 Galactic Rotation Curve"><br>
 (a) 2 <br>
 (b) 5 <br>
 (c) 10 <br>
@@ -645,7 +661,8 @@ Find \\(\\rho_c\\) in terms of the total mass, \\(M\\), and the radius of the st
         icon: "brain",
         difficultyText: "THEORY",
         title: "Galactic Rotation Measurement Physics",
-        description: `Consider the following three assertions related to the techniques used to measure the overall galactic rotation curve:<br><br>
+        description: `Consider the following three assertions related to the techniques used to measure the overall galactic rotation curve, in the context of the figure below:<br><br>
+<img src="assets/img/USAAAO_2026/Q22_USAAAO_2026.jpeg" class="problem-diagram" onclick="window.openImageModal(this)" alt="USAAAO 2026 Q21-Q23 Galactic Rotation Curve"><br>
 (I) Interstellar dust is colder at lower values of \\(r\\), making the dust obscure less starlight.<br>
 (II) O/B type stars in the spiral arms of galaxies emit significant quantities of UV light, ionizing nearby H-I clouds and thus inhibiting the emission of 21-cm radiation in their vicinities.<br>
 (III) The lower star number density for higher values of \\(r\\) means that the stars that do exist typically move at relativistic speeds, complicating Doppler-based stellar velocity measurements.<br><br>
@@ -796,26 +813,25 @@ Order these lines from the shortest to longest wavelength.<br><br>
         icon: "bolt",
         difficultyText: "1.6 / 10.0",
         title: "Globular Cluster Gaia DR3 CMD Regions",
-        description: `An HR diagram (Color-Magnitude Diagram) for a globular cluster from Gaia DR3 data plots Absolute \\(G\\) Magnitude (from \\(-2\\) at the top to \\(+6\\) at the bottom) versus \\(\\text{BP} - \\text{RP}\\) color (from \\(-0.5\\) to \\(2.0\\)), with four labeled regions:<br>
-- Region A: \\(M_G \\approx 1\\text{--}2\\), \\(\\text{BP}-\\text{RP} \\approx 0.0\\)<br>
-- Region B: \\(M_G \\approx 4\\text{--}5\\), \\(\\text{BP}-\\text{RP} \\approx 0.8\\)<br>
-- Region C: \\(M_G \\approx 2\\text{--}3\\), \\(\\text{BP}-\\text{RP} \\approx 1.1\\)<br>
-- Region D: \\(M_G \\approx -2\\), \\(\\text{BP}-\\text{RP} \\approx 1.6\\)<br><br>
-1) Identify the region where stars undergo hydrogen burning in their cores. 2) Identify the region where stars experience the Helium flash.<br><br>
+        description: `Below is an HR diagram (Color-Magnitude Diagram) for a globular cluster from Gaia DR3 data:<br><br>
+<img src="assets/img/USAAAO_2026/Q28_USAAAO_2026.jpeg" class="problem-diagram" onclick="window.openImageModal(this)" alt="USAAAO 2026 Q28 Gaia DR3 Globular Cluster CMD"><br>
+The figure has labeled regions: "A", "B", "C", and "D".<br>
+1) Identify the region where stars undergo hydrogen burning in their cores.<br>
+2) Identify the region where stars experience the Helium flash.<br><br>
 (a) 1. Region A; 2. Region B <br>
 (b) 1. Region A; 2. Region C <br>
 (c) 1. Region B; 2. Region C <br>
 (d) 1. Region B; 2. Region D <br>
 (e) 1. Region C; 2. Region D`,
-        solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Evolutionary tracks on a globular cluster Color-Magnitude Diagram (Main Sequence, Subgiant/Red Giant Branch, Tip of the RGB, and Horizontal Branch).</p>
+        solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Evolutionary tracks on a globular cluster Color-Magnitude Diagram (Main Sequence, Red Giant Branch, Tip of the RGB, and Horizontal Branch).</p>
 <p><strong>Solution:</strong></p>
 <ul>
-    <li><strong>Region A (Blue Horizontal Branch):</strong> Stars at \\(M_G \\approx 1\\) and \\(\\text{BP}-\\text{RP} \\approx 0.0\\) are undergoing stable core helium burning and shell hydrogen burning.</li>
-    <li><strong>Region B (Main Sequence / Turnoff):</strong> Stars at \\(M_G \\approx 4\\text{--}5\\) and \\(\\text{BP}-\\text{RP} \\approx 0.8\\) lie on the upper main sequence, where they undergo <strong>core hydrogen burning</strong> (1 = Region B).</li>
-    <li><strong>Region C (Lower Red Giant Branch):</strong> Stars ascending the RGB with an inert helium core and a hydrogen-burning shell.</li>
-    <li><strong>Region D (Tip of the Red Giant Branch):</strong> At the luminous peak of the RGB (\\(M_G \\approx -2\\), \\(\\text{BP}-\\text{RP} \\approx 1.6\\)), the degenerate helium core reaches \\(T \\approx 10^8\\text{ K}\\) and ignites runaway triple-alpha fusion—the <strong>Helium flash</strong> (2 = Region D).</li>
+    <li><strong>Region A (Main Sequence, \\(M_G \\approx 4.5\\text{--}5.5\\), \\(\\text{BP}-\\text{RP} \\approx 0.7\\)):</strong> Stars on the main sequence undergo steady <strong>core hydrogen burning</strong> (1 = Region A).</li>
+    <li><strong>Region B (Red Giant Branch, \\(M_G \\approx 0.5\\text{--}1\\), \\(\\text{BP}-\\text{RP} \\approx 1.1\\)):</strong> Stars ascending the RGB with an inert degenerate helium core and a hydrogen-burning shell.</li>
+    <li><strong>Region C (Tip of the Red Giant Branch, \\(M_G \\approx -3\\), \\(\\text{BP}-\\text{RP} \\approx 1.8\\)):</strong> At the luminous peak of the RGB, the degenerate helium core reaches \\(T \\approx 10^8\\text{ K}\\) and ignites runaway triple-alpha fusion—the <strong>Helium flash</strong> (2 = Region C).</li>
+    <li><strong>Region D (Horizontal Branch, \\(M_G \\approx 0\\), \\(\\text{BP}-\\text{RP} \\approx 0.4\\)):</strong> Post-Helium-flash stars undergoing stable core helium burning and hydrogen shell burning.</li>
 </ul>
-<p><strong>Answer: (d)</strong></p>`
+<p><strong>Answer: (b)</strong></p>`
     },
     {
         uniqueId: "q29_usaaao_2026",

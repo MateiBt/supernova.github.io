@@ -126,7 +126,9 @@ export const usaaao_2025 = [
         icon: "bolt",
         difficultyText: "1.1 / 10.0",
         title: "Eccentricity from Semi-latus Rectum",
-        description: `It may be useful to know the <em>semi-latus rectum</em> of an ellipse is the distance between one of its foci and the point on the ellipse immediately above or below it. Consider a highly eccentric planet with a semi-latus rectum that is nearly a hundred times smaller than its semi-major axis. What is its eccentricity?<br><br>
+        description: `It may be useful to know the <em>semi-latus rectum</em> of an ellipse is the distance between one of its foci and the point on the ellipse immediately above or below it, as shown in the diagram below.<br><br>
+<img src="assets/img/USAAAO_2025/Q05_exam_USAAAO_2025.jpeg" class="problem-diagram" onclick="window.openImageModal(this)" alt="USAAAO 2025 Q5 Semi-latus Rectum of an Ellipse"><br>
+Consider a highly eccentric planet with a semi-latus rectum that is nearly a hundred times smaller than its semi-major axis. What is its eccentricity?<br><br>
 (a) 0.99 <br>
 (b) 0.995 <br>
 (c) 0.9999 <br>
@@ -277,12 +279,8 @@ Assume the mass-luminosity relationship \\(L \\propto M^{3.5}\\) for main-sequen
         icon: "bolt",
         difficultyText: "1.5 / 10.0",
         title: "Sky Map Principal Great Circles",
-        description: `On an all-sky northern hemisphere star chart, three reference curves are drawn:<br>
-- <strong>Line 1:</strong> A straight vertical line passing through the zenith (center of the chart), Polaris, and the North and South horizon points.<br>
-- <strong>Line 2:</strong> A curved arc passing north of Orion through Taurus and Gemini.<br>
-- <strong>Line 3:</strong> A curved arc intersecting the exact East and West horizon points and passing directly through Orion's Belt (Mintaka, 
-\\(\\delta \\approx 0^\\circ\\)).<br><br>
-Match each imaginary line (1, 2, 3) to its label:<br><br>
+        description: `Match each imaginary line in the sky map below to its label.<br><br>
+<img src="assets/img/USAAAO_2025/Q10_USAAAO_2025.jpeg" class="problem-diagram" onclick="window.openImageModal(this)" alt="USAAAO 2025 Q10 All-Sky Map with Three Great Circles"><br>
 (a) 1 - Ecliptic; 2 - Celestial Equator; 3 - Local Meridian <br>
 (b) 1 - Local Meridian; 2 - Ecliptic; 3 - Galactic Equator <br>
 (c) 1 - Galactic Equator; 2 - Celestial Equator; 3 - Ecliptic <br>
@@ -385,7 +383,8 @@ Match each imaginary line (1, 2, 3) to its label:<br><br>
 (a) \\(2.3\\text{ s}\\) &nbsp; (b) \\(5.1\\text{ s}\\) &nbsp; (c) \\(7.1\\text{ s}\\) &nbsp; (d) \\(14.2\\text{ s}\\) &nbsp; (e) \\(32.0\\text{ s}\\)<br><br>
 <strong>15.</strong> Inhabitants experience the Coriolis force on moving objects: \\(\\vec{F} = -2m\\vec{\\omega} \\times \\vec{v}\\), where \\(\\vec{\\omega}\\) is the angular velocity vector of the space station and \\(\\vec{v}\\) is the velocity of the object in the rotating reference frame. For a space station with spin gravity equal to Earth's gravity, what is the minimum radius needed so that a person walking at \\(1\\text{ m/s}\\) in any direction experiences negligible Coriolis force (\\(< 1\\%\\) of Earth's gravity)?<br>
 (a) \\(10\\text{ m}\\) &nbsp; (b) \\(20\\text{ m}\\) &nbsp; (c) \\(41\\text{ m}\\) &nbsp; (d) \\(1.0\\text{ km}\\) &nbsp; (e) \\(4.1\\text{ km}\\)<br><br>
-<strong>16.</strong> You are standing inside the space station, facing in the direction of the cylinder's rotation. You throw a ball directly upward (toward the central rotation axis). Where does it land?<br>
+<strong>16.</strong> You are standing inside the space station, facing in the direction of the cylinder's rotation (see image). You throw a ball directly upward (toward the central rotation axis). Where does it land?<br><br>
+<img src="assets/img/USAAAO_2025/Q14-16_USAAAO_2025.jpeg" class="problem-diagram" onclick="window.openImageModal(this)" alt="USAAAO 2025 Q16 Rotating Cylindrical Space Station Diagram"><br>
 (a) Right back in your hand &nbsp; (b) In front of you &nbsp; (c) Behind you &nbsp; (d) To your right &nbsp; (e) To your left`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Centripetal acceleration and non-inertial Coriolis kinematics in a rotating cylindrical reference frame.</p>
 <p><strong>Solution:</strong></p>

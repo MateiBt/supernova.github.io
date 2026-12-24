@@ -44,7 +44,9 @@ const activeModuleCode = FILE_TO_MODULE[currentFileKey] || null;
 
 // Unified registry (js/data/usaaao_index.js). Keep the historical oldest-year-first
 // display order on module pages; Array#sort is stable so paper order is preserved.
-const rawProblems = [...USAAAO_PROBLEMS].sort((a, b) => a.year - b.year);
+const rawProblems = [...USAAAO_PROBLEMS].sort((a, b) =>
+    (a.year - b.year) || (a.round === 'Practice Round' ? -1 : b.round === 'Practice Round' ? 1 : 0)
+);
 
 // Filter problems for the current module page (defaults untagged legacy problems to T1)
 const allProblems = activeModuleCode
@@ -349,31 +351,75 @@ function renderPaginationControls() {
     const totalPages = Math.ceil(filteredProblems.length / itemsPerPage);
     if (totalPages <= 1) return;
 
-    for (let i = 1; i <= totalPages; i++) {
+    const goToPage = (target) => {
+        if (target < 1 || target > totalPages || target === currentPage) return;
+        if (!isAuthenticated() && target > 1) {
+            triggerGuestLimitModal({ context: 'locked_problem', mode: 'signup' });
+            return;
+        }
+        currentPage = target;
+        renderPage();
+        const mainEl = document.querySelector('.dashboard-main');
+        if (mainEl) {
+            mainEl.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+            const section = document.querySelector('.problem-section');
+            if (section) {
+                window.scrollTo({
+                    top: section.offsetTop - 120,
+                    behavior: 'smooth'
+                });
+            }
+        }
+    };
+
+    const makeBtn = (label, page, { active = false, disabled = false, ariaLabel = '' } = {}) => {
         const btn = document.createElement('button');
-        btn.className = 'page-btn' + (i === currentPage ? ' active' : '');
-        btn.innerText = i;
-        btn.onclick = () => {
-            if (!isAuthenticated() && i > 1) {
-                triggerGuestLimitModal({ context: 'locked_problem', mode: 'signup' });
-                return;
-            }
-            currentPage = i;
-            renderPage();
-            const mainEl = document.querySelector('.dashboard-main');
-            if (mainEl) {
-                mainEl.scrollTo({ top: 0, behavior: 'smooth' });
-            } else {
-                const section = document.querySelector('.problem-section');
-                if (section) {
-                    window.scrollTo({
-                        top: section.offsetTop - 120,
-                        behavior: 'smooth'
-                    });
-                }
-            }
-        };
-        container.appendChild(btn);
+        btn.type = 'button';
+        btn.className = 'page-btn' + (active ? ' active' : '');
+        btn.textContent = label;
+        if (ariaLabel) btn.setAttribute('aria-label', ariaLabel);
+        if (disabled) {
+            btn.disabled = true;
+            btn.style.opacity = '0.4';
+            btn.style.cursor = 'not-allowed';
+        } else {
+            btn.onclick = () => goToPage(page);
+        }
+        return btn;
+    };
+
+    const items = [];
+    if (totalPages <= 9) {
+        for (let i = 1; i <= totalPages; i++) items.push(i);
+    } else {
+        items.push(1);
+        const start = Math.max(2, currentPage - 2);
+        const end = Math.min(totalPages - 1, currentPage + 2);
+        if (start > 2) items.push('...');
+        for (let i = start; i <= end; i++) items.push(i);
+        if (end < totalPages - 1) items.push('...');
+        items.push(totalPages);
+    }
+
+    if (totalPages > 9) {
+        container.appendChild(makeBtn('‹', currentPage - 1, { disabled: currentPage === 1, ariaLabel: 'Previous page' }));
+    }
+
+    for (const item of items) {
+        if (item === '...') {
+            const span = document.createElement('span');
+            span.className = 'page-ellipsis';
+            span.textContent = '…';
+            span.setAttribute('aria-hidden', 'true');
+            container.appendChild(span);
+        } else {
+            container.appendChild(makeBtn(String(item), item, { active: item === currentPage }));
+        }
+    }
+
+    if (totalPages > 9) {
+        container.appendChild(makeBtn('›', currentPage + 1, { disabled: currentPage === totalPages, ariaLabel: 'Next page' }));
     }
 }
 
