@@ -60,7 +60,8 @@ function isNaoProblem(problem) {
 
 function buildSourceBadgeHtml(problem) {
     if (isNaoProblem(problem)) {
-        return `<span class="source-badge round-badge-nao">${problem.id} · USAAAO NAO · ${problem.year} · Free-Response</span>`;
+        const formatLabel = problem.format === 'mcq' ? 'MCQ' : 'Free-Response';
+        return `<span class="source-badge round-badge-nao">${problem.id} · USAAAO NAO · ${problem.year} · ${formatLabel}</span>`;
     }
     return `<span class="source-badge">${problem.id} / ${problem.competition} ${problem.year}</span>`;
 }

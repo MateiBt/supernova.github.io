@@ -22,6 +22,12 @@ import { usaaao_2023 } from './usaaao_2023.js';
 import { usaaao_2024 } from './usaaao_2024.js';
 import { usaaao_2025 } from './usaaao_2025.js';
 import { usaaao_2026 } from './usaaao_2026.js';
+import { usaaao_nao_2014 } from './usaaao_nao_2014.js';
+import { usaaao_nao_2015 } from './usaaao_nao_2015.js';
+import { usaaao_nao_2016 } from './usaaao_nao_2016.js';
+import { usaaao_nao_2017 } from './usaaao_nao_2017.js';
+import { usaaao_nao_2018 } from './usaaao_nao_2018.js';
+import { usaaao_nao_2019 } from './usaaao_nao_2019.js';
 import { usaaao_nao_2020 } from './usaaao_nao_2020.js';
 import { usaaao_nao_2021 } from './usaaao_nao_2021.js';
 import { usaaao_nao_2022 } from './usaaao_nao_2022.js';
@@ -38,7 +44,7 @@ import { usaaao_nao_2026 } from './usaaao_nao_2026.js';
  * @property {string}          uniqueId         Stable progress key, e.g. "q17_18_usaaao_2022" or "p1_usaaao_nao_2024".
  * @property {string}          id               Display label, e.g. "Q17" or "P1".
  * @property {string}          competition      "USAAAO" or "USAAAO Practice".
- * @property {number}          year             2015 … 2026.
+ * @property {number}          year             2014 … 2026.
  * @property {string}          round            Paper the problem comes from ("First Round", "Practice Round", or "NAO / Second Round").
  * @property {'mcq'|'free-response'} format     Question format.
  * @property {ModuleId}        module           Curriculum module code (legacy untagged → "T1").
@@ -62,8 +68,8 @@ const ROUND_ORDER_DESC = {
 };
 
 /**
- * Per-paper sources covering the USAAAO First Round archive (2015 Practice + 2015–2026)
- * and the USAAAO NAO / Second Round archive (2020–2026).
+ * Per-paper sources covering the complete USAAAO archive (2014–2026):
+ * First Round & Practice (2015–2026) and NAO / Second Round (2014–2026).
  * Individual problems may override with their own `round` field.
  */
 const YEAR_SOURCES = [
@@ -80,6 +86,12 @@ const YEAR_SOURCES = [
     { year: 2024, round: DEFAULT_ROUND, problems: usaaao_2024 },
     { year: 2025, round: DEFAULT_ROUND, problems: usaaao_2025 },
     { year: 2026, round: DEFAULT_ROUND, problems: usaaao_2026 },
+    { year: 2014, round: NAO_ROUND, problems: usaaao_nao_2014 },
+    { year: 2015, round: NAO_ROUND, problems: usaaao_nao_2015 },
+    { year: 2016, round: NAO_ROUND, problems: usaaao_nao_2016 },
+    { year: 2017, round: NAO_ROUND, problems: usaaao_nao_2017 },
+    { year: 2018, round: NAO_ROUND, problems: usaaao_nao_2018 },
+    { year: 2019, round: NAO_ROUND, problems: usaaao_nao_2019 },
     { year: 2020, round: NAO_ROUND, problems: usaaao_nao_2020 },
     { year: 2021, round: NAO_ROUND, problems: usaaao_nao_2021 },
     { year: 2022, round: NAO_ROUND, problems: usaaao_nao_2022 },
