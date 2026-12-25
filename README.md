@@ -17,12 +17,12 @@
 
 ## Platform Overview
 
-Supernova Guide is a static web platform built by Olympiad students for structured theoretical, data-analysis, and observational astrophysics training. Across the repository, it ships **628 indexed problems** (**424** USAAAO archive entries covering all 385 First Round &amp; Practice Round questions from 2015–2026 plus **64** NAO / Second Round free-response problems from 2020–2026, **89** original 10-point rotation challenges, and **115** official SAC 2026 past-exam MCQs), a WebGL 3D planetarium, an interactive solar-tilt virtual lab, and cross-device progress tracking.
+Supernova Guide is a static web platform built by Olympiad students for structured theoretical, data-analysis, and observational astrophysics training. Across the repository, it ships **709 indexed problems** (**505** USAAAO archive entries covering all 385 First Round &amp; Practice Round questions from 2015–2026 plus **145** NAO / Second Round problems from 2014–2026, **89** original 10-point rotation challenges, and **115** official SAC 2026 past-exam MCQs), a WebGL 3D planetarium, an interactive solar-tilt virtual lab, and cross-device progress tracking.
 
 | Section | Entry Point | Scope &amp; Verified Contents | Status |
 | :--- | :--- | :--- | :--- |
 | **Landing &amp; Dashboard** | [`index.html`](index.html), [`dashboard.html`](dashboard.html) | Command hub surfacing active daily/weekly/monthly rotations, solved counters, rank progress, and quick navigation. | Live |
-| **16-Module Olympiad Curriculum** | [`problems.html`](problems.html), [`practice/`](practice/), [`handouts/`](handouts/) | **12 Theory (`T1–T12`)**, **2 Data Analysis (`D1–D2`)**, and **2 Observational (`O1–O2`)** modules backed by **424 indexed USAAAO entries** (complete 2015 Practice + 2015–2026 First Round archive and 2020–2026 NAO / Second Round free-response archive) and 16 handout shells (`T1` Chapters 1–2 authored; `T1` Ch. 3–9, `T2–O2` handouts, and interactive `D1/D2` data-reduction workbenches in progress). | Practice live · Handouts &amp; D1/D2 in progress |
+| **16-Module Olympiad Curriculum** | [`problems.html`](problems.html), [`practice/`](practice/), [`handouts/`](handouts/) | **12 Theory (`T1–T12`)**, **2 Data Analysis (`D1–D2`)**, and **2 Observational (`O1–O2`)** modules backed by **505 indexed USAAAO entries** (complete 2015 Practice + 2015–2026 First Round archive and complete 2014–2026 NAO / Second Round archive) and 16 handout shells (`T1` Chapters 1–2 authored; `T1` Ch. 3–9, `T2–O2` handouts, and interactive `D1/D2` data-reduction workbenches in progress). | Practice live · Handouts &amp; D1/D2 in progress |
 | **Rotations Calendar (`POTD · POTW · POTM`)** | [`challenges.html`](challenges.html), [`solar-lab.html`](solar-lab.html) | **89 original 10.0-point Olympiad problems** scheduled on UTC midnight cutoffs from `19.10.2026`: **77 POTDs** (`19.10.2026 – 03.01.2027`), **10 POTWs** (`19.10.2026 – 27.12.2026`), and **2 POTMs** (with the Chimera Flash 3D AGB simulator &amp; standalone 32-point Gauss–Legendre Solar Tilt Virtual Lab). Solutions unlock automatically once archived. | Live |
 | **3D Observatory &amp; Planetarium** | [`planetarium.html`](planetarium.html) | Three.js WebGL celestial sphere &amp; 2D HUD loaded with **8,921 HYG stars**, **134 Messier/Caldwell/NGC DSOs**, and **88 IAU constellations** (stick figures + IAU boundaries), supporting blind-map/telescope drills, ELO leaderboards, and 1v1 Firebase RTDB lobbies. | Live |
 | **Competitions &amp; SAC 2026 Mock** | [`competitions.html`](competitions.html), [`sac2026-mock.html`](sac2026-mock.html) | Official Supernova Astrophysics Cup (SAC 2026, 14–21 Nov 2026) results archive &amp; verified statistics (`data/sac2026_stats.json`), plus a timed/practice mock exam covering all **115 official MCQs** across Open Qualifier (30), Selection Round (40), and Grand Final (45). | Live |
@@ -42,7 +42,7 @@ Supernova Guide intentionally avoids bundlers, frameworks, and transpilation ste
 - **Structured Data Modules ([`js/data/`](js/data/)):**
   - [`js/data/modules.js`](js/data/modules.js) — Canonical 16-module syllabus catalogue (`T1–T12`, `D1–D2`, `O1–O2`).
   - [`js/data/rotations_data.js`](js/data/rotations_data.js) — Date-indexed `potdByDate`, ISO-week-indexed `potwByWeek`, and month-indexed `potmByMonth` catalog anchored to `EPOCH_UTC = Date.UTC(2026, 9, 19)` (`19.10.2026 00:00 UT`), with deterministic UTC status helpers (`archived`, `active`, `upcoming`).
-  - [`js/data/usaaao_index.js`](js/data/usaaao_index.js) + `usaaao_2015_practice.js`, `usaaao_2015.js`…`usaaao_2026.js`, `usaaao_nao_2020.js`…`usaaao_nao_2026.js` — Normalized USAAAO problem bank (424 entries covering all 13 First Round &amp; Practice papers from 2015–2026 and 7 NAO / Second Round papers from 2020–2026).
+  - [`js/data/usaaao_index.js`](js/data/usaaao_index.js) + `usaaao_2015_practice.js`, `usaaao_2015.js`…`usaaao_2026.js`, `usaaao_nao_2014.js`…`usaaao_nao_2026.js` — Normalized complete USAAAO problem bank (505 entries covering all 13 First Round &amp; Practice papers from 2015–2026 and all 13 NAO / Second Round papers from 2014–2026).
   - [`js/data/sac2026/`](js/data/sac2026/) — Schema-validated Round 1, Round 2, and Round 3 papers for `sac2026-mock.html`.
 - **Math &amp; Graphics:** MathJax v3 (`tex-mml-chtml.js`) for LaTeX derivations across practice sets, handouts, and rotations; Three.js `r128` for the WebGL planetarium; Chart.js for progress analytics; custom 32-point Gauss–Legendre quadrature engine ([`js/solar_lab/`](js/solar_lab/)) for POTM #2.
 - **CI / Firebase Rules Automation ([`.github/workflows/deploy-firebase-rules.yml`](.github/workflows/deploy-firebase-rules.yml)):** Validates `firebase.json`, `.firebaserc`, and `database.rules.json` on pull requests and deploys RTDB rules automatically on `main` when `FIREBASE_SERVICE_ACCOUNT` is configured.
@@ -70,10 +70,10 @@ supernova.github.io/
 │   ├── data/
 │   │   ├── modules.js              # 16-module curriculum metadata (T1–T12, D1–D2, O1–O2)
 │   │   ├── rotations_data.js       # 77 POTDs, 10 POTWs, 2 POTMs + UTC calendar helpers
-│   │   ├── usaaao_index.js         # Unified index over 424 USAAAO archive entries
+│   │   ├── usaaao_index.js         # Unified index over 505 USAAAO archive entries
 │   │   ├── usaaao_2015_practice.js # 2015 Practice Round (20 MCQs)
 │   │   ├── usaaao_2015..2026.js    # Complete 2015–2026 USAAAO First Round sets
-│   │   ├── usaaao_nao_2020..2026.js# Complete 2020–2026 USAAAO NAO / Second Round sets
+│   │   ├── usaaao_nao_2014..2026.js# Complete 2014–2026 USAAAO NAO / Second Round sets
 │   │   └── sac2026/                # Round 1 (30), Round 2 (40), Round 3 (45) MCQ papers
 │   ├── planetarium/                # Three.js engine, HYG/DSO catalogs, drills, lobbies
 │   └── solar_lab/                  # 32-pt Gauss–Legendre simulator & virtual station
