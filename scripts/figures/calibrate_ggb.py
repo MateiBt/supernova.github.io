@@ -174,7 +174,7 @@ def build_calib_q26_2025() -> GGBCanvas:
     projB_2d = sp.project(projB_3d)[:2]
     c.dotted(pB_2d, projB_2d, color="blue", width=2.2, dash="2.2,3.4")
     c.vector(star_2d, projB_2d, color="blue", width=2.0)
-    c.point(pB_2d[0], pB_2d[1], label="Planet B", color="blue", r=4.5, offset=(9, 4), avoid_collisions=False)
+    c.point(pB_2d[0], pB_2d[1], label="Planet B", color="blue", r=4.5, offset=(12, -10), avoid_collisions=False)
     c.point(projB_2d[0], projB_2d[1], label="Projection B", color="blue", r=4.0, offset=(10, -10), avoid_collisions=False)
 
     # Central Star & projected longitude angle arcs lambda_A, lambda_B (zero overlap!)
