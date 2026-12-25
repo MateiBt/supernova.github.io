@@ -341,11 +341,11 @@ class GGBCanvas:
                 f'<path d="M 0.5 1 L 9 4 L 0.5 7 L 2.2 4 Z" fill="{color_hex}"/></marker>'
             )
         else:
-            # Slender swept GeoGebra Classic vector arrowhead
+            # Slender swept GeoGebra Classic vector arrowhead (11.2 x 6.8 px)
             self._defs.append(
-                f'<marker id="{mid}" viewBox="0 0 14 9" refX="12.2" refY="4.5" '
-                f'markerWidth="12.5" markerHeight="8.0" orient="auto-start-reverse" markerUnits="userSpaceOnUse">'
-                f'<path d="M 0.4 0.8 L 13.2 4.5 L 0.4 8.2 L 2.6 4.5 Z" fill="{color_hex}"/></marker>'
+                f'<marker id="{mid}" viewBox="0 0 14 9" refX="12.4" refY="4.5" '
+                f'markerWidth="11.2" markerHeight="6.8" orient="auto-start-reverse" markerUnits="userSpaceOnUse">'
+                f'<path d="M 0.5 1.0 L 13.3 4.5 L 0.5 8.0 L 2.7 4.5 Z" fill="{color_hex}"/></marker>'
             )
         self._markers[key] = mid
         return mid
@@ -689,6 +689,7 @@ class GGBCanvas:
         label_size: float = 14.5,
         label_radius_factor: float = 1.48,
         reflex: bool = False,
+        label_color: str | None = None,
     ) -> None:
         """Exact GeoGebra angle sector + arc between rays vertex->p1 and vertex->p2."""
         vx, vy = vertex
@@ -720,7 +721,8 @@ class GGBCanvas:
             lr = r * label_radius_factor
             lx = vx + lr * math.cos(amid)
             ly = vy - lr * math.sin(amid) + 4.5
-            self.label(lx, ly, label, color=c, size=label_size, math=math_label, anchor="middle", halo=True, avoid_collisions=True)
+            lc = self.color(label_color) if label_color else (self.palette["black"] if color == "muted" else c)
+            self.label(lx, ly, label, color=lc, size=label_size, math=math_label, anchor="middle", halo=True, avoid_collisions=True)
 
     def right_angle(
         self,

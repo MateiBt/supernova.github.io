@@ -40,6 +40,8 @@ export const potdByDate = {
 </ol>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Sidereal time conversion, horizon refraction geometry (\\(z_0 = 90^\\circ + R_0\\)), and diurnal setting intervals.</p>
 
+<img src="assets/img/figures/potd/potd_2026_10_19_sol.svg" alt="POTD Day 1 — Celestial Sphere, Horizon Refraction & Diurnal Arcs" class="user-diagram" onclick="window.openImageModal(this)">
+
 <p><strong>(a) Observer's Latitude \\(\\phi\\) (4.5 points)</strong></p>
 <p><strong>1. Local Mean Solar Time &amp; Local Sidereal Time:</strong><br>
 The observer's longitude is \\(\\lambda = 24.81^\\circ\\text{ E} = 1^{\\text{h}}39^{\\text{m}}14.4^{\\text{s}}\\), while the standard meridian for \\(\\text{UTC}+2\\) is \\(\\lambda_0 = 30^\\circ\\text{ E} = 2^{\\text{h}}00^{\\text{m}}00^{\\text{s}}\\). The local mean solar time of the observation is:</p>
@@ -96,8 +98,11 @@ Both stars set around local sidereal time \\(s_{\\text{set}} \\approx 4^{\\text{
 <p>Assume that the comet is bright enough to be visible during twilight, but dim enough to be invisible in daylight. Also assume that the observations ended when the comet became invisible.</p>
 <div style="background: rgba(53, 230, 255, 0.08); border-left: 3px solid var(--accent-blue); padding: 12px 16px; border-radius: 6px; margin-top: 12px;">
     <strong>Find the date when the comet will reach perihelion. Neglect atmospheric effects.</strong> <em>(10.0 points)</em>
-</div>`,
+</div>
+<img src="assets/img/figures/potd/potd_2026_10_20_desc.svg" alt="POTD Day 2 — Vernal Equinox Sunrise Horizon Setup" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Horizon spherical geometry at sunrise on the vernal equinox, heliocentric triangle law of cosines, and Kepler's Equation for time to perihelion.</p>
+
+<img src="assets/img/figures/potd/potd_2026_10_20_sol.svg" alt="POTD Day 2 Solution — Elongation Triangle & Heliocentric Perihelion Passage" class="user-diagram" onclick="window.openImageModal(this)">
 
 <p><strong>Step 1: Elongation from the Rising Sun (3.0 points)</strong><br>
 Because the comet remains visible throughout twilight and disappears at the onset of daylight, the final recorded observation occurs at exact geometric sunrise (\\(z_\\odot = 90^\\circ,\\ h_\\odot = 0^\\circ\\)). On the morning of the spring equinox (\\(\\delta_\\odot = 0^\\circ\\)), the Sun rises due East at azimuth \\(A_\\odot = 90^\\circ\\).</p>
@@ -140,6 +145,7 @@ By Kepler's Third Law, the comet's orbital period is \\(P = a^{3/2} = 35^{1.5} \
         difficultyText: "2.9 / 10.0",
         description: `<p>A double-lined spectroscopic binary consists of two stars moving in eccentric orbits around their common center of mass. Its orbital period is \\(P = 8.00\\text{ days}\\), eccentricity is \\(e = 0.30\\), and orbital inclination is \\(i = 60.0^\\circ\\). The measured radial-velocity semi-amplitudes are:</p>
 <p>$$ K_1 = 120\\ \\mathrm{km\\,s^{-1}}, \\qquad K_2 = 180\\ \\mathrm{km\\,s^{-1}} $$</p>
+<img src="assets/img/figures/potd/potd_2026_10_21_desc.svg" alt="POTD Day 3 — Eccentric Double-Lined Spectroscopic Binary" class="user-diagram" onclick="window.openImageModal(this)">
 <ol type="a" style="padding-left: 20px; line-height: 1.8;">
     <li>Determine the mass ratio \\(M_1/M_2\\). <em>(1.0 point)</em></li>
     <li>Calculate the semimajor axes \\(a_1\\) and \\(a_2\\) of the individual orbits around the center of mass. <em>(2.0 points)</em></li>
@@ -148,7 +154,9 @@ By Kepler's Third Law, the comet's orbital period is \\(P = a^{3/2} = 35^{1.5} \
     <li>Calculate the orbital speed of each star at periastron. <em>(1.5 points)</em></li>
     <li>A student analyzes the same system assuming a circular, edge-on orbit and uses the measured values of \\(K_1\\), \\(K_2\\), and \\(P\\). Determine the total mass inferred by the student and the percentage error relative to the true total mass. <em>(2.0 points)</em></li>
 </ol>`,
-        solutionHtml: `<p><strong>(a) Mass Ratio (1.0 point):</strong><br>
+        solutionHtml: `<img src="assets/img/figures/potd/potd_2026_10_21_sol.svg" alt="POTD Day 3 Solution — Scaled Binary Orbits & Eccentric RV Curves" class="user-diagram" onclick="window.openImageModal(this)">
+
+<p><strong>(a) Mass Ratio (1.0 point):</strong><br>
 In any center-of-mass frame, the radial-velocity semi-amplitudes are inversely proportional to the stellar masses:</p>
 <p>$$ \\frac{M_1}{M_2} = \\frac{K_2}{K_1} = \\frac{180\\ \\mathrm{km\\,s^{-1}}}{120\\ \\mathrm{km\\,s^{-1}}} = \\mathbf{1.50} $$</p>
 
@@ -219,6 +227,8 @@ Assuming \\(e = 0\\) and \\(i = 90^\\circ\\) omits the factor \\(\\frac{(1 - e^2
 </table>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Focal-plane plate scale calibration, image-to-sensor pixel scaling, and asteroid angular trail rate conversion.</p>
 
+<img src="assets/img/figures/potd/potd_2026_10_22_sol.svg" alt="POTD Day 4 Solution — Focal-Plane Plate Scale & Asteroid Trail Calibration" class="user-diagram" onclick="window.openImageModal(this)">
+
 <p><strong>Step 1: Telescope Focal Length &amp; Sensor Plate Scale (3.0 points)</strong><br>
 For an \\(f/5\\) optical system with aperture diameter \\(D = 200\\text{ mm}\\), the focal length is:</p>
 <p>$$ F = 5 \\times 200\\text{ mm} = 1000\\text{ mm} = 1.00\\text{ m} $$</p>
@@ -267,7 +277,9 @@ If the displayed image is measured at screen width \\(W_{\\text{disp}}\\) and an
     <li>Calculate the ratio of the incorrect distance to the correct distance. <em>(2.0 points)</em></li>
     <li>Determine the apparent magnitude the star would have if placed at a distance of \\(100\\text{ pc}\\), with the same extinction. <em>(2.5 points)</em></li>
 </ol>`,
-        solutionHtml: `<p><strong>(a) True Distance to the Star (3.0 points):</strong><br>
+        solutionHtml: `<img src="assets/img/figures/potd/potd_2026_10_23_sol.svg" alt="POTD Day 5 Solution — Interstellar Dust Extinction & Distance Modulus" class="user-diagram" onclick="window.openImageModal(this)">
+
+<p><strong>(a) True Distance to the Star (3.0 points):</strong><br>
 First, calculate the visual extinction along the line of sight:</p>
 <p>$$ A_V = 3.1\\,E(B-V) = 3.1 \\times 0.35 = 1.085\\text{ mag} $$</p>
 <p>Using the extinction-corrected distance modulus formula \\(m_V - M_V = 5\\log_{10}\\!\\left(\\frac{d}{10\\text{ pc}}\\right) + A_V\\):</p>
@@ -309,7 +321,9 @@ Setting \\(A_V = 0\\) gives an apparent distance modulus of \\(m_V - M_V = 12.40
     <li>Recalculate the total lifetime if the fraction of mass available as fuel is assumed to be \\(10\\%\\), as for the Sun. <em>(2.5 points)</em></li>
     <li>Calculate the percentage difference between the two lifetime estimates. <em>(2.5 points)</em></li>
 </ol>`,
-        solutionHtml: `<p><strong>(a) Main-Sequence Lifetime with \\(f_\\star = 12\\%\\) (3.0 points):</strong><br>
+        solutionHtml: `<img src="assets/img/figures/potd/potd_2026_10_24_sol.svg" alt="POTD Day 6 Solution — Main-Sequence Fuel Gauge & Lifetime Scaling" class="user-diagram" onclick="window.openImageModal(this)">
+
+<p><strong>(a) Main-Sequence Lifetime with \\(f_\\star = 12\\%\\) (3.0 points):</strong><br>
 Since main-sequence lifetime is proportional to available fuel mass \\(f M\\) and inversely proportional to luminosity \\(L\\):</p>
 <p>$$ \\tau_\\star = \\tau_\\odot \\left(\\frac{f_\\star}{f_\\odot}\\right)\\left(\\frac{M_\\star}{M_\\odot}\\right)\\left(\\frac{L_\\star}{L_\\odot}\\right)^{-1} = 10^{10}\\text{ yr} \\times \\left(\\frac{0.12}{0.10}\\right) \\times \\left(\\frac{4}{64}\\right) = \\mathbf{7.50 \\times 10^8\\text{ years}} \\ (750\\text{ Myr}) $$</p>
 
@@ -343,12 +357,15 @@ Relative to the true lifetime \\(\\tau_\\star = 750\\text{ Myr}\\) (or relative 
         difficultyClass: "easy",
         difficultyText: "1.8 / 10.0",
         description: `<p>The Earth moves around the Sun on a circular orbit with orbital speed \\(v = 29.8\\ \\mathrm{km\\,s^{-1}}\\). A distant star lies exactly in the ecliptic plane. Take \\(c = 3.00 \\times 10^5\\ \\mathrm{km\\,s^{-1}}\\).</p>
+<img src="assets/img/figures/potd/potd_2026_10_25_desc.svg" alt="POTD Day 7 — Annual Stellar Aberration Orbital Setup" class="user-diagram" onclick="window.openImageModal(this)">
 <ol type="a" style="padding-left: 20px; line-height: 1.8;">
     <li>At what two orbital configurations during the year is the apparent angular displacement of the star due to annual aberration largest? <em>(3.0 points)</em></li>
     <li>Calculate the maximum angular displacement using the small-angle approximation \\(\\tan\\theta \\simeq \\theta \\simeq \\frac{v}{c}\\). <em>(3.0 points)</em></li>
     <li>Suppose the star is instead observed at an ecliptic latitude of \\(30^\\circ\\). Determine the maximum aberrational displacement and express it in arcseconds. <em>(4.0 points)</em></li>
 </ol>`,
-        solutionHtml: `<p><strong>(a) Orbital Configurations of Maximum Aberration (3.0 points):</strong><br>
+        solutionHtml: `<img src="assets/img/figures/potd/potd_2026_10_25_sol.svg" alt="POTD Day 7 Solution — Velocity-Addition Aberration & Quadrature Maxima" class="user-diagram" onclick="window.openImageModal(this)">
+
+<p><strong>(a) Orbital Configurations of Maximum Aberration (3.0 points):</strong><br>
 Annual stellar aberration depends on the component of Earth's orbital velocity perpendicular to the star's line of sight (\\(v_\\perp = v\\sin\\Phi\\), where \\(\\Phi\\) is the angle between \\(\\vec{v}_\\oplus\\) and the line of sight). Because Earth's velocity vector in a circular orbit is always perpendicular to the Sun–Earth radius vector, \\(\\vec{v}_\\oplus\\) is strictly perpendicular to the star's line of sight (\\(\\Phi = 90^\\circ\\)) when the star is at <strong>opposition</strong> and at <strong>conjunction</strong> with the Sun.</p>
 
 <p><strong>(b) Maximum Angular Displacement (3.0 points):</strong><br>
@@ -386,6 +403,7 @@ A star at ecliptic latitude \\(\\beta = 30^\\circ\\) traces an annual aberration
         difficultyClass: "easy",
         difficultyText: "2.5 / 10.0",
         description: `<p>The Earth's sidereal rotation period is \\(T_{\\mathrm{rot}} = 23\\text{ h } 56\\text{ min } 4.09\\text{ s}\\). Its orbital period is \\(365.256\\text{ days}\\) and its orbital eccentricity is \\(e = 0.0167\\). For calculations at perihelion and aphelion, assume that the Earth's instantaneous orbital angular velocity remains constant over the duration of one solar day.</p>
+<img src="assets/img/figures/potd/potd_2026_10_26_desc.svg" alt="POTD Day 8 — Sidereal vs. Solar Day Orbital Geometry" class="user-diagram" onclick="window.openImageModal(this)">
 <ol type="a" style="padding-left: 20px; line-height: 1.8;">
     <li>Determine the mean solar day, treating the Earth's orbit as circular. <em>(1.5 points)</em></li>
     <li>Calculate the approximate instantaneous solar-day length at perihelion. <em>(2.0 points)</em></li>
@@ -394,7 +412,9 @@ A star at ecliptic latitude \\(\\beta = 30^\\circ\\) traces an annual aberration
     <li>If the Earth's orbital eccentricity were increased while its orbital period and sidereal rotation period remained unchanged, how would the difference between the solar-day lengths at perihelion and aphelion change? <em>(1.5 points)</em></li>
     <li>Suppose the Earth rotates in the opposite direction, with the same sidereal rotation period in magnitude. Calculate the resulting mean interval between successive noons. <em>(2.0 points)</em></li>
 </ol>`,
-        solutionHtml: `<p><strong>(a) Mean Solar Day (1.5 points):</strong><br>
+        solutionHtml: `<img src="assets/img/figures/potd/potd_2026_10_26_sol.svg" alt="POTD Day 8 Solution — Kepler's 2nd Law & Solar-Day Variation" class="user-diagram" onclick="window.openImageModal(this)">
+
+<p><strong>(a) Mean Solar Day (1.5 points):</strong><br>
 Converting the sidereal rotation period to seconds gives \\(T_{\\mathrm{rot}} = 23 \\times 3600 + 56 \\times 60 + 4.09 = 86,164.09\\text{ s}\\). For a prograde circular orbit with \\(N = 365.256\\text{ mean solar days}\\) (\\(366.256\\) sidereal rotations per orbit), the synodic relation \\(\\frac{1}{T_{\\mathrm{solar,mean}}} = \\frac{1}{T_{\\mathrm{rot}}} - \\frac{1}{P_{\\mathrm{orb}}}\\) yields:</p>
 <p>$$ T_{\\mathrm{solar,mean}} = T_{\\mathrm{rot}}\\left(1 + \\frac{1}{365.256}\\right) = 86,164.09\\text{ s} \\times \\frac{366.256}{365.256} = \\mathbf{86,400.00\\text{ s}} = \\mathbf{24\\text{ h } 00\\text{ min } 00.00\\text{ s}} $$</p>
 <p>where the mean daily orbital advance adds \\(\\Delta t_{\\mathrm{mean}} = T_{\\mathrm{solar,mean}} - T_{\\mathrm{rot}} = 235.91\\text{ s}\\) (\\(3\\text{ min } 55.91\\text{ s}\\)) to the sidereal day.</p>
@@ -440,6 +460,7 @@ If the Earth rotated in the opposite (retrograde) sense, the solar and sidereal 
         difficultyClass: "easy",
         difficultyText: "3.3 / 10.0",
         description: `<p>A planet moves on an elliptical orbit around the Sun with semimajor axis \\(a = 2.20\\text{ AU}\\) and eccentricity \\(e = 0.30\\). At a particular instant, the planet is observed at opposition with true anomaly \\(f = 60.0^\\circ\\), measured from periastron in the direction of orbital motion. The Earth moves on a circular orbit of radius \\(1.00\\text{ AU}\\) and period \\(365.25\\text{ days}\\). The two orbital planes coincide.</p>
+<img src="assets/img/figures/potd/potd_2026_10_27_desc.svg" alt="POTD Day 9 — Eccentric Outer Planet at Opposition (f = 60°)" class="user-diagram" onclick="window.openImageModal(this)">
 <ol type="a" style="padding-left: 20px; line-height: 1.8;">
     <li>Determine the planet's orbital period in years and days. <em>(1.0 point)</em></li>
     <li>Calculate its heliocentric distance at the instant of observation. <em>(1.5 points)</em></li>
@@ -448,7 +469,9 @@ If the Earth rotated in the opposite (retrograde) sense, the solar and sidereal 
     <li>Determine the mean synodic period of the planet as observed from Earth. <em>(1.0 point)</em></li>
     <li>Compare the instantaneous apparent angular velocity with the value obtained by treating the planet's orbit as circular with the same semimajor axis. <em>(2.0 points)</em></li>
 </ol>`,
-        solutionHtml: `<p><strong>(a) Orbital Period (1.0 point):</strong><br>
+        solutionHtml: `<img src="assets/img/figures/potd/potd_2026_10_27_sol.svg" alt="POTD Day 9 Solution — Velocity Decomposition & Retrograde Angular Rate" class="user-diagram" onclick="window.openImageModal(this)">
+
+<p><strong>(a) Orbital Period (1.0 point):</strong><br>
 By Kepler's Third Law:</p>
 <p>$$ P = a^{3/2} = (2.20)^{3/2} \\approx \\mathbf{3.263\\text{ years}} \\approx \\mathbf{1191.8\\text{ days}} $$</p>
 
@@ -541,13 +564,16 @@ Bolometric surface flux is \\(F_{\\mathrm{surf}} = \\sigma_{\\mathrm{SB}} T^4\\)
         description: `<p>A distant galaxy lies exactly behind a foreground galaxy cluster. The cluster is approximated as a point mass \\(M = 5.0 \\times 10^{14} M_\\odot\\). The distances from the observer to the cluster and source, and from the cluster to the source, are:</p>
 <p>$$ D_L = 1.0\\text{ Gpc}, \\qquad D_S = 2.0\\text{ Gpc}, \\qquad D_{LS} = 1.0\\text{ Gpc} $$</p>
 <p>In the weak-field approximation, the deflection angle of a light ray passing a point mass with impact parameter \\(b\\) is \\(\\alpha = \\frac{4GM}{c^2 b}\\). Assume small angles and Euclidean lens geometry.</p>
+<img src="assets/img/figures/potd/potd_2026_10_29_desc.svg" alt="POTD Day 11 — On-Axis Gravitational Lensing Setup" class="user-diagram" onclick="window.openImageModal(this)">
 <ol type="a" style="padding-left: 20px; line-height: 1.8;">
     <li>Determine the angular radius of the Einstein ring in arcseconds. <em>(4.0 points)</em></li>
     <li>Calculate the angular diameter of the ring. <em>(1.5 points)</em></li>
     <li>Determine the physical radius of the ring in the plane of the lens. <em>(2.5 points)</em></li>
     <li>How would the angular radius change if the cluster mass were increased by a factor of four? <em>(2.0 points)</em></li>
 </ol>`,
-        solutionHtml: `<p><strong>(a) Angular Radius of the Einstein Ring \\(\\theta_E\\) (4.0 points):</strong><br>
+        solutionHtml: `<img src="assets/img/figures/potd/potd_2026_10_29_sol.svg" alt="POTD Day 11 Solution — Thin-Lens Ray Geometry & Einstein Ring" class="user-diagram" onclick="window.openImageModal(this)">
+
+<p><strong>(a) Angular Radius of the Einstein Ring \\(\\theta_E\\) (4.0 points):</strong><br>
 For a source aligned on the optical axis behind the lens, the small-angle lens geometry relates the impact parameter \\(b = D_L \\theta_E\\) and deflection angle \\(\\alpha\\) via \\(D_S \\theta_E = D_{LS} \\alpha\\). Substituting \\(\\alpha = \\frac{4GM}{c^2 D_L \\theta_E}\\) gives:</p>
 <p>$$ \\theta_E = \\sqrt{\\frac{4GM}{c^2}\\frac{D_{LS}}{D_L D_S}} $$</p>
 <p>Using \\(\\frac{2GM_\\odot}{c^2} = 2.953\\text{ km}\\) and \\(1\\text{ Gpc} = 3.0857 \\times 10^{25}\\text{ m}\\), we have \\(\\frac{4GM}{c^2} = 2(2.953 \\times 10^3\\text{ m})(5.0 \\times 10^{14}) = 2.953 \\times 10^{18}\\text{ m} \\approx 95.71\\text{ pc}\\) and \\(\\frac{D_{LS}}{D_L D_S} = \\frac{1.0\\text{ Gpc}}{(1.0\\text{ Gpc})(2.0\\text{ Gpc})} = 0.50\\text{ Gpc}^{-1} = 5.0 \\times 10^{-10}\\text{ pc}^{-1}\\):</p>
@@ -581,6 +607,7 @@ Because \\(\\theta_E \\propto \\sqrt{M}\\), quadrupling the cluster mass increas
         difficultyClass: "easy",
         difficultyText: "3.6 / 10.0",
         description: `<p>An asteroid is observed at opposition while moving in a prograde heliocentric orbit in the Earth's orbital plane. Its geocentric distance is \\(1.20\\text{ AU}\\). Its apparent motion relative to the background stars is retrograde, with angular speed \\(\\omega_{\\mathrm{obs}} = 0.30^\\circ\\text{ day}^{-1}\\). Its measured line-of-sight velocity relative to Earth is \\(v_{\\mathrm{los}} = +5.0\\ \\mathrm{km\\,s^{-1}}\\), where a positive value indicates that the distance between the asteroid and Earth is increasing.</p>
+<img src="assets/img/figures/potd/potd_2026_10_30_desc.svg" alt="POTD Day 12 — Asteroid Observed at Opposition" class="user-diagram" onclick="window.openImageModal(this)">
 <ol type="a" style="padding-left: 20px; line-height: 1.8;">
     <li>Determine the asteroid's heliocentric distance at the instant of observation. <em>(1.0 point)</em></li>
     <li>Calculate the asteroid's heliocentric transverse velocity. <em>(2.0 points)</em></li>
@@ -589,7 +616,9 @@ Because \\(\\theta_E \\propto \\sqrt{M}\\), quadrupling the cluster mass increas
     <li>Determine its orbital period and perihelion distance. <em>(1.5 points)</em></li>
     <li>Calculate its true anomaly and determine whether it is moving toward or away from perihelion. <em>(1.5 points)</em></li>
 </ol>`,
-        solutionHtml: `<p><strong>(a) Heliocentric Distance at Opposition (1.0 point):</strong><br>
+        solutionHtml: `<img src="assets/img/figures/potd/potd_2026_10_30_sol.svg" alt="POTD Day 12 Solution — Recovered Elliptical Asteroid Orbit" class="user-diagram" onclick="window.openImageModal(this)">
+
+<p><strong>(a) Heliocentric Distance at Opposition (1.0 point):</strong><br>
 At opposition in the ecliptic plane, the Sun, Earth, and asteroid are collinear:</p>
 <p>$$ r = r_\\oplus + \\Delta = 1.00\\text{ AU} + 1.20\\text{ AU} = \\mathbf{2.20\\text{ AU}} $$</p>
 
@@ -636,6 +665,7 @@ From the conic equation \\(r = \\frac{p}{1 + e\\cos f}\\):</p>
         difficultyClass: "easy",
         difficultyText: "3.1 / 10.0",
         description: `<p>An exoplanet transits a star with mass \\(M_\\star = M_\\odot\\) and radius \\(R_\\star = R_\\odot\\). The transit depth is \\(0.81\\%\\). The total transit duration from first to fourth contact is \\(T_{14} = 4.03\\text{ hours}\\), and the duration from first to second contact is \\(T_{12} = 0.433\\text{ hours}\\). The orbital period is \\(P = 12.0\\text{ days}\\), and the measured radial-velocity semi-amplitude of the star is \\(K = 40.0\\ \\mathrm{m\\,s^{-1}}\\). Assume a circular orbit and uniform stellar surface brightness.</p>
+<img src="assets/img/figures/potd/potd_2026_10_31_desc.svg" alt="POTD Day 13 — Exoplanet Transit Contact Geometry" class="user-diagram" onclick="window.openImageModal(this)">
 <ol type="a" style="padding-left: 20px; line-height: 1.8;">
     <li>Determine the planet's radius in Jupiter radii. <em>(1.5 points)</em></li>
     <li>Determine the transit impact parameter in units of the stellar radius. <em>(2.0 points)</em></li>
@@ -644,7 +674,9 @@ From the conic equation \\(r = \\frac{p}{1 + e\\cos f}\\):</p>
     <li>Calculate the planet's mean density in \\(\\mathrm{g\\,cm^{-3}}\\). <em>(1.5 points)</em></li>
     <li>Determine the planet's surface gravitational acceleration relative to Jupiter's. <em>(1.0 point)</em></li>
 </ol>`,
-        solutionHtml: `<p><strong>(a) Planet Radius in Jupiter Radii (1.5 points):</strong><br>
+        solutionHtml: `<img src="assets/img/figures/potd/potd_2026_10_31_sol.svg" alt="POTD Day 13 Solution — Solved Transit Chord & Trapezoidal Light Curve" class="user-diagram" onclick="window.openImageModal(this)">
+
+<p><strong>(a) Planet Radius in Jupiter Radii (1.5 points):</strong><br>
 From the transit depth \\(\\Delta F / F = (R_p / R_\\star)^2 = 0.0081\\), the planet-to-star radius ratio is \\(k = R_p / R_\\star = \\sqrt{0.0081} = 0.0900\\). Using \\(R_\\star = R_\\odot = 6.957 \\times 10^8\\text{ m}\\), we obtain \\(R_p = 6.261 \\times 10^7\\text{ m}\\), or in Jupiter radii (\\(R_{J,\\mathrm{eq}} = 7.1492 \\times 10^7\\text{ m}\\), volumetric \\(R_{J,\\mathrm{vol}} = 6.9911 \\times 10^7\\text{ m}\\)):</p>
 <p>$$ R_p = 0.0900\\,R_\\odot \\approx \\mathbf{0.876\\,R_{J,\\mathrm{eq}}} \\quad (\\text{or } \\mathbf{0.896\\,R_{J,\\mathrm{vol}}}) $$</p>
 
@@ -690,13 +722,16 @@ For a circular orbit with \\(M_p \\ll M_\\star\\), \\(M_p = \\frac{K M_\\star^{2
         difficultyText: "1.7 / 10.0",
         description: `<p>Consider a simplified model of the Universe: homogeneous, isotropic, matter-dominated, and without dark energy (\\(\\Lambda = 0\\)). Imagine a giant sphere of radius \\(R\\) and total mass \\(M\\), uniformly filled with matter of density \\(\\rho\\). On its surface lies a small galaxy named MiAstroONF27 of mass \\(m\\) (\\(m \\ll M\\)).</p>
 <p>Due to the expansion of the Universe, MiAstroONF27 recedes from the center following Hubble's Law. Assuming intergalactic space is a perfect vacuum, the only force opposing this expansion is the gravitational pull of the enclosed mass \\(M\\).</p>
+<img src="assets/img/figures/potd/potd_2026_11_01_desc.svg" alt="POTD Day 14 — Newtonian Expanding Matter-Dominated Sphere" class="user-diagram" onclick="window.openImageModal(this)">
 <ol type="a" style="padding-left: 20px; line-height: 1.8;">
     <li>Write the equations for the expansion velocity \\(v\\) and the total mechanical energy \\(E\\) of the galaxy in terms of \\(m\\), \\(H\\), \\(R\\), \\(M\\), and \\(G\\). <em>(2.0 points)</em></li>
     <li>Find the critical mass \\(M_c\\) of the sphere required for the galaxy to barely escape the gravitational pull (where total mechanical energy is zero). <em>(2.5 points)</em></li>
     <li>Derive the critical density \\(\\rho_c\\) of the sphere in terms of \\(H\\) and \\(G\\). <em>(2.5 points)</em></li>
     <li>Find the gravitational acceleration \\(\\ddot{R}\\) of the galaxy. Then, calculate the deceleration parameter defined as \\(q \\equiv -\\frac{\\ddot{R}R}{\\dot{R}^2}\\) in terms of the density ratio \\(\\frac{\\rho}{\\rho_c}\\). What is the value of \\(q\\) when \\(\\rho = \\rho_c\\)? <em>(3.0 points)</em></li>
 </ol>`,
-        solutionHtml: `<p><strong>(a) Expansion Velocity \\(v\\) &amp; Total Mechanical Energy \\(E\\) (2.0 points):</strong><br>
+        solutionHtml: `<img src="assets/img/figures/potd/potd_2026_11_01_sol.svg" alt="POTD Day 14 Solution — Exact Matter-Dominated Friedmann Scale Factor" class="user-diagram" onclick="window.openImageModal(this)">
+
+<p><strong>(a) Expansion Velocity \\(v\\) &amp; Total Mechanical Energy \\(E\\) (2.0 points):</strong><br>
 By Hubble's Law, the recession velocity of the galaxy at radius \\(R\\) is:</p>
 <p>$$ v = \\dot{R} = H R $$</p>
 <p>By Birkhoff's theorem / Newton's shell theorem, the gravitational potential energy due to the enclosed mass \\(M\\) is \\(U = -\\frac{GMm}{R}\\). Adding the kinetic energy \\(K = \\frac{1}{2}mv^2\\) yields the total mechanical energy:</p>
@@ -744,7 +779,9 @@ From Newton's second law \\(m\\ddot{R} = -\\frac{GMm}{R^2}\\) with \\(M = \\frac
     <li>Derive the total gravitational potential energy \\(\\Omega = -\\frac{3}{5}\\frac{GM^2}{R}\\) of the uniform sphere and apply the Virial Theorem (\\(2K + \\Omega = 0\\)) to determine the volume-averaged internal temperature \\(\\bar{T}\\), finding the exact ratio \\(\\bar{T} / T_c\\). <em>(2.0 points)</em></li>
     <li>Calculate the radiation pressure \\(P_{\\mathrm{rad}} = \\frac{1}{3}a T_c^4\\) at the stellar center and the ratio \\(P_{\\mathrm{rad}} / P_c\\) to verify whether neglecting radiation pressure was justified. <em>(1.5 points)</em></li>
 </ol>`,
-        solutionHtml: `<p><strong>(a) Uniform Mass Density \\(\\rho_0\\) (1.5 points):</strong><br>
+        solutionHtml: `<img src="assets/img/figures/potd/potd_2026_11_02_sol.svg" alt="POTD Day 15 Solution — Uniform-Density Hydrostatic Balance & Virial Profile" class="user-diagram" onclick="window.openImageModal(this)">
+
+<p><strong>(a) Uniform Mass Density \\(\\rho_0\\) (1.5 points):</strong><br>
 With \\(M = 1.50 \\times 1.989 \\times 10^{30}\\text{ kg} = 2.984 \\times 10^{30}\\text{ kg}\\) and \\(R = 1.20 \\times 6.957 \\times 10^8\\text{ m} = 8.348 \\times 10^8\\text{ m}\\):</p>
 <p>$$ \\rho_0 = \\frac{M}{\\frac{4}{3}\\pi R^3} = \\frac{2.984 \\times 10^{30}\\text{ kg}}{\\frac{4}{3}\\pi (8.348 \\times 10^8\\text{ m})^3} \\approx \\mathbf{1224\\ \\mathrm{kg\\,m^{-3}}} = \\mathbf{1.224\\ \\mathrm{g\\,cm^{-3}}} $$</p>
 
@@ -798,7 +835,9 @@ With radiation constant \\(a = \\frac{4\\sigma_{\\mathrm{SB}}}{c} = 7.5657 \\tim
     <li>Evaluate the Oort constants \\(A\\) and \\(B\\) (in \\(\\mathrm{km\\,s^{-1}\\,kpc^{-1}}\\)) at \\(R_0 = 8.0\\text{ kpc}\\). <em>(2.0 points)</em></li>
     <li>If the galaxy contained no dark matter beyond \\(r = 8.0\\text{ kpc}\\) (so that all mass were concentrated inside \\(8.0\\text{ kpc}\\)), what circular orbital speed would be observed at \\(r = 25.0\\text{ kpc}\\)? <em>(1.5 points)</em></li>
 </ol>`,
-        solutionHtml: `<p><strong>(a) Orbital Period &amp; Enclosed Mass at \\(R_0 = 8.0\\text{ kpc}\\) (2.0 points):</strong><br>
+        solutionHtml: `<img src="assets/img/figures/potd/potd_2026_11_03_sol.svg" alt="POTD Day 16 Solution — Flat Galactic Rotation Curve & Isothermal DM Halo" class="user-diagram" onclick="window.openImageModal(this)">
+
+<p><strong>(a) Orbital Period &amp; Enclosed Mass at \\(R_0 = 8.0\\text{ kpc}\\) (2.0 points):</strong><br>
 With \\(R_0 = 8.0\\text{ kpc} = 2.469 \\times 10^{20}\\text{ m}\\) and \\(v_c = 2.20 \\times 10^5\\ \\mathrm{m\\,s^{-1}}\\):</p>
 <p>$$ P(R_0) = \\frac{2\\pi R_0}{v_c} = \\frac{2\\pi(2.469 \\times 10^{20}\\text{ m})}{2.20 \\times 10^5\\ \\mathrm{m\\,s^{-1}}} \\approx 7.050 \\times 10^{15}\\text{ s} \\approx \\mathbf{223\\text{ Myr}} $$</p>
 <p>Setting centripetal acceleration equal to gravitational attraction \\(\\frac{v_c^2}{r} = \\frac{G M(r)}{r^2}\\) gives \\(M(r) = \\frac{v_c^2 r}{G}\\):</p>
@@ -844,6 +883,7 @@ If \\(M(r) = M(8.0\\text{ kpc}) = \\text{const.}\\) for \\(r \\ge 8.0\\text{ kpc
         difficultyClass: "medium",
         difficultyText: "3.5 / 10.0",
         description: `<p>An interplanetary spacecraft is launched from Earth's circular heliocentric orbit (\\(r_1 = 1.00\\text{ AU}\\)) to a ringed gas giant orbiting the Sun on a coplanar circular orbit of radius \\(r_2 = 9.54\\text{ AU}\\). The mission uses a minimum-energy Hohmann transfer ellipse tangent to both planetary orbits. Upon arrival, the probe investigates the planet's ring system (planet mass \\(M_p = 5.68 \\times 10^{26}\\text{ kg}\\), mean density \\(\\rho_p = 687\\ \\mathrm{kg\\,m^{-3}}\\)) and an icy shepherd moon of bulk density \\(\\rho_m = 950\\ \\mathrm{kg\\,m^{-3}}\\).</p>
+<img src="assets/img/figures/potd/potd_2026_11_04_desc.svg" alt="POTD Day 17 — Hohmann Transfer to Ringed Gas Giant" class="user-diagram" onclick="window.openImageModal(this)">
 <ol type="a" style="padding-left: 20px; line-height: 1.8;">
     <li>Determine the semimajor axis \\(a_{\\mathrm{trans}}\\) and eccentricity \\(e_{\\mathrm{trans}}\\) of the heliocentric transfer ellipse. <em>(1.5 points)</em></li>
     <li>Calculate the transfer time of flight \\(t_{\\mathrm{trans}}\\) from Earth to the gas giant in years. <em>(1.5 points)</em></li>
@@ -851,7 +891,9 @@ If \\(M(r) = M(8.0\\text{ kpc}) = \\text{const.}\\) for \\(r \\ge 8.0\\text{ kpc
     <li>Determine the mean radius \\(R_p\\) of the giant planet in kilometers, and calculate both the rigid-body Roche limit \\(d_{\\mathrm{rigid}} = 1.26\\,R_p\\left(\\frac{\\rho_p}{\\rho_m}\\right)^{1/3}\\) and the fluid-body Roche limit \\(d_{\\mathrm{fluid}} = 2.44\\,R_p\\left(\\frac{\\rho_p}{\\rho_m}\\right)^{1/3}\\) for the icy moon. <em>(2.5 points)</em></li>
     <li>Calculate the orbital period (in hours) of a ring particle moving on a circular equatorial orbit right at the fluid Roche limit \\(d_{\\mathrm{fluid}}\\). <em>(1.5 points)</em></li>
 </ol>`,
-        solutionHtml: `<p><strong>(a) Semimajor Axis &amp; Eccentricity of the Transfer Orbit (1.5 points):</strong><br>
+        solutionHtml: `<img src="assets/img/figures/potd/potd_2026_11_04_sol.svg" alt="POTD Day 17 Solution — Exact Hohmann Transfer & Planetary Roche Limits" class="user-diagram" onclick="window.openImageModal(this)">
+
+<p><strong>(a) Semimajor Axis &amp; Eccentricity of the Transfer Orbit (1.5 points):</strong><br>
 With perihelion at \\(r_1 = 1.00\\text{ AU}\\) and aphelion at \\(r_2 = 9.54\\text{ AU}\\):</p>
 <p>$$ a_{\\mathrm{trans}} = \\frac{r_1 + r_2}{2} = \\frac{1.00 + 9.54}{2} = \\mathbf{5.27\\text{ AU}} $$</p>
 <p>$$ e_{\\mathrm{trans}} = \\frac{r_2 - r_1}{r_2 + r_1} = \\frac{8.54}{10.54} \\approx \\mathbf{0.8102} $$</p>
@@ -905,7 +947,9 @@ At \\(d_{\\mathrm{fluid}} = 1.2752 \\times 10^8\\text{ m}\\), Kepler's Third Law
     <li>Assuming the inner accretion disk radiates as an ideal blackbody over a two-sided surface area \\(A = 2 \\times 4\\pi R_{\\mathrm{in}}^2\\) characteristic of the innermost stable circular orbit at \\(R_{\\mathrm{in}} = 3R_S\\), estimate its effective temperature \\(T_{\\mathrm{eff}}\\) and peak emission wavelength \\(\\lambda_{\\max}\\). <em>(2.5 points)</em></li>
     <li>If the black hole accretes continuously at its full Eddington limit (\\(L = L_{\\mathrm{Edd}}\\)) with radiative efficiency \\(\\eta = 0.100\\) such that the black hole mass grows at rate \\(\\dot{M}_{\\mathrm{BH}} = (1 - \\eta)\\dot{M}\\), calculate the Salpeter \\(e\\)-folding growth timescale \\(\\tau_{\\mathrm{Sal}} = \\frac{M_{\\mathrm{BH}}}{\\dot{M}_{\\mathrm{BH}}}\\) in millions of years. <em>(1.5 points)</em></li>
 </ol>`,
-        solutionHtml: `<p><strong>(a) Schwarzschild Radius \\(R_S\\) (1.5 points):</strong><br>
+        solutionHtml: `<img src="assets/img/figures/potd/potd_2026_11_05_sol.svg" alt="POTD Day 18 Solution — Eddington Balance & Salpeter Quasar Growth" class="user-diagram" onclick="window.openImageModal(this)">
+
+<p><strong>(a) Schwarzschild Radius \\(R_S\\) (1.5 points):</strong><br>
 With \\(M_{\\mathrm{BH}} = 3.00 \\times 10^8 \\times 1.989 \\times 10^{30}\\text{ kg} = 5.967 \\times 10^{38}\\text{ kg}\\):</p>
 <p>$$ R_S = \\frac{2 G M_{\\mathrm{BH}}}{c^2} = \\frac{2(6.674 \\times 10^{-11})(5.967 \\times 10^{38})}{(2.998 \\times 10^8)^2} \\approx \\mathbf{8.86 \\times 10^8\\text{ km}} \\approx \\mathbf{5.92\\text{ AU}} $$</p>
 
@@ -948,6 +992,7 @@ At the Eddington limit, \\(L_{\\mathrm{Edd}} = \\eta \\dot{M}_{\\mathrm{Edd}} c^
         difficultyClass: "medium",
         difficultyText: "3.2 / 10.0",
         description: `<p>A young O5 main-sequence star is born inside a homogeneous, isothermal interstellar cloud of pure neutral atomic hydrogen at temperature \\(T_{\\mathrm{cloud}} = 50.0\\text{ K}\\) and number density \\(n_H = 200\\ \\mathrm{cm^{-3}}\\). The star emits \\(N_{\\mathrm{Ly}} = 3.50 \\times 10^{49}\\ \\mathrm{s^{-1}}\\) Lyman-continuum ionizing photons (\\(h\\nu \\ge 13.6\\text{ eV}\\)), carving out a spherical \\(\\text{H II}\\) region of fully ionized hydrogen (\\(n_e = n_p = n_H = 200\\ \\mathrm{cm^{-3}}\\)) at equilibrium temperature \\(T_{\\mathrm{H\\,II}} = 10,000\\text{ K}\\). The case-B hydrogen recombination coefficient at \\(10,000\\text{ K}\\) is \\(\\alpha_B = 2.60 \\times 10^{-13}\\ \\mathrm{cm^3\\,s^{-1}}\\).</p>
+<img src="assets/img/figures/potd/potd_2026_11_06_desc.svg" alt="POTD Day 19 — Strömgren H II Sphere Inside Cold Neutral Cloud" class="user-diagram" onclick="window.openImageModal(this)">
 <ol type="a" style="padding-left: 20px; line-height: 1.8;">
     <li>By balancing the stellar photoionization rate against the total recombination rate inside the ionized sphere, derive the formula for the Strömgren radius \\(R_{\\mathrm{St}}\\) and calculate its value in parsecs. <em>(2.5 points)</em></li>
     <li>Calculate the total mass of ionized hydrogen gas \\(M_{\\mathrm{H\\,II}}\\) contained within the Strömgren sphere in solar masses. <em>(2.0 points)</em></li>
@@ -955,7 +1000,9 @@ At the Eddington limit, \\(L_{\\mathrm{Edd}} = \\eta \\dot{M}_{\\mathrm{Edd}} c^
     <li>Calculate the ratio of the thermal gas pressure inside the hot ionized \\(\\text{H II}\\) region (\\(\\mu_{\\mathrm{H\\,II}} = 0.50\\)) to that of the surrounding cold neutral cloud (\\(\\mu_{\\mathrm{cloud}} = 1.00\\)), and explain its dynamical consequence. <em>(1.5 points)</em></li>
     <li>For the cold neutral cloud (\\(T_{\\mathrm{cloud}} = 50.0\\text{ K},\\ n_H = 200\\ \\mathrm{cm^{-3}}\\)), calculate the isothermal sound speed \\(c_s = \\sqrt{\\frac{k_B T_{\\mathrm{cloud}}}{m_H}}\\), the gravitational free-fall time \\(t_{\\mathrm{ff}} = \\sqrt{\\frac{3\\pi}{32 G \\rho_0}}\\) (in \\(\\text{Myr}\\)), and the Jeans mass \\(M_J = \\frac{\\pi}{6}\\rho_0\\left(\\frac{\\pi c_s^2}{G \\rho_0}\\right)^{3/2}\\) (in solar masses). <em>(2.5 points)</em></li>
 </ol>`,
-        solutionHtml: `<p><strong>(a) Strömgren Radius \\(R_{\\mathrm{St}}\\) (2.5 points):</strong><br>
+        solutionHtml: `<img src="assets/img/figures/potd/potd_2026_11_06_sol.svg" alt="POTD Day 19 Solution — Strömgren Radius, 400x Pressure Jump & Jeans Mass" class="user-diagram" onclick="window.openImageModal(this)">
+
+<p><strong>(a) Strömgren Radius \\(R_{\\mathrm{St}}\\) (2.5 points):</strong><br>
 In ionization equilibrium, the recombination rate per unit volume is \\(n_e n_p \\alpha_B = n_H^2 \\alpha_B\\). Equating the total recombinations in the sphere to \\(N_{\\mathrm{Ly}}\\):</p>
 <p>$$ \\frac{4}{3}\\pi R_{\\mathrm{St}}^3 n_H^2 \\alpha_B = N_{\\mathrm{Ly}} \\implies \\mathbf{R_{\\mathrm{St}} = \\left(\\frac{3 N_{\\mathrm{Ly}}}{4\\pi n_H^2 \\alpha_B}\\right)^{1/3}} $$</p>
 <p>Substituting \\(N_{\\mathrm{Ly}} = 3.50 \\times 10^{49}\\ \\mathrm{s^{-1}}\\), \\(n_H = 200\\ \\mathrm{cm^{-3}}\\), and \\(\\alpha_B = 2.60 \\times 10^{-13}\\ \\mathrm{cm^3\\,s^{-1}}\\):</p>
@@ -1003,6 +1050,7 @@ Because each ionized hydrogen atom yields two free particles (\\(e^- + p^+\\)), 
         difficultyClass: "easy",
         difficultyText: "2.8 / 10.0",
         description: `<p>An astronomical observatory operates a classical Cassegrain reflecting telescope with primary mirror diameter \\(D = 0.800\\text{ m}\\) and effective focal ratio \\(f/10.0\\). A convex secondary mirror of diameter \\(d_{\\mathrm{sec}} = 0.200\\text{ m}\\) obstructs the center of the entrance pupil. At the Cassegrain focus sits a cooled CCD detector with a \\(4096 \\times 4096\\) array of square pixels, each of side length \\(p = 9.00\\ \\mu\\text{m}\\). Observations are performed in the Johnson \\(V\\) band (\\(\\lambda_0 = 550\\text{ nm}\\)).</p>
+<img src="assets/img/figures/potd/potd_2026_11_07_desc.svg" alt="POTD Day 20 — Classical Cassegrain Reflecting Telescope Optics" class="user-diagram" onclick="window.openImageModal(this)">
 <ol type="a" style="padding-left: 20px; line-height: 1.8;">
     <li>Determine the effective focal length \\(F\\) of the telescope, the focal-plane plate scale \\(s\\) (in \\(\\mathrm{arcsec\\,mm^{-1}}\\) and \\(\\mathrm{arcsec\\,pixel^{-1}}\\)), and the total angular field of view (in arcminutes) of the CCD sensor. <em>(2.5 points)</em></li>
     <li>Calculate the theoretical Rayleigh diffraction limit \\(\\theta_R = 1.22\\frac{\\lambda_0}{D}\\) in arcseconds. Given a local atmospheric seeing disk of \\(\\theta_{\\mathrm{see}} = 1.40''\\) (FWHM), state whether the system is diffraction-limited or seeing-limited and calculate how many pixels span the seeing FWHM. <em>(2.0 points)</em></li>
@@ -1010,7 +1058,9 @@ Because each ionized hydrogen atom yields two free particles (\\(e^- + p^+\\)), 
     <li>For visual observation, the CCD is replaced by an eyepiece of focal length \\(f_{\\mathrm{ep}} = 25.0\\text{ mm}\\) and apparent field of view \\(\\mathrm{AFOV} = 68.0^\\circ\\). Calculate the magnification \\(M\\), the exit pupil diameter \\(d_{\\mathrm{exit}}\\), and the true field of view \\(\\mathrm{TFOV}\\). <em>(2.0 points)</em></li>
     <li>In a \\(t = 300\\text{ s}\\) CCD integration, a target star produces a net count rate of \\(\\dot{N}_\\star = 18.0\\ \\mathrm{e^-\\,s^{-1}}\\) summed over a photometric aperture of \\(n_{\\mathrm{pix}} = 25\\text{ pixels}\\). The sky background rate is \\(\\dot{B} = 12.0\\ \\mathrm{e^-\\,s^{-1}\\,pixel^{-1}}\\), the dark current rate is \\(\\dot{D} = 0.050\\ \\mathrm{e^-\\,s^{-1}\\,pixel^{-1}}\\), and the RMS readout noise is \\(R = 5.00\\ \\mathrm{e^-\\,pixel^{-1}}\\). Calculate the resulting signal-to-noise ratio \\(\\mathrm{SNR}\\). <em>(2.0 points)</em></li>
 </ol>`,
-        solutionHtml: `<p><strong>(a) Effective Focal Length, Plate Scale &amp; CCD Field of View (2.5 points):</strong><br>
+        solutionHtml: `<img src="assets/img/figures/potd/potd_2026_11_07_sol.svg" alt="POTD Day 20 Solution — Annular Collecting Aperture & CCD SNR Curve" class="user-diagram" onclick="window.openImageModal(this)">
+
+<p><strong>(a) Effective Focal Length, Plate Scale &amp; CCD Field of View (2.5 points):</strong><br>
 For aperture \\(D = 0.800\\text{ m}\\) at \\(f/10.0\\), the effective focal length is:</p>
 <p>$$ F = 10.0 \\times 0.800\\text{ m} = \\mathbf{8.00\\text{ m}} = 8000\\text{ mm} $$</p>
 <p>The focal-plane plate scale is:</p>
@@ -1057,6 +1107,7 @@ In exposure time \\(t = 300\\text{ s}\\), the total stellar signal is \\(S = \\d
         difficultyText: "3.4 / 10.0",
         description: `<p>Astronomers are monitoring a gravitational microlensing event caused by a Massive Compact Halo Object (MACHO) passing in front of a background star. The lens (MACHO) has mass \\(M = 0.50\\,M_\\odot\\) and is located at a distance \\(D_L = 4.0\\text{ kpc}\\) from Earth. The background source star is at \\(D_S = 8.0\\text{ kpc}\\). The lens has a transverse velocity relative to the line of sight of \\(v_\\perp = 150\\ \\mathrm{km\\,s^{-1}}\\).</p>
 <p>You may assume the source and lens are point masses, the source is much brighter than the lens, and we are in the weak-field limit. Use \\(G = 6.674 \\times 10^{-11}\\ \\mathrm{m^3\\,kg^{-1}\\,s^{-2}}\\), \\(c = 2.998 \\times 10^8\\ \\mathrm{m\\,s^{-1}}\\), \\(M_\\odot = 1.989 \\times 10^{30}\\text{ kg}\\), \\(1\\text{ kpc} = 3.086 \\times 10^{19}\\text{ m}\\), \\(1\\text{ AU} = 1.496 \\times 10^{11}\\text{ m}\\), and \\(1\\text{ day} = 86,400\\text{ s}\\).</p>
+<img src="assets/img/figures/potd/potd_2026_11_08_desc.svg" alt="POTD Day 21 — Sky-Plane Gravitational Microlensing Geometry" class="user-diagram" onclick="window.openImageModal(this)">
 <ol type="a" style="padding-left: 20px; line-height: 1.8;">
     <li>Derive the physical Einstein radius \\(R_E\\) in the lens plane and calculate its numerical value in Astronomical Units (\\(\\text{AU}\\)). <em>(2.5 points)</em></li>
     <li>Define the dimensionless impact parameter \\(u(t) = b(t) / R_E\\). If the minimum impact parameter at closest approach is \\(u_0 = 0.20\\), write the expression for \\(u(t)\\) in terms of the Einstein crossing time \\(t_E = R_E / v_\\perp\\), and calculate \\(t_E\\) in days. <em>(2.5 points)</em></li>
@@ -1066,6 +1117,8 @@ In exposure time \\(t = 300\\text{ s}\\), the total stellar signal is \\(S = \\d
     <li>The event is considered "highly magnified" when \\(A \\ge 2.0\\). Determine the total duration \\(\\Delta t\\) (in days) during which the event remains highly magnified. <em>(2.5 points)</em></li>
 </ol>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Weak-field gravitational microlensing, physical Einstein radius, rectilinear sky-plane trajectory, and inversion of the Paczyński light-curve magnification formula.</p>
+
+<img src="assets/img/figures/potd/potd_2026_11_08_sol.svg" alt="POTD Day 21 Solution — Exact Paczyński Microlensing Light Curve" class="user-diagram" onclick="window.openImageModal(this)">
 
 <p><strong>(a) Physical Einstein Radius \\(R_E\\) in the Lens Plane (2.5 points):</strong><br>
 From the weak-field deflection angle \\(\\alpha = \\frac{4GM}{c^2 b}\\) and Euclidean small-angle lens geometry \\(\\theta_E = \\sqrt{\\frac{4GM}{c^2}\\frac{D_{LS}}{D_L D_S}}\\), the physical radius in the lens plane is \\(R_E = D_L \\theta_E\\):</p>
@@ -1115,6 +1168,7 @@ Setting \\(A(u) = 2.0\\) and squaring both sides:</p>
         difficultyClass: "medium",
         difficultyText: "3.8 / 10.0",
         description: `<p>A rotation-powered radio and X-ray pulsar at the center of a young supernova remnant is modeled as a uniform sphere of mass \\(M = 1.40\\,M_\\odot\\) and radius \\(R = 10.0\\text{ km}\\). Pulse-timing observations in the year 2026 measure a rotation period of \\(P = 33.1\\text{ ms}\\) and a steady spin-down rate of \\(\\dot{P} = 4.21 \\times 10^{-13}\\ \\mathrm{s\\,s^{-1}}\\). Surrounding the pulsar is a synchrotron plerion nebula whose total bolometric luminosity is \\(L_{\\mathrm{neb}} = 1.00 \\times 10^{31}\\text{ W}\\). Use \\(M_\\odot = 1.989 \\times 10^{30}\\text{ kg}\\), \\(L_\\odot = 3.828 \\times 10^{26}\\text{ W}\\), \\(\\mu_0 = 4\\pi \\times 10^{-7}\\ \\mathrm{N\\,A^{-2}}\\), and \\(1\\text{ yr} = 3.1558 \\times 10^7\\text{ s}\\).</p>
+<img src="assets/img/figures/potd/potd_2026_11_09_desc.svg" alt="POTD Day 22 — Oblique Magnetic Dipole Pulsar Geometry" class="user-diagram" onclick="window.openImageModal(this)">
 <ol type="a" style="padding-left: 20px; line-height: 1.8;">
     <li>Calculate the pulsar's moment of inertia \\(I = \\frac{2}{5}MR^2\\), its current rotational kinetic energy \\(E_{\\mathrm{rot}}\\), and the theoretical minimum rotation period \\(P_{\\min}\\) before centrifugal forces at the equator exceed surface gravity. <em>(2.0 points)</em></li>
     <li>Derive the expression for the rotational spin-down power \\(L_{\\mathrm{sd}} = -\\dot{E}_{\\mathrm{rot}}\\) in terms of \\(I, P\\), and \\(\\dot{P}\\). Calculate \\(L_{\\mathrm{sd}}\\) in Watts and solar luminosities, and determine the percentage of the pulsar's spin-down power that is converted into the radiation of the surrounding nebula. <em>(2.5 points)</em></li>
@@ -1124,6 +1178,8 @@ Setting \\(A(u) = 2.0\\) and squaring both sides:</p>
     <li>For pure magnetic dipole braking where the angular velocity obeys \\(\\dot{\\Omega} = -k\\Omega^3\\), integrate the spin-down law from birth (period \\(P_0\\) at \\(t = 0\\)) to the present epoch \\(t\\) to show that \\(t = \\frac{P}{2\\dot{P}}\\left[1 - \\left(\\frac{P_0}{P}\\right)^2\\right]\\). Calculate the characteristic age \\(\\tau_c = \\frac{P}{2\\dot{P}}\\) in years, and given that the historical supernova was observed in \\(1054\\text{ AD}\\) (\\(t = 972\\text{ years}\\) before 2026), determine the pulsar's initial birth period \\(P_0\\) in milliseconds. <em>(3.0 points)</em></li>
 </ol>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Neutron star rotational energetics, centrifugal break-up limit, magneto-dipole spin-down torque, and pulsar characteristic age vs. true chronological age.</p>
+
+<img src="assets/img/figures/potd/potd_2026_11_09_sol.svg" alt="POTD Day 22 Solution — Magneto-Dipole Spin-Down & Birth Period" class="user-diagram" onclick="window.openImageModal(this)">
 
 <p><strong>(a) Moment of Inertia, Rotational Energy &amp; Centrifugal Break-up Period (2.0 points):</strong><br>
 With \\(M = 1.40 \\times 1.989 \\times 10^{30}\\text{ kg} = 2.785 \\times 10^{30}\\text{ kg}\\) and \\(R = 1.00 \\times 10^4\\text{ m}\\):</p>
@@ -1173,6 +1229,7 @@ Since \\(\\Omega = 2\\pi / P\\) and \\(\\dot{\\Omega} = -\\frac{2\\pi \\dot{P}}{
         difficultyClass: "medium",
         difficultyText: "3.9 / 10.0",
         description: `<p>Very Long Baseline Interferometry (VLBI) radio observations of a core-dominated quasar at distance \\(D = 400\\text{ Mpc}\\) reveal a bright plasma knot ejected from the central supermassive black hole. The knot travels along a straight relativistic jet at constant speed \\(v = \\beta c\\) inclined at a small angle \\(\\theta\\) toward the observer's line of sight, exhibiting an apparent proper motion on the sky of \\(\\mu_{\\mathrm{app}} = 1.265\\ \\mathrm{mas\\,yr^{-1}}\\) (milliarcseconds per year). Neglect cosmological redshift corrections to the local geometry and take \\(1\\text{ pc} = 3.0857 \\times 10^{16}\\text{ m}\\), \\(c = 2.9979 \\times 10^8\\ \\mathrm{m\\,s^{-1}}\\), and \\(1\\text{ yr} = 3.1558 \\times 10^7\\text{ s}\\).</p>
+<img src="assets/img/figures/potd/potd_2026_11_10_desc.svg" alt="POTD Day 23 — Relativistic Quasar Jet Viewing Geometry" class="user-diagram" onclick="window.openImageModal(this)">
 <ol type="a" style="padding-left: 20px; line-height: 1.8;">
     <li>By considering two radio wavefronts emitted by the knot separated by an intrinsic time interval \\(\\Delta t_{\\mathrm{em}}\\) and accounting for the reduced light-travel time as the knot approaches the observer, derive the formula for the dimensionless apparent transverse speed:
     $$ \\beta_{\\mathrm{app}} \\equiv \\frac{v_{\\mathrm{app}}}{c} = \\frac{\\beta\\sin\\theta}{1 - \\beta\\cos\\theta} $$
@@ -1182,6 +1239,8 @@ Since \\(\\Omega = 2\\pi / P\\) and \\(\\dot{\\Omega} = -\\frac{2\\pi \\dot{P}}{
     <li>Assuming the jet is oriented at the narrower angle \\(\\theta_1\\), calculate the relativistic Doppler boosting factor \\(\\delta_D = \\frac{1}{\\gamma(1 - \\beta\\cos\\theta_1)}\\) and the apparent flux-density ratio \\(\\frac{F_{\\mathrm{jet}}}{F_{\\mathrm{counter}}} = \\left(\\frac{1 + \\beta\\cos\\theta_1}{1 - \\beta\\cos\\theta_1}\\right)^{3+\\alpha}\\) between the approaching knot and an identical twin knot ejected along the receding counter-jet (with optically thin synchrotron spectral index \\(\\alpha = 0.70\\)). <em>(2.0 points)</em></li>
 </ol>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Kinematic light-travel time illusion in relativistic AGN jets, Lorentz factor optimization, and Doppler beaming asymmetry.</p>
+
+<img src="assets/img/figures/potd/potd_2026_11_10_sol.svg" alt="POTD Day 23 Solution — Superluminal Apparent Speed Curve" class="user-diagram" onclick="window.openImageModal(this)">
 
 <p><strong>(a) Derivation &amp; Calculation of Apparent Transverse Speed \\(\\beta_{\\mathrm{app}}\\) (3.0 points):</strong><br>
 In a time interval \\(\\Delta t_{\\mathrm{em}}\\), the knot advances a distance \\(v\\,\\Delta t_{\\mathrm{em}}\\), which has component \\(\\Delta x_\\perp = v\\sin\\theta\\,\\Delta t_{\\mathrm{em}}\\) perpendicular to the line of sight and component \\(\\Delta x_\\parallel = v\\cos\\theta\\,\\Delta t_{\\mathrm{em}}\\) toward the observer. Because the second signal has a shorter propagation path by \\(\\Delta x_\\parallel\\), the arrival time interval measured at Earth is:</p>
@@ -1229,6 +1288,7 @@ At \\(\\theta_1 = 2.896^\\circ\\), \\(\\beta\\cos\\theta_1 = 0.994987\\cos(2.896
         difficultyClass: "medium",
         difficultyText: "4.1 / 10.0",
         description: `<p>Spherical silicate dust grains of material density \\(\\rho_s = 3000\\ \\mathrm{kg\\,m^{-3}}\\) and bond albedo \\(A = 0\\) (perfectly absorbing blackbodies) are released from collisions between main-belt asteroids orbiting a solar-type star of mass \\(M_\\star = 1.00\\,M_\\odot\\) and luminosity \\(L_\\star = 1.00\\,L_\\odot = 3.828 \\times 10^{26}\\text{ W}\\). Use \\(M_\\odot = 1.989 \\times 10^{30}\\text{ kg}\\), \\(1\\text{ AU} = 1.496 \\times 10^{11}\\text{ m}\\), and \\(\\sigma_{\\mathrm{SB}} = 5.670 \\times 10^{-8}\\ \\mathrm{W\\,m^{-2}\\,K^{-4}}\\).</p>
+<img src="assets/img/figures/potd/potd_2026_11_11_desc.svg" alt="POTD Day 24 — Radiation Pressure & Poynting–Robertson Aberration Drag" class="user-diagram" onclick="window.openImageModal(this)">
 <ol type="a" style="padding-left: 20px; line-height: 1.8;">
     <li>Derive the dimensionless ratio \\(\\beta \\equiv \\frac{F_{\\mathrm{rad}}}{F_{\\mathrm{grav}}}\\) of outward radial radiation-pressure force to inward stellar gravity for a spherical grain of radius \\(s\\). If a parent asteroid moves on a circular orbit of radius \\(r_0\\), show that newly released daughter grains with \\(\\beta \\ge 0.50\\) are immediately blown out of the system on unbound orbits, and calculate the critical blowout radius \\(s_{\\mathrm{blow}}\\) in micrometers (\\(\\mu\\text{m}\\)). <em>(2.5 points)</em></li>
     <li>A larger grain of radius \\(s = 25.0\\ \\mu\\text{m}\\) remains bound on a quasi-circular orbit of radius \\(r\\) and orbital speed \\(v = \\sqrt{G M_\\star / r}\\). Because of stellar aberration at angle \\(\\alpha \\simeq v/c\\), the absorbed and isotropically re-emitted stellar radiation exerts an azimuthal Poynting–Robertson drag force \\(F_{\\mathrm{PR}} = -F_{\\mathrm{rad}}\\frac{v}{c}\\). Equating the torque \\(r F_{\\mathrm{PR}}\\) to the rate of change of orbital angular momentum \\(\\frac{d}{dt}\\left(m\\sqrt{G M_\\star r}\\right)\\), prove that the orbital radius decays at rate:
@@ -1237,6 +1297,8 @@ At \\(\\theta_1 = 2.896^\\circ\\), \\(\\beta\\cos\\theta_1 = 0.994987\\cos(2.896
     <li>Calculate the grain's radiative equilibrium temperature \\(T_{\\mathrm{sub}}\\) at \\(r_{\\mathrm{sub}} = 0.050\\text{ AU}\\), and integrate \\(dN_{\\mathrm{rev}} = \\frac{\\Omega}{2\\pi}\\,dt\\) to find the total number of heliocentric revolutions completed by the grain during its inward spiral from \\(r_0\\) to \\(r_{\\mathrm{sub}}\\). <em>(2.0 points)</em></li>
 </ol>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Radiation pressure blowout limit (\\(\\beta = 1/2\\)), relativistic Poynting–Robertson angular momentum drain, and secular dust inspiral.</p>
+
+<img src="assets/img/figures/potd/potd_2026_11_11_sol.svg" alt="POTD Day 24 Solution — Blowout Size Limit & Poynting–Robertson Inspiral" class="user-diagram" onclick="window.openImageModal(this)">
 
 <p><strong>(a) Radiation-to-Gravity Ratio \\(\\beta\\) &amp; Blowout Radius \\(s_{\\mathrm{blow}}\\) (2.5 points):</strong><br>
 A perfectly absorbing spherical grain of radius \\(s\\), cross-section \\(\\pi s^2\\), and mass \\(m = \\frac{4}{3}\\pi s^3 \\rho_s\\) at distance \\(r\\) experiences outward radiation force \\(F_{\\mathrm{rad}} = \\frac{L_\\star}{4\\pi r^2 c}\\pi s^2\\) and inward gravitational force \\(F_{\\mathrm{grav}} = \\frac{G M_\\star m}{r^2}\\). Their ratio is independent of distance \\(r\\):</p>
@@ -1293,6 +1355,8 @@ Balancing absorbed solar flux \\(\\pi s^2 \\frac{L_\\star}{4\\pi r_{\\mathrm{sub
 </ol>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Conservative Roche-lobe overflow, orbital angular momentum evolution, O–C eclipse timing parabolas, and minimum orbital separation at mass-ratio inversion.</p>
 
+<img src="assets/img/figures/potd/potd_2026_11_12_sol.svg" alt="POTD Day 25 Solution — Conservative Binary Separation & Quadratic O-C Timing" class="user-diagram" onclick="window.openImageModal(this)">
+
 <p><strong>(a) Current Orbital Separation \\(a_0\\) &amp; Donor Radius \\(R_1\\) (2.0 points):</strong><br>
 With total mass \\(M_{\\mathrm{tot}} = M_1 + M_2 = 4.00\\,M_\\odot\\) and \\(P_0 = \\frac{2.50}{365.25}\\text{ yr} = 6.8446 \\times 10^{-3}\\text{ yr}\\), Kepler's Third Law yields:</p>
 <p>$$ a_0 = \\left(M_{\\mathrm{tot}} P_0^2\\right)^{1/3} = \\left[4.00 \\times (6.8446 \\times 10^{-3})^2\\right]^{1/3}\\text{ AU} \\approx \\mathbf{0.0572\\text{ AU}} \\approx \\mathbf{12.31\\,R_\\odot} $$</p>
@@ -1314,7 +1378,7 @@ Evaluating \\(\\frac{\\dot{P}}{P}\\) for \\(M_1 = 0.80\\,M_\\odot\\), \\(M_2 = 3
 <p>Multiplying by \\(P_0 = 2.50 \\times 86,400\\text{ s} = 2.160 \\times 10^5\\text{ s}\\):</p>
 <p>$$ \\dot{P} = (1.125 \\times 10^{-6}\\ \\mathrm{yr^{-1}})(2.160 \\times 10^5\\text{ s}) = \\mathbf{+0.243\\ \\mathrm{s\\,yr^{-1}}} $$</p>
 <p>Over a baseline of \\(T = 30.0\\text{ years}\\), the quadratic O\\(-\\)C eclipse arrival delay is:</p>
-<p>$$ \\Delta t_{\\mathrm{OC}} = \\frac{1}{2}\\left(\\frac{\\dot{P}}{P}\\right)T^2 = \\frac{1}{2}(1.125 \\times 10^{-6}\\ \\mathrm{yr^{-1}})(30.0\\text{ yr})(30.0 \\times 365.25 \\times 86,400\\text{ s}) \\approx 1598\\text{ s} \\approx \\mathbf{26.6\\text{ minutes}} $$</p>
+<p>$$ \\Delta t_{\\mathrm{OC}} = \\frac{1}{2}\\left(\\frac{\\dot{P}}{P}\\right)T^2 = \\frac{1}{2}(1.125 \\times 10^{-6}\\ \\mathrm{yr^{-1}})(30.0\\text{ yr})(30.0 \\times 365.25 \\times 86,400\\text{ s}) \\approx 15,976\\text{ s} \\approx \\mathbf{266.3\\text{ minutes}} \\ (4.44\\text{ hours}) $$</p>
 
 <p><strong>(d) Minimum Separation &amp; Period at Mass Equality (2.5 points):</strong><br>
 Since \\(J = \\text{const.}\\) implies \\(a \\propto (M_1 M_2)^{-2}\\) and \\(P \\propto a^{3/2} \\propto (M_1 M_2)^{-3}\\), at \\(M_{1,\\mathrm{eq}} = M_{2,\\mathrm{eq}} = 2.00\\,M_\\odot\\):</p>
@@ -1349,6 +1413,8 @@ Since \\(J = \\text{const.}\\) implies \\(a \\propto (M_1 M_2)^{-2}\\) and \\(P 
     <li>Calculate the total gravitating mass \\(M_{\\mathrm{tot}}(5r_c)\\) enclosed within radius \\(R = 5r_c\\) (in solar masses \\(M_\\odot\\)). Using \\(\\rho_{\\mathrm{gas}}(r) = 1.17\\,m_p n_e(r)\\) and \\(\\int_0^5 \\frac{x^2\\,dx}{1+x^2} = 5 - \\arctan 5 \\approx 3.627\\), calculate the enclosed gas mass \\(M_{\\mathrm{gas}}(5r_c)\\) and the cluster's baryon gas fraction \\(f_{\\mathrm{gas}} = \\frac{M_{\\mathrm{gas}}(5r_c)}{M_{\\mathrm{tot}}(5r_c)}\\). <em>(2.5 points)</em></li>
 </ol>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Sunyaev–Zel'dovich CMB Comptonization, redshift-independent X-ray/SZ distance scale, hydrostatic cluster mass profile, and cosmic baryon fraction.</p>
+
+<img src="assets/img/figures/potd/potd_2026_11_13_sol.svg" alt="POTD Day 26 Solution — Thermal SZ Spectral Distortion & Cluster Mass Profile" class="user-diagram" onclick="window.openImageModal(this)">
 
 <p><strong>(a) Central Column Density, Physical Core Radius \\(r_c\\) &amp; Distance \\(D_A\\) (3.0 points):</strong><br>
 Along the central line of sight (impact parameter \\(b = 0\\)), \\(r = |l|\\). Substituting \\(l = r_c x\\) gives the column density:</p>
@@ -1404,6 +1470,8 @@ At \\(R = 5r_c\\), \\(\\frac{R^3}{r_c^2 + R^2} = \\frac{125}{26}r_c \\approx 4.8
 </ol>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Quadrupolar gravitational-wave radiation reaction, chirp mass scaling, inspiral waveform phase cycles, and standard siren Hubble constant measurement.</p>
 
+<img src="assets/img/figures/potd/potd_2026_11_14_sol.svg" alt="POTD Day 27 Solution — BNS Inspiral Chirp Frequency & Standard-Siren Waveform" class="user-diagram" onclick="window.openImageModal(this)">
+
 <p><strong>(a) Chirp Mass \\(\\mathcal{M}_c\\), Orbital Frequency &amp; Separation at \\(f_{\\mathrm{GW}} = 40.0\\text{ Hz}\\) (2.5 points):</strong><br>
 For equal masses \\(m_1 = m_2 = 1.40\\,M_\\odot\\) (total mass \\(M = 2.80\\,M_\\odot = 5.569 \\times 10^{30}\\text{ kg}\\)):</p>
 <p>$$ \\mathcal{M}_c = \\frac{(1.40^2)^{3/5}}{(2.80)^{1/5}}\\,M_\\odot = 2^{-1/5}(1.40\\,M_\\odot) \\approx \\mathbf{1.219\\,M_\\odot} \\quad (2.424 \\times 10^{30}\\text{ kg}) $$</p>
@@ -1449,6 +1517,7 @@ With \\(\\frac{G\\mathcal{M}_c}{c^2} = 1800\\text{ m}\\), the numerator factor a
         description: `<p>In a plane-parallel stellar photosphere in local thermodynamic equilibrium (LTE) and grey radiative equilibrium, the bolometric source function \\(S(\\tau) = \\frac{\\sigma_{\\mathrm{SB}}}{\\pi}T(\\tau)^4\\) increases linearly with vertical Rosseland optical depth \\(\\tau\\) (measured inward from \\(\\tau = 0\\) at the top of the atmosphere) according to the Milne–Eddington law:</p>
 <p>$$ S(\\tau) = \\frac{3}{4}\\frac{F_{\\mathrm{bol}}}{\\pi}\\left(\\tau + \\frac{2}{3}\\right) $$</p>
 <p>where \\(F_{\\mathrm{bol}} = \\sigma_{\\mathrm{SB}} T_{\\mathrm{eff}}^4\\) is the constant outward bolometric flux and \\(T_{\\mathrm{eff}} = 5772\\text{ K}\\) for the Sun. A distant observer views a point on the solar disk where the line of sight makes an angle \\(\\theta\\) to the outward surface normal (with direction cosine \\(\\mu \\equiv \\cos\\theta \\in (0, 1]\\)).</p>
+<img src="assets/img/figures/potd/potd_2026_11_15_desc.svg" alt="POTD Day 28 — Plane-Parallel Photosphere Optical Depth Geometry" class="user-diagram" onclick="window.openImageModal(this)">
 <ol type="a" style="padding-left: 20px; line-height: 1.8;">
     <li>Using the formal solution for the emergent specific intensity \\(I(0, \\mu) = \\int_0^\\infty S(\\tau)\\,e^{-\\tau/\\mu}\\,\\frac{d\\tau}{\\mu}\\), evaluate the integral to derive the linear limb-darkening law \\(\\frac{I(0, \\mu)}{I(0, 1)} = 1 - u(1 - \\mu)\\). Determine the exact theoretical limb-darkening coefficient \\(u\\) and the limb-to-center intensity ratio \\(\\frac{I(0, 0^+)}{I(0, 1)}\\). <em>(3.0 points)</em></li>
     <li>Verify the <strong>Eddington–Barbier relation</strong> \\(I(0, \\mu) = S(\\tau = \\mu)\\). Hence find the exact optical depth \\(\\tau_{\\mathrm{eff}}\\) where the local kinetic temperature equals \\(T_{\\mathrm{eff}}\\), and calculate the Sun's boundary "skin" temperature \\(T_0 \\equiv T(\\tau = 0)\\) in Kelvin. <em>(2.0 points)</em></li>
@@ -1456,6 +1525,8 @@ With \\(\\frac{G\\mathcal{M}_c}{c^2} = 1800\\text{ m}\\), the numerator factor a
     <li>In the upper solar photosphere (surface gravity \\(g_\\odot = 274\\ \\mathrm{m\\,s^{-2}}\\), mean molecular weight \\(\\mu_m = 1.26\\), temperature approximated as \\(T_0\\)), hydrostatic balance \\(\\frac{dP}{dz} = -\\rho g_\\odot\\) holds while the negative hydrogen (\\(\\text{H}^-\\)) opacity scales with gas density as \\(\\kappa(\\rho) = \\kappa_0\\left(\\frac{\\rho}{\\rho_0}\\right)^\\alpha\\) with \\(\\alpha = 0.50\\), \\(\\rho_0 = 2.50 \\times 10^{-4}\\ \\mathrm{kg\\,m^{-3}}\\), and \\(\\kappa_0 = 0.030\\ \\mathrm{m^2\\,kg^{-1}}\\). Calculate the isothermal pressure scale height \\(H_P = \\frac{k_B T_0}{\\mu_m m_H g_\\odot}\\) (in km), integrate \\(d\\tau = -\\kappa(\\rho)\\rho\\,dz\\) to find the photospheric gas density \\(\\rho_{\\mathrm{phot}}\\) at \\(\\tau_{\\mathrm{eff}} = \\frac{2}{3}\\), and determine the optical-depth scale height \\(H_\\tau = \\frac{H_P}{1 + \\alpha}\\) (in km and in arcseconds at \\(1\\text{ AU}\\)) that governs the sharpness of the solar limb. <em>(3.5 points)</em></li>
 </ol>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Milne–Eddington radiative transfer, Laplace transform of the source function, Eddington–Barbier limb darkening, and \\(\\text{H}^-\\) photospheric scale height.</p>
+
+<img src="assets/img/figures/potd/potd_2026_11_15_sol.svg" alt="POTD Day 28 Solution — Eddington–Barbier Limb Darkening & Solar Disk Profile" class="user-diagram" onclick="window.openImageModal(this)">
 
 <p><strong>(a) Emergent Intensity &amp; Linear Limb-Darkening Law (3.0 points):</strong><br>
 Substituting \\(u' = \\tau / \\mu\\) (\\(d\\tau / \\mu = du'\\)) into the formal transfer integral and using \\(\\int_0^\\infty e^{-u'}du' = 1\\) and \\(\\int_0^\\infty u' e^{-u'}du' = 1\\):</p>
@@ -1511,6 +1582,8 @@ For an isothermal ideal gas at \\(T_0 = 4854\\text{ K}\\) with \\(\\mu_m = 1.26\
     <li>Combine parts (a) and (b) to compute the fraction of <em>all</em> hydrogen nuclei (neutral plus ionized) that reside in the \\(n = 2\\) state, \\(f_{n=2}(T) = (1 - x)\\frac{N_2 / N_1}{1 + N_2 / N_1}\\), at the three temperatures, and explain physically why the Balmer lines peak near \\(T \\approx 9600\\text{ K}\\). <em>(3.0 points)</em></li>
 </ol>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Boltzmann excitation vs. Saha thermal ionization in stellar atmospheres, and the physical origin of the Harvard spectral sequence.</p>
+
+<img src="assets/img/figures/potd/potd_2026_11_16_sol.svg" alt="POTD Day 29 Solution — Boltzmann Excitation, Saha Ionization & Balmer Peak" class="user-diagram" onclick="window.openImageModal(this)">
 
 <p><strong>(a) Boltzmann Excitation Ratio \\(N_2 / N_1\\) (2.0 points):</strong><br>
 With \\(g_1 = 2(1)^2 = 2\\), \\(g_2 = 2(2)^2 = 8\\) (\\(g_2 / g_1 = 4\\)), and \\(\\Delta E_{12} = 10.20\\text{ eV}\\), the Boltzmann equation is \\(\\frac{N_2}{N_1} = 4\\exp\\!\\left(-\\frac{10.20\\text{ eV}}{k_B T}\\right)\\):</p>
@@ -1574,6 +1647,8 @@ Evaluating \\(f_{n=2}(T) = (1 - x)\\frac{N_2 / N_1}{1 + N_2 / N_1}\\):</p>
 </ol>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Cold-plasma electromagnetic wave dispersion, intergalactic baryon column density, and magneto-ionic Faraday rotation.</p>
 
+<img src="assets/img/figures/potd/potd_2026_11_17_sol.svg" alt="POTD Day 30 Solution — FRB Cold-Plasma Dispersion Sweep & Faraday Rotation" class="user-diagram" onclick="window.openImageModal(this)">
+
 <p><strong>(a) Group Velocity &amp; Derivation of the Dispersion Constant \\(\\mathcal{D}\\) (3.0 points):</strong><br>
 Differentiating \\(\\omega^2 = \\omega_p^2 + c^2 k^2\\) gives \\(2\\omega\\,d\\omega = 2c^2 k\\,dk \\implies v_g = \\frac{d\\omega}{dk} = \\frac{c^2 k}{\\omega} = \\frac{c^2}{v_{\\mathrm{ph}}}\\), proving \\(\\mathbf{v_{\\mathrm{ph}} v_g = c^2}\\). Expressing \\(v_g\\) in terms of frequency \\(\\nu = \\omega / (2\\pi)\\):</p>
 <p>$$ v_g(\\nu) = c\\sqrt{1 - \\frac{\\nu_p^2}{\\nu^2}} \\implies \\frac{1}{v_g(\\nu)} \\simeq \\frac{1}{c}\\left(1 + \\frac{\\nu_p^2}{2\\nu^2}\\right) = \\frac{1}{c} + \\frac{e^2 n_e}{8\\pi^2 \\varepsilon_0 m_e c\\,\\nu^2} $$</p>
@@ -1627,6 +1702,8 @@ The wavelengths at \\(400.0\\text{ MHz}\\) and \\(800.0\\text{ MHz}\\) are \\(\\
 </ol>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Relativistic synchrotron and inverse-Compton energy losses, Kardashev–Pacholczyk spectral aging, and power-law index steepening.</p>
 
+<img src="assets/img/figures/potd/potd_2026_11_18_sol.svg" alt="POTD Day 31 Solution — Continuous-Injection Synchrotron Cooling Break" class="user-diagram" onclick="window.openImageModal(this)">
+
 <p><strong>(a) Magnetic vs. CMB Energy Densities &amp; \\(B_{\\mathrm{CMB}}\\) (2.0 points):</strong><br>
 For \\(B = 1.50 \\times 10^{-9}\\text{ T}\\) and \\(T_{\\mathrm{CMB}} = 2.725\\text{ K}\\):</p>
 <p>$$ U_B = \\frac{B^2}{2\\mu_0} = \\frac{(1.50 \\times 10^{-9})^2}{2(4\\pi \\times 10^{-7})} \\approx \\mathbf{8.952 \\times 10^{-13}\\ \\mathrm{J\\,m^{-3}}} $$</p>
@@ -1679,6 +1756,8 @@ Below \\(\\nu_{\\mathrm{br}}\\), the electron energy distribution retains the in
     <li>In the ultra-relativistic limit (\\(v \\to c\\)), the electron degeneracy pressure becomes \\(P_{\\mathrm{UR}} = \\frac{(3\\pi^2)^{1/3}\\hbar c}{4(\\mu_e m_u)^{4/3}}\\rho^{4/3}\\). Equate \\(P_{\\mathrm{UR}}\\) to \\(P_c = \\frac{3}{8\\pi}\\frac{G M^2}{R^4}\\) to show that \\(R\\) cancels out completely, and calculate the resulting uniform-density Chandrasekhar limiting mass \\(M_{\\mathrm{Ch}}\\) in solar masses. <em>(2.5 points)</em></li>
 </ol>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Quantum statistical mechanics of a Fermi-Dirac electron gas, the inverse mass–radius relation of white dwarfs, and the ultra-relativistic Chandrasekhar mass limit.</p>
+
+<img src="assets/img/figures/potd/potd_2026_11_19_sol.svg" alt="POTD Day 32 Solution — White Dwarf Mass–Radius Relation & Fermi Degeneracy" class="user-diagram" onclick="window.openImageModal(this)">
 
 <p><strong>(a) Fermi Momentum \\(p_F\\) &amp; Non-Relativistic Degeneracy Pressure \\(P_{\\mathrm{NR}}\\) (2.5 points):</strong><br>
 Integrating two spin states per phase-space cell \\((2\\pi\\hbar)^3\\) over a sphere in momentum space of radius \\(p_F\\) gives the electron number density:</p>
@@ -1735,6 +1814,8 @@ Both sides scale as \\(R^{-4}\\), so \\(R\\) cancels identically! Solving for \\
 </ol>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Solar nuclear energetics, neutrino vs. photon transport timescales, underground scintillation event rates, and seasonal orbital eccentricity modulation.</p>
 
+<img src="assets/img/figures/potd/potd_2026_11_20_sol.svg" alt="POTD Day 33 Solution — Solar Core Escape Timescales & Seasonal Neutrino Modulation" class="user-diagram" onclick="window.openImageModal(this)">
+
 <p><strong>(a) Helium Production Rate, Neutrino Luminosity &amp; Solar Neutrino Flux (2.5 points):</strong><br>
 Each \\({}^4\\mathrm{He}\\) synthesis deposits \\(Q_{\\mathrm{th}} = 26.20\\text{ MeV} = 4.1977 \\times 10^{-12}\\text{ J}\\) of thermal photon energy:</p>
 <p>$$ \\dot{N}_{\\mathrm{He}} = \\frac{L_\\odot}{Q_{\\mathrm{th}}} = \\frac{3.828 \\times 10^{26}\\text{ W}}{4.1977 \\times 10^{-12}\\text{ J}} \\approx \\mathbf{9.119 \\times 10^{37}\\ \\mathrm{nuclei\\,s^{-1}}} $$</p>
@@ -1781,6 +1862,7 @@ Since \\(\\Phi_\\nu(r) \\propto r^{-2}\\) with \\(r_{\\min} = d_0(1 - e)\\) and 
         description: `<p>A solar-type main-sequence star of mass \\(M_\\star = 1.00\\,M_\\odot\\) and radius \\(R_\\star = 1.00\\,R_\\odot\\) approaches a supermassive black hole of mass \\(M_{\\mathrm{BH}} = 1.00 \\times 10^6\\,M_\\odot\\) on a parabolic trajectory (specific center-of-mass orbital energy \\(\\epsilon_{\\mathrm{cm}} = 0\\)) with pericenter distance equal to the tidal disruption radius:</p>
 <p>$$ r_t = R_\\star\\left(\\frac{M_{\\mathrm{BH}}}{M_\\star}\\right)^{1/3} $$</p>
 <p>At pericenter \\(r = r_t\\), the star is torn apart instantaneously ("impulse approximation"), freezing in the spread of gravitational potential energy across the stellar diameter \\(r \\in [r_t - R_\\star, r_t + R_\\star]\\). Use \\(G = 6.674 \\times 10^{-11}\\ \\mathrm{m^3\\,kg^{-1}\\,s^{-2}}\\), \\(c = 2.998 \\times 10^8\\ \\mathrm{m\\,s^{-1}}\\), \\(M_\\odot = 1.989 \\times 10^{30}\\text{ kg}\\), and \\(R_\\odot = 6.957 \\times 10^8\\text{ m}\\).</p>
+<img src="assets/img/figures/potd/potd_2026_11_21_desc.svg" alt="POTD Day 34 — Parabolic Tidal Disruption Encounter at Pericenter r_t" class="user-diagram" onclick="window.openImageModal(this)">
 <ol type="a" style="padding-left: 20px; line-height: 1.8;">
     <li>Calculate the tidal disruption radius \\(r_t\\) in solar radii and in units of the black hole's Schwarzschild radius \\(R_S = \\frac{2 G M_{\\mathrm{BH}}}{c^2}\\). By setting \\(r_t = R_S\\), determine the critical Hills mass \\(M_{\\mathrm{Hills}}\\) (in \\(M_\\odot\\)) above which a solar-type star is swallowed whole across the event horizon without producing an external tidal flare. <em>(2.5 points)</em></li>
     <li>By expanding the black hole's gravitational potential \\(\\Phi(r_t \\pm R_\\star) = -\\frac{G M_{\\mathrm{BH}}}{r_t \\pm R_\\star}\\) to first order in \\(R_\\star / r_t \\ll 1\\), show that the tidally stripped stellar debris acquires a specific orbital energy spread \\(-\\Delta\\epsilon \\le \\epsilon \\le +\\Delta\\epsilon\\) with \\(\\Delta\\epsilon = \\frac{G M_{\\mathrm{BH}} R_\\star}{r_t^2} = \\frac{G M_\\star}{R_\\star}\\left(\\frac{M_{\\mathrm{BH}}}{M_\\star}\\right)^{1/3}\\). Calculate \\(\\Delta\\epsilon\\) (in \\(\\mathrm{J\\,kg^{-1}}\\)) and the terminal escape velocity \\(v_\\infty = \\sqrt{2\\Delta\\epsilon}\\) (in \\(\\mathrm{km\\,s^{-1}}\\)) of the fastest unbound debris. <em>(2.5 points)</em></li>
@@ -1788,6 +1870,8 @@ Since \\(\\Phi_\\nu(r) \\propto r^{-2}\\) with \\(r_{\\min} = d_0(1 - e)\\) and 
     <li>Assuming the bound half of the star (\\(M_{\\mathrm{bound}} = \\frac{1}{2}M_\\star\\)) has a uniform distribution of mass per unit specific energy \\(\\frac{dM}{d|\\epsilon|} = \\frac{M_\\star}{2\\Delta\\epsilon}\\), use Kepler's Third Law \\(|\\epsilon| = \\frac{1}{2}\\left(2\\pi G M_{\\mathrm{BH}}\\right)^{2/3} t^{-2/3}\\) to prove that the mass fallback rate obeys \\(\\dot{M}_{\\mathrm{fb}}(t) = \\frac{M_\\star}{3 t_{\\min}}\\left(\\frac{t}{t_{\\min}}\\right)^{-5/3}\\) for \\(t \\ge t_{\\min}\\), and calculate the peak fallback rate \\(\\dot{M}_{\\mathrm{peak}} = \\dot{M}_{\\mathrm{fb}}(t_{\\min})\\) in \\(M_\\odot\\,\\mathrm{yr^{-1}}\\). <em>(2.5 points)</em></li>
 </ol>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Tidal disruption radius vs. event horizon (Hills limit), frozen-in tidal energy spread, and Rees's \\(t^{-5/3}\\) fallback accretion law.</p>
+
+<img src="assets/img/figures/potd/potd_2026_11_21_sol.svg" alt="POTD Day 34 Solution — Hills Mass Horizon Limit & Rees t^(-5/3) Fallback Curve" class="user-diagram" onclick="window.openImageModal(this)">
 
 <p><strong>(a) Tidal Disruption Radius \\(r_t\\) &amp; The Hills Mass Limit \\(M_{\\mathrm{Hills}}\\) (2.5 points):</strong><br>
 For \\(M_{\\mathrm{BH}} / M_\\star = 10^6\\), the tidal disruption radius is:</p>
@@ -1846,6 +1930,8 @@ Differentiating \\(|\\epsilon|(t) = \\Delta\\epsilon\\left(\\frac{t}{t_{\\min}}\
     <li>Spacecraft at \\(r = 1.00\\text{ AU}\\) measure a solar wind proton number density of \\(n_p = 6.00\\ \\mathrm{cm^{-3}}\\). Calculate the Sun's mass-loss rate \\(\\dot{M}_w\\) (in \\(\\mathrm{kg\\,s^{-1}}\\) and \\(M_\\odot\\,\\mathrm{yr^{-1}}\\)), and estimate the heliospheric termination-shock distance \\(R_{\\mathrm{TS}}\\) (in \\(\\text{AU}\\), assuming \\(v \\simeq v_\\oplus\\) at large \\(r\\)) where the wind ram pressure \\(P_{\\mathrm{ram}}(r) = \\rho(r)v^2\\) balances the local interstellar medium pressure \\(P_{\\mathrm{ISM}} = 1.20 \\times 10^{-13}\\text{ Pa}\\). <em>(2.5 points)</em></li>
 </ol>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Hydrodynamic Parker wind equations, transonic critical point regularity, transcendental Mach profile, and heliospheric ram-pressure confinement.</p>
+
+<img src="assets/img/figures/potd/potd_2026_11_22_sol.svg" alt="POTD Day 35 Solution — Exact Transonic Parker Wind Mach-Number Topology" class="user-diagram" onclick="window.openImageModal(this)">
 
 <p><strong>(a) Isothermal Sound Speed \\(c_s\\) &amp; Derivation of Parker's Equation (2.5 points):</strong><br>
 For \\(T_0 = 1.50 \\times 10^6\\text{ K}\\) and \\(\\mu = 0.50\\):</p>
