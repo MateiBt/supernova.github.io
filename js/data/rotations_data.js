@@ -4449,6 +4449,7 @@ export const potwByWeek = {
         difficultyClass: "medium",
         difficultyText: "5.4 / 10.0",
         description: `<p>Alex the astrophotographer arrives in the Astrobin stellar system to take the photo that will help him win the Image of the Day contest. The system consists of an Earth-like planet (at \\(1\\text{ AU}\\) from the central star \\(1\\ M_\\odot\\)) and 4 outer planets on circular orbits. Alex plans to image the next planetary alignment, and he memorized the orbital parameters of the four outer planets (where \\(\\Omega\\) is the longitude of the ascending node, \\(\\phi = u\\) is the argument of latitude in the orbital plane measured from the ascending node, \\(i\\) is the inclination relative to the ecliptic, and \\(T\\) is the orbital period). The Earth-like planet has axial tilt \\(\\varepsilon = 23.44^\\circ\\).</p>
+<img src="assets/img/figures/rotations/potw_2026_w1_desc.svg" alt="3D orbital elements (Omega, i, phi, r) and ecliptic-to-equatorial reference frame" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Part I — Calculating Coordinates (5.0 Points):</strong></p>
 <ol style="padding-left: 20px; line-height: 1.8;">
     <li>Find expressions for the heliocentric Cartesian coordinates \\((x_{\\text{ecl}}, y_{\\text{ecl}}, z_{\\text{ecl}})\\) of a planet \\(P\\) in the <em>ecliptic frame</em> in terms of its orbital radius \\(r = T^{2/3}\\text{ AU}\\), \\(\\Omega\\), \\(\\phi\\), and \\(i\\). <em>(1.5 points)</em></li>
@@ -4505,6 +4506,8 @@ export const potwByWeek = {
 </table>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: 3D Euler orbital-to-ecliptic-to-equatorial frame transformations, coplanarity of unit vectors on the celestial sphere, and great-circle arc distances.</p>
 
+<img src="assets/img/figures/rotations/potw_2026_w1_sol.svg" alt="Exact heliocentric ecliptic sky map showing great-circle alignment of AstrobinA, B, and D" class="user-diagram" onclick="window.openImageModal(this)">
+
 <p><strong>Part I — Calculating Coordinates (5.0 Points)</strong></p>
 <p><strong>1. Heliocentric Ecliptic Cartesian Coordinates (1.5 points):</strong><br>
 In the planet's orbital plane relative to the ascending node, its position is \\((r\\cos\\phi, r\\sin\\phi, 0)\\) with \\(r = T^{2/3}\\text{ AU}\\). Rotating around the line of nodes by inclination \\(-i\\) and then around the ecliptic \\(z\\)-axis by \\(-\\Omega\\) gives:</p>
@@ -4544,7 +4547,7 @@ Computing the ecliptic spherical coordinates \\(\\sin\\beta = \\sin\\phi\\sin i\
     <li><strong>AstrobinC (\\(r_C = 5.2415\\text{ AU}\\)):</strong> \\(\\lambda_C = 110.985^\\circ,\\ \\beta_C = 1.871^\\circ\\) (\\(\\tan\\beta_C = 0.03267\\))</li>
     <li><strong>AstrobinD (\\(r_D = 4.0000\\text{ AU}\\)):</strong> \\(\\lambda_D = 123.148^\\circ,\\ \\beta_D = 6.594^\\circ\\) (\\(\\tan\\beta_D = 0.11561\\))</li>
 </ul>
-<p>Testing the coplanarity determinant for <strong>AstrobinA, AstrobinB, and AstrobinD</strong> gives \\(\\det(\\hat{\\mathbf{u}}_A, \\hat{\\mathbf{u}}_B, \\hat{\\mathbf{u}}_D) = -2.4 \\times 10^{-4} \\approx 0\\) (whereas AstrobinC at \\(\\lambda_C = 110.99^\\circ\\) lies \\(\\sim 2.7^\\circ\\) below the great circle connecting A, B, and D). Thus, the 3 aligned planets are <strong>AstrobinA, AstrobinB, and AstrobinD</strong>.</p>
+<p>Testing the coplanarity determinant for <strong>AstrobinA, AstrobinB, and AstrobinD</strong> gives \\(\\det(\\hat{\\mathbf{u}}_A, \\hat{\\mathbf{u}}_B, \\hat{\\mathbf{u}}_D) = +2.4 \\times 10^{-4} \\approx 0\\) (whereas AstrobinC at \\(\\lambda_C = 110.99^\\circ\\) lies \\(\\sim 2.7^\\circ\\) below the great circle connecting A, B, and D). Thus, the 3 aligned planets are <strong>AstrobinA, AstrobinB, and AstrobinD</strong>.</p>
 
 <p><strong>3. Angular Distances Between the Aligned Planets (1.5 points):</strong><br>
 Using the spherical law of cosines \\(\\cos\\theta_{jk} = \\hat{\\mathbf{u}}_j \\cdot \\hat{\\mathbf{u}}_k = \\sin\\beta_j\\sin\\beta_k + \\cos\\beta_j\\cos\\beta_k\\cos(\\lambda_j - \\lambda_k)\\):</p>
@@ -4573,6 +4576,8 @@ Using the spherical law of cosines \\(\\cos\\theta_{jk} = \\hat{\\mathbf{u}}_j \
         difficultyText: "7.5 / 10.0",
         description: `<p>A scientific agency proposes to place an automated space telescope of mass \\(m = 100\\text{ kg}\\) in a stationary position relative to the Earth, on the Sun-facing side of the Earth, equipped with a perfectly reflecting flat solar sail of area \\(A\\).</p>
 <p>Unlike the classical collinear \\(L_1\\) Lagrange configuration, the unit sail normal \\(\\mathbf{n}\\) is tilted at a fixed pitch angle \\(\\theta\\) relative to the outward radial unit vector \\(\\mathbf{e}_r\\) from the Sun, generating both radial and transverse radiation-pressure acceleration components.</p>
+
+<img src="assets/img/figures/rotations/potw_2026_w2_desc.svg" alt="Tilted solar sail geometry in the rotating Sun-Earth frame with pitch angle theta" class="user-diagram" onclick="window.openImageModal(this)">
 
 <div class="task-box" style="margin-top: 18px; border-left: 3px solid var(--accent-blue); background: var(--bg-sidebar); padding: 18px 22px; border-radius: var(--radius-md); margin-bottom: 16px;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -4636,6 +4641,8 @@ Using the spherical law of cosines \\(\\cos\\theta_{jk} = \\hat{\\mathbf{u}}_j \
     </ol>
 </div>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Official Solution &amp; Rubric: Solar sail lightness number calibration, radial Keplerian quadrature, non-collinear artificial Lagrange equilibria, and fourth-order Hill–Routh linear stability.</p>
+
+<img src="assets/img/figures/rotations/potw_2026_w2_sol.svg" alt="Rotating-frame solar sail equilibrium locus near Earth and exact force-balance vectors" class="user-diagram" onclick="window.openImageModal(this)">
 
 <p><strong>Part I — Calibration of the Solar Sail (2.0 Points)</strong></p>
 <p><strong>(a) Lightness Number \\(\\beta\\) (0.5 points):</strong><br>
@@ -4713,6 +4720,8 @@ Active attitude/propulsion control is required to maintain position.</p>
 <p>The planet follows an almost circular orbit. Neglect all other gravitational influences and relativistic effects. Denote the gravitational constant by \\(G\\). Throughout all calculations until the end, retain terms up to order \\((a/R)^2\\) inclusive and neglect higher-order terms.</p>
 <p><em>Methodological Hint:</em> When expanding the gravitational potential, it is helpful to treat the contributions of the two stars separately and perform the time averaging afterward. Use \\(G = 6.67430 \\times 10^{-11}\\ \\mathrm{m^3\\,kg^{-1}\\,s^{-2}}\\), \\(M_\\odot = 1.9885 \\times 10^{30}\\text{ kg}\\), and \\(1\\text{ AU} = 1.4960 \\times 10^{11}\\text{ m}\\).</p>
 
+<img src="assets/img/figures/rotations/potw_2026_w3_desc.svg" alt="Circumbinary planet orbiting an equal-mass twin star binary of separation 2a" class="user-diagram" onclick="window.openImageModal(this)">
+
 <div class="task-box" style="margin-top: 18px; border-left: 3px solid var(--accent-blue); background: var(--bg-sidebar); padding: 18px 22px; border-radius: var(--radius-md); margin-bottom: 16px;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <strong style="color:var(--text-pure); font-size:1.02rem;">Part A — The Time-Averaged Gravitational Potential</strong>
@@ -4787,6 +4796,8 @@ Active attitude/propulsion control is required to maintain position.</p>
     </ol>
 </div>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Multipole (Legendre quadrupole) expansion of a circumbinary gravitational potential, secular time-averaging, epicyclic frequency perturbation, and apsidal precession.</p>
+
+<img src="assets/img/figures/rotations/potw_2026_w3_sol.svg" alt="Prograde apsidal precession rosette and quadrupole effective potential deepening" class="user-diagram" onclick="window.openImageModal(this)">
 
 <p><strong>Part A — The Time-Averaged Gravitational Potential (2.0 Points)</strong></p>
 <p><strong>1. Multipole Expansion of the Instantaneous Potential (1.0 point):</strong><br>
@@ -4914,9 +4925,11 @@ If the astronomer applies Kepler's Third Law naively (\\(M_{\\mathrm{naive}} = \
         $$ \\beta_{\\mathrm{eff}} = \\beta - \\frac{\\partial^2 U}{\\partial y^2} $$
         <em>Sánchez-Lavega et al. (2014)</em> measured the velocity profile of Saturn's north polar jet shown below. Approximating the peak of the red curve as a parabola \\(U(y) = U_{\\max} - c y^2\\) around the jet center, determine the constant \\(c\\) from the graph and calculate the corrected number of sides \\(m\\). <em>(2.0 points)</em></li>
     </ol>
-    <img src="assets/img/potw/saturn_hexagon_jet_profile.png" alt="Saturn North Polar Jet Profile — Sánchez-Lavega et al. (2014)" class="user-diagram" onclick="window.openImageModal(this)">
+    <img src="assets/img/figures/rotations/potw_2026_w4_desc.svg" alt="Saturn North Polar Hexagonal Jet Profile — Sánchez-Lavega et al. (2014)" class="user-diagram" onclick="window.openImageModal(this)">
 </div>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Geostrophic wind balance, barotropic potential vorticity conservation, planetary Rossby waves, and jet-stream curvature stabilization (Sánchez-Lavega et al., 2014).</p>
+
+<img src="assets/img/figures/rotations/potw_2026_w4_sol.svg" alt="Standing hexagonal Rossby wave (m=6.04) vs uniform flow (m=1.59) and parabolic jet curvature" class="user-diagram" onclick="window.openImageModal(this)">
 
 <p><strong>Part A — Eastward Wind Speed in Saturn's Atmosphere (3.0 Points)</strong></p>
 <p><strong>(a) Northward Pressure-Gradient Acceleration (1.5 points):</strong><br>
@@ -4962,7 +4975,7 @@ For the parabolic velocity profile \\(U(y) = U_{\\max} - c y^2\\), the second de
 <p>$$ c \\simeq \\frac{U_{\\max}}{(\\Delta y)^2} \\approx \\frac{120\\ \\mathrm{m\\,s^{-1}}}{(3.63 \\times 10^6\\text{ m})^2} \\approx 9.1 \\times 10^{-12}\\ \\mathrm{m^{-1}\\,s^{-1}} \\implies 2c \\approx 1.82 \\times 10^{-11}\\ \\mathrm{m^{-1}\\,s^{-1}} $$</p>
 <p>Thus \\(\\beta_{\\mathrm{eff}} = 1.35 \\times 10^{-12} + 1.82 \\times 10^{-11} \\approx \\mathbf{1.96 \\times 10^{-11}\\ \\mathrm{m^{-1}\\,s^{-1}}}\\) (dominated by the sharp jet curvature rather than planetary rotation), giving the corrected wavenumber:</p>
 <p>$$ m = R_{\\mathrm{Saturn}}\\cos\\phi\\sqrt{\\frac{\\beta_{\\mathrm{eff}}}{U_{\\max}}} \\approx (1.496 \\times 10^7\\text{ m})\\sqrt{\\frac{1.96 \\times 10^{-11}}{120}} \\approx \\mathbf{6.04 \\approx 6} $$
-*(Accepting \\(m \\in [5.5, 6.5]\\) depending on the exact points sampled along the red curve).* This confirms that the sharp meridional curvature of Saturn's polar jet acts as a waveguide that locks the standing Rossby wave into a 6-sided polygon.</p>`
+<em>(Accepting \\(m \\in [5.5, 6.5]\\) depending on the exact points sampled along the red curve.)</em> This confirms that the sharp meridional curvature of Saturn's polar jet acts as a waveguide that locks the standing Rossby wave into a 6-sided polygon.</p>`
     },
 
     // Week 05 — 2026-W47 (16.11.2026 – 22.11.2026)
@@ -5067,6 +5080,8 @@ For the parabolic velocity profile \\(U(y) = U_{\\max} - c y^2\\), the second de
 </div>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Lambertian thermal photon momentum recoil, diurnal heat-conduction phase lag, secular Yarkovsky orbital drift, and V-shape chronological dating of collisional asteroid families.</p>
 
+<img src="assets/img/figures/rotations/potw_2026_w5_sol.svg" alt="Diurnal Yarkovsky recoil thrust geometry and thermal drift efficiency curve g(Theta)" class="user-diagram" onclick="window.openImageModal(this)">
+
 <p><strong>Part 1 — Where Does the Thrust Come From? (3.5 Points)</strong></p>
 
 <p><strong>1a. Lambertian Thermal Radiation Recoil Force (0.75 points):</strong><br>
@@ -5124,22 +5139,22 @@ Maximizing \\(g(\\Theta) = \\frac{\\Theta}{1 + \\Theta^2 / 16}\\) via \\(g'(\\Th
 Over family age \\(\\Delta t\\), an asteroid of diameter \\(D\\) and spin obliquity \\(\\gamma\\) drifts by \\(\\Delta a = a - a_c = \\frac{K\\,\\Delta t}{D}\\cos\\gamma\\), where \\(K \\equiv D\\left|\\frac{da}{dt}\\right|_{\\max}\\) is independent of \\(D\\). The fastest-drifting asteroids have \\(\\cos\\gamma = \\pm 1\\) (\\(\\gamma = 0^\\circ\\) or \\(180^\\circ\\)), tracing straight boundary lines \\(\\frac{1}{D} = \\frac{|a - a_c|}{K\\,\\Delta t}\\) of slope \\(\\pm m = \\pm\\frac{1}{K\\,\\Delta t}\\) in the \\(1/D\\) vs. \\(a\\) plane. The interior of the V-shape is densely populated because fragments have random spin obliquities \\(\\cos\\gamma \\in (-1, +1)\\) (as well as YORP spin-axis reorientation), causing most fragments to drift less than the maximum \\(|\\cos\\gamma| = 1\\) envelope.</p>
 
 <p><strong>3b. Reading \\(a_c\\) and Boundary Slope \\(m\\) from the V-Shape Plot (0.75 points):</strong><br>
-From the vertex where the two solid boundary lines intersect (or extrapolate to \\(1/D = 0\\)) in the inner Main Belt dark-family plot (representing the Nysa–Polana / Eulalia low-albedo complex):</p>
-<p>$$ a_c \\approx \\mathbf{2.42\\text{ au}} \\quad (\\text{accepting } 2.38\\text{--}2.46\\text{ au}), \\qquad m = \\left|\\frac{\\Delta(1/D)}{\\Delta a}\\right| \\approx \\mathbf{1.25\\ \\mathrm{km^{-1}\\,au^{-1}}} \\quad (\\text{accepting } 1.10\\text{--}1.45\\ \\mathrm{km^{-1}\\,au^{-1}}) $$</p>
+From the vertex where the two solid boundary lines intersect (extrapolated to \\(1/D = 0\\)) in the inner Main Belt dark-family plot (the Eulalia / Nysa–Polana low-albedo complex; left wing runs from \\((2.357, 0.04)\\) to \\((2.288, 0.21)\\), right wing from \\((2.387, 0.04)\\) to \\((2.456, 0.21)\\)):</p>
+<p>$$ a_c \\approx \\mathbf{2.37\\text{ au}} \\quad (\\text{accepting } 2.35\\text{--}2.40\\text{ au}), \\qquad m = \\left|\\frac{\\Delta(1/D)}{\\Delta a}\\right| \\approx \\mathbf{2.45\\ \\mathrm{km^{-1}\\,au^{-1}}} \\quad (\\text{accepting } 2.25\\text{--}2.65\\ \\mathrm{km^{-1}\\,au^{-1}}) $$</p>
 
 <p><strong>3c. Equilibrium Temperature \\(T_0\\), Thermal Parameter \\(\\Theta\\) &amp; Drift Constant \\(K\\) (1.00 point):</strong><br>
-At \\(a_c = 2.42\\text{ au}\\), the solar irradiance is \\(\\mathcal{F}_\\odot = \\frac{1361\\ \\mathrm{W\\,m^{-2}}}{(2.42)^2} \\approx 232.4\\ \\mathrm{W\\,m^{-2}}\\). With \\(A = 0.02\\), \\(\\epsilon = 0.90\\), and \\(\\sigma = 5.670 \\times 10^{-8}\\ \\mathrm{W\\,m^{-2}\\,K^{-4}}\\):</p>
-<p>$$ T_0 = \\left[\\frac{(1 - 0.02)(232.4)}{4(0.90)(5.670 \\times 10^{-8})}\\right]^{1/4} \\approx \\mathbf{182.7\\text{ K}} \\qquad \\left(T_0 = \\frac{284.3\\text{ K}}{\\sqrt{a_c\\,[\\mathrm{au}]}}\\right) $$</p>
-<p>With rotation period \\(P_{\\mathrm{rot}} = 5.0\\text{ h} = 18,000\\text{ s}\\) (\\(\\omega = \\frac{2\\pi}{18,000\\text{ s}} = 3.491 \\times 10^{-4}\\ \\mathrm{rad\\,s^{-1}}\\)) and \\(C_A = 440\\ \\mathrm{J\\,m^{-2}\\,K^{-1}}\\):</p>
-<p>$$ \\Theta = \\frac{\\omega C_A}{\\epsilon\\sigma T_0^3} = \\frac{(3.491 \\times 10^{-4})(440)}{0.90(5.670 \\times 10^{-8})(182.7)^3} \\approx \\mathbf{0.493} \\qquad \\left(\\frac{\\Theta}{1 + \\Theta^2 / 16} \\approx \\mathbf{0.486}\\right) $$</p>
-<p>At \\(a_c = 2.42\\text{ au}\\), the orbital mean motion is \\(n = \\frac{1.991 \\times 10^{-7}\\ \\mathrm{rad\\,s^{-1}}}{(2.42)^{3/2}} \\approx 5.288 \\times 10^{-8}\\ \\mathrm{rad\\,s^{-1}}\\). Evaluating \\(K = D\\left|\\frac{da}{dt}\\right|_{\\max}\\) for \\(D = 1\\text{ km} = 1000\\text{ m}\\):</p>
-<p>$$ \\left|\\frac{da}{dt}\\right|_{1\\text{ km}} = \\frac{(1 - 0.02)(232.4)}{3(2.998 \\times 10^8)(1000)(1000)(5.288 \\times 10^{-8})}\\times 0.486 \\approx 2.33 \\times 10^{-7}\\ \\mathrm{m\\,s^{-1}} $$</p>
+At \\(a_c = 2.37\\text{ au}\\), the solar irradiance is \\(\\mathcal{F}_\\odot = \\frac{1361\\ \\mathrm{W\\,m^{-2}}}{(2.37)^2} \\approx 242.3\\ \\mathrm{W\\,m^{-2}}\\). With \\(A = 0.02\\), \\(\\epsilon = 0.90\\), and \\(\\sigma = 5.670 \\times 10^{-8}\\ \\mathrm{W\\,m^{-2}\\,K^{-4}}\\):</p>
+<p>$$ T_0 = \\left[\\frac{(1 - 0.02)(242.3)}{4(0.90)(5.670 \\times 10^{-8})}\\right]^{1/4} \\approx \\mathbf{184.7\\text{ K}} \\qquad \\left(T_0 = \\frac{284.3\\text{ K}}{\\sqrt{a_c\\,[\\mathrm{au}]}}\\right) $$</p>
+<p>With rotation period \\(P_{\\mathrm{rot}} = 5.0\\text{ h} = 18{,}000\\text{ s}\\) (\\(\\omega = \\frac{2\\pi}{18{,}000\\text{ s}} = 3.491 \\times 10^{-4}\\ \\mathrm{rad\\,s^{-1}}\\)) and \\(C_A = 440\\ \\mathrm{J\\,m^{-2}\\,K^{-1}}\\):</p>
+<p>$$ \\Theta = \\frac{\\omega C_A}{\\epsilon\\sigma T_0^3} = \\frac{(3.491 \\times 10^{-4})(440)}{0.90(5.670 \\times 10^{-8})(184.7)^3} \\approx \\mathbf{0.478} \\qquad \\left(\\frac{\\Theta}{1 + \\Theta^2 / 16} \\approx \\mathbf{0.471}\\right) $$</p>
+<p>At \\(a_c = 2.37\\text{ au}\\), the orbital mean motion is \\(n = \\frac{1.991 \\times 10^{-7}\\ \\mathrm{rad\\,s^{-1}}}{(2.37)^{3/2}} \\approx 5.457 \\times 10^{-8}\\ \\mathrm{rad\\,s^{-1}}\\). Evaluating \\(K = D\\left|\\frac{da}{dt}\\right|_{\\max}\\) for \\(D = 1\\text{ km} = 1000\\text{ m}\\):</p>
+<p>$$ \\left|\\frac{da}{dt}\\right|_{1\\text{ km}} = \\frac{(1 - 0.02)(242.3)}{3(2.998 \\times 10^8)(1000)(1000)(5.457 \\times 10^{-8})}\\times 0.471 \\approx 2.28 \\times 10^{-6}\\ \\mathrm{m\\,s^{-1}} $$</p>
 <p>Converting to \\(\\mathrm{au\\,Myr^{-1}}\\) (\\(1\\text{ Myr} = 3.1558 \\times 10^{13}\\text{ s},\\ 1\\text{ au} = 1.496 \\times 10^{11}\\text{ m}\\)):</p>
-<p>$$ K = D\\left|\\frac{da}{dt}\\right|_{\\max} \\approx \\mathbf{4.91 \\times 10^{-5}\\ \\mathrm{km\\cdot au\\cdot Myr^{-1}}} $$</p>
+<p>$$ K = D\\left|\\frac{da}{dt}\\right|_{\\max} \\approx \\mathbf{4.81 \\times 10^{-4}\\ \\mathrm{km\\cdot au\\cdot Myr^{-1}}} $$</p>
 
 <p><strong>3d. Collisional Family Age \\(\\Delta t\\) &amp; Neglected Physical Effects (1.00 point):</strong><br>
 Since the V-shape boundary satisfies \\(\\frac{1}{D} = m|a - a_c| = \\frac{|a - a_c|}{K\\,\\Delta t}\\), the family age is \\(\\Delta t = \\frac{1}{m K}\\):</p>
-<p>$$ \\Delta t = \\frac{1}{(1.25\\ \\mathrm{km^{-1}\\,au^{-1}})(4.91 \\times 10^{-5}\\ \\mathrm{km\\cdot au\\cdot Myr^{-1}})} \\approx \\mathbf{1630\\text{ Myr}} \\quad (\\approx 1.4\\text{--}1.8\\text{ Gyr depending on } m) $$</p>
+<p>$$ \\Delta t = \\frac{1}{(2.45\\ \\mathrm{km^{-1}\\,au^{-1}})(4.81 \\times 10^{-4}\\ \\mathrm{km\\cdot au\\cdot Myr^{-1}})} \\approx \\mathbf{850\\text{ Myr}} \\quad (\\approx 0.75\\text{--}0.95\\text{ Gyr depending on } m) $$</p>
 <p><strong>Neglected physical effects (any one for full credit):</strong></p>
 <ul>
     <li><strong>Initial collisional ejection velocity dispersion (\\(\\Delta a_{\\mathrm{init}}\\)):</strong> Fragments are not born at a single point \\(a_c\\), giving the V-shape a finite initial width at \\(t = 0\\) (which causes a pure Yarkovsky fit to slightly overestimate the true age).</li>
@@ -5184,6 +5199,8 @@ Since the V-shape boundary satisfies \\(\\frac{1}{D} = m|a - a_c| = \\frac{|a - 
 <p>For a prograde circular equatorial orbit, the coordinate angular frequency measured by a distant observer is</p>
 <p>$$ \\Omega = \\frac{c^3}{GM} \\frac{1}{x^{3/2} + \\chi}. \\qquad (3) $$</p>
 <p>The dominant quadrupole gravitational-wave frequency is \\(f_{\\mathrm{src}} = \\Omega / \\pi\\). A source at cosmological redshift \\(z\\) is observed at \\(f_{\\mathrm{obs}} = f_{\\mathrm{src}} / (1+z)\\).</p>
+
+<img src="assets/img/figures/rotations/potw_2026_w6_desc.svg" alt="Kerr black hole horizon, ISCO, and tidal disruption radius geometry for an inspiraling neutron star" class="user-diagram" onclick="window.openImageModal(this)">
 
 <div class="task-box" style="margin-top: 18px; border-left-color: var(--accent-blue);">
     <div class="task-box-header">
@@ -5261,6 +5278,8 @@ Since the V-shape boundary satisfies \\(\\frac{1}{D} = m|a - a_c| = \\frac{|a - 
 <p>$$ G = 6.67430 \\times 10^{-11}\\ \\mathrm{m^3\\,kg^{-1}\\,s^{-2}}, \\qquad c = 2.99792458 \\times 10^8\\ \\mathrm{m\\,s^{-1}}, $$</p>
 <p>$$ M_\\odot = 1.98847 \\times 10^{30}\\ \\mathrm{kg}, \\qquad 1\\ \\text{year} = 3.15576 \\times 10^7\\ \\mathrm{s}. $$</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Neutron-star tidal disruption by a spinning Kerr black hole, exact prograde Kerr ISCO derivation from radial geodesic stability, relativistic quadrupole cutoff frequency, and gravitational-wave chirp-mass–redshift degeneracy.</p>
+
+<img src="assets/img/figures/rotations/potw_2026_w6_sol.svg" alt="Prograde Kerr ISCO vs tidal radius and critical black-hole mass boundary M_crit(chi)" class="user-diagram" onclick="window.openImageModal(this)">
 
 <h4>Part I — From Tidal Forces to a Dimensionless Criterion (1.5 Points)</h4>
 
@@ -5449,6 +5468,8 @@ Since the V-shape boundary satisfies \\(\\frac{1}{D} = m|a - a_c| = \\frac{|a - 
 <p><strong>Mathematical Identity:</strong></p>
 <p>$$ \\int_{-\\infty}^{\\infty} \\cos(u^2)\\,du = \\int_{-\\infty}^{\\infty} \\sin(u^2)\\,du = \\sqrt{\\frac{\\pi}{2}}. $$</p>
 
+<img src="assets/img/figures/rotations/potw_2026_w7_desc.svg" alt="Perseus cluster NGC 1275 buoyant cavities, concentric acoustic ripples, and Chandra line-of-sight chord" class="user-diagram" onclick="window.openImageModal(this)">
+
 <div class="task-box" style="margin-top: 18px; border-left-color: var(--accent-blue);">
     <div class="task-box-header">
         <span>Part A — Plasma Thermodynamics and the Cooling Flow Puzzle</span>
@@ -5520,6 +5541,8 @@ Since the V-shape boundary satisfies \\(\\frac{1}{D} = m|a - a_c| = \\frac{|a - 
     </ul>
 </div>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Model Solution &amp; Marking Scheme — Total: 10.0 Points (Part A: 1.8 pts · Part B: 1.8 pts · Part C: 2.2 pts · Part D: 1.8 pts · Part E: 2.4 pts).</p>
+
+<img src="assets/img/figures/rotations/potw_2026_w7_sol.svg" alt="Projected 2D X-ray ripple crest shift (lambda/8) and magnetized viscous wave attenuation" class="user-diagram" onclick="window.openImageModal(this)">
 
 <h4>Part A — Plasma Thermodynamics and the Cooling Flow Puzzle (1.8 Points)</h4>
 
@@ -5681,6 +5704,8 @@ Since the V-shape boundary satisfies \\(\\frac{1}{D} = m|a - a_c| = \\frac{|a - 
         description: `<p>In a close circular binary system of separation \\(a\\) and orbital period \\(P\\), a donor star of mass \\(M_1\\) expands past its Roche lobe and transfers mass to an accretor star of mass \\(M_2\\). Let \\(M = M_1 + M_2\\) be the total mass and \\(q = M_1 / M_2\\) the donor-to-accretor mass ratio. Neglect stellar spin angular momentum so that the total angular momentum equals the circular orbital angular momentum:</p>
 <p>$$ J = M_1 M_2 \\sqrt{\\frac{G a}{M}}. $$</p>
 
+<img src="assets/img/figures/rotations/potw_2026_w8_desc.svg" alt="Exact Roche-lobe critical equipotential contour and L1 mass transfer stream for q = M1/M2 = 2" class="user-diagram" onclick="window.openImageModal(this)">
+
 <div class="task-box" style="margin-top: 16px; border-left-color: var(--accent-blue);">
     <div class="task-box-header">
         <span>Part I — Conservative Mass Transfer &amp; Period Reversal</span>
@@ -5726,6 +5751,8 @@ Since the V-shape boundary satisfies \\(\\frac{1}{D} = m|a - a_c| = \\frac{|a - 
 </div>
 <p><strong>Constants:</strong> \\(1\\ \\mathrm{AU} = 1.49598 \\times 10^{11}\\ \\mathrm{m}\\), \\(R_\\odot = 6.957 \\times 10^8\\ \\mathrm{m}\\), \\(1\\ \\mathrm{yr} = 365.25\\ \\text{days}\\).</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Binary angular-momentum evolution under conservative and non-conservative mass transfer, Roche-lobe stability limits for convective vs. radiative donors, and eclipse-timing inference of Algol mass-transfer rates.</p>
+
+<img src="assets/img/figures/rotations/potw_2026_w8_sol.svg" alt="Conservative binary separation/period reversal and adiabatic mass-transfer stability diagram" class="user-diagram" onclick="window.openImageModal(this)">
 
 <h4>Part I — Conservative Mass Transfer &amp; Period Reversal (3.0 Points)</h4>
 
@@ -5856,6 +5883,8 @@ Since the V-shape boundary satisfies \\(\\frac{1}{D} = m|a - a_c| = \\frac{|a - 
 <p><strong>Constants:</strong> \\(G = 6.67430 \\times 10^{-11}\\ \\mathrm{m^3\\,kg^{-1}\\,s^{-2}}\\), \\(c = 2.99792458 \\times 10^8\\ \\mathrm{m\\,s^{-1}}\\), \\(a_{\\mathrm{rad}} = 7.56573 \\times 10^{-16}\\ \\mathrm{J\\,m^{-3}\\,K^{-4}}\\), \\(1\\ \\mathrm{Mpc} = 3.08568 \\times 10^{22}\\ \\mathrm{m}\\), \\(1\\ \\mathrm{yr} = 3.15576 \\times 10^7\\ \\mathrm{s}\\).</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Relativistic radiation budget (photons + cosmic neutrinos), exact two-component Friedmann quadrature for cosmic time and particle horizon, baryon-loaded acoustic sound speed, and the Hu–Sugiyama CMB sound horizon.</p>
 
+<img src="assets/img/figures/rotations/potw_2026_w9_sol.svg" alt="Baryon-loaded acoustic sound speed c_s(a)/c and comoving particle vs sound horizon to recombination" class="user-diagram" onclick="window.openImageModal(this)">
+
 <h4>Part I — Present Radiation Density &amp; Matter–Radiation Equality (2.5 Points)</h4>
 
 <p><strong>I(a) Critical Density &amp; CMB Photon Parameter [1.0 pt]:</strong></p>
@@ -5935,6 +5964,8 @@ Since the V-shape boundary satisfies \\(\\frac{1}{D} = m|a - a_c| = \\frac{|a - 
         description: `<p>When a massive star cluster or satellite galaxy moves through the sea of dark-matter particles and field stars of a host galaxy, gravitational deflections generate an overdense wake trailing behind the cluster. The gravitational pull of this wake exerts a drag force—<strong>Chandrasekhar dynamical friction</strong>—that drains the cluster's orbital angular momentum and drives it inward toward the galactic nucleus.</p>
 <p>In this problem, you will derive dynamical friction from first principles, calculate the inspiral timescale of a massive globular cluster inside a Milky Way–like halo, and determine how simultaneous tidal stripping modifies its survival over cosmic time.</p>
 
+<img src="assets/img/figures/rotations/potw_2026_w10_desc.svg" alt="Hyperbolic Rutherford two-body deflection and trailing dynamical friction wake behind a globular cluster" class="user-diagram" onclick="window.openImageModal(this)">
+
 <div class="task-box" style="margin-top: 16px; border-left-color: var(--accent-blue);">
     <div class="task-box-header">
         <span>Part I — Hyperbolic Deflection, Coulomb Logarithm &amp; Isothermal Halo Velocity Factor</span>
@@ -5988,6 +6019,8 @@ Since the V-shape boundary satisfies \\(\\frac{1}{D} = m|a - a_c| = \\frac{|a - 
 </div>
 <p><strong>Constants:</strong> \\(G = 6.67430 \\times 10^{-11}\\ \\mathrm{m^3\\,kg^{-1}\\,s^{-2}}\\), \\(M_\\odot = 1.98847 \\times 10^{30}\\ \\mathrm{kg}\\), \\(1\\ \\mathrm{pc} = 3.08568 \\times 10^{16}\\ \\mathrm{m}\\), \\(1\\ \\mathrm{yr} = 3.15576 \\times 10^7\\ \\mathrm{s}\\).</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Exact Rutherford hyperbolic recoil and Coulomb logarithm, Jeans equilibrium in a singular isothermal halo, quasi-circular dynamical-friction inspiral, non-Keplerian Jacobi tidal radius, and the factor-of-2 inspiral doubling caused by tidal stripping.</p>
+
+<img src="assets/img/figures/rotations/potw_2026_w10_sol.svg" alt="Constant-mass vs tidally stripped globular cluster inspiral and SIS Jacobi tidal saddle potential" class="user-diagram" onclick="window.openImageModal(this)">
 
 <h4>Part I — Hyperbolic Deflection, Coulomb Logarithm &amp; Isothermal Halo Velocity Factor (3.5 Points)</h4>
 
@@ -6104,6 +6137,8 @@ export const potmByMonth = {
     </ul>
 </div>
 
+<img src="assets/img/figures/rotations/potm_2026_m1_desc.svg" alt="AGB degenerate C-O core, finite-thickness helium burning shell, and overlying convective envelope" class="user-diagram" onclick="window.openImageModal(this)">
+
 <h3>Part A: Finite-Curvature Gravothermal Elasticity &amp; Linear Stability (3.0 Points)</h3>
 
 <div class="task-box">
@@ -6204,6 +6239,8 @@ export const potmByMonth = {
         `,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Official Master Solution &amp; Grading Rubric — Total: 10.0 Points (Part A: 3.0 pts · Part B: 3.0 pts · Part C: 4.0 pts).</p>
 
+<img src="assets/img/figures/rotations/potm_2026_m1_sol.svg" alt="Spherical ceiling barotropic elasticity alpha_mech(epsilon) and superstable period-3 cobweb diagram" class="user-diagram" onclick="window.openImageModal(this)">
+
 <h4>Part A Solutions (3.0 Points)</h4>
 
 <p><strong>A1. Exact Spherical Hydrostatic Elasticity (0.8 pts)</strong></p>
@@ -6235,7 +6272,7 @@ export const potmByMonth = {
     For \\(\\beta = 0.6000\\) and \\(f_p = 0.8500\\): \\(\\chi_\\rho = 0.6000\\), \\(\\chi_T = 4 - 3(0.6000) = 2.2000\\), \\(\\Gamma_3 - 1 = \\frac{2(2.2)}{3(8-4.2)} = \\frac{22}{57} \\approx 0.385965\\), and \\(\\Gamma_1 = 0.6000 + \\frac{22}{57}(2.2) = \\frac{826}{570} \\approx 1.449123\\). The divergence \\(c_{\\mathrm{grav}}^{-1} = 0\\) occurs at \\(\\alpha_{\\mathrm{mech}}(\\epsilon_{\\mathrm{sing}}, 0.8500) = \\chi_\\rho = 0.6000\\):
     $$ 0.15 + \\frac{(3.4\\epsilon - 0.15)(1 + \\epsilon + \\epsilon^2/3)}{(1+\\epsilon)^3} = 0.6000 \\implies 0.45(1+\\epsilon)^3 - (3.4\\epsilon - 0.15)\\left(1 + \\epsilon + \\frac{\\epsilon^2}{3}\\right) = 0 $$
     Solving this cubic equation numerically yields the unique positive root:
-    $$ \\epsilon_{\\mathrm{sing}} = \\mathbf{0.2339} \\quad (0.23388) $$</li>
+    $$ \\epsilon_{\\mathrm{sing}} = \\mathbf{0.2465} \\quad (0.24646) $$</li>
     <li><strong>Proof of the Spherical Ceiling &amp; Minimum \\(\\gamma_{\\mathrm{env,min}}\\) (0.3 pts):</strong><br>
     Taking the limit \\(\\epsilon \\to \\infty\\) in \\(\\alpha_{\\mathrm{mech}}(\\epsilon, f_p)\\) with general homology exponent \\(\\gamma_{\\mathrm{env}}\\):
     $$ \\alpha_\\infty(f_p, \\gamma_{\\mathrm{env}}) = \\lim_{\\epsilon\\to\\infty}\\left[(1-f_p) + \\frac{\\big[\\gamma_{\\mathrm{env}}\\epsilon f_p - (1-f_p)\\big](1+\\epsilon+\\epsilon^2/3)}{(1+\\epsilon)^3}\\right] = 1 - f_p + \\frac{\\gamma_{\\mathrm{env}}}{3}f_p $$
@@ -6322,7 +6359,7 @@ export const potmByMonth = {
     Near the tangent bifurcation \\(\\Lambda_c = 1 + \\sqrt{8}\\), \\(z_{n+3} - z_n \\simeq c(z_n - z_{\\mathrm{tan}})^2 + \\varepsilon\\) with \\(\\varepsilon \\propto \\Lambda_c - \\Lambda_{\\mathrm{ov}} > 0\\). Integrating \\(\\frac{dz}{dk} = c(z - z_{\\mathrm{tan}})^2 + \\varepsilon\\) gives \\(\\langle N_{\\mathrm{laminar}} \\rangle = \\frac{\\pi}{\\sqrt{c\\,\\varepsilon}} \\propto |\\Lambda_c - \\Lambda_{\\mathrm{ov}}|^{-1/2}\\), so \\(\\mathbf{\\nu_{\\mathrm{ghost}} = \\frac{1}{2}}\\).</li>
     <li><strong>Superstable Period-3 Window Coordinates (0.9 pts):</strong><br>
     Setting \\(g_\\Lambda'(z_c) = \\Lambda_{\\mathrm{ov}}(1 - 2z_c) = 0 \\implies z_1^* = z_c = 0.50000\\). Solving \\(g_\\Lambda^3(0.5) = 0.5\\) via Newton–Raphson or the simulator stroboscope yields:
-    $$ \\Lambda_{\\mathrm{ov}}^* = \\mathbf{3.83187}, \\qquad z_1^* = \\mathbf{0.50000}, \\qquad z_2^* = \\mathbf{0.95797}, \\qquad z_3^* = \\mathbf{0.15445} $$</li>
+    $$ \\Lambda_{\\mathrm{ov}}^* = \\mathbf{3.83187}, \\qquad z_1^* = \\mathbf{0.50000}, \\qquad z_2^* = \\mathbf{0.95797}, \\qquad z_3^* = \\mathbf{0.15429} $$</li>
 </ol>
 
 <p><strong>C3. Thermodynamic Clausius Invariant &amp; Verification Vector (1.4 pts)</strong></p>
@@ -6332,7 +6369,7 @@ export const potmByMonth = {
     $$ \\langle w \\rangle_3 = \\mathbf{\\frac{\\kappa \\langle u^2 \\rangle_3 - \\langle u \\rangle_3 - \\beta_d \\langle v \\rangle_3}{\\eta_{\\mathrm{dredge}}}} $$</li>
     <li><strong>Superstability Multiplier &amp; Verification Vector (0.6 pts):</strong><br>
     By the chain rule, \\(\\Lambda_3 = g_\\Lambda'(z_3^*) g_\\Lambda'(z_2^*) g_\\Lambda'(z_1^*) = \\mathbf{0}\\) since \\(g_\\Lambda'(z_1^*) = 0\\). The final verification vector to 5 significant figures is:
-    $$ \\mathbf{V} = (\\mathbf{3.8319,\\; 0.95797,\\; 0.15445}) $$</li>
+    $$ \\mathbf{V} = (\\mathbf{3.8319,\\; 0.95797,\\; 0.15429}) $$</li>
 </ol>`
     },
 
@@ -6369,6 +6406,8 @@ export const potmByMonth = {
         Daily and annual yields over \\(T_{\\mathrm{yr}} = 365\\text{ days}\\) are \\(E_{\\mathrm{day}}(\\lambda) = \\frac{12}{\\pi}\\int_{-\\pi}^{\\pi} (P/I_0)\\,d\\omega\\) (\\(\\mathrm{kWh\\,m^{-2}\\,day^{-1}}\\)) and \\(E_{\\mathrm{yr}} = \\frac{T_{\\mathrm{yr}}}{T_{\\mathrm{orb}}}\\int_0^{T_{\\mathrm{orb}}} E_{\\mathrm{day}}(\\lambda(t))\\,dt\\).</li>
     </ul>
 </div>
+
+<img src="assets/img/figures/rotations/potm_2026_m2_desc.svg" alt="Local ENU sky dome showing solar altitude, azimuth, tilted collector normal, and incidence angle" class="user-diagram" onclick="window.openImageModal(this)">
 
 <h3>Analytical Theory (Parts 1–3 · 6.0 Points)</h3>
 
@@ -6425,6 +6464,8 @@ export const potmByMonth = {
 </div>
         `,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Official Master Solution &amp; Grading Rubric — Author: Matei Butnaru · Total: 10.0 Points (Part 1: 2.0 · Part 2: 2.2 · Part 3: 1.8 · Part 4: 2.0 · Part 5: 2.0). Full standalone LaTeX file: <code>potm/potm_02_solar_tilt.tex</code>.</p>
+
+<img src="assets/img/figures/rotations/potm_2026_m2_sol.svg" alt="Factor-of-2 singular Bessel limit u K_1(u)/Ki_2(u) and SNV-SOL-02 seasonal optical depth forensics" class="user-diagram" onclick="window.openImageModal(this)">
 
 <h4>Part 1 Solution (2.0 Points)</h4>
 <ol type="a" style="padding-left: 20px; line-height: 1.8;">

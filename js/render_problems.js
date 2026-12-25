@@ -121,7 +121,7 @@ function normalizeDiagramHtml(html) {
     if (!html) return '';
     return html
         .replace(/src=(["'])assets\//g, 'src=$1../assets/')
-        .replace(/(USAAAO_\d{4}\/Q[\d-]+_USAAAO_\d{4})\.png/gi, '$1.jpeg');
+        .replace(/(USAAAO_\d{4}\/Q[\d-]+_USAAAO_\d{4})\.png(?=["'])/gi, '$1.jpeg');
 }
 
 function getGuestBarHost() {
@@ -579,11 +579,15 @@ window.handleProblemSolved = async function(uniqueId) {
 window.openImageModal = function(element) {
     const modal = document.getElementById("imageModal");
     const modalImg = document.getElementById("img01");
-    if (!modal || !modalImg) return;
+    if (!modal || !modalImg || !element) return;
     modal.style.display = "flex";
     modal.style.alignItems = "center";
     modal.style.justifyContent = "center";
     modalImg.src = element.src;
+    modalImg.alt = element.alt || "Enlarged diagram";
+    const isSvg = /\.svg(?:$|[?#])/i.test(element.src || "");
+    modalImg.style.background = isSvg ? "#FFFFFF" : "";
+    modalImg.style.padding = isSvg ? "10px" : "";
 };
 
 window.closeImageModal = function() {
