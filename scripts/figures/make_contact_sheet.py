@@ -25,6 +25,7 @@ ROT_DIR = REPO_ROOT / "assets" / "img" / "figures" / "rotations"
 POTD_DIR = REPO_ROOT / "assets" / "img" / "figures" / "potd"
 DEFAULT_OUT_F1 = REPO_ROOT / "docs" / "contact_sheet_wave_f1.png"
 DEFAULT_OUT_F2A = REPO_ROOT / "docs" / "contact_sheet_wave_f2a.png"
+DEFAULT_OUT_F2B = REPO_ROOT / "docs" / "contact_sheet_wave_f2b.png"
 
 ROWS_F1 = [
     ("potm_2026_m1", "POTM 1 — Chimera Flash (AGB He-Shell)", "potm_2026_m1_desc.svg", "potm_2026_m1_sol.svg"),
@@ -77,6 +78,51 @@ ROWS_F2A = [
     ("potd_2026_11_20", "Day 33 [potd_2026_11_20] — Solar Neutrinos & Borexino", None, "potd_2026_11_20_sol.svg"),
     ("potd_2026_11_21", "Day 34 [potd_2026_11_21] — Tidal Disruption by an SMBH", "potd_2026_11_21_desc.svg", "potd_2026_11_21_sol.svg"),
     ("potd_2026_11_22", "Day 35 [potd_2026_11_22] — Transonic Parker Solar Wind", None, "potd_2026_11_22_sol.svg"),
+]
+
+ROWS_F2B = [
+    ("potd_2026_11_23", "Day 36 [potd_2026_11_23] — Oort Differential Rotation & Mass", "potd_2026_11_23_desc.svg", "potd_2026_11_23_sol.svg"),
+    ("potd_2026_11_24", "Day 37 [potd_2026_11_24] — WLS Cepheid Period–Luminosity Law", None, "potd_2026_11_24_sol.svg"),
+    ("potd_2026_11_25", "Day 38 [potd_2026_11_25] — Zenith Stars & Summer Triangle", "potd_2026_11_25_desc.svg", "potd_2026_11_25_sol.svg"),
+    ("potd_2026_11_26", "Day 39 [potd_2026_11_26] — Hot Jupiter Transmission & Contrast", None, "potd_2026_11_26_sol.svg"),
+    ("potd_2026_11_27", "Day 40 [potd_2026_11_27] — Drift Timing & Polar Alignment", "potd_2026_11_27_desc.svg", "potd_2026_11_27_sol.svg"),
+    ("potd_2026_11_28", "Day 41 [potd_2026_11_28] — Detached Eclipsing SB2 Binary", "potd_2026_11_28_desc.svg", "potd_2026_11_28_sol.svg"),
+    ("potd_2026_11_29", "Day 42 [potd_2026_11_29] — Flat ΛCDM Acceleration & Lookback", None, "potd_2026_11_29_sol.svg"),
+    ("potd_2026_11_30", "Day 43 [potd_2026_11_30] — Star Formation & Salpeter IMF", None, "potd_2026_11_30_sol.svg"),
+    ("potd_2026_12_01", "Day 44 [potd_2026_12_01] — Thermal Glow of Exoplanet & Star", None, "potd_2026_12_01_sol.svg"),
+    ("potd_2026_12_02", "Day 45 [potd_2026_12_02] — Arctic Circumpolar & Midnight Sun", "potd_2026_12_02_desc.svg", "potd_2026_12_02_sol.svg"),
+    ("potd_2026_12_03", "Day 46 [potd_2026_12_03] — Measuring H_0 from SNe Ia", None, "potd_2026_12_03_sol.svg"),
+    ("potd_2026_12_04", "Day 47 [potd_2026_12_04] — Galilean Moons 1:2:4 Resonance", "potd_2026_12_04_desc.svg", "potd_2026_12_04_sol.svg"),
+    ("potd_2026_12_05", "Day 48 [potd_2026_12_05] — CCD Plate Scale & Exposure Scaling", None, "potd_2026_12_05_sol.svg"),
+    ("potd_2026_12_06", "Day 49 [potd_2026_12_06] — Open Cluster CMD & Turnoff Age", None, "potd_2026_12_06_sol.svg"),
+    ("potd_2026_12_07", "Day 50 [potd_2026_12_07] — The Unexpected Impulse", "potd_2026_12_07_desc.svg", "potd_2026_12_07_sol.svg"),
+    ("potd_2026_12_08", "Day 51 [potd_2026_12_08] — The Disappearing Star (Eclipse)", None, "potd_2026_12_08_sol.svg"),
+    ("potd_2026_12_09", "Day 52 [potd_2026_12_09] — Looking Back in Time (EdS)", None, "potd_2026_12_09_sol.svg"),
+    ("potd_2026_12_10", "Day 53 [potd_2026_12_10] — A Relativistic Messenger (Bondi k)", "potd_2026_12_10_desc.svg", "potd_2026_12_10_sol.svg"),
+    ("potd_2026_12_11", "Day 54 [potd_2026_12_11] — Measuring an Impossible Star (H-R)", None, "potd_2026_12_11_sol.svg"),
+    ("potd_2026_12_12", "Day 55 [potd_2026_12_12] — The Dance of Two Stars (Binary)", "potd_2026_12_12_desc.svg", "potd_2026_12_12_sol.svg"),
+    ("potd_2026_12_13", "Day 56 [potd_2026_12_13] — The Clock in the Dark (Pulsar)", None, "potd_2026_12_13_sol.svg"),
+    ("potd_2026_12_14", "Day 57 [potd_2026_12_14] — Diffraction-Limited Close Binary", "potd_2026_12_14_desc.svg", "potd_2026_12_14_sol.svg"),
+    ("potd_2026_12_15", "Day 58 [potd_2026_12_15] — Expanding Strömgren Sphere (O6)", None, "potd_2026_12_15_sol.svg"),
+    ("potd_2026_12_16", "Day 59 [potd_2026_12_16] — Warm Sub-Neptune Scale Height", None, "potd_2026_12_16_sol.svg"),
+    ("potd_2026_12_17", "Day 60 [potd_2026_12_17] — Power-Law Disk & Oort Constants", None, "potd_2026_12_17_sol.svg"),
+    ("potd_2026_12_18", "Day 61 [potd_2026_12_18] — Eddington Quartic & Upper Mass", None, "potd_2026_12_18_sol.svg"),
+    ("potd_2026_12_19", "Day 62 [potd_2026_12_19] — Tromsø Midnight Sun & Refraction", "potd_2026_12_19_desc.svg", "potd_2026_12_19_sol.svg"),
+    ("potd_2026_12_20", "Day 63 [potd_2026_12_20] — Superluminal Blazar Inversion", None, "potd_2026_12_20_sol.svg"),
+    ("potd_2026_12_21", "Day 64 [potd_2026_12_21] — Thermal & Rotational Broadening", None, "potd_2026_12_21_sol.svg"),
+    ("potd_2026_12_22", "Day 65 [potd_2026_12_22] — Inverse-Compton CMB & B_CMB(z)", "potd_2026_12_22_desc.svg", "potd_2026_12_22_sol.svg"),
+    ("potd_2026_12_23", "Day 66 [potd_2026_12_23] — Kelvin–Helmholtz Hayashi Track", None, "potd_2026_12_23_sol.svg"),
+    ("potd_2026_12_24", "Day 67 [potd_2026_12_24] — Millisecond Pulsar Shapiro Delay", "potd_2026_12_24_desc.svg", "potd_2026_12_24_sol.svg"),
+    ("potd_2026_12_25", "Day 68 [potd_2026_12_25] — Hot Jupiter Darwin Stability", None, "potd_2026_12_25_sol.svg"),
+    ("potd_2026_12_26", "Day 69 [potd_2026_12_26] — Bouguer Extinction Photometry", None, "potd_2026_12_26_sol.svg"),
+    ("potd_2026_12_27", "Day 70 [potd_2026_12_27] — Spherical Top-Hat Cluster Collapse", None, "potd_2026_12_27_sol.svg"),
+    ("potd_2026_12_28", "Day 71 [potd_2026_12_28] — Two-Element Radio Interferometer", "potd_2026_12_28_desc.svg", "potd_2026_12_28_sol.svg"),
+    ("potd_2026_12_29", "Day 72 [potd_2026_12_29] — 21-cm Hyperfine H I Cloud Mass", "potd_2026_12_29_desc.svg", "potd_2026_12_29_sol.svg"),
+    ("potd_2026_12_30", "Day 73 [potd_2026_12_30] — Parallax & Red Dwarf Closest App.", "potd_2026_12_30_desc.svg", "potd_2026_12_30_sol.svg"),
+    ("potd_2026_12_31", "Day 74 [potd_2026_12_31] — Baade–Wesselink Cepheid Distance", None, "potd_2026_12_31_sol.svg"),
+    ("potd_2027_01_01", "Day 75 [potd_2027_01_01] — SS 433 Twin-Jet Relativistic Doppler", "potd_2027_01_01_desc.svg", "potd_2027_01_01_sol.svg"),
+    ("potd_2027_01_02", "Day 76 [potd_2027_01_02] — WD Gravitational Redshift & Mestel", None, "potd_2027_01_02_sol.svg"),
+    ("potd_2027_01_03", "Day 77 [potd_2027_01_03] — Seyfert 1 Reverberation Mapping", "potd_2027_01_03_desc.svg", "potd_2027_01_03_sol.svg"),
 ]
 
 
@@ -210,8 +256,8 @@ def build_sheet(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Build Wave F1 or Wave F2A visual contact sheet PNG.")
-    parser.add_argument("--wave", choices=["f1", "f2a"], default="f1")
+    parser = argparse.ArgumentParser(description="Build Wave F1, F2A, or F2B visual contact sheet PNG.")
+    parser.add_argument("--wave", choices=["f1", "f2a", "f2b"], default="f1")
     parser.add_argument("--out", type=Path, default=None)
     parser.add_argument("--slices-dir", type=Path, default=None, help="Optional dir for zoomed high-res QA slices.")
     args = parser.parse_args()
@@ -223,11 +269,18 @@ def main() -> int:
         title = "Wave F1 Contact Sheet — Flagship POTM (2) & POTW (10) Vector Figures (22 SVGs + 1 Bucket A Preserved)"
         full_tile = (780, 440)
         slice_rows = 4
-    else:
+    elif args.wave == "f2a":
         rows = ROWS_F2A
         svg_dir = POTD_DIR
         out_path = args.out or DEFAULT_OUT_F2A
         title = "Wave F2A Contact Sheet — POTD Days 1–35 Vector Figures (52 SVGs + 1 Bucket A Preserved, Day 10 Bucket D Skipped)"
+        full_tile = (640, 330)
+        slice_rows = 5
+    else:
+        rows = ROWS_F2B
+        svg_dir = POTD_DIR
+        out_path = args.out or DEFAULT_OUT_F2B
+        title = "Wave F2B Contact Sheet — POTD Days 36–77 Vector Figures (60 SVGs: 18 Statement + 42 Solution)"
         full_tile = (640, 330)
         slice_rows = 5
 
