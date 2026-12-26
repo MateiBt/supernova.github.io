@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>200 Planets. 2 Stars. — Only 1 Survives</title>
+  <link rel="stylesheet" href="./vendor/fonts/fonts.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #04060F;
+      color: #F5F7FA;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    #stage {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 49%, rgba(25, 42, 86, 0.42) 0%, rgba(11, 18, 38, 0.72) 42%, rgba(4, 6, 15, 1) 78%),
+        linear-gradient(180deg, #04060F 0%, #091024 48%, #04060F 100%);
+    }
+
+    #simCanvas {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      display: block;
+    }
+
+    /* =====================================================================
+       STRICT 4:5 GRID-SAFE & IG UI-SAFE ZONES:
+       ALL text/HUD/footer strictly inside y = 360..1480, x = 80..920.
+       Centered at x = 540 with width 750px -> x = 165..915 (symmetric + safe!).
+       ===================================================================== */
+
+    #topHeader {
+      position: absolute;
+      left: 165px;
+      top: 372px;
+      width: 750px;
+      text-align: center;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    #headline {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 800;
+      font-size: 55px;
+      line-height: 1.06;
+      letter-spacing: -0.02em;
+      color: #F5F7FA;
+      text-shadow:
+        0 2px 18px rgba(0, 0, 0, 0.75),
+        0 0 28px rgba(124, 235, 255, 0.14);
+      white-space: nowrap;
+    }
+
+    #sublineWrap {
+      margin-top: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 44px;
+    }
+
+    #subline {
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      font-size: 24px;
+      line-height: 1.15;
+      letter-spacing: 0.065em;
+      color: #FFCF5C;
+      text-transform: uppercase;
+      padding: 6px 18px;
+      border-radius: 999px;
+      background: rgba(11, 18, 38, 0.56);
+      border: 1px solid rgba(255, 207, 92, 0.30);
+      text-shadow: 0 0 14px rgba(255, 207, 92, 0.25);
+      white-space: nowrap;
+    }
+
+    #subline.cover-pill {
+      font-size: 22px;
+      letter-spacing: 0.055em;
+      padding: 8px 22px;
+      background: rgba(255, 207, 92, 0.14);
+      border: 1.5px solid rgba(255, 207, 92, 0.72);
+      box-shadow: 0 0 24px rgba(255, 207, 92, 0.18);
+      color: #FFD978;
+    }
+
+    #subline.winner-mode {
+      font-size: 27px;
+      letter-spacing: 0.07em;
+      padding: 7px 24px;
+      background: rgba(8, 13, 27, 0.78);
+    }
+
+    /* Bottom Compact Live HUD (y = 1350 .. 1448, x = 165 .. 915) */
+    #bottomHud {
+      position: absolute;
+      left: 165px;
+      top: 1352px;
+      width: 750px;
+      height: 94px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 26px;
+      border-radius: 18px;
+      background: rgba(8, 13, 27, 0.80);
+      border: 1px solid rgba(155, 192, 255, 0.22);
+      box-shadow:
+        0 10px 32px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    #survBlock {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      min-width: 248px;
+    }
+
+    #survLabel {
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 0.11em;
+      color: rgba(203, 213, 225, 0.78);
+      text-transform: uppercase;
+    }
+
+    #survDigits {
+      display: inline-flex;
+      align-items: baseline;
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      font-size: 46px;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: #F5F7FA;
+      font-variant-numeric: tabular-nums;
+      min-width: 86px;
+    }
+
+    #survDigits .dig {
+      display: inline-block;
+      will-change: transform;
+    }
+
+    #hudDivider {
+      width: 1px;
+      height: 46px;
+      background: rgba(186, 210, 255, 0.16);
+      flex-shrink: 0;
+    }
+
+    #teamsRow {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 20px;
+      flex: 1;
+      padding-left: 18px;
+    }
+
+    .team-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      font-size: 24px;
+      color: #F5F7FA;
+      font-variant-numeric: tabular-nums;
+      min-width: 64px;
+    }
+
+    .team-item.dead {
+      opacity: 0.25;
+    }
+
+    .team-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    #ctaPrompt {
+      display: none;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      flex: 1;
+      padding-left: 18px;
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-weight: 700;
+      font-size: 26px;
+      letter-spacing: 0.015em;
+      color: #F5F7FA;
+      white-space: nowrap;
+    }
+
+    #ctaDot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Subtle Watermark strictly <= y = 1480 (1456..1475) */
+    #watermark {
+      position: absolute;
+      left: 165px;
+      top: 1456px;
+      width: 750px;
+      text-align: center;
+      font-family: 'Space Mono', monospace;
+      font-weight: 400;
+      font-size: 15px;
+      line-height: 1.2;
+      letter-spacing: 0.12em;
+      color: rgba(245, 247, 250, 0.38);
+      pointer-events: none;
+      z-index: 10;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="simCanvas" width="1080" height="1920"></canvas>
+
+    <div id="topHeader">
+      <div id="headline">200 PLANETS. 2 STARS.</div>
+      <div id="sublineWrap">
+        <div id="subline">PICK A COLOR BEFORE IT STARTS</div>
+      </div>
+    </div>
+
+    <div id="bottomHud">
+      <div id="survBlock">
+        <span id="survLabel">SURVIVING</span>
+        <span id="survDigits">200</span>
+      </div>
+      <div id="hudDivider"></div>
+      <div id="teamsRow">
+        <div class="team-item" id="team0"><span class="team-dot" style="background:#35E6FF;box-shadow:0 0 10px #35E6FF;"></span><span class="team-val">50</span></div>
+        <div class="team-item" id="team1"><span class="team-dot" style="background:#FFCF5C;box-shadow:0 0 10px #FFCF5C;"></span><span class="team-val">50</span></div>
+        <div class="team-item" id="team2"><span class="team-dot" style="background:#FF6B9D;box-shadow:0 0 10px #FF6B9D;"></span><span class="team-val">50</span></div>
+        <div class="team-item" id="team3"><span class="team-dot" style="background:#2BE38A;box-shadow:0 0 10px #2BE38A;"></span><span class="team-val">50</span></div>
+      </div>
+      <div id="ctaPrompt">
+        <span id="ctaDot"></span>
+        <span>DID YOUR COLOR SURVIVE?</span>
+      </div>
+    </div>
+
+    <div id="watermark">supernovaguide.com</div>
+  </div>
+
+  <script>
+    (() => {
+      const W = 1080;
+      const H = 1920;
+      const CX = 540;
+      const CY = 940;
+      const R_ARENA = 380; // Spans x = 160..920, y = 560..1320 (symmetric & grid-safe!)
+
+      const canvas = document.getElementById('simCanvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+
+      const elSubline = document.getElementById('subline');
+      const elSurvLabel = document.getElementById('survLabel');
+      const elSurvDigits = document.getElementById('survDigits');
+      const elTeamsRow = document.getElementById('teamsRow');
+      const elCtaPrompt = document.getElementById('ctaPrompt');
+      const elCtaDot = document.getElementById('ctaDot');
+      const teamEls = [0, 1, 2, 3].map(i => ({
+        root: document.getElementById('team' + i),
+        val: document.querySelector('#team' + i + ' .team-val'),
+      }));
+
+      let SIM = null;
+      let SCALE = 104.0;
+
+      // Deterministic deep-space background starfield (twinkling)
+      function makeStarfield(count) {
+        let s = 9241407;
+        const rand = () => {
+          s = (Math.imul(1664525, s) + 1013904223) >>> 0;
+          return s / 4294967296;
+        };
+        const arr = [];
+        for (let i = 0; i < count; i++) {
+          const x = rand() * W;
+          const y = rand() * H;
+          const r = 0.65 + Math.pow(rand(), 2.4) * 1.65;
+          const baseA = 0.14 + rand() * 0.42;
+          const freq = 0.6 + rand() * 2.1;
+          const phase = rand() * Math.PI * 2;
+          const tintPick = rand();
+          const rgb = tintPick < 0.22 ? '186,228,255' : (tintPick < 0.36 ? '255,233,190' : '236,242,255');
+          arr.push({ x, y, r, baseA, freq, phase, rgb });
+        }
+        return arr;
+      }
+      const BG_STARS = makeStarfield(185);
+
+      function clamp(v, lo, hi) {
+        return v < lo ? lo : (v > hi ? hi : v);
+      }
+
+      function lerp(a, b, u) {
+        return a + (b - a) * u;
+      }
+
+      function hexToRgb(hex) {
+        const v = parseInt(hex.slice(1), 16);
+        return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+      }
+
+      function worldToScreen(wx, wy) {
+        return [CX + wx * SCALE, CY - wy * SCALE];
+      }
+
+      function drawBackground(tSec) {
+        // Deep cosmic navy radial backdrop (100% bright on Frame 0!)
+        const bgGrad = ctx.createRadialGradient(CX, CY, 40, CX, CY, 980);
+        bgGrad.addColorStop(0, '#0E1833');
+        bgGrad.addColorStop(0.42, '#080E20');
+        bgGrad.addColorStop(0.82, '#050814');
+        bgGrad.addColorStop(1, '#04060F');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle warm/cool nebula glow whisper behind the binary stars
+        const neb1 = ctx.createRadialGradient(CX - 70, CY - 55, 10, CX - 70, CY - 55, 340);
+        neb1.addColorStop(0, 'rgba(255, 184, 77, 0.065)');
+        neb1.addColorStop(1, 'rgba(255, 184, 77, 0)');
+        ctx.fillStyle = neb1;
+        ctx.fillRect(0, CY - 450, W, 900);
+
+        const neb2 = ctx.createRadialGradient(CX + 85, CY + 60, 10, CX + 85, CY + 60, 360);
+        neb2.addColorStop(0, 'rgba(124, 235, 255, 0.065)');
+        neb2.addColorStop(1, 'rgba(124, 235, 255, 0)');
+        ctx.fillStyle = neb2;
+        ctx.fillRect(0, CY - 450, W, 900);
+
+        // Twinkling starfield
+        for (let i = 0; i < BG_STARS.length; i++) {
+          const st = BG_STARS[i];
+          const tw = 0.72 + 0.28 * Math.sin(tSec * st.freq * Math.PI * 2 + st.phase);
+          ctx.fillStyle = `rgba(${st.rgb},${(st.baseA * tw).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function drawArenaChrome() {
+        ctx.save();
+
+        // Subtle interior orbital reference rings
+        ctx.strokeStyle = 'rgba(148, 188, 255, 0.065)';
+        ctx.lineWidth = 1;
+        for (const frac of [0.38, 0.70]) {
+          ctx.beginPath();
+          ctx.arc(CX, CY, R_ARENA * frac, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Tiny barycenter crosshair
+        ctx.strokeStyle = 'rgba(210, 226, 255, 0.16)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(CX - 7, CY);
+        ctx.lineTo(CX + 7, CY);
+        ctx.moveTo(CX, CY - 7);
+        ctx.lineTo(CX, CY + 7);
+        ctx.stroke();
+
+        // Outer circular escape arena boundary (crisp glow + fine rim)
+        ctx.shadowColor = 'rgba(110, 185, 255, 0.35)';
+        ctx.shadowBlur = 14;
+        ctx.strokeStyle = 'rgba(148, 200, 255, 0.28)';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(CX, CY, R_ARENA, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // 4 subtle cardinal ticks on the arena ring
+        ctx.strokeStyle = 'rgba(180, 215, 255, 0.35)';
+        ctx.lineWidth = 1.5;
+        for (let k = 0; k < 4; k++) {
+          const ang = k * Math.PI * 0.5;
+          const x0 = CX + Math.cos(ang) * (R_ARENA - 7);
+          const y0 = CY + Math.sin(ang) * (R_ARENA - 7);
+          const x1 = CX + Math.cos(ang) * (R_ARENA + 7);
+          const y1 = CY + Math.sin(ang) * (R_ARENA + 7);
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          ctx.lineTo(x1, y1);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      function drawBinaryStar(sx, sy, coreR, outerHex, midHex, coreHex) {
+        const [or, og, ob] = hexToRgb(outerHex);
+        const [mr, mg, mb] = hexToRgb(midHex);
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+
+        // Wide coronal halo
+        const gOuter = ctx.createRadialGradient(sx, sy, coreR * 0.4, sx, sy, coreR * 4.5);
+        gOuter.addColorStop(0, `rgba(${mr},${mg},${mb},0.65)`);
+        gOuter.addColorStop(0.32, `rgba(${or},${og},${ob},0.34)`);
+        gOuter.addColorStop(0.68, `rgba(${or},${og},${ob},0.09)`);
+        gOuter.addColorStop(1, `rgba(${or},${og},${ob},0)`);
+        ctx.fillStyle = gOuter;
+        ctx.beginPath();
+        ctx.arc(sx, sy, coreR * 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Crisp 4-point optical diffraction spikes
+        const spikeLen = coreR * 3.1;
+        for (const angle of [0, Math.PI * 0.5]) {
+          const dx = Math.cos(angle) * spikeLen;
+          const dy = Math.sin(angle) * spikeLen;
+          const sg = ctx.createLinearGradient(sx - dx, sy - dy, sx + dx, sy + dy);
+          sg.addColorStop(0, `rgba(${mr},${mg},${mb},0)`);
+          sg.addColorStop(0.5, `rgba(255,255,255,0.42)`);
+          sg.addColorStop(1, `rgba(${mr},${mg},${mb},0)`);
+          ctx.strokeStyle = sg;
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.moveTo(sx - dx, sy - dy);
+          ctx.lineTo(sx + dx, sy + dy);
+          ctx.stroke();
+        }
+
+        // Photosphere core
+        const gCore = ctx.createRadialGradient(sx, sy, 0, sx, sy, coreR * 1.18);
+        gCore.addColorStop(0, '#FFFFFF');
+        gCore.addColorStop(0.48, coreHex);
+        gCore.addColorStop(0.84, outerHex);
+        gCore.addColorStop(1, `rgba(${or},${og},${ob},0)`);
+        ctx.fillStyle = gCore;
+        ctx.beginPath();
+        ctx.arc(sx, sy, coreR * 1.18, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawCalloutPill(px, py, text, opts = {}) {
+        const {
+          anchorX = px,
+          anchorY = py,
+          drawLeader = false,
+          borderColor = 'rgba(226, 232, 240, 0.72)',
+          textColor = '#F1F5F9',
+          bgColor = 'rgba(7, 11, 23, 0.88)',
+          fontSize = 18,
+          alpha = 1.0,
+          offsetX = 28,
+          offsetY = -36,
+        } = opts;
+
+        if (alpha <= 0.01) return;
+
+        ctx.save();
+        ctx.globalAlpha = clamp(alpha, 0, 1);
+        ctx.font = `700 ${fontSize}px 'Space Mono', monospace`;
+        const metrics = ctx.measureText(text);
+        const padX = 12;
+        const padY = 6;
+        const boxW = metrics.width + padX * 2;
+        const boxH = fontSize + padY * 2;
+
+        // Place pill smartly away from arena edges and strictly inside safe zone (x=95..905, y=540..1330)
+        let bx = px + offsetX;
+        let by = py + offsetY;
+        if (bx + boxW > 905) bx = px - Math.abs(offsetX) - boxW;
+        if (bx < 95) bx = 95;
+        if (by < 545) by = py + Math.abs(offsetY);
+        if (by + boxH > 1330) by = 1330 - boxH;
+
+        if (drawLeader) {
+          const lx = (bx + boxW * 0.5 < anchorX) ? bx + boxW : bx;
+          const ly = by + boxH * 0.5;
+          ctx.strokeStyle = borderColor;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(anchorX, anchorY);
+          ctx.lineTo(lx, ly);
+          ctx.stroke();
+        }
+
+        // Rounded pill background
+        const r = 8;
+        ctx.fillStyle = bgColor;
+        ctx.strokeStyle = borderColor;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, boxW, boxH, r);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = textColor;
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'left';
+        ctx.fillText(text, bx + padX, by + boxH * 0.5 + 0.5);
+        ctx.restore();
+      }
+
+      function updateHud(frameIdx, tSec, isCover) {
+        const eggs = SIM.easterEggs;
+        const winner = eggs.winner;
+        const b67 = eggs.beat_67;
+        const liveSurv = SIM.survByFrame[frameIdx];
+        const liveTeams = SIM.teamCountsByFrame[frameIdx];
+
+        if (isCover) {
+          elSubline.textContent = 'PICK A COLOR · ONLY 1 SURVIVES';
+          elSubline.className = 'cover-pill';
+          elSubline.style.color = '#FFD978';
+          elSubline.style.borderColor = 'rgba(255, 207, 92, 0.72)';
+          elSubline.style.textShadow = '0 0 18px rgba(255, 207, 92, 0.28)';
+
+          elSurvLabel.textContent = 'PLANETS';
+          elSurvDigits.textContent = '200';
+          elSurvDigits.style.color = '#F5F7FA';
+          elSurvDigits.style.textShadow = 'none';
+          elTeamsRow.style.display = 'flex';
+          elCtaPrompt.style.display = 'none';
+          for (let i = 0; i < 4; i++) {
+            teamEls[i].val.textContent = '50';
+            teamEls[i].root.classList.remove('dead');
+          }
+          return;
+        }
+
+        // Dynamic top sub-line transitions
+        if (tSec < 2.2) {
+          elSubline.textContent = 'PICK A COLOR BEFORE IT STARTS';
+          elSubline.className = '';
+          elSubline.style.color = '#FFCF5C';
+          elSubline.style.borderColor = 'rgba(255, 207, 92, 0.32)';
+          elSubline.style.textShadow = '0 0 14px rgba(255, 207, 92, 0.24)';
+        } else if (tSec < winner.reveal_sec) {
+          elSubline.textContent = 'ONLY 1 SURVIVES';
+          elSubline.className = '';
+          elSubline.style.color = '#FFCF5C';
+          elSubline.style.borderColor = 'rgba(255, 207, 92, 0.34)';
+          elSubline.style.textShadow = '0 0 14px rgba(255, 207, 92, 0.24)';
+        } else {
+          elSubline.textContent = `WINNER: ${winner.team} #${winner.planet_num}`;
+          elSubline.className = 'winner-mode';
+          elSubline.style.color = winner.hex;
+          elSubline.style.borderColor = winner.hex;
+          elSubline.style.textShadow = `0 0 18px ${winner.hex}`;
+        }
+
+        // Easter Egg #2: Deadpan "67" alternating vertical seesaw bounce (0.32s hold)
+        elSurvLabel.textContent = 'SURVIVING';
+        const in67 = (tSec >= b67.time_sec) && (tSec <= b67.time_sec + b67.hold_sec);
+        if (in67) {
+          const u = clamp((tSec - b67.time_sec) / b67.hold_sec, 0, 1);
+          // 2 ultra-clean quick alternating seesaw cycles (±5.5px) with smooth envelope
+          const env = Math.sin(Math.PI * u);
+          const wave = Math.sin(4.0 * Math.PI * u);
+          const dy6 = (-5.5 * wave * (0.45 + 0.55 * env)).toFixed(2);
+          const dy7 = (5.5 * wave * (0.45 + 0.55 * env)).toFixed(2);
+          elSurvDigits.innerHTML =
+            `<span class="dig" style="transform:translateY(${dy6}px)">6</span>` +
+            `<span class="dig" style="transform:translateY(${dy7}px)">7</span>`;
+          elSurvDigits.style.color = '#FFCF5C';
+          elSurvDigits.style.textShadow = '0 0 18px rgba(255, 207, 92, 0.55)';
+        } else {
+          elSurvDigits.textContent = String(liveSurv);
+          if (tSec >= winner.reveal_sec) {
+            elSurvDigits.style.color = winner.hex;
+            elSurvDigits.style.textShadow = `0 0 18px ${winner.hex}`;
+          } else {
+            elSurvDigits.style.color = '#F5F7FA';
+            elSurvDigits.style.textShadow = 'none';
+          }
+        }
+
+        // Bottom HUD right side: 4 team counts until 11.2s, then "DID YOUR COLOR SURVIVE?"
+        if (tSec >= winner.reveal_sec) {
+          elTeamsRow.style.display = 'none';
+          elCtaPrompt.style.display = 'flex';
+          elCtaDot.style.background = winner.hex;
+          elCtaDot.style.boxShadow = `0 0 14px ${winner.hex}`;
+        } else {
+          elTeamsRow.style.display = 'flex';
+          elCtaPrompt.style.display = 'none';
+          for (let i = 0; i < 4; i++) {
+            const c = liveTeams[i];
+            teamEls[i].val.textContent = String(c);
+            if (c === 0) teamEls[i].root.classList.add('dead');
+            else teamEls[i].root.classList.remove('dead');
+          }
+        }
+      }
+
+      function renderScene(tSec, isCover = false) {
+        const nFrames = SIM.nFrames;
+        const fps = SIM.fps;
+        const frameIdx = clamp(Math.round(tSec * fps), 0, nFrames - 1);
+        const qInv = 1.0 / SIM.scaleQ;
+        const teams = SIM.teams;
+        const planets = SIM.planets;
+        const eggs = SIM.easterEggs;
+        const pluto = eggs.pluto;
+        const nearMiss = eggs.near_miss;
+        const winner = eggs.winner;
+
+        const nAlive = SIM.survByFrame[frameIdx];
+
+        // 1. Background + Arena Chrome
+        drawBackground(tSec);
+        drawArenaChrome();
+
+        // 2. Adaptive Trail Clarity Parameters (Zero Spaghetti Soup!)
+        let trailLen, trailAlpha, trailWidth, coreRadius, haloRadius;
+        if (nAlive > 30) {
+          trailLen = 12;
+          trailAlpha = 0.26;
+          trailWidth = 1.9;
+          coreRadius = 3.5;
+          haloRadius = 8.5;
+        } else if (nAlive > 15) {
+          const u = (30 - nAlive) / 15.0; // 0 -> 1
+          trailLen = Math.round(lerp(12, 34, u));
+          trailAlpha = lerp(0.26, 0.56, u);
+          trailWidth = lerp(1.9, 2.6, u);
+          coreRadius = lerp(3.5, 4.3, u);
+          haloRadius = lerp(8.5, 13.0, u);
+        } else {
+          const u = clamp((15 - nAlive) / 14.0, 0, 1);
+          trailLen = Math.round(lerp(35, 52, u));
+          trailAlpha = lerp(0.58, 0.78, u);
+          trailWidth = lerp(2.7, 3.4, u);
+          coreRadius = lerp(4.4, 5.6, u);
+          haloRadius = lerp(13.5, 20.0, u);
+        }
+
+        // 3. Draw Planet Trails (for alive planets + fading ghosts right after death)
+        const teamRgbs = teams.map(tm => hexToRgb(tm.hex));
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        for (let i = 0; i < planets.length; i++) {
+          const p = planets[i];
+          const isAlive = (p.ef === -1) || (frameIdx < p.ef);
+          let headF = frameIdx;
+          let ghostFade = 1.0;
+
+          if (!isAlive) {
+            const dtDead = tSec - p.et;
+            if (dtDead < 0 || dtDead > 0.22) continue;
+            ghostFade = 1.0 - dtDead / 0.22;
+            headF = p.x.length - 1;
+          }
+
+          const startF = Math.max(0, headF - trailLen);
+          if (headF <= startF) continue;
+
+          const [r, g, b] = teamRgbs[p.t];
+          const segCount = headF - startF;
+
+          // Draw C1-smooth quadratic-midpoint spline trail (silky arcs even during fast slingshots!)
+          const pts = [];
+          for (let f = startF; f <= headF; f++) {
+            pts.push(worldToScreen(p.x[f] * qInv, p.y[f] * qInv));
+          }
+          const m = pts.length - 1;
+          if (m < 1) continue;
+
+          if (m === 1) {
+            ctx.strokeStyle = `rgba(${r},${g},${b},${(trailAlpha * ghostFade).toFixed(3)})`;
+            ctx.lineWidth = trailWidth;
+            ctx.beginPath();
+            ctx.moveTo(pts[0][0], pts[0][1]);
+            ctx.lineTo(pts[1][0], pts[1][1]);
+            ctx.stroke();
+          } else {
+            for (let k = 1; k < m; k++) {
+              const frac = k / m; // 0 at tail -> 1 at head
+              const a = trailAlpha * (frac * frac) * ghostFade;
+              if (a < 0.015) continue;
+
+              const mx0 = 0.5 * (pts[k - 1][0] + pts[k][0]);
+              const my0 = 0.5 * (pts[k - 1][1] + pts[k][1]);
+              const mx1 = 0.5 * (pts[k][0] + pts[k + 1][0]);
+              const my1 = 0.5 * (pts[k][1] + pts[k + 1][1]);
+
+              ctx.strokeStyle = `rgba(${r},${g},${b},${a.toFixed(3)})`;
+              ctx.lineWidth = trailWidth * (0.42 + 0.58 * frac);
+              ctx.beginPath();
+              ctx.moveTo(mx0, my0);
+              ctx.quadraticCurveTo(pts[k][0], pts[k][1], mx1, my1);
+              ctx.stroke();
+            }
+            // Final tip segment smoothly into the planet core
+            const lastMx = 0.5 * (pts[m - 1][0] + pts[m][0]);
+            const lastMy = 0.5 * (pts[m - 1][1] + pts[m][1]);
+            ctx.strokeStyle = `rgba(${r},${g},${b},${(trailAlpha * ghostFade).toFixed(3)})`;
+            ctx.lineWidth = trailWidth;
+            ctx.beginPath();
+            ctx.moveTo(lastMx, lastMy);
+            ctx.lineTo(pts[m][0], pts[m][1]);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+
+        // 4. Draw Glowing Planet Cores (Additive glow + crisp bright core)
+        ctx.save();
+        for (let i = 0; i < planets.length; i++) {
+          const p = planets[i];
+          if (p.ef !== -1 && frameIdx >= p.ef) continue;
+
+          const [sx, sy] = worldToScreen(p.x[frameIdx] * qInv, p.y[frameIdx] * qInv);
+          const [r, g, b] = teamRgbs[p.t];
+
+          const isWinnerFinale = (i === winner.planet_idx && tSec >= winner.reveal_sec);
+          const rCore = isWinnerFinale ? 6.2 : coreRadius;
+          const rHalo = isWinnerFinale ? 26.0 : haloRadius;
+
+          // Outer glow halo
+          ctx.globalCompositeOperation = 'lighter';
+          const hg = ctx.createRadialGradient(sx, sy, 0, sx, sy, rHalo);
+          hg.addColorStop(0, `rgba(${r},${g},${b},${isWinnerFinale ? 0.85 : 0.55})`);
+          hg.addColorStop(0.45, `rgba(${r},${g},${b},${isWinnerFinale ? 0.34 : 0.16})`);
+          hg.addColorStop(1, `rgba(${r},${g},${b},0)`);
+          ctx.fillStyle = hg;
+          ctx.beginPath();
+          ctx.arc(sx, sy, rHalo, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Crisp luminous core with white-hot center
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.fillStyle = teams[p.t].hex;
+          ctx.beginPath();
+          ctx.arc(sx, sy, rCore, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = 'rgba(255,255,255,0.82)';
+          ctx.beginPath();
+          ctx.arc(sx, sy, rCore * 0.48, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // 5. Star Impact Plasma Ring Flashes & Escape Boundary Directional Sparks
+        const events = SIM.events;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < events.length; i++) {
+          const ev = events[i];
+          const dt = tSec - ev.time_sec;
+          if (dt < 0 || dt > 0.34) continue;
+          const [r, g, b] = teamRgbs[ev.team_id];
+          const [ex, ey] = worldToScreen(ev.x, ev.y);
+
+          if (ev.cause === 'star_a' || ev.cause === 'star_b') {
+            const isPluto = (ev.planet_idx === pluto.planet_idx);
+            const dur = isPluto ? 0.34 : 0.26;
+            if (dt > dur) continue;
+            const u = dt / dur;
+            const ease = 1.0 - Math.pow(1.0 - u, 3);
+            const fade = 1.0 - u;
+            const maxR = isPluto ? 74 : 52;
+            const rad = 10 + ease * maxR;
+
+            // Bright central vaporize flash
+            const fg = ctx.createRadialGradient(ex, ey, 0, ex, ey, rad * 0.85);
+            fg.addColorStop(0, `rgba(255,255,255,${(0.90 * fade * fade).toFixed(3)})`);
+            fg.addColorStop(0.4, `rgba(${r},${g},${b},${(0.55 * fade).toFixed(3)})`);
+            fg.addColorStop(1, `rgba(${r},${g},${b},0)`);
+            ctx.fillStyle = fg;
+            ctx.beginPath();
+            ctx.arc(ex, ey, rad * 0.85, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Crisp expanding radial plasma ring
+            ctx.strokeStyle = `rgba(${r},${g},${b},${(0.95 * fade).toFixed(3)})`;
+            ctx.lineWidth = (isPluto ? 4.0 : 2.8) * (1.0 - 0.55 * u);
+            ctx.beginPath();
+            ctx.arc(ex, ey, rad, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // 6 radiating plasma sparks
+            const nSparks = isPluto ? 10 : 6;
+            for (let k = 0; k < nSparks; k++) {
+              const ang = (k / nSparks) * Math.PI * 2 + ev.planet_idx * 0.7;
+              const d0 = rad * 0.75;
+              const d1 = rad * 1.18;
+              ctx.strokeStyle = `rgba(255,255,255,${(0.75 * fade).toFixed(3)})`;
+              ctx.lineWidth = 1.5;
+              ctx.beginPath();
+              ctx.moveTo(ex + Math.cos(ang) * d0, ey + Math.sin(ang) * d0);
+              ctx.lineTo(ex + Math.cos(ang) * d1, ey + Math.sin(ang) * d1);
+              ctx.stroke();
+            }
+          } else {
+            // Escape boundary directional spark burst right at circular arena rim
+            const dur = 0.28;
+            if (dt > dur) continue;
+            const u = dt / dur;
+            const fade = 1.0 - u;
+            const ang = Math.atan2(ey - CY, ex - CX);
+            const rx = CX + Math.cos(ang) * R_ARENA;
+            const ry = CY + Math.sin(ang) * R_ARENA;
+
+            // Glowing arc pulse on rim
+            const arcSpan = 0.04 + 0.055 * u;
+            ctx.strokeStyle = `rgba(${r},${g},${b},${(0.88 * fade).toFixed(3)})`;
+            ctx.lineWidth = 3.2 * (1.0 - 0.5 * u);
+            ctx.beginPath();
+            ctx.arc(CX, CY, R_ARENA, ang - arcSpan, ang + arcSpan);
+            ctx.stroke();
+
+            // Soft rim bloom
+            const bg = ctx.createRadialGradient(rx, ry, 0, rx, ry, 24);
+            bg.addColorStop(0, `rgba(255,255,255,${(0.70 * fade).toFixed(3)})`);
+            bg.addColorStop(0.45, `rgba(${r},${g},${b},${(0.42 * fade).toFixed(3)})`);
+            bg.addColorStop(1, `rgba(${r},${g},${b},0)`);
+            ctx.fillStyle = bg;
+            ctx.beginPath();
+            ctx.arc(rx, ry, 24, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 5 outward directional sparks
+            for (let k = -2; k <= 2; k++) {
+              const sAng = ang + k * 0.22;
+              const sDist = 6 + (16 + Math.abs(k) * 4) * (1.0 - Math.pow(1.0 - u, 2));
+              const len = (10 - Math.abs(k) * 1.5) * fade;
+              const sx0 = rx + Math.cos(sAng) * sDist;
+              const sy0 = ry + Math.sin(sAng) * sDist;
+              ctx.strokeStyle = `rgba(${r},${g},${b},${(0.82 * fade).toFixed(3)})`;
+              ctx.lineWidth = 1.8;
+              ctx.beginPath();
+              ctx.moveTo(sx0, sy0);
+              ctx.lineTo(sx0 + Math.cos(sAng) * len, sy0 + Math.sin(sAng) * len);
+              ctx.stroke();
+            }
+          }
+        }
+        ctx.restore();
+
+        // 6. Draw the Two Blazing Binary Stars (on top of trails & impacts)
+        const st = SIM.stars[frameIdx];
+        const [s1x, s1y] = worldToScreen(st[0] * qInv, st[1] * qInv);
+        const [s2x, s2y] = worldToScreen(st[2] * qInv, st[3] * qInv);
+        const rStar1Px = Math.max(14.5, SIM.rStar1 * SCALE);
+        const rStar2Px = Math.max(12.5, SIM.rStar2 * SCALE);
+
+        // Faint gravitational tether shimmer between binary pair
+        ctx.save();
+        ctx.strokeStyle = 'rgba(210, 232, 255, 0.10)';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([4, 6]);
+        ctx.beginPath();
+        ctx.moveTo(s1x, s1y);
+        ctx.lineTo(s2x, s2y);
+        ctx.stroke();
+        ctx.restore();
+
+        // Star A: Primary m1 = 1.15, warm blazing gold-amber (#FFB84D)
+        drawBinaryStar(s1x, s1y, rStar1Px, '#FFB84D', '#FFE29E', '#FFF8E2');
+        // Star B: Secondary m2 = 0.85, blazing electric blue-white (#7CEBFF)
+        drawBinaryStar(s2x, s2y, rStar2Px, '#7CEBFF', '#C4F7FF', '#F2FDFF');
+
+        // 7. Subtle Deadpan Easter Eggs (skipped on Cover PNG!)
+        if (!isCover) {
+          // --- Easter Egg #1: PLUTO instant-elimination tracking & impact flash ---
+          if (tSec >= pluto.track_start_sec && tSec < pluto.impact_sec) {
+            const pTrack = planets[pluto.planet_idx];
+            const fCur = Math.min(frameIdx, pTrack.x.length - 1);
+            const [px, py] = worldToScreen(pTrack.x[fCur] * qInv, pTrack.y[fCur] * qInv);
+            const fadeIn = clamp((tSec - pluto.track_start_sec) / 0.10, 0, 1);
+
+            ctx.save();
+            ctx.globalAlpha = fadeIn;
+            ctx.strokeStyle = 'rgba(241, 245, 249, 0.88)';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(px, py, 10.5, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+
+            drawCalloutPill(px, py, 'PLUTO', {
+              anchorX: px,
+              anchorY: py,
+              drawLeader: true,
+              borderColor: 'rgba(226, 232, 240, 0.72)',
+              textColor: '#F1F5F9',
+              bgColor: 'rgba(7, 11, 23, 0.88)',
+              fontSize: 17,
+              alpha: fadeIn,
+              offsetX: px >= CX ? 26 : -118,
+              offsetY: py >= CY ? 26 : -54,
+            });
+          } else if (tSec >= pluto.impact_sec && tSec <= pluto.flash_end_sec) {
+            const dtP = tSec - pluto.impact_sec;
+            const durP = pluto.flash_end_sec - pluto.impact_sec;
+            const fadeOut = dtP > (durP - 0.14) ? clamp((durP - dtP) / 0.14, 0, 1) : 1.0;
+            const [ix, iy] = worldToScreen(pluto.impact_x, pluto.impact_y);
+            const driftY = -10.0 * (dtP / durP);
+
+            drawCalloutPill(ix, iy + driftY, pluto.flash_label, {
+              anchorX: ix,
+              anchorY: iy,
+              drawLeader: true,
+              borderColor: 'rgba(248, 250, 252, 0.85)',
+              textColor: '#F8FAFC',
+              bgColor: 'rgba(7, 11, 23, 0.92)',
+              fontSize: 18,
+              alpha: fadeOut,
+              offsetX: ix >= CX ? 30 : -180,
+              offsetY: -56,
+            });
+          }
+
+          // --- Easter Egg #3: Plot-Armor Near-Miss ("0.00X AU · HOW?!") ---
+          const nmStart = nearMiss.time_sec - 0.03;
+          const nmEnd = nearMiss.time_sec + nearMiss.duration_sec;
+          if (tSec >= nmStart && tSec <= nmEnd) {
+            const pWin = planets[winner.planet_idx];
+            const [wx, wy] = worldToScreen(pWin.x[frameIdx] * qInv, pWin.y[frameIdx] * qInv);
+            const dtN = tSec - nmStart;
+            const durN = nmEnd - nmStart;
+            const fadeIn = clamp(dtN / 0.07, 0, 1);
+            const fadeOut = dtN > (durN - 0.14) ? clamp((durN - dtN) / 0.14, 0, 1) : 1.0;
+            const aN = fadeIn * fadeOut;
+
+            // Subtle crisp proximity ring pulse around survivor
+            ctx.save();
+            ctx.globalAlpha = aN * 0.9;
+            ctx.strokeStyle = '#FFCF5C';
+            ctx.lineWidth = 2.0;
+            const pr = 14 + 14 * clamp((tSec - nearMiss.time_sec) / 0.25, 0, 1);
+            ctx.beginPath();
+            ctx.arc(wx, wy, pr, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+
+            drawCalloutPill(wx, wy, nearMiss.label, {
+              anchorX: wx,
+              anchorY: wy,
+              drawLeader: true,
+              borderColor: 'rgba(255, 207, 92, 0.88)',
+              textColor: '#FFE18C',
+              bgColor: 'rgba(8, 12, 24, 0.92)',
+              fontSize: 19,
+              alpha: aN,
+              offsetX: wx >= CX ? 30 : -235,
+              offsetY: wy >= CY ? 28 : -58,
+            });
+          }
+
+          // --- Winner Target Lock Ring (t >= 11.2s) ---
+          if (tSec >= winner.reveal_sec) {
+            const pWin = planets[winner.planet_idx];
+            const [wx, wy] = worldToScreen(pWin.x[frameIdx] * qInv, pWin.y[frameIdx] * qInv);
+            const dtW = tSec - winner.reveal_sec;
+            const lockIn = clamp(dtW / 0.24, 0, 1);
+            const easeLock = 1.0 - Math.pow(1.0 - lockIn, 3);
+            const rad = lerp(42, 22, easeLock) + 1.4 * Math.sin(dtW * 6.5);
+            const rot = dtW * 1.15;
+
+            ctx.save();
+            ctx.globalAlpha = easeLock;
+            ctx.strokeStyle = winner.hex;
+            ctx.shadowColor = winner.hex;
+            ctx.shadowBlur = 14;
+            ctx.lineWidth = 2.4;
+
+            // 4 crisp rotating target bracket arcs
+            for (let k = 0; k < 4; k++) {
+              const a0 = rot + k * (Math.PI * 0.5) + 0.22;
+              const a1 = rot + (k + 1) * (Math.PI * 0.5) - 0.22;
+              ctx.beginPath();
+              ctx.arc(wx, wy, rad, a0, a1);
+              ctx.stroke();
+            }
+
+            // Tiny crisp 4 outer ticks
+            ctx.lineWidth = 1.6;
+            for (let k = 0; k < 4; k++) {
+              const ang = rot + k * (Math.PI * 0.5);
+              ctx.beginPath();
+              ctx.moveTo(wx + Math.cos(ang) * (rad - 3), wy + Math.sin(ang) * (rad - 3));
+              ctx.lineTo(wx + Math.cos(ang) * (rad + 7), wy + Math.sin(ang) * (rad + 7));
+              ctx.stroke();
+            }
+            ctx.restore();
+
+            drawCalloutPill(wx, wy, `#${winner.planet_num}`, {
+              anchorX: wx,
+              anchorY: wy,
+              drawLeader: true,
+              borderColor: winner.hex,
+              textColor: winner.hex,
+              bgColor: 'rgba(6, 10, 22, 0.90)',
+              fontSize: 20,
+              alpha: easeLock,
+              offsetX: wx >= CX ? 32 : -104,
+              offsetY: wy >= CY ? 26 : -54,
+            });
+          }
+        }
+
+        // 8. Sync HUD DOM
+        updateHud(frameIdx, tSec, isCover);
+      }
+
+      // Safe-zone DOM bounding box audit helper called by render_reel.py
+      window.auditSafeZone = function () {
+        const ids = ['topHeader', 'headline', 'subline', 'bottomHud', 'watermark'];
+        const results = {};
+        let ok = true;
+        for (const id of ids) {
+          const el = document.getElementById(id);
+          const r = el.getBoundingClientRect();
+          const pass = (r.left >= 80 && r.right <= 920 && r.top >= 360 && r.bottom <= 1480);
+          if (!pass) ok = false;
+          results[id] = {
+            left: Math.round(r.left),
+            right: Math.round(r.right),
+            top: Math.round(r.top),
+            bottom: Math.round(r.bottom),
+            pass,
+          };
+        }
+        return { ok, boxes: results };
+      };
+
+      window.renderFrame = function (tSec) {
+        renderScene(tSec, false);
+      };
+
+      window.renderCover = function (tSec = 0.80) {
+        renderScene(tSec, true);
+      };
+
+      async function boot() {
+        await document.fonts.ready;
+        const resp = await fetch('./sim_payload.json', { cache: 'no-store' });
+        if (!resp.ok) throw new Error('Failed to load sim_payload.json: ' + resp.status);
+        SIM = await resp.json();
+        SCALE = R_ARENA / SIM.rEscape;
+
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('mode') === 'cover') {
+          window.renderCover(parseFloat(params.get('t') || '0.80'));
+        } else {
+          window.renderFrame(parseFloat(params.get('t') || '0'));
+        }
+        window.__SCENE_READY__ = true;
+      }
+
+      boot().catch(err => {
+        console.error('Scene boot failed:', err);
+        window.__SCENE_ERROR__ = String(err);
+      });
+    })();
+  </script>
+</body>
+</html>
