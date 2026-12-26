@@ -122,13 +122,13 @@ Every problem is sorted into one of four mutually exclusive figure buckets:
 
 | Collection | Bucket A (Keep) | Bucket B (Schematic) | Bucket C (Plot) | Bucket D (Skip) | Total |
 |---|---:|---:|---:|---:|---:|
-| POTD | 34 | 13 | 26 | 4 | 77 |
+| POTD | 76 | 0 | 0 | 1 | 77 |
 | POTM | 2 | 0 | 0 | 0 | 2 |
 | POTW | 10 | 0 | 0 | 0 | 10 |
 | USAAAO First Round | 57 | 160 | 71 | 52 | 340 |
 | USAAAO NAO / Second Round | 32 | 54 | 57 | 2 | 145 |
 | USAAAO Practice Round | 0 | 14 | 3 | 3 | 20 |
-| **TOTAL** | **135** | **241** | **157** | **61** | **594** |
+| **TOTAL** | **177** | **228** | **131** | **58** | **594** |
 
 ### Wave F1 Target Roster (POTM & POTW Breakdown)
 
@@ -150,7 +150,7 @@ Every problem is sorted into one of four mutually exclusive figure buckets:
 ### Full Bucket ID Index (Collapsible by Bucket)
 
 <details>
-<summary><strong>Bucket A — Existing Intact Figures (Keep Untouched) (135 problems)</strong></summary>
+<summary><strong>Bucket A — Existing Intact Figures (Keep Untouched) (177 problems)</strong></summary>
 
 | `uniqueId` | Collection | Module | Classification Basis |
 |---|---|---|---|
@@ -277,6 +277,48 @@ Every problem is sorted into one of four mutually exclusive figure buckets:
 | `potd_2026_11_20` | POTD | `T5 & T7` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
 | `potd_2026_11_21` | POTD | `T8 & T11` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
 | `potd_2026_11_22` | POTD | `T5` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `potd_2026_11_23` | POTD | `T10` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `potd_2026_11_24` | POTD | `D1` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `potd_2026_11_25` | POTD | `O1` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `potd_2026_11_26` | POTD | `T3 & T9` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `potd_2026_11_27` | POTD | `O2` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `potd_2026_11_28` | POTD | `D2` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `potd_2026_11_29` | POTD | `T12 & T7` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `potd_2026_11_30` | POTD | `T6 & T11` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `potd_2026_12_01` | POTD | `T2` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `potd_2026_12_02` | POTD | `O1` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `potd_2026_12_03` | POTD | `D1` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `potd_2026_12_04` | POTD | `T1 & T9` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `potd_2026_12_05` | POTD | `O2` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `potd_2026_12_06` | POTD | `D2` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `potd_2026_12_07` | POTD | `T1` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `potd_2026_12_08` | POTD | `T4` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `potd_2026_12_09` | POTD | `T12` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `potd_2026_12_10` | POTD | `T2` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `potd_2026_12_11` | POTD | `T2 & T4` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `potd_2026_12_12` | POTD | `T4` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `potd_2026_12_13` | POTD | `T8` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `potd_2026_12_14` | POTD | `T3` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `potd_2026_12_15` | POTD | `T6` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `potd_2026_12_16` | POTD | `T9` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `potd_2026_12_17` | POTD | `T10` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `potd_2026_12_18` | POTD | `T5` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `potd_2026_12_19` | POTD | `T1` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `potd_2026_12_20` | POTD | `T11` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `potd_2026_12_21` | POTD | `T4` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `potd_2026_12_22` | POTD | `T2` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `potd_2026_12_23` | POTD | `T7` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `potd_2026_12_24` | POTD | `T8` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `potd_2026_12_25` | POTD | `T9` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `potd_2026_12_26` | POTD | `D1` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `potd_2026_12_27` | POTD | `T12` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `potd_2026_12_28` | POTD | `T3` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `potd_2026_12_29` | POTD | `T6` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `potd_2026_12_30` | POTD | `T1` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `potd_2026_12_31` | POTD | `T4` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `potd_2027_01_01` | POTD | `T2` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `potd_2027_01_02` | POTD | `T8` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `potd_2027_01_03` | POTD | `T11` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
 | `potw_2026_w1` | POTW | `T1` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
 | `potw_2026_w2` | POTW | `T1` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
 | `potw_2026_w3` | POTW | `T1` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
@@ -293,7 +335,7 @@ Every problem is sorted into one of four mutually exclusive figure buckets:
 </details>
 
 <details>
-<summary><strong>Bucket B — Geometric / Physical Schematic SVGs Needed (241 problems)</strong></summary>
+<summary><strong>Bucket B — Geometric / Physical Schematic SVGs Needed (228 problems)</strong></summary>
 
 | `uniqueId` | Collection | Module | Classification Basis |
 |---|---|---|---|
@@ -525,24 +567,11 @@ Every problem is sorted into one of four mutually exclusive figure buckets:
 | `p16_usaaao_nao_2014` | USAAAO NAO / Second Round | `T1` | Geometric / orbital / spherical / optical / physical schematic |
 | `p17_usaaao_nao_2014` | USAAAO NAO / Second Round | `T1` | Geometric / orbital / spherical / optical / physical schematic |
 | `p18_usaaao_nao_2014` | USAAAO NAO / Second Round | `T1` | Geometric / orbital / spherical / optical / physical schematic |
-| `potd_2026_11_25` | POTD | `O1` | Geometric / orbital / spherical / optical / physical schematic |
-| `potd_2026_11_27` | POTD | `O2` | Geometric / orbital / spherical / optical / physical schematic |
-| `potd_2026_12_02` | POTD | `O1` | Geometric / orbital / spherical / optical / physical schematic |
-| `potd_2026_12_04` | POTD | `T1 & T9` | Geometric / orbital / spherical / optical / physical schematic |
-| `potd_2026_12_12` | POTD | `T4` | Geometric / orbital / spherical / optical / physical schematic |
-| `potd_2026_12_13` | POTD | `T8` | Geometric / orbital / spherical / optical / physical schematic |
-| `potd_2026_12_19` | POTD | `T1` | Geometric / orbital / spherical / optical / physical schematic |
-| `potd_2026_12_22` | POTD | `T2` | Geometric / orbital / spherical / optical / physical schematic |
-| `potd_2026_12_24` | POTD | `T8` | Geometric / orbital / spherical / optical / physical schematic |
-| `potd_2026_12_28` | POTD | `T3` | Geometric / orbital / spherical / optical / physical schematic |
-| `potd_2026_12_29` | POTD | `T6` | Geometric / orbital / spherical / optical / physical schematic |
-| `potd_2027_01_01` | POTD | `T2` | Geometric / orbital / spherical / optical / physical schematic |
-| `potd_2027_01_03` | POTD | `T11` | Geometric / orbital / spherical / optical / physical schematic |
 
 </details>
 
 <details>
-<summary><strong>Bucket C — Quantitative Plot SVGs Needed (157 problems)</strong></summary>
+<summary><strong>Bucket C — Quantitative Plot SVGs Needed (131 problems)</strong></summary>
 
 | `uniqueId` | Collection | Module | Classification Basis |
 |---|---|---|---|
@@ -677,37 +706,11 @@ Every problem is sorted into one of four mutually exclusive figure buckets:
 | `p7_usaaao_nao_2014` | USAAAO NAO / Second Round | `T9` | Quantitative curve / spectrum / profile / phase-space plot |
 | `p8_usaaao_nao_2014` | USAAAO NAO / Second Round | `T3` | Quantitative curve / spectrum / profile / phase-space plot |
 | `p19_usaaao_nao_2014` | USAAAO NAO / Second Round | `T12` | Quantitative curve / spectrum / profile / phase-space plot |
-| `potd_2026_11_23` | POTD | `T10` | Quantitative curve / spectrum / profile / phase-space plot |
-| `potd_2026_11_24` | POTD | `D1` | Quantitative curve / spectrum / profile / phase-space plot |
-| `potd_2026_11_26` | POTD | `T3 & T9` | Quantitative curve / spectrum / profile / phase-space plot |
-| `potd_2026_11_28` | POTD | `D2` | Quantitative curve / spectrum / profile / phase-space plot |
-| `potd_2026_11_29` | POTD | `T12 & T7` | Quantitative curve / spectrum / profile / phase-space plot |
-| `potd_2026_11_30` | POTD | `T6 & T11` | Quantitative curve / spectrum / profile / phase-space plot |
-| `potd_2026_12_01` | POTD | `T2` | Quantitative curve / spectrum / profile / phase-space plot |
-| `potd_2026_12_05` | POTD | `O2` | Quantitative curve / spectrum / profile / phase-space plot |
-| `potd_2026_12_06` | POTD | `D2` | Quantitative curve / spectrum / profile / phase-space plot |
-| `potd_2026_12_07` | POTD | `T1` | Quantitative curve / spectrum / profile / phase-space plot |
-| `potd_2026_12_08` | POTD | `T4` | Quantitative curve / spectrum / profile / phase-space plot |
-| `potd_2026_12_10` | POTD | `T2` | Quantitative curve / spectrum / profile / phase-space plot |
-| `potd_2026_12_11` | POTD | `T2 & T4` | Quantitative curve / spectrum / profile / phase-space plot |
-| `potd_2026_12_14` | POTD | `T3` | Quantitative curve / spectrum / profile / phase-space plot |
-| `potd_2026_12_16` | POTD | `T9` | Quantitative curve / spectrum / profile / phase-space plot |
-| `potd_2026_12_17` | POTD | `T10` | Quantitative curve / spectrum / profile / phase-space plot |
-| `potd_2026_12_18` | POTD | `T5` | Quantitative curve / spectrum / profile / phase-space plot |
-| `potd_2026_12_20` | POTD | `T11` | Quantitative curve / spectrum / profile / phase-space plot |
-| `potd_2026_12_21` | POTD | `T4` | Quantitative curve / spectrum / profile / phase-space plot |
-| `potd_2026_12_23` | POTD | `T7` | Quantitative curve / spectrum / profile / phase-space plot |
-| `potd_2026_12_25` | POTD | `T9` | Quantitative curve / spectrum / profile / phase-space plot |
-| `potd_2026_12_26` | POTD | `D1` | Quantitative curve / spectrum / profile / phase-space plot |
-| `potd_2026_12_27` | POTD | `T12` | Quantitative curve / spectrum / profile / phase-space plot |
-| `potd_2026_12_30` | POTD | `T1` | Quantitative curve / spectrum / profile / phase-space plot |
-| `potd_2026_12_31` | POTD | `T4` | Quantitative curve / spectrum / profile / phase-space plot |
-| `potd_2027_01_02` | POTD | `T8` | Quantitative curve / spectrum / profile / phase-space plot |
 
 </details>
 
 <details>
-<summary><strong>Bucket D — Pure Text / Definition MCQs (Skip) (61 problems)</strong></summary>
+<summary><strong>Bucket D — Pure Text / Definition MCQs (Skip) (58 problems)</strong></summary>
 
 | `uniqueId` | Collection | Module | Classification Basis |
 |---|---|---|---|
@@ -769,8 +772,5 @@ Every problem is sorted into one of four mutually exclusive figure buckets:
 | `p11_usaaao_nao_2014` | USAAAO NAO / Second Round | `T4` | Pure text / conceptual / factual MCQ (diagram adds zero pedagogical value) |
 | `p15_usaaao_nao_2014` | USAAAO NAO / Second Round | `T5` | Pure text / conceptual / factual MCQ (diagram adds zero pedagogical value) |
 | `potd_2026_10_28` | POTD | `T2` | Pure text / conceptual / factual MCQ (diagram adds zero pedagogical value) |
-| `potd_2026_12_03` | POTD | `D1` | Pure text / conceptual / factual MCQ (diagram adds zero pedagogical value) |
-| `potd_2026_12_09` | POTD | `T12` | Pure text / conceptual / factual MCQ (diagram adds zero pedagogical value) |
-| `potd_2026_12_15` | POTD | `T6` | Pure text / conceptual / factual MCQ (diagram adds zero pedagogical value) |
 
 </details>
