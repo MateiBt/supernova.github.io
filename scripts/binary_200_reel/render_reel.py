@@ -1,22 +1,23 @@
 #!/usr/bin/env python3
-"""Standalone 1080x1920 60 FPS Instagram Reel renderer for:
+"""Standalone 1080x1920 60 FPS Instagram Reel renderer (15.20s) for:
 "Launching 200 Planets Around a Binary Star — Only 1 Survives"
 
 Pipeline:
-  1. Verifies/loads RK4 simulation outputs (`events.json`, `sim_payload.json`) and
-     synthesized musical audio (`audio/mix_full.wav`, `audio/mix_ig_music.wav`).
+  1. Loads locked RK4 simulation outputs (`events.json`, `sim_payload.json`) and
+     15.20s mastered audio (`audio/mix_full.wav`, `audio/mix_ig_music.wav`).
   2. Serves `scene.html` over loopback HTTP and runs DOM bounding-box safe-zone
-     audits (strictly inside x = 80..920, y = 360..1480) across all states.
-  3. Renders dedicated 1080x1920 cover PNG (`exports/reels/binary_200_cover.png`).
-  4. Renders all frames (60 FPS = 810 frames for 13.5s, falling back to 30 FPS only
-     if projected render time exceeds 5.5 min) across parallel Playwright Chromium
+     audits (strictly inside x = 80..920, y = 360..1480) across Cover, Pre-Launch,
+     PLUTO, 67 Wobble, Team Wipeout Toast, Near-Miss, and Share-Bait Finale.
+  3. Renders dedicated 1080x1920 cover PNG (`exports/reels/binary_200_cover.png`)
+     matching the bright t = 0.00s "PICK YOUR COLOR." lock-in frame (zero winner
+     spoilers!).
+  4. Renders all 912 frames (15.20s @ 60 FPS) across parallel Playwright Chromium
      workers (`--disable-dev-shm-usage`, `--no-sandbox`, recycled every 150 frames).
   5. Single H.264 encode (`libx264`, `yuv420p`, `crf 17`, `+faststart`, `aac 192k`)
      for `exports/reels/binary_200_full.mp4`, and `-c:v copy` mux for
      `exports/reels/binary_200_ig_music.mp4`.
-  6. Runs `ffprobe` + `volumedetect` verification on both MP4s, exports visual QA
-     frames + 4:5 grid-crop overlays into an inspection folder (outside git), and
-     cleans up all temporary frame PNGs.
+  6. Runs `ffprobe` (duration in 15.0..15.4s) + `volumedetect` (zero clipping),
+     exports visual QA keyframes + 4:5 grid-crop overlays, and cleans up temp PNGs.
 """
 
 from __future__ import annotations
@@ -48,6 +49,7 @@ OUT_COVER_DEFAULT = EXPORTS_DIR / "binary_200_cover.png"
 WIDTH = 1080
 HEIGHT = 1920
 RECYCLE_EVERY = 150
+PRELAUNCH_SEC = 1.70
 
 
 class _QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -72,13 +74,24 @@ def start_static_server(directory: Path) -> tuple[http.server.ThreadingHTTPServe
     return httpd, port
 
 
+def find_first_wipeout_vid_sec(meta: dict[str, Any]) -> float:
+    winner_tid = int(meta["easter_eggs"]["winner"]["team_id"])
+    times: list[float] = []
+    for tid in range(4):
+        if tid == winner_tid:
+            continue
+        evs = [e for e in meta["events"] if int(e["team_id"]) == tid]
+        if evs:
+            times.append(max(float(e["time_sec"]) for e in evs) + PRELAUNCH_SEC)
+    return min(times) if times else 7.70
+
+
 def audit_and_render_cover(
     scene_url: str,
     meta: dict[str, Any],
     out_cover_png: Path,
-    cover_t: float = 0.80,
 ) -> dict[str, Any]:
-    """Render 1080x1920 cover PNG and audit safe zones across every state."""
+    """Render bright t=0.00s PICK YOUR COLOR cover PNG and audit safe zones across every state."""
     from playwright.sync_api import sync_playwright
 
     out_cover_png.parent.mkdir(parents=True, exist_ok=True)
@@ -86,12 +99,16 @@ def audit_and_render_cover(
     audits: dict[str, Any] = {}
 
     eggs = meta["easter_eggs"]
+    first_wipe_vid = find_first_wipeout_vid_sec(meta)
+
     check_times = [
-        ("frame0", 0.0),
-        ("pluto", float(eggs["pluto"]["impact_sec"]) + 0.08),
-        ("beat_67", float(eggs["beat_67"]["time_sec"]) + 0.12),
-        ("near_miss", float(eggs["near_miss"]["time_sec"]) + 0.06),
-        ("winner", 12.5),
+        ("frame0_prelaunch", 0.0),
+        ("countdown_3", 0.25),
+        ("pluto_impact", float(eggs["pluto"]["impact_sec"]) + PRELAUNCH_SEC + 0.08),
+        ("beat_67", float(eggs["beat_67"]["time_sec"]) + PRELAUNCH_SEC + 0.14),
+        ("first_wipeout_toast", first_wipe_vid + 0.20),
+        ("near_miss", float(eggs["near_miss"]["time_sec"]) + PRELAUNCH_SEC + 0.10),
+        ("winner_share_bait", 14.20),
     ]
 
     with sync_playwright() as p:
@@ -106,28 +123,27 @@ def audit_and_render_cover(
             lambda msg: errors.append(f"console.{msg.type}: {msg.text}") if msg.type == "error" else None,
         )
 
-        # 1. Cover render + safe-zone check
-        page.goto(f"{scene_url}?mode=cover&t={cover_t:.2f}", wait_until="load", timeout=30_000)
+        # 1. Dedicated Cover PNG matching bright t=0.00s PICK YOUR COLOR frame
+        page.goto(f"{scene_url}?mode=cover", wait_until="load", timeout=30_000)
         page.wait_for_function("() => window.__SCENE_READY__ === true", timeout=20_000)
         page.evaluate(
-            f"""() => new Promise(resolve => {{
-                window.renderCover({cover_t:.4f});
+            """() => new Promise(resolve => {
+                window.renderCover();
                 requestAnimationFrame(() => requestAnimationFrame(resolve));
-            }})"""
+            })"""
         )
         audits["cover"] = page.evaluate("() => window.auditSafeZone()")
         page.screenshot(path=str(out_cover_png), type="png", animations="disabled")
 
-        # 2. Safe-zone check across key reel timestamps + speed benchmark on 5 frames
-        t_bench0 = time.monotonic()
+        # 2. Safe-zone audits across all key timestamps + 5-frame benchmark
         for name, ts in check_times:
-            page.evaluate(f"(t) => window.renderFrame(t)", ts)
+            page.evaluate("(t) => window.renderFrame(t)", ts)
             audits[name] = page.evaluate("() => window.auditSafeZone()")
-        # Benchmark 5 PNG captures to verify 60 FPS fits comfortably under 6 min
+
         tmp_bench = out_cover_png.parent / "_bench_tmp.png"
         t_cap0 = time.monotonic()
         for k in range(5):
-            page.evaluate("(t) => window.renderFrame(t)", k * 0.25)
+            page.evaluate("(t) => window.renderFrame(t)", k * 2.5)
             page.screenshot(path=str(tmp_bench), type="png", animations="disabled")
         per_frame_sec = (time.monotonic() - t_cap0) / 5.0
         tmp_bench.unlink(missing_ok=True)
@@ -248,7 +264,6 @@ def encode_dual_mp4s(
         print(p1.stderr, file=sys.stderr)
         raise RuntimeError(f"ffmpeg full encode failed: {p1.returncode}")
 
-    # Stream-copy video for IG music mix (zero re-encode!)
     cmd_ig = [
         "ffmpeg",
         "-y",
@@ -280,7 +295,7 @@ def encode_dual_mp4s(
 
 
 def verify_mp4(mp4_path: Path) -> dict[str, Any]:
-    """Run ffprobe + volumedetect and assert strict duration & zero clipping."""
+    """Run ffprobe + volumedetect and assert strict 15.0..15.4s duration & zero clipping."""
     p_fp = subprocess.run(
         [
             "ffprobe",
@@ -314,8 +329,8 @@ def verify_mp4(mp4_path: Path) -> dict[str, Any]:
         elif "mean_volume:" in line:
             mean_vol = float(line.split("mean_volume:")[1].split("dB")[0].strip())
 
-    if not (12.5 <= dur <= 14.5):
-        raise RuntimeError(f"{mp4_path.name} duration {dur:.2f}s outside [12.5s, 14.5s]!")
+    if not (15.0 <= dur <= 15.4):
+        raise RuntimeError(f"{mp4_path.name} duration {dur:.2f}s outside [15.0s, 15.4s]!")
     if max_vol > -0.3:
         raise RuntimeError(f"{mp4_path.name} audio clipping! max_volume={max_vol} dB")
 
@@ -335,21 +350,14 @@ def make_grid_overlay(src_png: Path, dst_png: Path, label: str) -> None:
     overlay = Image.new("RGBA", img.size, (0, 0, 0, 0))
     draw = ImageDraw.Draw(overlay)
 
-    # Shaded outside-4:5-crop bands (y < 285 and y > 1635)
     draw.rectangle([(0, 0), (WIDTH, 285)], fill=(255, 50, 80, 72))
     draw.rectangle([(0, 1635), (WIDTH, HEIGHT)], fill=(255, 50, 80, 72))
-
-    # Right IG UI rail (x > 920)
     draw.rectangle([(920, 285), (WIDTH, 1635)], fill=(255, 190, 60, 38))
 
-    # Crisp 4:5 Grid Crop lines (y = 285, y = 1635)
     draw.line([(0, 285), (WIDTH, 285)], fill=(255, 80, 100, 255), width=4)
     draw.line([(0, 1635), (WIDTH, 1635)], fill=(255, 80, 100, 255), width=4)
-
-    # Crisp Strict Safe Zone box (x = 80..920, y = 360..1480)
     draw.rectangle([(80, 360), (920, 1480)], outline=(53, 230, 255, 220), width=3)
 
-    # Crisp annotations
     try:
         font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 22)
     except Exception:
@@ -369,20 +377,23 @@ def export_qa_stills(
     cover_png: Path,
     meta: dict[str, Any],
     fps: int,
+    total_duration: float,
     qa_dir: Path,
 ) -> list[str]:
     """Copy keyframe PNGs + create 4:5 grid-crop overlay previews for visual QA."""
     qa_dir.mkdir(parents=True, exist_ok=True)
     eggs = meta["easter_eggs"]
-    n_frames = int(round(float(meta["duration_sec"]) * fps))
+    n_frames = int(round(total_duration * fps))
+    first_wipe = find_first_wipeout_vid_sec(meta)
 
     picks = [
-        ("01_frame0.png", 0),
-        ("02_pluto_track.png", max(0, int(round((float(eggs["pluto"]["impact_sec"]) - 0.25) * fps)))),
-        ("03_pluto_impact.png", min(n_frames - 1, int(round((float(eggs["pluto"]["impact_sec"]) + 0.08) * fps)))),
-        ("04_beat_67_seesaw.png", min(n_frames - 1, int(round((float(eggs["beat_67"]["time_sec"]) + 0.12) * fps)))),
-        ("05_near_miss.png", min(n_frames - 1, int(round((float(eggs["near_miss"]["time_sec"]) + 0.06) * fps)))),
-        ("06_winner_reveal.png", min(n_frames - 1, int(round(12.5 * fps)))),
+        ("01_frame0_pick_color.png", 0),
+        ("02_countdown_3.png", min(n_frames - 1, int(round(0.25 * fps)))),
+        ("03_pluto_impact.png", min(n_frames - 1, int(round((float(eggs["pluto"]["impact_sec"]) + PRELAUNCH_SEC + 0.08) * fps)))),
+        ("04_beat_67_seesaw.png", min(n_frames - 1, int(round((float(eggs["beat_67"]["time_sec"]) + PRELAUNCH_SEC + 0.14) * fps)))),
+        ("05_gold_eliminated.png", min(n_frames - 1, int(round((first_wipe + 0.22) * fps)))),
+        ("06_near_miss.png", min(n_frames - 1, int(round((float(eggs["near_miss"]["time_sec"]) + PRELAUNCH_SEC + 0.10) * fps)))),
+        ("07_winner_share_bait.png", min(n_frames - 1, int(round(14.20 * fps)))),
     ]
 
     exported: list[str] = []
@@ -393,23 +404,22 @@ def export_qa_stills(
             shutil.copy2(src, dst)
             exported.append(str(dst))
 
-    make_grid_overlay(cover_png, qa_dir / "07_grid_overlay_cover.png", "COVER")
-    exported.append(str(qa_dir / "07_grid_overlay_cover.png"))
+    make_grid_overlay(cover_png, qa_dir / "08_grid_overlay_cover.png", "COVER (PICK YOUR COLOR)")
+    exported.append(str(qa_dir / "08_grid_overlay_cover.png"))
 
-    f0 = frames_dir / "frame_00000.png"
-    if f0.exists():
-        make_grid_overlay(f0, qa_dir / "08_grid_overlay_frame0.png", "FRAME 0")
-        exported.append(str(qa_dir / "08_grid_overlay_frame0.png"))
+    f_win = frames_dir / f"frame_{min(n_frames - 1, int(round(14.20 * fps))):05d}.png"
+    if f_win.exists():
+        make_grid_overlay(f_win, qa_dir / "09_grid_overlay_winner.png", "WINNER SHARE-BAIT")
+        exported.append(str(qa_dir / "09_grid_overlay_winner.png"))
 
     return exported
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Render 200-planet binary-star Instagram Reel")
+    parser = argparse.ArgumentParser(description="Render 15.20s 200-planet binary-star Instagram Reel")
     parser.add_argument("--fps", type=int, default=60, choices=[30, 60], help="Target FPS (default 60)")
     parser.add_argument("--workers", type=int, default=min(4, os.cpu_count() or 2), help="Parallel Playwright workers")
     parser.add_argument("--qa-dir", type=str, default="", help="Optional directory to save QA keyframes & overlays")
-    parser.add_argument("--cover-t", type=float, default=0.80, help="Timestamp for cover PNG (default 0.80s)")
     args = parser.parse_args()
 
     events_path = SCRIPT_DIR / "events.json"
@@ -423,29 +433,27 @@ def main() -> None:
         raise FileNotFoundError("Missing mastered audio. Run build_audio.py first.")
 
     meta = json.loads(events_path.read_text(encoding="utf-8"))
-    duration_sec = float(meta["duration_sec"])
+    total_duration = round(PRELAUNCH_SEC + float(meta["duration_sec"]), 4)  # 15.20s
 
     httpd, port = start_static_server(SCRIPT_DIR)
     scene_url = f"http://127.0.0.1:{port}/scene.html"
     frames_dir = SCRIPT_DIR / "_frames_tmp"
 
     try:
-        # Step 1: Audit safe zones & render cover PNG + benchmark frame speed
-        bench = audit_and_render_cover(scene_url, meta, OUT_COVER_DEFAULT, cover_t=args.cover_t)
+        bench = audit_and_render_cover(scene_url, meta, OUT_COVER_DEFAULT)
         fps = args.fps
-        est_60_sec = (duration_sec * 60 * bench["per_frame_sec"]) / max(1, args.workers) * 1.18
+        est_60_sec = (total_duration * 60 * bench["per_frame_sec"]) / max(1, args.workers) * 1.18
         if fps == 60 and est_60_sec > 330.0:
             print(f"[fps] Projected 60 FPS runtime {est_60_sec:.0f}s > 330s; falling back to 30 FPS.")
             fps = 30
         else:
-            print(f"[fps] Locking {fps} FPS (projected render time ~{est_60_sec:.0f}s across {args.workers} workers)")
+            print(f"[fps] Locking {fps} FPS ({int(round(total_duration * fps))} frames, projected ~{est_60_sec:.0f}s across {args.workers} workers)")
 
-        n_frames = int(round(duration_sec * fps))
+        n_frames = int(round(total_duration * fps))
         if frames_dir.exists():
             shutil.rmtree(frames_dir)
         frames_dir.mkdir(parents=True, exist_ok=True)
 
-        # Distribute frame indices round-robin across workers for balanced load
         chunks: list[list[int]] = [[] for _ in range(args.workers)]
         for fi in range(n_frames):
             chunks[fi % args.workers].append(fi)
@@ -468,16 +476,12 @@ def main() -> None:
 
         print(f"[render] Rendered all {n_frames} frames @ {fps} FPS in {time.monotonic() - t_ren0:.1f}s")
 
-        # Step 2: Single H.264 encode + stream-copy IG version
         encode_dual_mp4s(frames_dir, mix_full_wav, mix_ig_wav, OUT_FULL_DEFAULT, OUT_IG_DEFAULT, fps)
 
-        # Step 3: Export visual QA keyframes & 4:5 grid overlays BEFORE cleaning temp frames
-        qa_exported: list[str] = []
         if args.qa_dir:
-            qa_exported = export_qa_stills(frames_dir, OUT_COVER_DEFAULT, meta, fps, Path(args.qa_dir))
+            qa_exported = export_qa_stills(frames_dir, OUT_COVER_DEFAULT, meta, fps, total_duration, Path(args.qa_dir))
             print(f"[qa] Exported {len(qa_exported)} QA images to {args.qa_dir}")
 
-        # Step 4: Verify both MP4s with ffprobe + volumedetect
         v_full = verify_mp4(OUT_FULL_DEFAULT)
         v_ig = verify_mp4(OUT_IG_DEFAULT)
         print("\n=== VERIFICATION REPORT ===")
