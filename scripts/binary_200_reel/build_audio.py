@@ -1,18 +1,25 @@
 #!/usr/bin/env python3
-"""Physics-synced musical audio synthesizer & masterer for:
+"""Physics-synced musical audio synthesizer & masterer (15.20s) for:
 "Launching 200 Planets Around a Binary Star — Only 1 Survives"
 
 ZERO voiceover. Pure hypnotic physics-synced music & SFX:
-  - D-minor pentatonic glassy marimba/harp plucks for boundary ejections,
-    rising gently in pitch as fewer planets remain, with smart polyphony cooldown.
-  - Warm sub-bass thumps (75 Hz -> 38 Hz) + crystalline shimmer for star impacts.
-  - Distinct deadpan low pop for PLUTO instant vaporization (~1.1s).
-  - Clean mischievous two-note marimba double-tap (A4 -> C5, 110ms) right on "67".
-  - Airy Doppler slingshot whoosh + bright harmonic ping on the winner's near-miss.
-  - Lush D-minor9 cosmic pad swell + triumphant chime at 11.2s -> 13.5s, fading
-    smoothly in the final 0.3s for a seamless replay loop.
-  - Full mix adds a subtle, warm 120 BPM cosmic bass pulse (~-24 LUFS) beneath
-    the physics SFX; IG-music mix keeps pure physics chimes/thumps only.
+  - Pre-launch lock-in (0.00s - 1.70s): 3 crisp low-mid marimba countdown ticks
+    at 0.15s ("3"), 0.65s ("2"), 1.15s ("1") + tight warm sub-bass release hit
+    at 1.70s as the RK4 simulation launches.
+  - All RK4 simulation events shifted by +1.70s (total duration = 15.20s):
+      * D-minor pentatonic glassy marimba/harp plucks for boundary ejections,
+        rising gently in pitch as fewer planets remain, with smart cooldown.
+      * Warm sub-bass thumps (75 Hz -> 38 Hz) + crystalline shimmer for star impacts.
+      * Distinct deadpan low pop for PLUTO instant vaporization (~2.82s).
+      * Clean mischievous two-note marimba double-tap (A4 -> C5, 110ms) on "67" (~5.82s).
+      * Subtle muted low double-thump when each full color team is wiped out
+        (GOLD 7.68s, GREEN 10.67s, PINK 12.60s).
+      * Silky, buzz-free bandpass-filtered air sweep + crystalline ping on the
+        0.001 AU near-miss slingshot (~11.25s).
+      * Warm D-minor9 cosmic pad swell + triumphant chime at 12.80s -> 15.20s,
+        fading smoothly in the final 0.30s for a seamless replay loop.
+  - Full mix adds a subtle, warm 120 BPM cosmic bass pulse (~-24 LUFS) starting
+    on the 1.70s launch drop; IG-music mix keeps pure physics chimes/thumps only.
   - Mastered via FFmpeg (`normalize=0`, exact -14.5 LUFS target, -1.0 dB alimiter)
     and verified with `volumedetect` (zero clipping).
 """
@@ -22,7 +29,6 @@ from __future__ import annotations
 import json
 import math
 import subprocess
-import sys
 from pathlib import Path
 from typing import Any
 
@@ -32,6 +38,14 @@ from scipy.io import wavfile
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 SR = 48000
+
+PRELAUNCH_SEC = 1.70
+COUNTDOWN_TICKS = [
+    (0.15, 293.6648),  # "3" -> D4
+    (0.65, 349.2282),  # "2" -> F4
+    (1.15, 440.0000),  # "1" -> A4
+]
+WINNER_REVEAL_VID_SEC = 12.80  # 12.80s .. 15.20s (2.40s triumphant share-bait ending)
 
 # D-minor pentatonic scale: D4, F4, G4, A4, C5, D5, F5, G5, A5, C6, D6
 D_MINOR_PENTATONIC = [
@@ -80,18 +94,15 @@ def synth_marimba_harp(
     n = int(round(dur * SR))
     t = np.arange(n, dtype=np.float64) / SR
 
-    # Smooth 2.5ms raised-cosine attack (zero click)
     atk_n = max(1, int(0.0025 * SR))
     atk = np.ones(n, dtype=np.float64)
     atk[:atk_n] = 0.5 * (1.0 - np.cos(math.pi * np.arange(atk_n) / atk_n))
 
-    # Decay scales slightly faster for higher notes (acoustic realism)
     f_ref = max(0.6, min(2.4, freq / 440.0))
     tau1 = 0.28 / (f_ref ** 0.35)
     tau2 = 0.11 / (f_ref ** 0.40)
     tau3 = 0.036 / (f_ref ** 0.45)
 
-    # Fundamental + soft octave harp harmonic + authentic 3.98x marimba bar overtone
     y = (
         1.00 * np.sin(2.0 * math.pi * freq * t) * np.exp(-t / tau1)
         + (0.22 * brightness) * np.sin(2.0 * math.pi * (2.0 * freq) * t + 0.15) * np.exp(-t / tau2)
@@ -99,7 +110,6 @@ def synth_marimba_harp(
         + (0.06 * brightness) * np.sin(2.0 * math.pi * (3.0 * freq) * t) * np.exp(-t / (tau2 * 0.65))
     )
 
-    # Delicate mallet tap transient (very subtle, clean)
     if rng is not None:
         tap_n = min(n, int(0.014 * SR))
         tap_t = t[:tap_n]
@@ -108,8 +118,49 @@ def synth_marimba_harp(
         y[:tap_n] += tap
 
     y *= atk
-    # Tail fade-out to exact zero
     fade_n = min(n, int(0.025 * SR))
+    y[-fade_n:] *= np.linspace(1.0, 0.0, fade_n)
+    return y
+
+
+def synth_countdown_tick(freq: float) -> np.ndarray:
+    """Crisp, clean low-mid woody marimba tick for 3-2-1 pre-launch lock-in."""
+    dur = 0.28
+    n = int(round(dur * SR))
+    t = np.arange(n, dtype=np.float64) / SR
+    atk_n = int(0.002 * SR)
+    atk = np.ones(n, dtype=np.float64)
+    atk[:atk_n] = 0.5 * (1.0 - np.cos(math.pi * np.arange(atk_n) / atk_n))
+
+    y = (
+        1.00 * np.sin(2.0 * math.pi * freq * t) * np.exp(-t / 0.095)
+        + 0.28 * np.sin(2.0 * math.pi * (3.98 * freq) * t) * np.exp(-t / 0.018)
+        + 0.16 * np.sin(2.0 * math.pi * (0.5 * freq) * t) * np.exp(-t / 0.070)
+    ) * atk
+    fade_n = int(0.020 * SR)
+    y[-fade_n:] *= np.linspace(1.0, 0.0, fade_n)
+    return y
+
+
+def synth_launch_release_hit(rng: np.random.Generator) -> np.ndarray:
+    """Tight, warm sub-bass release hit + subtle bright glassy bloom at t = 1.70s."""
+    dur = 0.55
+    n = int(round(dur * SR))
+    t = np.arange(n, dtype=np.float64) / SR
+
+    atk_n = int(0.003 * SR)
+    atk = np.ones(n, dtype=np.float64)
+    atk[:atk_n] = 0.5 * (1.0 - np.cos(math.pi * np.arange(atk_n) / atk_n))
+
+    # Tight warm sub drop: 96 Hz -> 42 Hz
+    f0, f1, tau_f = 96.0, 42.0, 0.045
+    ph = 2.0 * math.pi * (f1 * t + (f0 - f1) * tau_f * (1.0 - np.exp(-t / tau_f)))
+    sub = (0.95 * np.sin(ph) + 0.30 * np.sin(2.0 * ph) * np.exp(-t / 0.055)) * atk * np.exp(-t / 0.135)
+
+    # Clean luminous D5 marimba release chord spark
+    chime = synth_marimba_harp(587.3295, dur=dur, brightness=0.72, woody=0.28, rng=rng) * 0.42
+    y = sub + chime
+    fade_n = int(0.025 * SR)
     y[-fade_n:] *= np.linspace(1.0, 0.0, fade_n)
     return y
 
@@ -120,11 +171,9 @@ def synth_star_thump(is_star_a: bool = True) -> np.ndarray:
     n = int(round(dur * SR))
     t = np.arange(n, dtype=np.float64) / SR
 
-    # Exponential frequency glide 75 Hz -> 38 Hz (slightly higher for smaller star B)
     f_start = 74.0 if is_star_a else 82.0
     f_end = 37.5 if is_star_a else 41.0
-    tau_f = 0.042  # settles near f_end by ~90ms
-    # Instantaneous frequency: f(t) = f_end + (f_start - f_end) * exp(-t / tau_f)
+    tau_f = 0.042
     phase = 2.0 * math.pi * (f_end * t + (f_start - f_end) * tau_f * (1.0 - np.exp(-t / tau_f)))
 
     atk_n = int(0.004 * SR)
@@ -133,16 +182,14 @@ def synth_star_thump(is_star_a: bool = True) -> np.ndarray:
     env = atk * np.exp(-t / 0.068)
 
     sub = np.sin(phase) * env
-    # Gentle warm 2nd harmonic punch so it translates on phone speakers!
     punch = 0.28 * np.sin(2.0 * phase) * atk * np.exp(-t / 0.032)
 
-    # Tiny crystalline plasma shimmer (D6/A6)
     sh_f = 1760.0 if is_star_a else 2349.32
     shimmer = (
-        0.075
+        0.070
         * (np.sin(2.0 * math.pi * sh_f * t) + 0.5 * np.sin(2.0 * math.pi * (sh_f * 1.5) * t))
         * atk
-        * np.exp(-t / 0.055)
+        * np.exp(-t / 0.052)
     )
 
     y = sub + punch + shimmer
@@ -151,13 +198,42 @@ def synth_star_thump(is_star_a: bool = True) -> np.ndarray:
     return y
 
 
+def synth_team_wipeout_double_thump() -> np.ndarray:
+    """Subtle muted low double-thump when an entire color team hits 0."""
+    gap_n = int(round(0.095 * SR))
+    hit_dur = 0.18
+    n_hit = int(round(hit_dur * SR))
+    t = np.arange(n_hit, dtype=np.float64) / SR
+    atk_n = int(0.005 * SR)
+    atk = np.ones(n_hit, dtype=np.float64)
+    atk[:atk_n] = 0.5 * (1.0 - np.cos(math.pi * np.arange(atk_n) / atk_n))
+
+    def one_thump(f_hi: float, f_lo: float) -> np.ndarray:
+        tau_f = 0.030
+        ph = 2.0 * math.pi * (f_lo * t + (f_hi - f_lo) * tau_f * (1.0 - np.exp(-t / tau_f)))
+        w = (0.88 * np.sin(ph) + 0.22 * np.sin(2.0 * ph)) * atk * np.exp(-t / 0.048)
+        return w
+
+    h1 = one_thump(98.0, 50.0)
+    h2 = one_thump(76.0, 40.0)
+    out = np.zeros(gap_n + n_hit, dtype=np.float64)
+    out[:n_hit] += h1 * 0.80
+    out[gap_n : gap_n + n_hit] += h2 * 1.00
+
+    # Soft low-pass at 260 Hz for a warm, muted deadpan feel
+    sos = signal.butter(2, 260.0 / (0.5 * SR), btype="low", output="sos")
+    out = signal.sosfilt(sos, out)
+    fade_n = int(0.018 * SR)
+    out[-fade_n:] *= np.linspace(1.0, 0.0, fade_n)
+    return out
+
+
 def synth_pluto_pop() -> np.ndarray:
     """Distinct crisp deadpan comedic low pop for PLUTO instant vaporization."""
     dur = 0.24
     n = int(round(dur * SR))
     t = np.arange(n, dtype=np.float64) / SR
 
-    # Crisp downward pitch-drop bubble/pop: 230 Hz -> 58 Hz
     f_start, f_end, tau_f = 235.0, 56.0, 0.022
     phase = 2.0 * math.pi * (f_end * t + (f_start - f_end) * tau_f * (1.0 - np.exp(-t / tau_f)))
 
@@ -166,9 +242,7 @@ def synth_pluto_pop() -> np.ndarray:
     atk[:atk_n] = 0.5 * (1.0 - np.cos(math.pi * np.arange(atk_n) / atk_n))
 
     body = np.sin(phase) * atk * np.exp(-t / 0.052)
-    # Brief hollow woodblock/lip-pop overtone (adds unmistakable comedic crispness)
     pop_transient = 0.42 * np.sin(2.0 * math.pi * 415.0 * t) * atk * np.exp(-t / 0.011)
-    # Layer deep thump foundation
     sub = 0.65 * synth_star_thump(is_star_a=True)[:n]
 
     y = 0.85 * body + pop_transient + sub
@@ -191,82 +265,80 @@ def synth_67_double_tap(rng: np.random.Generator) -> np.ndarray:
 
 
 def synth_nearmiss_whoosh_ping(rng: np.random.Generator) -> tuple[np.ndarray, int]:
-    """Airy Doppler slingshot whoosh + bright harmonic ping centered at peak_offset."""
-    dur = 0.72
+    """Silky, buzz-free bandpass-filtered air sweep + pristine crystalline ping."""
+    dur = 0.78
     n = int(round(dur * SR))
     t = np.arange(n, dtype=np.float64) / SR
-    peak_t = 0.24
+    peak_t = 0.25
     peak_idx = int(round(peak_t * SR))
 
-    # Generate smooth pink-ish noise (1/f spectrum) for silky airy whoosh
+    # Silky pink-weighted noise (pre-smoothed with 2-pole low-pass so ZERO high-freq fizz/buzz!)
     white = rng.standard_normal(n)
-    # One-pole low-shelf to pink-ify
-    b_p, a_p = signal.butter(1, 900.0 / (0.5 * SR), btype="low")
-    airy = signal.lfilter(b_p, a_p, white)
+    sos_pink = signal.butter(2, 650.0 / (0.5 * SR), btype="low", output="sos")
+    soft_air = signal.sosfilt(sos_pink, white)
 
-    # Multi-band time-varying Doppler sweep (smooth crossfade of 3 clean bandpass bands)
+    # Gentle, smooth 3-band air swell (strictly <= 1500 Hz, low Q, zero metallic resonance!)
     bands = [
-        (260.0, 620.0, 0.14, 0.075),
-        (600.0, 1700.0, 0.23, 0.060),
-        (1400.0, 3200.0, 0.255, 0.042),
-        (320.0, 820.0, 0.34, 0.085),
+        (160.0, 420.0, 0.16, 0.085, 0.16),
+        (340.0, 920.0, 0.24, 0.068, 0.18),
+        (680.0, 1480.0, 0.265, 0.050, 0.10),
+        (200.0, 520.0, 0.36, 0.095, 0.14),
     ]
     whoosh = np.zeros(n, dtype=np.float64)
-    for lo, hi, center, width in bands:
+    for lo, hi, center, width, amp in bands:
         sos = signal.butter(2, [lo / (0.5 * SR), hi / (0.5 * SR)], btype="band", output="sos")
-        filt = signal.sosfilt(sos, airy)
-        filt /= max(np.std(filt), 1e-6)
+        filt = signal.sosfilt(sos, soft_air)
+        rms = float(np.sqrt(np.mean(filt * filt)))
+        if rms > 1e-8:
+            filt = filt / (rms * 3.2)
         env = np.exp(-0.5 * ((t - center) / width) ** 2)
-        whoosh += filt * env * 0.18
+        whoosh += filt * env * amp
 
-    # Subtle rising-falling resonant Doppler sine whistle
-    f_dop = 340.0 + 540.0 * np.exp(-0.5 * ((t - peak_t) / 0.065) ** 2)
-    ph_dop = 2.0 * math.pi * np.cumsum(f_dop) / SR
-    whoosh += 0.11 * np.sin(ph_dop) * np.exp(-0.5 * ((t - peak_t) / 0.070) ** 2)
+    # Final silk low-pass at 1700 Hz on the air sweep
+    sos_silk = signal.butter(2, 1700.0 / (0.5 * SR), btype="low", output="sos")
+    whoosh = signal.sosfilt(sos_silk, whoosh)
 
-    # Crisp glassy harmonic ping right at peak_t (D6 + A6 + subtle D5 octave)
+    # Pure crystalline harmonic ping right at closest approach (D6 + A5 + airy A6 shimmer)
     ping_len = n - peak_idx
     tp = np.arange(ping_len, dtype=np.float64) / SR
-    atk_n = int(0.002 * SR)
+    atk_n = int(0.003 * SR)
     atk = np.ones(ping_len, dtype=np.float64)
     atk[:atk_n] = 0.5 * (1.0 - np.cos(math.pi * np.arange(atk_n) / atk_n))
     ping = (
-        0.55 * np.sin(2.0 * math.pi * 1174.6591 * tp) * np.exp(-tp / 0.24)
-        + 0.32 * np.sin(2.0 * math.pi * 1760.0000 * tp) * np.exp(-tp / 0.17)
-        + 0.20 * np.sin(2.0 * math.pi * 587.3295 * tp) * np.exp(-tp / 0.28)
+        0.52 * np.sin(2.0 * math.pi * 1174.6591 * tp) * np.exp(-tp / 0.26)
+        + 0.28 * np.sin(2.0 * math.pi * 880.0000 * tp) * np.exp(-tp / 0.30)
+        + 0.16 * np.sin(2.0 * math.pi * 1760.0000 * tp) * np.exp(-tp / 0.16)
     ) * atk
 
     out = whoosh
-    out[peak_idx:] += ping * 0.78
-    fade_n = int(0.03 * SR)
+    out[peak_idx:] += ping * 0.72
+    fade_n = int(0.035 * SR)
     out[:fade_n] *= np.linspace(0.0, 1.0, fade_n)
     out[-fade_n:] *= np.linspace(1.0, 0.0, fade_n)
     return out, peak_idx
 
 
 def synth_finale_pad_and_chime(dur_total: float, reveal_sec: float, rng: np.random.Generator) -> np.ndarray:
-    """Warm D-minor9 cosmic pad swell + bright triumphant chime at reveal_sec (11.2s -> 13.5s)."""
+    """Warm D-minor9 cosmic pad swell + bright triumphant chime at reveal_sec -> dur_total."""
     n_tot = int(round(dur_total * SR))
     stereo = np.zeros((n_tot, 2), dtype=np.float64)
 
-    # D-minor9 chord voices: D3, A3, F4, C5, E5, A5 (lush warm detuned pairs)
     voices = [
         (146.8324, 0.32, -0.15),  # D3
         (220.0000, 0.26, 0.18),   # A3
         (349.2282, 0.22, -0.35),  # F4
         (523.2511, 0.18, 0.32),   # C5
-        (659.2551, 0.15, -0.25),  # E5 (the lush 9th!)
-        (880.0000, 0.08, 0.25),   # A5 shimmer
+        (659.2551, 0.15, -0.25),  # E5
+        (880.0000, 0.08, 0.25),   # A5
     ]
 
-    pad_start = max(0.0, reveal_sec - 0.35)
+    pad_start = max(0.0, reveal_sec - 0.30)
     s_idx = int(round(pad_start * SR))
     pad_n = n_tot - s_idx
     tp = np.arange(pad_n, dtype=np.float64) / SR
     pad_dur = pad_n / SR
 
-    # Smooth swell-in (0.75s) -> warm hold -> clean smooth fade-out in final 0.35s
-    swell_in = np.clip(tp / 0.75, 0.0, 1.0)
+    swell_in = np.clip(tp / 0.70, 0.0, 1.0)
     swell_in = 0.5 - 0.5 * np.cos(math.pi * swell_in)
     fade_out_t = np.clip((pad_dur - tp) / 0.35, 0.0, 1.0)
     fade_out = 0.5 - 0.5 * np.cos(math.pi * fade_out_t)
@@ -275,7 +347,6 @@ def synth_finale_pad_and_chime(dur_total: float, reveal_sec: float, rng: np.rand
     pad_l = np.zeros(pad_n, dtype=np.float64)
     pad_r = np.zeros(pad_n, dtype=np.float64)
     for freq, amp, pan in voices:
-        # Gentle stereo chorus detune (+0.28% / -0.28%)
         v_l = (
             np.sin(2.0 * math.pi * (freq * 0.9986) * tp)
             + 0.25 * np.sin(2.0 * math.pi * (2.0 * freq * 0.9986) * tp)
@@ -288,23 +359,20 @@ def synth_finale_pad_and_chime(dur_total: float, reveal_sec: float, rng: np.rand
         pad_l += v_l * amp * math.cos(ang)
         pad_r += v_r * amp * math.sin(ang)
 
-    # Warm gentle low-pass at 2.4 kHz
     sos_lp = signal.butter(2, 2400.0 / (0.5 * SR), btype="low", output="sos")
     pad_l = signal.sosfilt(sos_lp, pad_l) * pad_env * 0.36
     pad_r = signal.sosfilt(sos_lp, pad_r) * pad_env * 0.36
     stereo[s_idx:, 0] += pad_l
     stereo[s_idx:, 1] += pad_r
 
-    # Clean bright triumphant D-minor9 chime roll right at reveal_sec (11.20s)
     chime_notes = [
         (587.3295, 0.000, -0.22, 0.44),  # D5
         (880.0000, 0.055, 0.18, 0.40),   # A5
         (1174.6591, 0.110, -0.10, 0.42), # D6
-        (1318.5102, 0.165, 0.24, 0.34),  # E6 (shimmering 9th!)
+        (1318.5102, 0.165, 0.24, 0.34),  # E6
     ]
     for freq, delay, pan, gain in chime_notes:
         note = synth_marimba_harp(freq, dur=1.45, brightness=0.85, woody=0.22, rng=rng)
-        # Add extra glassy bell sustain
         n_c = note.shape[0]
         tc = np.arange(n_c, dtype=np.float64) / SR
         atk_n = int(0.003 * SR)
@@ -316,45 +384,43 @@ def synth_finale_pad_and_chime(dur_total: float, reveal_sec: float, rng: np.rand
     return stereo
 
 
-def synth_cosmic_bass_bed(dur_total: float, reveal_sec: float) -> np.ndarray:
-    """Subtle, deep, warm 120 BPM cosmic bass pulse (~-24 LUFS) for full mix."""
+def synth_cosmic_bass_bed(dur_total: float, launch_sec: float, reveal_sec: float) -> np.ndarray:
+    """Warm 120 BPM cosmic bass pulse (~-24 LUFS) starting cleanly on the 1.70s launch."""
     n_tot = int(round(dur_total * SR))
     t = np.arange(n_tot, dtype=np.float64) / SR
     stereo = np.zeros((n_tot, 2), dtype=np.float64)
 
-    # 120 BPM = 0.500s per beat (side-softened warm D2=73.42 Hz pulse + subtle A2=110 Hz fifth)
     beat_sec = 0.500
-    n_beats = int(math.ceil(dur_total / beat_sec))
     f_d2 = 73.4162
     f_a2 = 110.0000
 
     pulse = np.zeros(n_tot, dtype=np.float64)
-    for b in range(n_beats):
-        tb = b * beat_sec
+    # Kick in 120 BPM pulse right on launch_sec (1.70s)!
+    b = 0
+    while True:
+        tb = launch_sec + b * beat_sec
         if tb >= dur_total - 0.35:
             break
         s_idx = int(round(tb * SR))
         p_len = min(int(0.46 * SR), n_tot - s_idx)
         if p_len <= 0:
-            continue
+            break
         tp = np.arange(p_len, dtype=np.float64) / SR
-        # Side-softened envelope: smooth 28ms rise, lush 170ms release
         atk = 1.0 - np.exp(-tp / 0.014)
         rel = np.exp(-tp / 0.165)
         env = atk * rel
-        # Alternate slightly softer off-beats; ease down slightly after winner reveal
         accent = 1.0 if (b % 2 == 0) else 0.72
         if tb >= reveal_sec - 0.1:
             accent *= 0.55
-        # Fundamental D2 + subtle warm 2nd harmonic (146.8 Hz) so phone speakers feel it!
         wave = (
             0.78 * np.sin(2.0 * math.pi * f_d2 * tp)
             + 0.34 * np.sin(2.0 * math.pi * (2.0 * f_d2) * tp)
             + 0.12 * np.sin(2.0 * math.pi * (3.0 * f_d2) * tp)
         )
         pulse[s_idx : s_idx + p_len] += wave * env * accent
+        b += 1
 
-    # Gentle deep space atmospheric D2/A2/D3 velvet drone
+    # Soft atmospheric deep-space drone throughout (gentle anticipation during countdown!)
     drone_l = (
         0.18 * np.sin(2.0 * math.pi * f_d2 * t)
         + 0.14 * np.sin(2.0 * math.pi * (f_a2 * 0.999) * t + 0.3)
@@ -366,15 +432,13 @@ def synth_cosmic_bass_bed(dur_total: float, reveal_sec: float) -> np.ndarray:
         + 0.09 * np.sin(2.0 * math.pi * (2.0 * f_d2 * 0.999) * t + 1.7)
     )
 
-    stereo[:, 0] = pulse * 0.85 + drone_l * 0.55
-    stereo[:, 1] = pulse * 0.85 + drone_r * 0.55
+    stereo[:, 0] = pulse * 0.88 + drone_l * 0.52
+    stereo[:, 1] = pulse * 0.88 + drone_r * 0.52
 
-    # Low-pass at 360 Hz to keep bass bed warm, clean, and out of the marimba's way
     sos = signal.butter(2, 360.0 / (0.5 * SR), btype="low", output="sos")
     stereo[:, 0] = signal.sosfilt(sos, stereo[:, 0])
     stereo[:, 1] = signal.sosfilt(sos, stereo[:, 1])
 
-    # Smooth fade-in (0.06s) and smooth replay-loop fade-out (final 0.35s)
     fi_n = int(0.06 * SR)
     fo_n = int(0.35 * SR)
     stereo[:fi_n] *= np.linspace(0.0, 1.0, fi_n)[:, None]
@@ -384,10 +448,9 @@ def synth_cosmic_bass_bed(dur_total: float, reveal_sec: float) -> np.ndarray:
 
 
 def apply_light_shimmer_reverb(stereo: np.ndarray, wet: float = 0.20) -> np.ndarray:
-    """Clean stereo multi-tap cosmic reverb (no metallic ringing, zero phase wash)."""
+    """Clean stereo multi-tap cosmic reverb."""
     n = stereo.shape[0]
     rev = np.zeros_like(stereo)
-    # Prime-like delay taps in ms with gentle high-frequency damping
     taps_l = [(29, 0.42), (61, 0.30), (107, 0.21), (163, 0.14), (229, 0.09), (313, 0.05)]
     taps_r = [(37, 0.42), (71, 0.30), (113, 0.21), (173, 0.14), (241, 0.09), (331, 0.05)]
     for ms, g in taps_l:
@@ -399,8 +462,7 @@ def apply_light_shimmer_reverb(stereo: np.ndarray, wet: float = 0.20) -> np.ndar
         if d < n:
             rev[d:, 1] += stereo[: n - d, 1] * g + stereo[: n - d, 0] * (g * 0.25)
 
-    # Warm reverb damping at 3.8 kHz
-    sos = signal.butter(2, 3800.0 / (0.5 * SR), btype="low", output="sos")
+    sos = signal.butter(2, 3600.0 / (0.5 * SR), btype="low", output="sos")
     rev[:, 0] = signal.sosfilt(sos, rev[:, 0])
     rev[:, 1] = signal.sosfilt(sos, rev[:, 1])
     return stereo + rev * wet
@@ -414,7 +476,6 @@ def write_wav_float32(path: Path, data: np.ndarray) -> None:
 
 
 def measure_lufs_and_peak(wav_path: Path) -> dict[str, float]:
-    """Measure integrated LUFS (loudnorm print_format=json) and peak dB (volumedetect)."""
     p_ln = subprocess.run(
         [
             "ffmpeg",
@@ -431,24 +492,13 @@ def measure_lufs_and_peak(wav_path: Path) -> dict[str, float]:
         text=True,
         check=True,
     )
-    # Extract JSON block from stderr
     stderr = p_ln.stderr
     j_start = stderr.rfind("{")
     j_end = stderr.rfind("}") + 1
     ln_info = json.loads(stderr[j_start:j_end])
 
     p_vd = subprocess.run(
-        [
-            "ffmpeg",
-            "-hide_banner",
-            "-i",
-            str(wav_path),
-            "-af",
-            "volumedetect",
-            "-f",
-            "null",
-            "-",
-        ],
+        ["ffmpeg", "-hide_banner", "-i", str(wav_path), "-af", "volumedetect", "-f", "null", "-"],
         capture_output=True,
         text=True,
         check=True,
@@ -465,15 +515,12 @@ def measure_lufs_and_peak(wav_path: Path) -> dict[str, float]:
         "input_i": float(ln_info["input_i"]),
         "input_tp": float(ln_info["input_tp"]),
         "input_lra": float(ln_info["input_lra"]),
-        "input_thresh": float(ln_info["input_thresh"]),
-        "target_offset": float(ln_info["target_offset"]),
         "max_volume_db": max_vol,
         "mean_volume_db": mean_vol,
     }
 
 
 def scale_wav_to_lufs(src_wav: Path, dst_wav: Path, target_lufs: float, limit_db: float = -1.0) -> dict[str, float]:
-    """Linear gain match to exact target LUFS + clean -1.0 dB alimiter (preserves musical dynamics!)."""
     m = measure_lufs_and_peak(src_wav)
     gain_db = target_lufs - m["input_i"]
     limit_lin = 10.0 ** (limit_db / 20.0)
@@ -497,7 +544,8 @@ def scale_wav_to_lufs(src_wav: Path, dst_wav: Path, target_lufs: float, limit_db
 
 def build_audio(events_path: Path, out_dir: Path) -> dict[str, Any]:
     meta = json.loads(events_path.read_text(encoding="utf-8"))
-    dur_total = float(meta["duration_sec"])
+    sim_dur = float(meta["duration_sec"])
+    dur_total = round(PRELAUNCH_SEC + sim_dur, 4)  # 1.70 + 13.50 = 15.20s
     r_escape = float(meta["r_escape"])
     events = meta["events"]
     eggs = meta["easter_eggs"]
@@ -509,12 +557,37 @@ def build_audio(events_path: Path, out_dir: Path) -> dict[str, Any]:
     rng = np.random.default_rng(20260401)
     n_tot = int(round(dur_total * SR))
 
-    # Separate clean stems before light reverb
     plucks_buf = np.zeros((n_tot, 2), dtype=np.float64)
     thumps_buf = np.zeros((n_tot, 2), dtype=np.float64)
     hero_buf = np.zeros((n_tot, 2), dtype=np.float64)
 
-    t_67 = float(beat_67["time_sec"])
+    # 1. Pre-launch 3-2-1 marimba countdown ticks (0.15s, 0.65s, 1.15s) + launch hit (1.70s)
+    for t_tick, f_tick in COUNTDOWN_TICKS:
+        tick = synth_countdown_tick(f_tick)
+        _add_stereo(hero_buf, tick, int(round(t_tick * SR)), pan=0.0, gain=0.68)
+
+    launch_hit = synth_launch_release_hit(rng)
+    _add_stereo(thumps_buf, launch_hit * 0.80, int(round(PRELAUNCH_SEC * SR)), pan=0.0, gain=1.0)
+    _add_stereo(hero_buf, launch_hit * 0.25, int(round(PRELAUNCH_SEC * SR)), pan=0.0, gain=1.0)
+
+    # 2. Identify exact full team wipeout times (+1.70s shifted!)
+    winner_team_id = int(winner["team_id"])
+    team_wipeouts: list[tuple[float, int, str]] = []
+    for tid in range(4):
+        if tid == winner_team_id:
+            continue
+        t_evs = [e for e in events if int(e["team_id"]) == tid]
+        if t_evs:
+            last_e = max(t_evs, key=lambda e: float(e["time_sec"]))
+            team_wipeouts.append((float(last_e["time_sec"]) + PRELAUNCH_SEC, tid, last_e["team"]))
+    team_wipeouts.sort()
+
+    for t_wipe, _tid, _tname in team_wipeouts:
+        dbl = synth_team_wipeout_double_thump()
+        _add_stereo(thumps_buf, dbl, int(round(t_wipe * SR)), pan=0.0, gain=0.66)
+
+    # 3. Shifted RK4 physics eliminations (+1.70s!)
+    t_67 = float(beat_67["time_sec"]) + PRELAUNCH_SEC
     pluto_idx = int(pluto["planet_idx"])
 
     last_pluck_t = -99.0
@@ -522,12 +595,10 @@ def build_audio(events_path: Path, out_dir: Path) -> dict[str, Any]:
     pluck_count = 0
     thump_count = 0
     scale_len = len(D_MINOR_PENTATONIC)
-
-    # Team melodic offset gives rapid cascades natural musical motion instead of flat repeats
     team_step_offset = {0: 0, 1: 1, 2: 2, 3: -1}
 
     for ev in events:
-        t_ev = float(ev["time_sec"])
+        t_ev = float(ev["time_sec"]) + PRELAUNCH_SEC
         cause = ev["cause"]
         rem = int(ev["remaining_after"])
         p_idx = int(ev["planet_idx"])
@@ -535,7 +606,6 @@ def build_audio(events_path: Path, out_dir: Path) -> dict[str, Any]:
         pan = max(-0.68, min(0.68, float(ev["x"]) / max(r_escape, 1.0) * 0.72))
 
         if p_idx == pluto_idx:
-            # Easter Egg #1: PLUTO crisp comedic low pop!
             pop = synth_pluto_pop()
             _add_stereo(hero_buf, pop, int(round(t_ev * SR)), pan=pan * 0.4, gain=0.95)
             last_thump_t = t_ev
@@ -543,67 +613,54 @@ def build_audio(events_path: Path, out_dir: Path) -> dict[str, Any]:
             continue
 
         if cause in ("star_a", "star_b"):
-            # Cooldown for busy star hits
             if (t_ev - last_thump_t) < 0.055 and rem > 15:
                 continue
             thump = synth_star_thump(is_star_a=(cause == "star_a"))
-            # Slightly stronger presence as field thins out
             g = 0.46 if rem > 40 else (0.58 if rem > 10 else 0.72)
             _add_stereo(thumps_buf, thump, int(round(t_ev * SR)), pan=pan * 0.45, gain=g)
             last_thump_t = t_ev
             thump_count += 1
         else:
-            # Escape -> glassy D-minor pentatonic marimba/harp pluck
-            # Keep 67 double-tap window crisp & uncluttered
             if (t_67 - 0.045) <= t_ev <= (t_67 + 0.24):
                 continue
-            # Smart polyphony/cooldown throttling (45ms during busy swarm)
             cooldown = 0.046 if rem > 35 else (0.036 if rem > 10 else 0.0)
             if (t_ev - last_pluck_t) < cooldown:
                 continue
 
-            # Gently rise along D-minor pentatonic as fewer planets remain
-            progress = (200 - rem) / 199.0  # 0.0 -> 1.0
+            progress = (200 - rem) / 199.0
             base_idx = int(round(progress * (scale_len - 2)))
             melodic_step = team_step_offset.get(team_id, 0) if rem > 6 else 1
             note_idx = max(0, min(scale_len - 1, base_idx + melodic_step))
-            # Final 3 eliminations climb explicitly near the top of the scale
             if rem == 3:
-                note_idx = scale_len - 3  # A5
+                note_idx = scale_len - 3
             elif rem == 2:
-                note_idx = scale_len - 2  # C6
+                note_idx = scale_len - 2
             elif rem == 1:
-                note_idx = scale_len - 1  # D6
+                note_idx = scale_len - 1
 
             freq = D_MINOR_PENTATONIC[note_idx]
             dur_note = 0.42 if rem > 30 else (0.62 if rem > 8 else 0.88)
             bright = 0.55 + 0.35 * progress
             pluck = synth_marimba_harp(freq, dur=dur_note, brightness=bright, woody=0.35, rng=rng)
-            # Gentle dynamic curve: lush cascade early, crystalline clarity late
             gain = 0.32 if rem > 60 else (0.40 if rem > 15 else 0.54)
             _add_stereo(plucks_buf, pluck, int(round(t_ev * SR)), pan=pan, gain=gain)
             last_pluck_t = t_ev
             pluck_count += 1
 
-    # Easter Egg #2: "67" two-note marimba double-tap (A4 -> C5, 110ms apart)
+    # 4. Easter Egg #2: "67" marimba double-tap (A4 -> C5, 110ms) at ~5.82s
     tap67 = synth_67_double_tap(rng)
-    _add_stereo(hero_buf, tap67, int(round(t_67 * SR)), pan=0.0, gain=0.78)
+    _add_stereo(hero_buf, tap67, int(round(t_67 * SR)), pan=0.0, gain=0.80)
 
-    # Easter Egg #3: Plot-armor near-miss whoosh + bright harmonic ping
-    nm_t = float(near_miss["time_sec"])
+    # 5. Easter Egg #3: Silky buzz-free air sweep + crystalline ping at ~11.25s
+    nm_t = float(near_miss["time_sec"]) + PRELAUNCH_SEC
     nm_pan = max(-0.45, min(0.45, float(near_miss["x"]) / max(r_escape, 1.0) * 0.5))
     whoosh_ping, peak_off = synth_nearmiss_whoosh_ping(rng)
-    _add_stereo(hero_buf, whoosh_ping, int(round(nm_t * SR)) - peak_off, pan=nm_pan, gain=0.82)
+    _add_stereo(hero_buf, whoosh_ping, int(round(nm_t * SR)) - peak_off, pan=nm_pan, gain=0.76)
 
-    # Subtle opening shimmer chime at t = 0.02s so Frame 0 feels instantly alive!
-    open_chime = synth_marimba_harp(293.6648, dur=0.75, brightness=0.50, woody=0.20, rng=rng)
-    _add_stereo(hero_buf, open_chime, int(round(0.015 * SR)), pan=0.0, gain=0.36)
+    # 6. Final survivor resolution: warm D-minor9 pad swell + triumphant chime at 12.80s -> 15.20s
+    finale_stereo = synth_finale_pad_and_chime(dur_total, WINNER_REVEAL_VID_SEC, rng)
 
-    # Final survivor resolution: warm D-minor9 pad swell + triumphant chime
-    finale_stereo = synth_finale_pad_and_chime(dur_total, float(winner["reveal_sec"]), rng)
-
-    # Apply light cosmic shimmer reverb to melodic plucks + hero cues (NOT sub-bass thumps!)
-    melodic_wet = apply_light_shimmer_reverb(plucks_buf + hero_buf * 0.72, wet=0.22)
+    melodic_wet = apply_light_shimmer_reverb(plucks_buf + hero_buf * 0.72, wet=0.21)
     sfx_mix = melodic_wet + hero_buf * 0.28 + thumps_buf + finale_stereo
 
     # Smooth replay-loop fade-out over the final 0.30s
@@ -611,8 +668,8 @@ def build_audio(events_path: Path, out_dir: Path) -> dict[str, Any]:
     fade_curve = 0.5 * (1.0 + np.cos(math.pi * np.linspace(0.0, 1.0, fo_n)))
     sfx_mix[-fo_n:] *= fade_curve[:, None]
 
-    # Build cosmic 120 BPM bass pulse bed for full mix
-    bass_bed = synth_cosmic_bass_bed(dur_total, float(winner["reveal_sec"]))
+    # Cosmic 120 BPM bass pulse bed starting on launch (1.70s)
+    bass_bed = synth_cosmic_bass_bed(dur_total, PRELAUNCH_SEC, WINNER_REVEAL_VID_SEC)
 
     audio_dir = out_dir / "audio"
     audio_dir.mkdir(parents=True, exist_ok=True)
@@ -628,15 +685,10 @@ def build_audio(events_path: Path, out_dir: Path) -> dict[str, Any]:
     write_wav_float32(raw_sfx_wav, sfx_mix)
     write_wav_float32(raw_bass_wav, bass_bed)
 
-    # Calibrate cosmic bass bed to exactly -24.0 LUFS
     bass_stats = scale_wav_to_lufs(raw_bass_wav, bass_24_wav, target_lufs=-24.0, limit_db=-1.5)
-
-    # Calibrate pure physics SFX mix to -15.5 LUFS (for clean IG music layering & full mix balance)
-    sfx_stats = scale_wav_to_lufs(raw_sfx_wav, sfx_norm_wav, target_lufs=-15.5, limit_db=-1.0)
-    # IG music version: softer ambient physics SFX-only mix (-16.5 LUFS, -1.0 dB limiter)
+    scale_wav_to_lufs(raw_sfx_wav, sfx_norm_wav, target_lufs=-15.5, limit_db=-1.0)
     ig_stats = scale_wav_to_lufs(raw_sfx_wav, mix_ig_wav, target_lufs=-16.5, limit_db=-1.0)
 
-    # Combine SFX + -24 LUFS cosmic bass bed using FFmpeg amix with normalize=0
     subprocess.run(
         [
             "ffmpeg",
@@ -661,19 +713,21 @@ def build_audio(events_path: Path, out_dir: Path) -> dict[str, Any]:
         check=True,
     )
 
-    # Final master of mix_full.wav to exact -14.5 LUFS with -1.0 dB alimiter
     full_stats = scale_wav_to_lufs(mix_full_raw_wav, mix_full_wav, target_lufs=-14.5, limit_db=-1.0)
 
-    # Clean up intermediate scratch WAVs
     for tmp in (raw_sfx_wav, raw_bass_wav, bass_24_wav, sfx_norm_wav, mix_full_raw_wav):
         tmp.unlink(missing_ok=True)
 
-    # Hard zero-clipping assertions
     if full_stats["max_volume_db"] > -0.5 or ig_stats["max_volume_db"] > -0.5:
         raise RuntimeError(f"Audio clipping detected! full={full_stats}, ig={ig_stats}")
 
     report = {
         "duration_sec": dur_total,
+        "prelaunch_sec": PRELAUNCH_SEC,
+        "countdown_ticks_sec": [t for t, _ in COUNTDOWN_TICKS],
+        "team_wipeout_thumps": [{"team": nm, "time_sec": round(tw, 3)} for tw, _, nm in team_wipeouts],
+        "near_miss_vid_sec": round(nm_t, 3),
+        "winner_reveal_vid_sec": WINNER_REVEAL_VID_SEC,
         "plucks_triggered": pluck_count,
         "thumps_triggered": thump_count,
         "bass_bed_lufs": round(bass_stats["input_i"], 2),
