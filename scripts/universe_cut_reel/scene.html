@@ -1,0 +1,2936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cutting the Universe in Half Until Physics Breaks (615 Cuts) — 3D WebGL Renderer</title>
+  <link rel="stylesheet" href="./vendor/fonts/fonts.css" />
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
+  <script src="./vendor/three.min.js"></script>
+  <script src="./vendor/katex/katex.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #040610;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #F5F7FA;
+      -webkit-font-smoothing: antialiased;
+    }
+    body.preview-mode {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px;
+      background: #020308;
+    }
+    #stage {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      background: #040610;
+      overflow: hidden;
+    }
+    body.preview-mode #stage {
+      width: min(94vw, calc(88vh * 9 / 16));
+      height: min(88vh, calc(94vw * 16 / 9));
+      border-radius: 16px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.85);
+    }
+    #gl-canvas {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      display: block;
+    }
+
+    /* Subtle dark vignette for cinema contrast without dimming center hero */
+    #vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 72% 52% at 50% 47%, rgba(4, 6, 16, 0) 44%, rgba(4, 6, 16, 0.60) 100%),
+        linear-gradient(180deg, rgba(4, 6, 16, 0.72) 0%, rgba(4, 6, 16, 0.14) 22%, rgba(4, 6, 16, 0) 35%, rgba(4, 6, 16, 0) 70%, rgba(4, 6, 16, 0.78) 91%, rgba(4, 6, 16, 0.94) 100%);
+    }
+
+    /* Screen-flash overlay synced to laser slice & black hole collapse */
+    #flash-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at 50% 47%, rgba(160, 245, 255, 0.72) 0%, rgba(53, 230, 255, 0.18) 46%, rgba(4, 6, 16, 0) 80%);
+      mix-blend-mode: screen;
+    }
+
+    /* STRICT SAFE ZONE CONTAINER: x = 80..920 (840px), y = 365..1480 */
+    #hud-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    /* Top Compact HUD: strictly y = 370..474, x = 80..920 */
+    #top-hud {
+      position: absolute;
+      left: 80px;
+      top: 370px;
+      width: 840px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      opacity: 1;
+    }
+    .hud-pills-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .hud-pill {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 18px;
+      border-radius: 14px;
+      background: rgba(7, 11, 24, 0.86);
+      border: 1.5px solid rgba(53, 230, 255, 0.38);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .hud-pill.alert {
+      border-color: rgba(255, 92, 119, 0.85);
+      background: rgba(34, 8, 18, 0.88);
+      box-shadow: 0 0 28px rgba(255, 92, 119, 0.44), 0 8px 28px rgba(0, 0, 0, 0.65);
+    }
+    .hud-pill.gold {
+      border-color: rgba(255, 207, 92, 0.68);
+      box-shadow: 0 0 24px rgba(255, 207, 92, 0.25), 0 8px 28px rgba(0, 0, 0, 0.55);
+    }
+    .hud-cut-text {
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      font-size: 27px;
+      letter-spacing: 0.03em;
+      color: #35E6FF;
+      text-shadow: 0 0 14px rgba(53, 230, 255, 0.48);
+      white-space: nowrap;
+    }
+    .hud-cut-text .dim {
+      color: rgba(245, 247, 250, 0.48);
+      font-size: 21px;
+    }
+    .hud-pill.alert .hud-cut-text {
+      color: #FF5C77;
+      text-shadow: 0 0 16px rgba(255, 92, 119, 0.7);
+    }
+    .hud-pill.gold .hud-cut-text {
+      color: #FFCF5C;
+      text-shadow: 0 0 16px rgba(255, 207, 92, 0.55);
+    }
+    .hud-phys-tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 15px;
+      font-weight: 700;
+      color: rgba(245, 247, 250, 0.64);
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      letter-spacing: 0.02em;
+    }
+    .hud-scale-pill {
+      border-color: rgba(245, 247, 250, 0.22);
+      justify-content: flex-end;
+      min-width: 245px;
+    }
+    .hud-scale-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: rgba(245, 247, 250, 0.50);
+    }
+    .hud-scale-val {
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      font-size: 26px;
+      color: #F5F7FA;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+    .hud-scale-val sup, .hud-scale-val sub {
+      font-size: 16px;
+      line-height: 0;
+    }
+
+    /* Logarithmic Progress Bar (10^27 m -> 10^-35 m) */
+    .logbar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 4px;
+    }
+    .logbar-end {
+      font-family: 'Space Mono', monospace;
+      font-size: 14px;
+      font-weight: 700;
+      color: rgba(245, 247, 250, 0.58);
+      white-space: nowrap;
+    }
+    .logbar-end sup { font-size: 10px; }
+    .logbar-track {
+      position: relative;
+      flex: 1;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: visible;
+    }
+    #logbar-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 2%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #35E6FF 0%, #8B5CF6 52%, #FFCF5C 86%, #FF5C77 100%);
+      box-shadow: 0 0 14px rgba(53, 230, 255, 0.65);
+    }
+    #logbar-pip {
+      position: absolute;
+      top: 50%;
+      left: 2%;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: #FFFFFF;
+      box-shadow: 0 0 12px #35E6FF, 0 0 22px #35E6FF;
+    }
+
+    /* Hook Upper Headline: y = 490..605, x = 80..920 (fades cleanly by t = 2.5s) */
+    #hook-headline {
+      position: absolute;
+      left: 80px;
+      top: 492px;
+      width: 840px;
+      text-align: center;
+      opacity: 0;
+    }
+    .hook-kicker {
+      font-family: 'Bricolage Grotesque', 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: 46px;
+      line-height: 1.08;
+      letter-spacing: -0.015em;
+      color: #FFFFFF;
+      text-shadow: 0 4px 26px rgba(0, 0, 0, 0.95), 0 0 24px rgba(53, 230, 255, 0.34);
+    }
+    .hook-sub {
+      margin-top: 8px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 700;
+      font-size: 25px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #FFCF5C;
+      text-shadow: 0 3px 18px rgba(0, 0, 0, 0.96);
+    }
+
+    /* Milestone Callout Pill: strictly y = 1226..1330, x = 80..920 (lifted to 1164px when KaTeX shown!) */
+    #milestone-callout {
+      position: absolute;
+      left: 80px;
+      top: 1226px;
+      width: 840px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+    }
+    #milestone-callout.has-katex {
+      top: 1164px;
+      gap: 10px;
+    }
+    .ms-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 24px;
+      border-radius: 999px;
+      background: rgba(8, 12, 28, 0.84);
+      border: 1.5px solid rgba(53, 230, 255, 0.48);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.68), 0 0 24px rgba(53, 230, 255, 0.18);
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      font-size: 24px;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: #F5F7FA;
+      white-space: nowrap;
+    }
+    .ms-badge.gold {
+      border-color: rgba(255, 207, 92, 0.76);
+      color: #FFCF5C;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.72), 0 0 26px rgba(255, 207, 92, 0.28);
+    }
+    .ms-badge.crimson {
+      border-color: rgba(255, 92, 119, 0.90);
+      background: rgba(38, 7, 16, 0.90);
+      color: #FF6E86;
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.78), 0 0 32px rgba(255, 92, 119, 0.46);
+    }
+    .ms-sub {
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      font-size: 21px;
+      letter-spacing: 0.04em;
+      color: rgba(245, 247, 250, 0.84);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.96);
+    }
+    #katex-planck {
+      display: none;
+      padding: 8px 24px;
+      border-radius: 14px;
+      background: rgba(7, 13, 30, 0.88);
+      border: 1.5px solid rgba(53, 230, 255, 0.64);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.75), 0 0 28px rgba(53, 230, 255, 0.28);
+      color: #E8FBFF;
+      font-size: 31px;
+    }
+    #katex-planck .katex { font-size: 1.04em; color: #F5F7FA; }
+
+    /* Viral Finale Card: strictly inside y = 490..850, x = 80..920 */
+    #finale-overlay {
+      position: absolute;
+      left: 80px;
+      top: 498px;
+      width: 840px;
+      text-align: center;
+      opacity: 0;
+    }
+    .finale-big {
+      font-family: 'Bricolage Grotesque', 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: 98px;
+      line-height: 0.98;
+      letter-spacing: -0.025em;
+      color: #FFFFFF;
+      text-shadow: 0 6px 34px rgba(0, 0, 0, 0.96), 0 0 38px rgba(255, 207, 92, 0.42);
+    }
+    .finale-big span { color: #FFCF5C; }
+    .finale-eq {
+      margin-top: 20px;
+      display: inline-block;
+      padding: 16px 32px;
+      border-radius: 18px;
+      background: rgba(8, 12, 26, 0.84);
+      border: 1.5px solid rgba(53, 230, 255, 0.48);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.74), 0 0 32px rgba(53, 230, 255, 0.22);
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      font-size: 32px;
+      line-height: 1.38;
+      color: #F5F7FA;
+    }
+    .finale-eq .cyan { color: #35E6FF; }
+    .finale-eq .gold { color: #FFCF5C; }
+    .finale-eq sup { font-size: 21px; vertical-align: super; line-height: 0; }
+
+    /* Tiny quiet watermark strictly at y = 1458..1478 inside safe zone */
+    #brand-footer {
+      position: absolute;
+      left: 80px;
+      top: 1456px;
+      width: 840px;
+      text-align: center;
+      font-family: 'Space Mono', monospace;
+      font-size: 18px;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      color: rgba(245, 247, 250, 0.62);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.98);
+      opacity: 0;
+    }
+
+    /* Dedicated 4:5 Safe Cover Overlay: strictly inside y = 385..1455, x = 80..920 */
+    #cover-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      pointer-events: none;
+    }
+    .cover-top {
+      position: absolute;
+      left: 80px;
+      top: 378px;
+      width: 840px;
+      text-align: center;
+    }
+    .cover-title {
+      font-family: 'Bricolage Grotesque', 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: 72px;
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+      text-shadow: 0 6px 34px rgba(0, 0, 0, 0.98), 0 0 34px rgba(53, 230, 255, 0.35);
+    }
+    .cover-title .accent { color: #35E6FF; }
+    .cover-bottom {
+      position: absolute;
+      left: 80px;
+      top: 1326px;
+      width: 840px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .cover-pill {
+      padding: 15px 34px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(255, 207, 92, 0.96) 0%, rgba(255, 168, 46, 0.96) 100%);
+      color: #080A14;
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      font-size: 27px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      box-shadow: 0 12px 38px rgba(0, 0, 0, 0.78), 0 0 34px rgba(255, 207, 92, 0.48);
+    }
+    .cover-brand {
+      font-family: 'Space Mono', monospace;
+      font-size: 18px;
+      letter-spacing: 0.18em;
+      color: rgba(245, 247, 250, 0.68);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="gl-canvas" width="1080" height="1920"></canvas>
+    <div id="vignette"></div>
+    <div id="flash-layer"></div>
+
+    <div id="hud-layer">
+      <div id="top-hud">
+        <div class="hud-pills-row">
+          <div id="cut-pill" class="hud-pill">
+            <span id="cut-text" class="hud-cut-text">CUT #001 <span class="dim">/ 615</span></span>
+            <span class="hud-phys-tag">V → V/2</span>
+          </div>
+          <div class="hud-pill hud-scale-pill">
+            <span class="hud-scale-label">SIZE</span>
+            <span id="scale-val" class="hud-scale-val">93B ly</span>
+          </div>
+        </div>
+        <div class="logbar-wrap">
+          <span class="logbar-end">10<sup>27</sup> m</span>
+          <div class="logbar-track">
+            <div id="logbar-fill"></div>
+            <div id="logbar-pip"></div>
+          </div>
+          <span class="logbar-end">10<sup>−35</sup> m</span>
+        </div>
+      </div>
+
+      <div id="hook-headline">
+        <div class="hook-kicker">CUTTING THE UNIVERSE IN HALF</div>
+        <div class="hook-sub">HOW MANY CUTS UNTIL PHYSICS BREAKS?</div>
+      </div>
+
+      <div id="milestone-callout">
+        <div id="katex-planck"></div>
+        <div id="ms-badge" class="ms-badge">OBSERVABLE UNIVERSE</div>
+        <div id="ms-sub" class="ms-sub"></div>
+      </div>
+
+      <div id="finale-overlay">
+        <div class="finale-big"><span>615</span> CUTS.</div>
+        <div class="finale-eq">
+          <span class="cyan">2<sup>615</sup> PLANCK CUBES</span><br />
+          <span class="gold">= THE ENTIRE UNIVERSE</span>
+        </div>
+      </div>
+
+      <div id="brand-footer">supernovaguide.com</div>
+    </div>
+
+    <div id="cover-overlay">
+      <div class="cover-top">
+        <div class="cover-title">CUTTING THE UNIVERSE<br /><span class="accent">IN HALF</span></div>
+      </div>
+      <div class="cover-bottom">
+        <div class="cover-pill">615 CUTS TO THE PLANCK LENGTH</div>
+        <div class="cover-brand">SUPERNOVAGUIDE.COM · ASTROPHYSICS</div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  const WIDTH = 1080;
+  const HEIGHT = 1920;
+  const params = new URLSearchParams(window.location.search);
+  const RENDER_MODE = params.get('render') === '1' || params.get('mode') === 'cover';
+  if (!RENDER_MODE) document.body.classList.add('preview-mode');
+
+  const katexEl = document.getElementById('katex-planck');
+  if (window.katex && katexEl) {
+    window.katex.render('\\ell_P = 1.6 \\times 10^{-35}\\;\\text{m}', katexEl, {
+      throwOnError: false,
+      displayMode: false,
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Deterministic Seeded PRNG & Fast 3D Spherical Value/fBm Noise
+  // ---------------------------------------------------------------------------
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a |= 0;
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  const PERM = new Uint8Array(512);
+  (() => {
+    const rng = mulberry32(20260615);
+    const p = new Uint8Array(256);
+    for (let i = 0; i < 256; i++) p[i] = i;
+    for (let i = 255; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      const tmp = p[i]; p[i] = p[j]; p[j] = tmp;
+    }
+    for (let i = 0; i < 512; i++) PERM[i] = p[i & 255];
+  })();
+
+  function fade(t) { return t * t * t * (t * (t * 6 - 15) + 10); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function smoothstep(a, b, x) {
+    const t = clamp((x - a) / (b - a), 0, 1);
+    return t * t * (3 - 2 * t);
+  }
+  function easeOutCubic(t) { const u = clamp(t, 0, 1); return 1 - Math.pow(1 - u, 3); }
+  function easeInOutCubic(t) {
+    const u = clamp(t, 0, 1);
+    return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+  }
+
+  function hash3(ix, iy, iz) {
+    const h = PERM[(PERM[(PERM[ix & 255] + (iy & 255)) & 255] + (iz & 255)) & 255];
+    return (h / 127.5) - 1.0;
+  }
+
+  function noise3(x, y, z) {
+    const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z);
+    const fx = x - ix, fy = y - iy, fz = z - iz;
+    const u = fade(fx), v = fade(fy), w = fade(fz);
+    const n000 = hash3(ix, iy, iz),     n100 = hash3(ix + 1, iy, iz);
+    const n010 = hash3(ix, iy + 1, iz), n110 = hash3(ix + 1, iy + 1, iz);
+    const n001 = hash3(ix, iy, iz + 1), n101 = hash3(ix + 1, iy, iz + 1);
+    const n011 = hash3(ix, iy + 1, iz + 1), n111 = hash3(ix + 1, iy + 1, iz + 1);
+    const nx00 = lerp(n000, n100, u), nx10 = lerp(n010, n110, u);
+    const nx01 = lerp(n001, n101, u), nx11 = lerp(n011, n111, u);
+    return lerp(lerp(nx00, nx10, v), lerp(nx01, nx11, v), w);
+  }
+
+  function fbm3(x, y, z, octaves) {
+    let val = 0, amp = 0.5, freq = 1.0;
+    for (let i = 0; i < octaves; i++) {
+      val += amp * noise3(x * freq, y * freq, z * freq);
+      freq *= 2.04;
+      amp *= 0.5;
+    }
+    return val;
+  }
+
+  function ridged3(x, y, z, octaves) {
+    let val = 0, amp = 0.55, freq = 1.0;
+    for (let i = 0; i < octaves; i++) {
+      const n = 1.0 - Math.abs(noise3(x * freq, y * freq, z * freq));
+      val += amp * n * n;
+      freq *= 2.08;
+      amp *= 0.48;
+    }
+    return val;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Procedural High-Res PBR Textures (Seamless 3D Spherical Projection)
+  // ---------------------------------------------------------------------------
+  function makeCanvas(w, h) {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    return c;
+  }
+
+  function makeTex(canvas, isSRGB = true) {
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.encoding = isSRGB ? THREE.sRGBEncoding : THREE.LinearEncoding;
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  // 1. Observable Universe Cosmic Web Equirectangular Texture (1024x512) + Interior Cap
+  function buildUniverseTextures() {
+    const w = 1024, h = 512;
+    const c = makeCanvas(w, h);
+    const ctx = c.getContext('2d');
+    const img = ctx.createImageData(w, h);
+    const d = img.data;
+    for (let y = 0; y < h; y++) {
+      const theta = (y / h) * Math.PI;
+      const sinT = Math.sin(theta), cosT = Math.cos(theta);
+      for (let x = 0; x < w; x++) {
+        const phi = (x / w) * Math.PI * 2;
+        const nx = sinT * Math.cos(phi), ny = cosT, nz = sinT * Math.sin(phi);
+        const warp = fbm3(nx * 2.4 + 3.1, ny * 2.4 - 1.2, nz * 2.4 + 0.7, 3) * 0.55;
+        const web1 = ridged3((nx + warp) * 3.8, (ny + warp) * 3.8, (nz + warp) * 3.8, 4);
+        const web2 = ridged3(nx * 7.6 - warp, ny * 7.6 + warp, nz * 7.6, 3);
+        const fil = clamp((web1 - 0.54) * 2.9, 0, 1);
+        const knot = Math.pow(clamp(web1 * web2 * 1.18, 0, 1), 3.0);
+        const neb = clamp(0.5 + 0.5 * fbm3(nx * 2.2 - 4.0, ny * 2.2 + 2.2, nz * 2.2, 3), 0, 1);
+
+        let r = 8 + neb * 32 + fil * 112 + knot * 255;
+        let g = 8 + neb * 18 + fil * 138 + knot * 228;
+        let b = 28 + neb * 78 + fil * 248 + knot * 175;
+        if (fil > 0.42 && neb > 0.48) {
+          r += (fil - 0.42) * 225;
+          g += (fil - 0.42) * 145;
+        }
+        const idx = (y * w + x) * 4;
+        d[idx] = clamp(r, 0, 255);
+        d[idx + 1] = clamp(g, 0, 255);
+        d[idx + 2] = clamp(b, 0, 255);
+        d[idx + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+
+    // Glowing Interior Cosmic-Web Cross-Section Cap (512x512)
+    const capC = makeCanvas(512, 512);
+    const cctx = capC.getContext('2d');
+    const cimg = cctx.createImageData(512, 512);
+    const cd = cimg.data;
+    for (let y = 0; y < 512; y++) {
+      const dy = (y - 256) / 256;
+      for (let x = 0; x < 512; x++) {
+        const dx = (x - 256) / 256;
+        const rad = Math.hypot(dx, dy);
+        const w1 = ridged3(dx * 4.8 + 1.1, dy * 4.8 - 0.8, 0.65, 4);
+        const w2 = ridged3(dx * 9.0 - 0.5, dy * 9.0 + 1.4, 1.2, 3);
+        const fil = clamp((w1 - 0.44) * 2.8, 0, 1);
+        const knot = Math.pow(clamp(w1 * w2 * 1.25, 0, 1), 2.5);
+        const coreGlow = Math.exp(-rad * rad * 2.6);
+        const rimGlow = Math.pow(clamp((rad - 0.82) / 0.18, 0, 1), 1.5);
+        const r = 16 + fil * 135 + knot * 255 + coreGlow * 175 + rimGlow * 110;
+        const g = 22 + fil * 188 + knot * 235 + coreGlow * 195 + rimGlow * 245;
+        const b = 52 + fil * 255 + knot * 210 + coreGlow * 230 + rimGlow * 255;
+        const idx = (y * 512 + x) * 4;
+        cd[idx] = clamp(r, 0, 255);
+        cd[idx + 1] = clamp(g, 0, 255);
+        cd[idx + 2] = clamp(b, 0, 255);
+        cd[idx + 3] = 255;
+      }
+    }
+    cctx.putImageData(cimg, 0, 0);
+    return { map: makeTex(c, true), cap: makeTex(capC, true) };
+  }
+
+  // 2. Blazing 3D Sun Textures (1024x512 Photosphere + 512x512 15M K Fusion Core Cap)
+  function buildSunTextures() {
+    const w = 1024, h = 512;
+    const c = makeCanvas(w, h);
+    const ctx = c.getContext('2d');
+    const img = ctx.createImageData(w, h);
+    const d = img.data;
+    for (let y = 0; y < h; y++) {
+      const theta = (y / h) * Math.PI;
+      const sinT = Math.sin(theta), cosT = Math.cos(theta);
+      for (let x = 0; x < w; x++) {
+        const phi = (x / w) * Math.PI * 2;
+        const nx = sinT * Math.cos(phi), ny = cosT, nz = sinT * Math.sin(phi);
+        const qx = fbm3(nx * 3.8 + 1.2, ny * 3.8, nz * 3.8 - 2.1, 3);
+        const qy = fbm3(nx * 3.8 - 2.5, ny * 3.8 + 1.7, nz * 3.8, 3);
+        const gran = fbm3((nx + qx * 0.32) * 8.5, (ny + qy * 0.32) * 8.5, nz * 8.5, 4);
+        const flare = ridged3((nx + qx * 0.25) * 5.0, (ny + qy * 0.25) * 5.0, nz * 5.0, 3);
+        const spotN = fbm3(nx * 4.5 + 8.1, ny * 4.5 - 3.3, nz * 4.5, 3);
+        const sunspot = smoothstep(-0.34, -0.52, spotN) * (1.0 - Math.abs(ny) * 0.9);
+        const t = clamp(0.54 + gran * 0.44 + (flare - 0.55) * 0.46 - sunspot * 0.65, 0, 1);
+
+        let r, g, b;
+        if (t < 0.32) {
+          const u = t / 0.32;
+          r = lerp(95, 228, u); g = lerp(18, 62, u); b = lerp(4, 8, u);
+        } else if (t < 0.68) {
+          const u = (t - 0.32) / 0.36;
+          r = lerp(228, 255, u); g = lerp(62, 178, u); b = lerp(8, 38, u);
+        } else {
+          const u = (t - 0.68) / 0.32;
+          r = 255; g = lerp(178, 252, u); b = lerp(38, 215, u);
+        }
+        const idx = (y * w + x) * 4;
+        d[idx] = clamp(r, 0, 255);
+        d[idx + 1] = clamp(g, 0, 255);
+        d[idx + 2] = clamp(b, 0, 255);
+        d[idx + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+
+    // Solar Interior Cross-Section Cap (512x512): crisp concentric fusion core + radiative + convective
+    const capC = makeCanvas(512, 512);
+    const cctx = capC.getContext('2d');
+    const cimg = cctx.createImageData(512, 512);
+    const cd = cimg.data;
+    for (let y = 0; y < 512; y++) {
+      const dy = (y - 256) / 256;
+      for (let x = 0; x < 512; x++) {
+        const dx = (x - 256) / 256;
+        const rad = Math.hypot(dx, dy);
+        const ang = Math.atan2(dy, dx);
+        const radialNoise = fbm3(Math.cos(ang) * 5.0, Math.sin(ang) * 5.0, rad * 7.5, 3);
+        const convPlumes = fbm3(dx * 11.0, dy * 11.0, 2.3, 3);
+        let r, g, b;
+        if (rad < 0.28) {
+          // 15M K blazing white-cyan nuclear fusion core
+          const u = rad / 0.28;
+          r = lerp(255, 200, u);
+          g = lerp(255, 245, u);
+          b = 255;
+        } else if (rad < 0.66) {
+          // Dense incandescent golden-yellow radiative zone
+          const u = (rad - 0.28) / 0.38;
+          const shimmer = radialNoise * 22;
+          r = 255;
+          g = lerp(235, 168, u) + shimmer;
+          b = lerp(180, 28, u) + shimmer * 0.5;
+        } else if (rad < 0.94) {
+          // Churning fiery orange-crimson convective zone with visible plasma plumes
+          const u = (rad - 0.66) / 0.28;
+          const plume = convPlumes * 46 + Math.sin(ang * 20 + rad * 14) * 18;
+          r = lerp(248, 198, u) + plume * 0.55;
+          g = lerp(115, 34, u) + plume;
+          b = lerp(18, 6, u) + Math.max(0, plume * 0.22);
+        } else {
+          // Blazing photosphere rim
+          r = 255; g = 232; b = 148;
+        }
+        const idx = (y * 512 + x) * 4;
+        cd[idx] = clamp(r, 0, 255);
+        cd[idx + 1] = clamp(g, 0, 255);
+        cd[idx + 2] = clamp(b, 0, 255);
+        cd[idx + 3] = 255;
+      }
+    }
+    cctx.putImageData(cimg, 0, 0);
+    return { map: makeTex(c, true), cap: makeTex(capC, true) };
+  }
+
+  // 3. Rich 3D PBR Earth Textures (Smooth Anti-Aliased Coastlines + Clouds + Molten Core Cap)
+  function buildEarthTextures() {
+    const w = 1024, h = 512;
+    const cAlb = makeCanvas(w, h), cRough = makeCanvas(w, h), cBump = makeCanvas(w, h), cCloud = makeCanvas(w, h);
+    const ctxA = cAlb.getContext('2d'), ctxR = cRough.getContext('2d'), ctxB = cBump.getContext('2d'), ctxC = cCloud.getContext('2d');
+    const imgA = ctxA.createImageData(w, h), imgR = ctxR.createImageData(w, h), imgB = ctxB.createImageData(w, h), imgC = ctxC.createImageData(w, h);
+    const dA = imgA.data, dR = imgR.data, dB = imgB.data, dC = imgC.data;
+
+    for (let y = 0; y < h; y++) {
+      const theta = (y / h) * Math.PI;
+      const sinT = Math.sin(theta), cosT = Math.cos(theta);
+      const lat = Math.abs(cosT);
+      for (let x = 0; x < w; x++) {
+        const phi = (x / w) * Math.PI * 2;
+        const nx = sinT * Math.cos(phi), ny = cosT, nz = sinT * Math.sin(phi);
+        const cont = fbm3(nx * 2.15 + 1.4, ny * 2.15 - 0.7, nz * 2.15 + 2.6, 5);
+        const detail = fbm3(nx * 8.5, ny * 8.5, nz * 8.5, 3);
+        const elev = cont + detail * 0.12;
+        const ice = smoothstep(0.76, 0.88, lat + cont * 0.10);
+        const idx = (y * w + x) * 4;
+
+        // Ocean color with turquoise coastal shelf
+        const shelf = smoothstep(-0.18, 0.03, elev);
+        const ocR = lerp(6, 20, shelf);
+        const ocG = lerp(28, 108, shelf);
+        const ocB = lerp(82, 172, shelf);
+
+        // Land color: emerald forest -> warm ochre -> alpine mountains -> snow peaks
+        const hLand = clamp((elev - 0.02) / 0.42, 0, 1);
+        const arid = smoothstep(-0.08, 0.25, fbm3(nx * 3.5 - 4.1, ny * 3.5, nz * 3.5 + 1.2, 3)) * (1.0 - lat * 0.85);
+        let lnR = lerp(30, 174, arid);
+        let lnG = lerp(118, 148, arid);
+        let lnB = lerp(52, 84, arid);
+        const mtn = smoothstep(0.45, 0.92, hLand);
+        lnR = lerp(lnR, 142, mtn); lnG = lerp(lnG, 134, mtn); lnB = lerp(lnB, 126, mtn);
+        const snow = smoothstep(0.78, 0.95, hLand);
+        lnR = lerp(lnR, 240, snow); lnG = lerp(lnG, 244, snow); lnB = lerp(lnB, 250, snow);
+
+        // Smooth anti-aliased coast blend (zero jagged pixel staircase!)
+        const landMask = smoothstep(0.014, 0.042, elev);
+        let r = lerp(ocR, lnR, landMask);
+        let g = lerp(ocG, lnG, landMask);
+        let b = lerp(ocB, lnB, landMask);
+        let rough = lerp(68, 212, landMask);
+        let bump = lerp(115, clamp(128 + hLand * 125, 0, 255), landMask);
+
+        // Polar ice caps blended smoothly
+        r = lerp(r, 238, ice); g = lerp(g, 245, ice); b = lerp(b, 254, ice);
+        rough = lerp(rough, 195, ice);
+
+        dA[idx] = clamp(r, 0, 255); dA[idx + 1] = clamp(g, 0, 255); dA[idx + 2] = clamp(b, 0, 255); dA[idx + 3] = 255;
+        dR[idx] = rough; dR[idx + 1] = rough; dR[idx + 2] = rough; dR[idx + 3] = 255;
+        dB[idx] = bump; dB[idx + 1] = bump; dB[idx + 2] = bump; dB[idx + 3] = 255;
+
+        // Swirled cyclonic atmospheric clouds
+        const cw = fbm3(nx * 3.2 - 1.9, ny * 3.2 + 2.4, nz * 3.2, 3) * 0.55;
+        const cl = fbm3((nx + cw) * 4.4, (ny - cw * 0.5) * 5.2, (nz + cw) * 4.4, 4);
+        const alpha = smoothstep(0.09, 0.42, cl) * 228;
+        dC[idx] = 248; dC[idx + 1] = 252; dC[idx + 2] = 255; dC[idx + 3] = clamp(alpha, 0, 255);
+      }
+    }
+    ctxA.putImageData(imgA, 0, 0);
+    ctxR.putImageData(imgR, 0, 0);
+    ctxB.putImageData(imgB, 0, 0);
+    ctxC.putImageData(imgC, 0, 0);
+
+    // Earth Molten Mantle + Incandescent Iron Core Cross-Section Cap (512x512)
+    const capC = makeCanvas(512, 512);
+    const cctx = capC.getContext('2d');
+    const cimg = cctx.createImageData(512, 512);
+    const cd = cimg.data;
+    for (let y = 0; y < 512; y++) {
+      const dy = (y - 256) / 256;
+      for (let x = 0; x < 512; x++) {
+        const dx = (x - 256) / 256;
+        const rad = Math.hypot(dx, dy);
+        const magma = fbm3(dx * 7.5, dy * 7.5, 4.1, 4);
+        const vein = ridged3(dx * 6.5, dy * 6.5, 1.8, 3);
+        let r, g, b;
+        if (rad < 0.24) {
+          // Blazing white-gold solid inner iron core
+          const u = rad / 0.24;
+          r = 255; g = lerp(254, 232, u); b = lerp(238, 138, u);
+        } else if (rad < 0.52) {
+          // Molten incandescent orange-gold liquid outer core
+          const u = (rad - 0.24) / 0.28;
+          const sw = magma * 24;
+          r = 255; g = lerp(206, 118, u) + sw; b = lerp(62, 16, u);
+        } else if (rad < 0.94) {
+          // Churning deep crimson-magma mantle with glowing golden magma veins
+          const u = (rad - 0.52) / 0.42;
+          const hot = clamp((vein - 0.50) * 2.5, 0, 1);
+          r = lerp(238, 136, u) + hot * 90;
+          g = lerp(68, 22, u) + hot * 98;
+          b = lerp(12, 8, u) + hot * 24;
+        } else {
+          // Crisp dark oceanic/continental lithospheric crust rim
+          r = 46; g = 88; b = 128;
+        }
+        const idx = (y * 512 + x) * 4;
+        cd[idx] = clamp(r, 0, 255);
+        cd[idx + 1] = clamp(g, 0, 255);
+        cd[idx + 2] = clamp(b, 0, 255);
+        cd[idx + 3] = 255;
+      }
+    }
+    cctx.putImageData(cimg, 0, 0);
+
+    return {
+      map: makeTex(cAlb, true),
+      roughnessMap: makeTex(cRough, false),
+      bumpMap: makeTex(cBump, false),
+      cloudMap: makeTex(cCloud, true),
+      cap: makeTex(capC, true),
+    };
+  }
+
+  function makeGlowSpriteTexture(innerColor, midColor, outerColor) {
+    const c = makeCanvas(128, 128);
+    const ctx = c.getContext('2d');
+    const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0.0, innerColor);
+    g.addColorStop(0.28, midColor);
+    g.addColorStop(0.65, outerColor);
+    g.addColorStop(1.0, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 128, 128);
+    const t = new THREE.CanvasTexture(c);
+    t.encoding = THREE.sRGBEncoding;
+    return t;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Custom GLSL Shaders (100% SwiftShader-safe!)
+  // ---------------------------------------------------------------------------
+  function makeFresnelMaterial(colorHex, power, intensity, side = THREE.FrontSide, clippingPlanes = []) {
+    return new THREE.ShaderMaterial({
+      uniforms: {
+        uColor: { value: new THREE.Color(colorHex) },
+        uPower: { value: power },
+        uIntensity: { value: intensity },
+        uOpacity: { value: 1.0 },
+      },
+      vertexShader: `
+        #include <common>
+        #include <clipping_planes_pars_vertex>
+        varying vec3 vNormal;
+        varying vec3 vViewPos;
+        void main() {
+          vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+          vViewPos = -mvPosition.xyz;
+          vNormal = normalize(normalMatrix * normal);
+          gl_Position = projectionMatrix * mvPosition;
+          #include <clipping_planes_vertex>
+        }
+      `,
+      fragmentShader: `
+        #include <common>
+        #include <clipping_planes_pars_fragment>
+        uniform vec3 uColor;
+        uniform float uPower;
+        uniform float uIntensity;
+        uniform float uOpacity;
+        varying vec3 vNormal;
+        varying vec3 vViewPos;
+        void main() {
+          #include <clipping_planes_fragment>
+          vec3 N = normalize(vNormal);
+          vec3 V = normalize(vViewPos);
+          float ndv = abs(dot(N, V));
+          float fres = pow(clamp(1.0 - ndv, 0.0, 1.0), uPower) * uIntensity;
+          gl_FragColor = vec4(uColor * fres, fres * uOpacity);
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side,
+      clipping: clippingPlanes.length > 0,
+      clippingPlanes,
+    });
+  }
+
+  function makeSkyDome() {
+    const mat = new THREE.ShaderMaterial({
+      uniforms: { uTint: { value: new THREE.Color(0x0b1534) } },
+      vertexShader: `
+        varying vec3 vDir;
+        void main() {
+          vDir = normalize(position);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uTint;
+        varying vec3 vDir;
+        void main() {
+          float y = clamp(vDir.y * 0.5 + 0.5, 0.0, 1.0);
+          vec3 topCol = vec3(0.014, 0.022, 0.062);
+          vec3 midCol = uTint * 0.85;
+          vec3 botCol = vec3(0.012, 0.018, 0.048);
+          vec3 col = mix(botCol, midCol, smoothstep(0.05, 0.55, y));
+          col = mix(col, topCol, smoothstep(0.55, 0.96, y));
+          float centerGlow = pow(clamp(dot(normalize(vDir), normalize(vec3(0.0, 0.04, -1.0))), 0.0, 1.0), 5.0);
+          col += vec3(0.04, 0.09, 0.22) * centerGlow;
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+      side: THREE.BackSide,
+      depthWrite: false,
+    });
+    return new THREE.Mesh(new THREE.SphereGeometry(85, 32, 24), mat);
+  }
+
+  // Crisp Glowing Star / Quantum Particle Point Shader with tunable perspective scale
+  function makeStarPointsMaterial(sizeScale = 1.0, perspFactor = 110.0, maxPx = 24.0) {
+    return new THREE.ShaderMaterial({
+      uniforms: {
+        uScale: { value: sizeScale },
+        uPersp: { value: perspFactor },
+        uMaxPx: { value: maxPx },
+        uOpacity: { value: 1.0 },
+      },
+      vertexShader: `
+        attribute float aSize;
+        attribute vec3 aColor;
+        varying vec3 vColor;
+        uniform float uScale;
+        uniform float uPersp;
+        uniform float uMaxPx;
+        void main() {
+          vColor = aColor;
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          gl_PointSize = clamp(aSize * uScale * (uPersp / max(-mv.z, 0.5)), 1.4, uMaxPx);
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: `
+        varying vec3 vColor;
+        uniform float uOpacity;
+        void main() {
+          vec2 uv = gl_PointCoord - vec2(0.5);
+          float d = length(uv) * 2.0;
+          if (d > 1.0) discard;
+          float core = exp(-d * d * 9.5);
+          float halo = pow(clamp(1.0 - d, 0.0, 1.0), 2.5) * 0.52;
+          float a = clamp(core + halo, 0.0, 1.0) * uOpacity;
+          gl_FragColor = vec4(vColor * (1.0 + core * 0.75), a);
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Three.js WebGL Scene & 3-Point Cinema Lighting Setup
+  // ---------------------------------------------------------------------------
+  const canvas = document.getElementById('gl-canvas');
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: true,
+    alpha: false,
+    preserveDrawingBuffer: true,
+    powerPreference: 'high-performance',
+  });
+  renderer.setSize(WIDTH, HEIGHT, false);
+  renderer.setPixelRatio(1);
+  renderer.localClippingEnabled = true;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+
+  const scene = new THREE.Scene();
+  // Portrait camera calibrated so R=1.22 sphere at camZ=8.35 fills ~67% of 1080px width!
+  const camera = new THREE.PerspectiveCamera(42, WIDTH / HEIGHT, 0.05, 160);
+  camera.position.set(0, 0.06, 8.35);
+
+  const skyDome = makeSkyDome();
+  scene.add(skyDome);
+
+  // Deep 3D Parallax Starfield Backdrop
+  const bgStarsGroup = new THREE.Group();
+  (() => {
+    const rng = mulberry32(99001);
+    const count = 2600;
+    const pos = new Float32Array(count * 3);
+    const col = new Float32Array(count * 3);
+    const sz = new Float32Array(count);
+    const palette = [
+      new THREE.Color('#DCEBFF'),
+      new THREE.Color('#9ED8FF'),
+      new THREE.Color('#FFF2D6'),
+      new THREE.Color('#C4B5FD'),
+      new THREE.Color('#35E6FF'),
+    ];
+    for (let i = 0; i < count; i++) {
+      const r = 18 + rng() * 52;
+      const th = Math.acos(2 * rng() - 1);
+      const ph = rng() * Math.PI * 2;
+      pos[i * 3] = r * Math.sin(th) * Math.cos(ph);
+      pos[i * 3 + 1] = r * Math.cos(th);
+      pos[i * 3 + 2] = r * Math.sin(th) * Math.sin(ph) - 6.0;
+      const c = palette[Math.floor(rng() * palette.length)];
+      const br = 0.45 + rng() * 0.75;
+      col[i * 3] = c.r * br; col[i * 3 + 1] = c.g * br; col[i * 3 + 2] = c.b * br;
+      sz[i] = 0.7 + Math.pow(rng(), 3.2) * 2.4;
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('aColor', new THREE.BufferAttribute(col, 3));
+    g.setAttribute('aSize', new THREE.BufferAttribute(sz, 1));
+    bgStarsGroup.add(new THREE.Points(g, makeStarPointsMaterial(1.0, 200.0, 14.0)));
+  })();
+  scene.add(bgStarsGroup);
+
+  // 3-Point Cinema Rim Lighting
+  scene.add(new THREE.HemisphereLight(0x88b4ff, 0x0b1024, 0.58));
+  const keyLight = new THREE.DirectionalLight(0xfff4e0, 2.35);
+  keyLight.position.set(5.2, 4.4, 7.2);
+  scene.add(keyLight);
+  const rimLight = new THREE.DirectionalLight(0x35e6ff, 1.85);
+  rimLight.position.set(-5.8, 2.8, -3.5);
+  scene.add(rimLight);
+  const fillLight = new THREE.DirectionalLight(0x8b5cf6, 0.95);
+  fillLight.position.set(2.5, -5.0, 2.8);
+  scene.add(fillLight);
+
+  // Shared Glow Sprites
+  const texGlowCyan = makeGlowSpriteTexture('rgba(255,255,255,1)', 'rgba(85,235,255,0.68)', 'rgba(30,130,255,0.16)');
+  const texGlowGold = makeGlowSpriteTexture('rgba(255,255,245,1)', 'rgba(255,205,95,0.72)', 'rgba(255,115,25,0.18)');
+  const texGlowRed = makeGlowSpriteTexture('rgba(255,120,145,1)', 'rgba(255,40,80,0.68)', 'rgba(180,10,40,0.12)');
+  const texGlowGreen = makeGlowSpriteTexture('rgba(140,255,200,1)', 'rgba(20,235,130,0.68)', 'rgba(10,150,70,0.12)');
+  const texGlowBlue = makeGlowSpriteTexture('rgba(140,220,255,1)', 'rgba(30,155,255,0.68)', 'rgba(15,80,220,0.12)');
+
+  // ---------------------------------------------------------------------------
+  // Global Shared 3D Laser Blade Plane & Seam Spark Burst System (Soft Tapered!)
+  // ---------------------------------------------------------------------------
+  const laserSystem = new THREE.Group();
+  laserSystem.visible = false;
+  scene.add(laserSystem);
+
+  const laserBladePivot = new THREE.Group();
+  laserBladePivot.rotation.set(0.06, 0.0, -0.22); // Matches sphere cut plane exactly!
+  laserSystem.add(laserBladePivot);
+
+  // Razor-sharp electric-cyan/white tapered laser energy sheet facing the camera cleanly
+  const laserRibbonMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uSweep: { value: 0.5 },
+      uIntensity: { value: 1.0 },
+      uColor: { value: new THREE.Color(0x35e6ff) },
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform float uSweep;
+      uniform float uIntensity;
+      uniform vec3 uColor;
+      varying vec2 vUv;
+      void main() {
+        // Horizontal Gaussian razor line centered at vUv.x = 0.5, tapered smoothly at top/bottom!
+        float dx = abs(vUv.x - 0.5) * 2.0;
+        float coreLine = exp(-dx * dx * 85.0);
+        float haloLine = exp(-dx * dx * 9.0) * 0.65;
+        float yTaper = smoothstep(0.0, 0.16, vUv.y) * smoothstep(1.0, 0.84, vUv.y);
+        float frontWave = exp(-pow((vUv.y - uSweep) * 3.8, 2.0));
+        float trail = smoothstep(uSweep + 0.18, uSweep - 0.55, vUv.y) * 0.58;
+        float beam = (coreLine * 1.85 + haloLine) * (frontWave * 1.2 + trail) * yTaper;
+        vec3 col = mix(uColor, vec3(1.0, 1.0, 1.0), clamp(coreLine * 0.92, 0.0, 1.0));
+        gl_FragColor = vec4(col * beam * uIntensity * 1.45, clamp(beam * uIntensity, 0.0, 1.0));
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+  });
+  const laserFrontRibbon = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 4.4), laserRibbonMat);
+  laserFrontRibbon.position.z = 0.45;
+  laserBladePivot.add(laserFrontRibbon);
+
+  // Depth energy sheet inside the cut gap (YZ plane)
+  const laserDepthSheet = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 4.4), laserRibbonMat);
+  laserDepthSheet.rotation.y = Math.PI / 2;
+  laserBladePivot.add(laserDepthSheet);
+
+  // 140 3D Plasma Spark Particles flying off the slicing seam (or shattering on Cut 616!)
+  const SPARK_COUNT = 140;
+  const sparkMeta = [];
+  const sparkPos = new Float32Array(SPARK_COUNT * 3);
+  const sparkCol = new Float32Array(SPARK_COUNT * 3);
+  const sparkSz = new Float32Array(SPARK_COUNT);
+  (() => {
+    const rng = mulberry32(616615);
+    for (let i = 0; i < SPARK_COUNT; i++) {
+      const ang = rng() * Math.PI * 2;
+      sparkMeta.push({
+        y0: (rng() - 0.5) * 2.4,
+        z0: (rng() - 0.5) * 1.4,
+        vx: (rng() < 0.5 ? -1 : 1) * (1.2 + rng() * 3.6),
+        vy: (rng() - 0.5) * 3.0,
+        vz: (rng() - 0.5) * 2.6,
+        ang,
+        spd: 1.8 + rng() * 4.2,
+        gold: rng() > 0.55,
+        size: 1.5 + rng() * 2.8,
+      });
+    }
+  })();
+  const sparkGeo = new THREE.BufferGeometry();
+  sparkGeo.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
+  sparkGeo.setAttribute('aColor', new THREE.BufferAttribute(sparkCol, 3));
+  sparkGeo.setAttribute('aSize', new THREE.BufferAttribute(sparkSz, 1));
+  const sparkMat = makeStarPointsMaterial(1.0, 140.0, 22.0);
+  laserBladePivot.add(new THREE.Points(sparkGeo, sparkMat));
+
+  function updateLaserAndSparks(dtSinceSlice, isShatter = false, customColorHex = 0x35e6ff) {
+    if (dtSinceSlice < -0.04 || dtSinceSlice > 0.92) {
+      laserSystem.visible = false;
+      return 0;
+    }
+    laserSystem.visible = true;
+    laserRibbonMat.uniforms.uColor.value.setHex(customColorHex);
+
+    // Razor laser blade flashes cleanly in 0.00..0.24s, then disappears completely (zero lingering bar!)
+    const sweepDur = 0.20;
+    const sweepU = clamp((dtSinceSlice + 0.02) / sweepDur, 0, 1);
+    let bladeAlpha = 0;
+    if (dtSinceSlice >= -0.02 && dtSinceSlice <= sweepDur + 0.06) {
+      bladeAlpha = Math.sin(Math.PI * clamp((dtSinceSlice + 0.02) / (sweepDur + 0.08), 0, 1));
+    }
+    laserRibbonMat.uniforms.uSweep.value = 1.0 - sweepU;
+    laserRibbonMat.uniforms.uIntensity.value = bladeAlpha * (isShatter ? 1.8 : 1.45);
+    laserFrontRibbon.visible = bladeAlpha > 0.02;
+    laserDepthSheet.visible = bladeAlpha > 0.02;
+
+    // Sparks burst cleanly outward along the cut seam
+    const spT = Math.max(0, dtSinceSlice);
+    const fadeSp = clamp(1.0 - spT / (isShatter ? 0.90 : 0.62), 0, 1);
+    sparkMat.uniforms.uOpacity.value = fadeSp;
+    const pArr = sparkGeo.attributes.position.array;
+    const cArr = sparkGeo.attributes.aColor.array;
+    const sArr = sparkGeo.attributes.aSize.array;
+    for (let i = 0; i < SPARK_COUNT; i++) {
+      const m = sparkMeta[i];
+      if (isShatter) {
+        const d = m.spd * spT * (1.0 - 0.25 * spT);
+        pArr[i * 3] = Math.cos(m.ang) * d;
+        pArr[i * 3 + 1] = Math.sin(m.ang) * d + m.vy * spT * 0.25;
+        pArr[i * 3 + 2] = m.vz * spT * 0.75;
+      } else {
+        pArr[i * 3] = m.vx * spT * 0.48;
+        pArr[i * 3 + 1] = m.y0 + m.vy * spT * 0.40;
+        pArr[i * 3 + 2] = m.z0 + m.vz * spT * 0.35;
+      }
+      if (m.gold || (isShatter && i % 3 === 0)) {
+        cArr[i * 3] = 1.0; cArr[i * 3 + 1] = 0.82; cArr[i * 3 + 2] = 0.36;
+      } else {
+        cArr[i * 3] = 0.28; cArr[i * 3 + 1] = 0.94; cArr[i * 3 + 2] = 1.0;
+      }
+      sArr[i] = m.size * (0.4 + 0.8 * fadeSp) * (isShatter ? 1.35 : 1.0);
+    }
+    sparkGeo.attributes.position.needsUpdate = true;
+    sparkGeo.attributes.aColor.needsUpdate = true;
+    sparkGeo.attributes.aSize.needsUpdate = true;
+
+    return Math.exp(-Math.pow((dtSinceSlice - 0.05) / 0.07, 2)) * (isShatter ? 0.78 : 0.42);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Helper: Real 3D Split-Sphere Builder (2 Matched Clipped Halves + Glowing Caps
+  //         Rotating TOWARD Camera so Interior Cross-Sections Are Clearly Visible!)
+  // ---------------------------------------------------------------------------
+  function buildSplitSphereHero({
+    radius = 1.24,
+    surfaceMatBuilder,
+    capTex,
+    fresnelColor,
+    fresnelPower = 2.5,
+    fresnelIntensity = 1.5,
+    seamColor = 0x35e6ff,
+    extraHalfBuilder = null,
+    tiltZ = -0.22,
+  }) {
+    const root = new THREE.Group();
+    const tiltPivot = new THREE.Group();
+    tiltPivot.rotation.set(0.06, 0.0, tiltZ);
+    root.add(tiltPivot);
+
+    const planeLeft = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0.002);
+    const planeRight = new THREE.Plane(new THREE.Vector3(1, 0, 0), 0.002);
+
+    const leftGroup = new THREE.Group();
+    const rightGroup = new THREE.Group();
+    tiltPivot.add(leftGroup);
+    tiltPivot.add(rightGroup);
+
+    const sphereGeo = new THREE.SphereGeometry(radius, 72, 48);
+    const capGeo = new THREE.CircleGeometry(radius * 0.996, 80);
+    const rimGeo = new THREE.RingGeometry(radius * 0.956, radius * 1.010, 80);
+
+    const sides = [
+      { group: leftGroup, plane: planeLeft, capRotY: Math.PI / 2, sign: -1 },
+      { group: rightGroup, plane: planeRight, capRotY: -Math.PI / 2, sign: 1 },
+    ];
+
+    const spinMeshes = [];
+    const capMeshes = [];
+    const rimMats = [];
+    const splitAtmos = [];
+    let wholeAtmo = null;
+    if (fresnelColor) {
+      wholeAtmo = new THREE.Mesh(
+        new THREE.SphereGeometry(radius * 1.07, 56, 36),
+        makeFresnelMaterial(fresnelColor, fresnelPower, fresnelIntensity, THREE.FrontSide, [])
+      );
+      tiltPivot.add(wholeAtmo);
+    }
+
+    for (const s of sides) {
+      const mat = surfaceMatBuilder([s.plane]);
+      const mesh = new THREE.Mesh(sphereGeo, mat);
+      s.group.add(mesh);
+      spinMeshes.push(mesh);
+
+      if (fresnelColor) {
+        const atmo = new THREE.Mesh(
+          new THREE.SphereGeometry(radius * 1.07, 56, 36),
+          makeFresnelMaterial(fresnelColor, fresnelPower, fresnelIntensity, THREE.FrontSide, [s.plane])
+        );
+        s.group.add(atmo);
+        splitAtmos.push(atmo);
+      }
+
+      // Glowing Interior Cross-Section Cap (facing outward into the split gap!)
+      const cap = new THREE.Mesh(
+        capGeo,
+        new THREE.MeshBasicMaterial({ map: capTex, side: THREE.DoubleSide, toneMapped: false })
+      );
+      cap.rotation.y = s.capRotY;
+      cap.position.x = s.sign * 0.002;
+      s.group.add(cap);
+      capMeshes.push(cap);
+
+      // Incandescent glowing seam ring around the cut circumference
+      const rimMat = new THREE.MeshBasicMaterial({
+        color: seamColor,
+        transparent: true,
+        opacity: 0.0,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      });
+      const rim = new THREE.Mesh(rimGeo, rimMat);
+      rim.rotation.y = s.capRotY;
+      rim.position.x = s.sign * -0.004;
+      s.group.add(rim);
+      rimMats.push(rimMat);
+
+      if (extraHalfBuilder) extraHalfBuilder(s.group, s.plane, s.sign, radius);
+    }
+
+    const tmpNLeft = new THREE.Vector3(-1, 0, 0);
+    const tmpNRight = new THREE.Vector3(1, 0, 0);
+
+    function applySplit(splitAmt, seamGlow, spinAngle) {
+      const s = clamp(splitAmt, 0, 2.0);
+      const isSplit = s >= 0.004;
+      const sep = s * 0.56;
+      leftGroup.position.set(-sep, 0.05 * s, 0.04 * s);
+      rightGroup.position.set(sep, -0.05 * s, 0.04 * s);
+      // RIGHT-HAND RULE FIX:
+      // Left cap normal is +X -> rotating -Y turns +X directly TOWARD camera (+Z)!
+      // Right cap normal is -X -> rotating +Y turns -X directly TOWARD camera (+Z)!
+      const openYaw = Math.min(0.68, s * 0.62);
+      leftGroup.rotation.set(0.05 * s, -openYaw, 0.09 * s);
+      rightGroup.rotation.set(-0.05 * s, +openYaw, -0.09 * s);
+
+      for (const m of spinMeshes) m.rotation.y = spinAngle;
+      for (const cm of capMeshes) cm.visible = isSplit;
+      if (wholeAtmo) wholeAtmo.visible = !isSplit;
+      for (const sa of splitAtmos) sa.visible = isSplit;
+      for (const rm of rimMats) rm.opacity = !isSplit ? 0.0 : clamp(s * 0.65 + seamGlow * 0.9, 0, 1);
+
+      root.updateMatrixWorld(true);
+      planeLeft.set(tmpNLeft, isSplit ? 0.002 : 0.0005).applyMatrix4(leftGroup.matrixWorld);
+      planeRight.set(tmpNRight, isSplit ? 0.002 : 0.0005).applyMatrix4(rightGroup.matrixWorld);
+    }
+
+    return { root, tiltPivot, leftGroup, rightGroup, spinMeshes, applySplit };
+  }
+
+  // ---------------------------------------------------------------------------
+  // BUILD ALL 11 CINEMATIC 3D MILESTONE WORLDS
+  // ---------------------------------------------------------------------------
+  const universeTex = buildUniverseTextures();
+  const sunTex = buildSunTextures();
+  const earthTex = buildEarthTextures();
+
+  // --- MILESTONE 1: OBSERVABLE UNIVERSE COSMIC WEB SPHERE ---
+  const heroUniverse = buildSplitSphereHero({
+    radius: 1.24,
+    surfaceMatBuilder: (planes) => new THREE.MeshStandardMaterial({
+      map: universeTex.map,
+      emissiveMap: universeTex.map,
+      emissive: new THREE.Color(0xc8d8ff),
+      emissiveIntensity: 1.15,
+      roughness: 0.42,
+      metalness: 0.14,
+      clippingPlanes: planes,
+    }),
+    capTex: universeTex.cap,
+    fresnelColor: 0x6ce8ff,
+    fresnelPower: 2.3,
+    fresnelIntensity: 1.65,
+    seamColor: 0x35e6ff,
+    extraHalfBuilder: (group, _plane, sign, radius) => {
+      const rng = mulberry32(sign < 0 ? 1101 : 1102);
+      const nPts = 360;
+      const p = new Float32Array(nPts * 3);
+      const c = new Float32Array(nPts * 3);
+      const s = new Float32Array(nPts);
+      for (let i = 0; i < nPts; i++) {
+        const th = Math.acos(2 * rng() - 1);
+        const ph = rng() * Math.PI * 2;
+        const r = radius * (1.03 + rng() * 0.22);
+        let px = r * Math.sin(th) * Math.cos(ph);
+        if ((sign < 0 && px > 0) || (sign > 0 && px < 0)) px = -px;
+        p[i * 3] = px; p[i * 3 + 1] = r * Math.cos(th); p[i * 3 + 2] = r * Math.sin(th) * Math.sin(ph);
+        const pick = rng();
+        if (pick < 0.42) { c[i * 3] = 0.25; c[i * 3 + 1] = 0.90; c[i * 3 + 2] = 1.0; }
+        else if (pick < 0.76) { c[i * 3] = 0.72; c[i * 3 + 1] = 0.45; c[i * 3 + 2] = 1.0; }
+        else { c[i * 3] = 1.0; c[i * 3 + 1] = 0.84; c[i * 3 + 2] = 0.42; }
+        s[i] = 1.0 + rng() * 2.2;
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+      g.setAttribute('aColor', new THREE.BufferAttribute(c, 3));
+      g.setAttribute('aSize', new THREE.BufferAttribute(s, 1));
+      group.add(new THREE.Points(g, makeStarPointsMaterial(1.0, 130.0, 14.0)));
+    },
+  });
+  scene.add(heroUniverse.root);
+
+  // --- MILESTONE 2: MILKY WAY 3D BARRED-SPIRAL GALAXY (10,500 CRISP PINPOINT STARS!) ---
+  const heroMilkyWay = (() => {
+    const root = new THREE.Group();
+    const tiltPivot = new THREE.Group();
+    tiltPivot.rotation.set(0.95, 0.0, -0.22);
+    root.add(tiltPivot);
+
+    const leftGroup = new THREE.Group();
+    const rightGroup = new THREE.Group();
+    tiltPivot.add(leftGroup);
+    tiltPivot.add(rightGroup);
+
+    const rng = mulberry32(595959);
+    const totalStars = 11000;
+    const sideBuckets = [
+      { pos: [], col: [], sz: [], group: leftGroup },
+      { pos: [], col: [], sz: [], group: rightGroup },
+    ];
+
+    for (let i = 0; i < totalStars; i++) {
+      let x, y, z, col, size;
+      const u = rng();
+      if (u < 0.24) {
+        // Dense luminous golden-white galactic bar + bulge
+        const ang = (rng() - 0.5) * 0.35;
+        const barR = (rng() - 0.5) * 0.92;
+        const perp = (rng() - 0.5) * 0.28 * (1 - Math.abs(barR) * 0.55);
+        x = barR * Math.cos(ang) - perp * Math.sin(ang);
+        z = barR * Math.sin(ang) + perp * Math.cos(ang);
+        y = (rng() - 0.5) * 0.18 * Math.exp(-Math.hypot(x, z) * 2.0);
+        col = new THREE.Color().setHSL(0.10 + rng() * 0.04, 0.85, 0.72 + rng() * 0.26);
+        size = 0.85 + rng() * 1.45;
+      } else {
+        // 4 logarithmic spiral arms with crisp pinpoint blue giants & pink H-II knots
+        const arm = i % 4;
+        const armOffset = (arm * Math.PI) / 2;
+        const rad = 0.22 + Math.pow(rng(), 0.78) * 1.56;
+        const spiralAng = armOffset + rad * 3.05 + (rng() - 0.5) * (0.34 + rad * 0.18);
+        const scatter = (rng() - 0.5) * (0.12 + rad * 0.09);
+        x = Math.cos(spiralAng) * rad + Math.cos(spiralAng + 1.57) * scatter;
+        z = Math.sin(spiralAng) * rad + Math.sin(spiralAng + 1.57) * scatter;
+        y = (rng() - 0.5) * 0.11 * Math.exp(-rad * 0.75);
+
+        const huePick = rng();
+        if (huePick < 0.56) {
+          col = new THREE.Color('#66D9FF').lerp(new THREE.Color('#FFFFFF'), rng() * 0.55);
+        } else if (huePick < 0.82) {
+          col = new THREE.Color('#FFCF5C').lerp(new THREE.Color('#FFF5DE'), rng() * 0.5);
+        } else {
+          col = new THREE.Color('#FF6EC7').lerp(new THREE.Color('#A855F7'), rng());
+        }
+        size = (0.55 + Math.pow(rng(), 2.8) * 2.2) * (1.0 - rad * 0.14);
+      }
+
+      const b = x < 0 ? sideBuckets[0] : sideBuckets[1];
+      b.pos.push(x, y, z);
+      b.col.push(col.r, col.g, col.b);
+      b.sz.push(Math.max(0.45, size));
+    }
+
+    for (const b of sideBuckets) {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(b.pos, 3));
+      g.setAttribute('aColor', new THREE.Float32BufferAttribute(b.col, 3));
+      g.setAttribute('aSize', new THREE.Float32BufferAttribute(b.sz, 1));
+      // Crisp pinpoint star size (persp=68, maxPx=11) -> delicate realistic galaxy!
+      b.group.add(new THREE.Points(g, makeStarPointsMaterial(1.0, 68.0, 11.0)));
+
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: texGlowGold,
+        color: 0xffe4a0,
+        transparent: true,
+        opacity: 0.72,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      }));
+      sp.scale.set(1.25, 1.25, 1.0);
+      sp.position.x = b.group === leftGroup ? -0.06 : 0.06;
+      b.group.add(sp);
+    }
+
+    function applySplit(splitAmt, t) {
+      const sep = splitAmt * 0.54;
+      leftGroup.position.set(-sep, 0.06 * splitAmt, 0);
+      rightGroup.position.set(sep, -0.06 * splitAmt, 0);
+      leftGroup.rotation.set(0, -0.22 * splitAmt, 0.08 * splitAmt);
+      rightGroup.rotation.set(0, 0.22 * splitAmt, -0.08 * splitAmt);
+      tiltPivot.rotation.z = -0.22 + Math.sin(t * 0.6) * 0.03;
+      tiltPivot.rotation.x = 0.88 + splitAmt * 0.08;
+    }
+
+    root.visible = false;
+    scene.add(root);
+    return { root, applySplit };
+  })();
+
+  // --- MILESTONE 3: THE SUN (BLAZING PHOTOSPHERE + 15M K CORE CROSS-SECTION) ---
+  const heroSun = buildSplitSphereHero({
+    radius: 1.24,
+    surfaceMatBuilder: (planes) => new THREE.MeshStandardMaterial({
+      map: sunTex.map,
+      emissiveMap: sunTex.map,
+      emissive: new THREE.Color(0xffb84d),
+      emissiveIntensity: 1.38,
+      roughness: 0.65,
+      metalness: 0.0,
+      clippingPlanes: planes,
+    }),
+    capTex: sunTex.cap,
+    fresnelColor: 0xff9a2e,
+    fresnelPower: 2.1,
+    fresnelIntensity: 1.95,
+    seamColor: 0xfff0aa,
+    extraHalfBuilder: (group, _plane, sign, radius) => {
+      const cor = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: texGlowGold,
+        color: 0xffaa33,
+        transparent: true,
+        opacity: 0.45,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      }));
+      cor.scale.set(radius * 3.0, radius * 3.0, 1);
+      cor.position.x = sign * 0.14;
+      group.add(cor);
+    },
+  });
+  heroSun.root.visible = false;
+  scene.add(heroSun.root);
+
+  // --- MILESTONE 4: EARTH (SMOOTH CONTINENTS, CLOUDS, FRESNEL ATMO, MOLTEN CORE CAP) ---
+  const earthClouds = [];
+  const heroEarth = buildSplitSphereHero({
+    radius: 1.24,
+    surfaceMatBuilder: (planes) => new THREE.MeshStandardMaterial({
+      map: earthTex.map,
+      roughnessMap: earthTex.roughnessMap,
+      bumpMap: earthTex.bumpMap,
+      bumpScale: 0.04,
+      roughness: 0.78,
+      metalness: 0.08,
+      clippingPlanes: planes,
+    }),
+    capTex: earthTex.cap,
+    fresnelColor: 0x38d6ff,
+    fresnelPower: 2.7,
+    fresnelIntensity: 1.85,
+    seamColor: 0xff6e2b,
+    extraHalfBuilder: (group, plane, _sign, radius) => {
+      const clMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(radius * 1.022, 64, 42),
+        new THREE.MeshStandardMaterial({
+          map: earthTex.cloudMap,
+          transparent: true,
+          opacity: 0.76,
+          roughness: 0.9,
+          depthWrite: false,
+          clippingPlanes: [plane],
+        })
+      );
+      group.add(clMesh);
+      earthClouds.push(clMesh);
+    },
+  });
+  heroEarth.root.visible = false;
+  scene.add(heroEarth.root);
+
+  // --- MILESTONE 5: SLEEK 3D HOLOGRAPHIC HUMAN (2-Clip Mode) ---
+  const heroHuman = (() => {
+    const root = new THREE.Group();
+    const tiltPivot = new THREE.Group();
+    tiltPivot.rotation.set(0.04, 0.14, -0.04);
+    root.add(tiltPivot);
+
+    const planeLeft = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0.002);
+    const planeRight = new THREE.Plane(new THREE.Vector3(1, 0, 0), 0.002);
+    const leftGroup = new THREE.Group();
+    const rightGroup = new THREE.Group();
+    tiltPivot.add(leftGroup);
+    tiltPivot.add(rightGroup);
+
+    function buildAnatomicalBody(plane, sign) {
+      const g = new THREE.Group();
+      const holoMat = makeFresnelMaterial(0x35e6ff, 1.5, 1.45, THREE.FrontSide, [plane]);
+      const bodyFillMat = new THREE.MeshStandardMaterial({
+        color: 0x1680c8,
+        emissive: 0x0a4b88,
+        emissiveIntensity: 0.95,
+        roughness: 0.25,
+        metalness: 0.25,
+        transparent: true,
+        opacity: 0.56,
+        clippingPlanes: [plane],
+      });
+      const wireMat = new THREE.MeshBasicMaterial({
+        color: 0x6cf2ff,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.12,
+        blending: THREE.AdditiveBlending,
+        clippingPlanes: [plane],
+      });
+      const coreMat = new THREE.MeshBasicMaterial({
+        color: 0xffcf5c,
+        transparent: true,
+        opacity: 0.95,
+        blending: THREE.AdditiveBlending,
+        clippingPlanes: [plane],
+      });
+
+      const addPart = (geo, pos, rot = [0, 0, 0], scale = [1, 1, 1]) => {
+        const m = new THREE.Mesh(geo, bodyFillMat);
+        m.position.set(...pos); m.rotation.set(...rot); m.scale.set(...scale);
+        g.add(m);
+        const f = new THREE.Mesh(geo, holoMat);
+        f.position.copy(m.position); f.rotation.copy(m.rotation); f.scale.copy(m.scale).multiplyScalar(1.01);
+        g.add(f);
+        const w = new THREE.Mesh(geo, wireMat);
+        w.position.copy(m.position); w.rotation.copy(m.rotation); w.scale.copy(m.scale).multiplyScalar(1.02);
+        g.add(w);
+      };
+
+      // Sleek sculpted head, neck, torso, limbs scaled cleanly to fit hero stage
+      addPart(new THREE.SphereGeometry(0.22, 32, 24), [0, 1.24, 0], [0, 0, 0], [0.90, 1.12, 0.96]);
+      addPart(new THREE.CylinderGeometry(0.088, 0.105, 0.18, 20), [0, 0.96, 0]);
+
+      const torsoPts = [
+        new THREE.Vector2(0.001, -0.54),
+        new THREE.Vector2(0.24, -0.50),
+        new THREE.Vector2(0.26, -0.34),
+        new THREE.Vector2(0.20, -0.08),
+        new THREE.Vector2(0.27, 0.18),
+        new THREE.Vector2(0.35, 0.40),
+        new THREE.Vector2(0.26, 0.50),
+        new THREE.Vector2(0.10, 0.53),
+        new THREE.Vector2(0.001, 0.53),
+      ];
+      addPart(new THREE.LatheGeometry(torsoPts, 36), [0, 0.38, 0], [0, 0, 0], [1.04, 1.0, 0.62]);
+
+      for (const s of [-1, 1]) {
+        addPart(new THREE.SphereGeometry(0.125, 20, 16), [s * 0.39, 0.78, 0]);
+        addPart(new THREE.CylinderGeometry(0.092, 0.075, 0.54, 18), [s * 0.45, 0.48, 0], [0, 0, s * 0.14]);
+        addPart(new THREE.SphereGeometry(0.075, 16, 12), [s * 0.50, 0.20, 0]);
+        addPart(new THREE.CylinderGeometry(0.072, 0.052, 0.52, 18), [s * 0.54, -0.06, 0.04], [0.08, 0, s * 0.08]);
+        addPart(new THREE.CylinderGeometry(0.13, 0.098, 0.68, 20), [s * 0.16, -0.46, 0], [0, 0, s * -0.03]);
+        addPart(new THREE.SphereGeometry(0.098, 16, 12), [s * 0.17, -0.81, 0]);
+        addPart(new THREE.CylinderGeometry(0.094, 0.064, 0.64, 20), [s * 0.18, -1.14, 0]);
+      }
+
+      // Luminous golden holographic energy spine & heart core
+      const spine = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.020, 1.38, 16), coreMat);
+      spine.position.set(0, 0.48, 0);
+      g.add(spine);
+      const heart = new THREE.Mesh(new THREE.SphereGeometry(0.092, 20, 16), coreMat);
+      heart.position.set(0, 0.56, 0.02);
+      g.add(heart);
+
+      // Subtle biometric scan rings
+      for (let k = -3; k <= 3; k++) {
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(0.66 - Math.abs(k) * 0.045, 0.007, 8, 64),
+          new THREE.MeshBasicMaterial({
+            color: k === 1 ? 0xffcf5c : 0x35e6ff,
+            transparent: true,
+            opacity: 0.40,
+            blending: THREE.AdditiveBlending,
+            clippingPlanes: [plane],
+          })
+        );
+        ring.rotation.x = Math.PI / 2;
+        ring.position.y = k * 0.36;
+        g.add(ring);
+      }
+
+      const glowSp = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: texGlowGold,
+        color: 0xffcf5c,
+        transparent: true,
+        opacity: 0.42,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      }));
+      glowSp.scale.set(0.95, 1.35, 1);
+      glowSp.position.set(sign * 0.04, 0.54, 0);
+      g.add(glowSp);
+
+      return g;
+    }
+
+    leftGroup.add(buildAnatomicalBody(planeLeft, -1));
+    rightGroup.add(buildAnatomicalBody(planeRight, 1));
+
+    const tmpNL = new THREE.Vector3(-1, 0, 0);
+    const tmpNR = new THREE.Vector3(1, 0, 0);
+
+    function applySplit(splitAmt, t) {
+      const sep = splitAmt * 0.52;
+      leftGroup.position.set(-sep, 0, 0);
+      rightGroup.position.set(sep, 0, 0);
+      leftGroup.rotation.set(0, -0.34 * splitAmt, 0.07 * splitAmt);
+      rightGroup.rotation.set(0, 0.34 * splitAmt, -0.07 * splitAmt);
+      tiltPivot.rotation.y = Math.sin(t * 1.1) * 0.16;
+      root.updateMatrixWorld(true);
+      planeLeft.set(tmpNL, 0.002).applyMatrix4(leftGroup.matrixWorld);
+      planeRight.set(tmpNR, 0.002).applyMatrix4(rightGroup.matrixWorld);
+    }
+
+    root.visible = false;
+    scene.add(root);
+    return { root, applySplit };
+  })();
+
+  // --- MILESTONE 6: 3D DNA DOUBLE HELIX (GLOWING CYAN/GOLD RIBBONS + BASE-PAIR RUNGS) ---
+  const heroDNA = (() => {
+    const root = new THREE.Group();
+    const tiltPivot = new THREE.Group();
+    tiltPivot.rotation.set(0.12, 0.0, -0.34);
+    root.add(tiltPivot);
+
+    const upperGroup = new THREE.Group();
+    const lowerGroup = new THREE.Group();
+    tiltPivot.add(upperGroup);
+    tiltPivot.add(lowerGroup);
+
+    const matCyan = new THREE.MeshStandardMaterial({
+      color: 0x35e6ff, emissive: 0x1599cc, emissiveIntensity: 1.0, roughness: 0.18, metalness: 0.42,
+    });
+    const matGold = new THREE.MeshStandardMaterial({
+      color: 0xffcf5c, emissive: 0xd98a12, emissiveIntensity: 0.95, roughness: 0.20, metalness: 0.42,
+    });
+    const rungColors = [0x35e6ff, 0xffcf5c, 0xff5c8a, 0x34f5a4];
+    const rungMats = rungColors.map((hex) => new THREE.MeshStandardMaterial({
+      color: hex, emissive: hex, emissiveIntensity: 0.68, roughness: 0.28, metalness: 0.2,
+    }));
+
+    const helixRadius = 0.58;
+    const helixHeight = 3.2;
+    const turns = 2.35;
+
+    function buildHelixHalf(group, yMin, yMax) {
+      const steps = 64;
+      const ptsA = [], ptsB = [];
+      for (let i = 0; i <= steps; i++) {
+        const y = lerp(yMin, yMax, i / steps);
+        const ang = (y / helixHeight) * turns * Math.PI * 2;
+        ptsA.push(new THREE.Vector3(Math.cos(ang) * helixRadius, y, Math.sin(ang) * helixRadius));
+        ptsB.push(new THREE.Vector3(Math.cos(ang + Math.PI) * helixRadius, y, Math.sin(ang + Math.PI) * helixRadius));
+      }
+      group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ptsA), 56, 0.064, 14, false), matCyan));
+      group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ptsB), 56, 0.064, 14, false), matGold));
+
+      const nRungs = 11;
+      const rungGeo = new THREE.CylinderGeometry(0.030, 0.030, helixRadius, 12);
+      const nodeGeo = new THREE.SphereGeometry(0.088, 16, 12);
+      for (let k = 0; k < nRungs; k++) {
+        const y = lerp(yMin + 0.06, yMax - 0.06, (k + 0.5) / nRungs);
+        const ang = (y / helixHeight) * turns * Math.PI * 2;
+        const pA = new THREE.Vector3(Math.cos(ang) * helixRadius, y, Math.sin(ang) * helixRadius);
+        const pB = new THREE.Vector3(Math.cos(ang + Math.PI) * helixRadius, y, Math.sin(ang + Math.PI) * helixRadius);
+        const mid = new THREE.Vector3().addVectors(pA, pB).multiplyScalar(0.5);
+
+        const nA = new THREE.Mesh(nodeGeo, matCyan); nA.position.copy(pA); group.add(nA);
+        const nB = new THREE.Mesh(nodeGeo, matGold); nB.position.copy(pB); group.add(nB);
+
+        const r1 = new THREE.Mesh(rungGeo, rungMats[(k * 2) % 4]);
+        r1.position.copy(pA).lerp(mid, 0.5);
+        r1.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3().subVectors(mid, pA).normalize());
+        group.add(r1);
+
+        const r2 = new THREE.Mesh(rungGeo, rungMats[(k * 2 + 1) % 4]);
+        r2.position.copy(pB).lerp(mid, 0.5);
+        r2.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3().subVectors(mid, pB).normalize());
+        group.add(r2);
+      }
+    }
+
+    buildHelixHalf(upperGroup, 0.02, helixHeight * 0.5);
+    buildHelixHalf(lowerGroup, -helixHeight * 0.5, -0.02);
+
+    function applySplit(splitAmt, t) {
+      const sep = splitAmt * 0.54;
+      upperGroup.position.set(sep * 0.34, sep, 0);
+      lowerGroup.position.set(-sep * 0.34, -sep, 0);
+      upperGroup.rotation.set(0.08 * splitAmt, t * 1.15, -0.14 * splitAmt);
+      lowerGroup.rotation.set(-0.08 * splitAmt, t * 1.15, 0.14 * splitAmt);
+    }
+
+    root.visible = false;
+    scene.add(root);
+    return { root, applySplit };
+  })();
+
+  // --- MILESTONE 7: 3D CARBON ATOM (DELICATE QUANTUM CLOUD + ORBITALS + PINPRICK NUCLEUS) ---
+  const heroAtom = (() => {
+    const root = new THREE.Group();
+    const tiltPivot = new THREE.Group();
+    tiltPivot.rotation.set(0.18, 0.15, -0.18);
+    root.add(tiltPivot);
+
+    const leftGroup = new THREE.Group();
+    const rightGroup = new THREE.Group();
+    tiltPivot.add(leftGroup);
+    tiltPivot.add(rightGroup);
+
+    const rng = mulberry32(367367);
+    const buckets = [
+      { pos: [], col: [], sz: [], group: leftGroup },
+      { pos: [], col: [], sz: [], group: rightGroup },
+    ];
+    for (let i = 0; i < 4800; i++) {
+      const mode = rng();
+      let x, y, z, col;
+      if (mode < 0.28) {
+        const r = 0.18 + Math.pow(rng(), 0.72) * 0.58;
+        const th = Math.acos(2 * rng() - 1), ph = rng() * Math.PI * 2;
+        x = r * Math.sin(th) * Math.cos(ph);
+        y = r * Math.cos(th);
+        z = r * Math.sin(th) * Math.sin(ph);
+        col = new THREE.Color('#35E6FF');
+      } else {
+        const lobe = i % 3;
+        const r = 0.52 + Math.pow(rng(), 0.65) * 0.90;
+        const th = Math.acos(2 * rng() - 1), ph = rng() * Math.PI * 2;
+        x = r * Math.sin(th) * Math.cos(ph);
+        y = r * Math.cos(th);
+        z = r * Math.sin(th) * Math.sin(ph);
+        if (lobe === 0) x *= 1.18;
+        else if (lobe === 1) y *= 1.18;
+        else z *= 1.18;
+        col = rng() < 0.62 ? new THREE.Color('#38D9FF') : new THREE.Color('#A855F7');
+      }
+      const b = x < 0 ? buckets[0] : buckets[1];
+      b.pos.push(x, y, z);
+      b.col.push(col.r, col.g, col.b);
+      b.sz.push(0.55 + rng() * 1.15);
+    }
+    for (const b of buckets) {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(b.pos, 3));
+      g.setAttribute('aColor', new THREE.Float32BufferAttribute(b.col, 3));
+      g.setAttribute('aSize', new THREE.Float32BufferAttribute(b.sz, 1));
+      // Delicate misty quantum points (persp=56, maxPx=9) so empty space & pinprick nucleus shine!
+      const pm = makeStarPointsMaterial(1.0, 56.0, 9.0);
+      pm.uniforms.uOpacity.value = 0.72;
+      b.group.add(new THREE.Points(g, pm));
+    }
+
+    const ringsGroup = new THREE.Group();
+    const ringTilts = [
+      [Math.PI * 0.34, 0.25, 0.15],
+      [Math.PI * 0.66, -0.45, 0.95],
+      [Math.PI * 0.50, 0.85, -0.55],
+    ];
+    const electrons = [];
+    ringTilts.forEach((rt, idx) => {
+      const rg = new THREE.Group();
+      rg.rotation.set(...rt);
+      const rad = 1.36 + idx * 0.07;
+      rg.add(new THREE.Mesh(
+        new THREE.TorusGeometry(rad, 0.011, 10, 96),
+        new THREE.MeshBasicMaterial({
+          color: idx === 1 ? 0xb47cff : 0x35e6ff,
+          transparent: true, opacity: 0.62, blending: THREE.AdditiveBlending, depthWrite: false,
+        })
+      ));
+      for (let e = 0; e < 2; e++) {
+        const el = new THREE.Mesh(new THREE.SphereGeometry(0.052, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+        const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: texGlowCyan, color: 0x35e6ff, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false,
+        }));
+        halo.scale.set(0.36, 0.36, 1);
+        el.add(halo);
+        rg.add(el);
+        electrons.push({ mesh: el, rad, phase: e * Math.PI + idx * 1.1, spd: 2.8 + idx * 0.55 });
+      }
+      ringsGroup.add(rg);
+    });
+    tiltPivot.add(ringsGroup);
+
+    // Pinprick glowing Carbon-12 nucleus dead center
+    const nucCore = new THREE.Mesh(new THREE.SphereGeometry(0.058, 20, 16), new THREE.MeshBasicMaterial({ color: 0xffd770 }));
+    const nucGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: texGlowGold, color: 0xffae33, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false,
+    }));
+    nucGlow.scale.set(0.42, 0.42, 1);
+    tiltPivot.add(nucCore);
+    tiltPivot.add(nucGlow);
+
+    function applySplit(splitAmt, t) {
+      const sep = splitAmt * 0.58;
+      leftGroup.position.set(-sep, 0.04 * splitAmt, 0);
+      rightGroup.position.set(sep, -0.04 * splitAmt, 0);
+      leftGroup.rotation.y = t * 0.25 - splitAmt * 0.24;
+      rightGroup.rotation.y = t * 0.25 + splitAmt * 0.24;
+      ringsGroup.scale.setScalar(1.0 + splitAmt * 0.34);
+      ringsGroup.rotation.y = t * 0.35;
+      for (const e of electrons) {
+        const a = t * e.spd + e.phase;
+        e.mesh.position.set(Math.cos(a) * e.rad, Math.sin(a) * e.rad, 0);
+      }
+    }
+
+    root.visible = false;
+    scene.add(root);
+    return { root, applySplit };
+  })();
+
+  // --- MILESTONE 8: PROTON & 3 VIVID R/G/B VIBRATING QUARKS + CONTINUOUS GLUON FLUX TUBES ---
+  const heroProton = (() => {
+    const root = new THREE.Group();
+    const tiltPivot = new THREE.Group();
+    tiltPivot.rotation.set(0.06, 0.0, -0.22);
+    root.add(tiltPivot);
+
+    const planeLeft = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0.002);
+    const planeRight = new THREE.Plane(new THREE.Vector3(1, 0, 0), 0.002);
+    const leftGroup = new THREE.Group();
+    const rightGroup = new THREE.Group();
+    tiltPivot.add(leftGroup);
+    tiltPivot.add(rightGroup);
+
+    const R = 1.24;
+    const shellGeo = new THREE.SphereGeometry(R, 64, 42);
+    const rimGeo = new THREE.RingGeometry(R * 0.955, R * 1.008, 72);
+
+    const rimMats = [];
+    for (const s of [
+      { group: leftGroup, plane: planeLeft, capRotY: Math.PI / 2 },
+      { group: rightGroup, plane: planeRight, capRotY: -Math.PI / 2 },
+    ]) {
+      s.group.add(new THREE.Mesh(
+        shellGeo,
+        new THREE.MeshStandardMaterial({
+          color: 0xa0164a,
+          emissive: 0x560b38,
+          emissiveIntensity: 0.95,
+          roughness: 0.22,
+          metalness: 0.16,
+          transparent: true,
+          opacity: 0.52,
+          side: THREE.DoubleSide,
+          clippingPlanes: [s.plane],
+        })
+      ));
+      s.group.add(new THREE.Mesh(
+        new THREE.SphereGeometry(R * 1.07, 48, 32),
+        makeFresnelMaterial(0xff3878, 2.3, 1.80, THREE.FrontSide, [s.plane])
+      ));
+      const rm = new THREE.MeshBasicMaterial({
+        color: 0xff6ea8, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false,
+      });
+      const rim = new THREE.Mesh(rimGeo, rm);
+      rim.rotation.y = s.capRotY;
+      s.group.add(rim);
+      rimMats.push(rm);
+    }
+
+    // 3 VIVID Saturated Colored Quarks (Red, Green, Blue) — ZERO white blowout!
+    const quarkGroup = new THREE.Group();
+    tiltPivot.add(quarkGroup);
+
+    const quarkSpecs = [
+      { color: 0xff1e46, emissive: 0xb8082a, glowTex: texGlowRed, baseAngle: 0.35 },
+      { color: 0x00e676, emissive: 0x008a42, glowTex: texGlowGreen, baseAngle: 2.45 },
+      { color: 0x1e90ff, emissive: 0x0c52cc, glowTex: texGlowBlue, baseAngle: 4.55 },
+    ];
+    const quarks = quarkSpecs.map((q) => {
+      const holder = new THREE.Group();
+      const sphere = new THREE.Mesh(
+        new THREE.SphereGeometry(0.24, 32, 24),
+        new THREE.MeshStandardMaterial({
+          color: q.color,
+          emissive: q.emissive,
+          emissiveIntensity: 1.05,
+          roughness: 0.18,
+          metalness: 0.12,
+        })
+      );
+      const fres = new THREE.Mesh(
+        new THREE.SphereGeometry(0.265, 24, 18),
+        makeFresnelMaterial(q.color, 1.8, 1.6)
+      );
+      const glow = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: q.glowTex,
+        color: 0xffffff,
+        transparent: true,
+        opacity: 0.85,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      }));
+      glow.scale.set(1.15, 1.15, 1);
+      holder.add(sphere);
+      holder.add(fres);
+      holder.add(glow);
+      quarkGroup.add(holder);
+      return { holder, spec: q };
+    });
+
+    // Continuous Glowing Gluon Flux Tubes (rebuilt smoothly along undulating 3D curves)
+    const gluonPairs = [[0, 1], [1, 2], [2, 0]];
+    const gluonColors = [0xffcf5c, 0x35e6ff, 0xff6ee0];
+    const gluonMeshes = gluonPairs.map((pair, idx) => {
+      const mat = new THREE.MeshBasicMaterial({
+        color: gluonColors[idx],
+        transparent: true,
+        opacity: 0.92,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      const mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat);
+      quarkGroup.add(mesh);
+      return { pair, mesh, idx };
+    });
+
+    const tmpNL = new THREE.Vector3(-1, 0, 0);
+    const tmpNR = new THREE.Vector3(1, 0, 0);
+
+    function applySplit(splitAmt, seamGlow, t) {
+      const sep = splitAmt * 0.72;
+      leftGroup.position.set(-sep, 0.05 * splitAmt, 0.04 * splitAmt);
+      rightGroup.position.set(sep, -0.05 * splitAmt, 0.04 * splitAmt);
+      leftGroup.rotation.set(0.05 * splitAmt, -0.46 * splitAmt, 0.10 * splitAmt);
+      rightGroup.rotation.set(-0.05 * splitAmt, +0.46 * splitAmt, -0.10 * splitAmt);
+      for (const rm of rimMats) rm.opacity = clamp(splitAmt * 0.75 + seamGlow * 0.9, 0, 1);
+
+      const orbitR = 0.54 + splitAmt * 0.22;
+      const positions = [];
+      quarks.forEach((q, idx) => {
+        const ang = q.spec.baseAngle + t * 3.6;
+        const jx = Math.sin(t * 29.0 + idx * 4.1) * 0.055;
+        const jy = Math.cos(t * 34.0 + idx * 2.7) * 0.055;
+        const jz = Math.sin(t * 25.0 + idx * 5.3) * 0.055;
+        const px = Math.cos(ang) * orbitR + jx;
+        const py = Math.sin(ang) * orbitR * 0.92 + jy;
+        const pz = Math.sin(ang * 1.4 + idx) * 0.28 + jz;
+        q.holder.position.set(px, py, pz);
+        q.holder.scale.setScalar(0.88 + splitAmt * 0.24 + Math.sin(t * 22 + idx) * 0.05);
+        positions.push(new THREE.Vector3(px, py, pz));
+      });
+
+      // Continuous glowing sinuous gluon flux tubes!
+      for (const gl of gluonMeshes) {
+        const pA = positions[gl.pair[0]];
+        const pB = positions[gl.pair[1]];
+        const pts = [];
+        const segs = 18;
+        for (let k = 0; k <= segs; k++) {
+          const u = k / segs;
+          const env = Math.sin(Math.PI * u);
+          const w1 = Math.sin(u * 16.0 - t * 22.0 + gl.idx * 2.1) * 0.075 * env;
+          const w2 = Math.cos(u * 13.0 + t * 19.0 + gl.idx) * 0.075 * env;
+          pts.push(new THREE.Vector3(
+            lerp(pA.x, pB.x, u) + w1,
+            lerp(pA.y, pB.y, u) + w2,
+            lerp(pA.z, pB.z, u) + w1 * 0.65
+          ));
+        }
+        const curve = new THREE.CatmullRomCurve3(pts);
+        const newGeo = new THREE.TubeGeometry(curve, 24, 0.026, 8, false);
+        gl.mesh.geometry.dispose();
+        gl.mesh.geometry = newGeo;
+      }
+
+      root.updateMatrixWorld(true);
+      planeLeft.set(tmpNL, 0.002).applyMatrix4(leftGroup.matrixWorld);
+      planeRight.set(tmpNR, 0.002).applyMatrix4(rightGroup.matrixWorld);
+    }
+
+    root.visible = false;
+    scene.add(root);
+    return { root, applySplit };
+  })();
+
+  // --- MILESTONE 9: HYPER-WARP 3D QUANTUM TUNNEL ---
+  const heroWarp = (() => {
+    const root = new THREE.Group();
+    const gates = [];
+    const nGates = 30;
+    const colors = [0x35e6ff, 0x8b5cf6, 0xffcf5c];
+    for (let i = 0; i < nGates; i++) {
+      const col = colors[i % colors.length];
+      const gate = new THREE.Group();
+      gate.add(new THREE.Mesh(
+        new THREE.TorusGeometry(1.85, 0.024, 8, 8),
+        new THREE.MeshBasicMaterial({
+          color: col, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false,
+        })
+      ));
+      if (i % 2 === 0) {
+        const slash = new THREE.Mesh(
+          new THREE.PlaneGeometry(3.6, 0.045),
+          new THREE.MeshBasicMaterial({
+            color: 0xb8f6ff, transparent: true, opacity: 0.48, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false,
+          })
+        );
+        slash.rotation.z = (i * 0.45) - 0.3;
+        gate.add(slash);
+      }
+      gate.rotation.z = i * 0.22;
+      root.add(gate);
+      gates.push(gate);
+    }
+
+    const rng = mulberry32(450550);
+    const nStreaks = 650;
+    const sPos = new Float32Array(nStreaks * 3);
+    const sCol = new Float32Array(nStreaks * 3);
+    const sSz = new Float32Array(nStreaks);
+    const sMeta = [];
+    for (let i = 0; i < nStreaks; i++) {
+      const ang = rng() * Math.PI * 2;
+      const rad = 0.55 + rng() * 2.6;
+      const z0 = -rng() * 34.0;
+      sMeta.push({ ang, rad, z0 });
+      const c = new THREE.Color(colors[i % 3]);
+      sCol[i * 3] = c.r; sCol[i * 3 + 1] = c.g; sCol[i * 3 + 2] = c.b;
+      sSz[i] = 1.1 + rng() * 2.0;
+    }
+    const sGeo = new THREE.BufferGeometry();
+    sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
+    sGeo.setAttribute('aColor', new THREE.BufferAttribute(sCol, 3));
+    sGeo.setAttribute('aSize', new THREE.BufferAttribute(sSz, 1));
+    root.add(new THREE.Points(sGeo, makeStarPointsMaterial(1.0, 120.0, 16.0)));
+
+    function update(u, t) {
+      const speed = 14.0 + u * 22.0;
+      const span = 34.0;
+      for (let i = 0; i < nGates; i++) {
+        let z = ((i / nGates) * span + t * speed) % span - span + 6.0;
+        gates[i].position.z = z;
+        gates[i].rotation.z = i * 0.28 + t * (1.2 + u * 2.4);
+        const fade = smoothstep(-28, -14, z) * smoothstep(6.0, 3.0, z);
+        gates[i].scale.setScalar(0.85 + 0.35 * smoothstep(-24, 4, z));
+        gates[i].children.forEach((ch) => { if (ch.material) ch.material.opacity = fade * 0.72; });
+      }
+      const pa = sGeo.attributes.position.array;
+      for (let i = 0; i < nStreaks; i++) {
+        const m = sMeta[i];
+        let z = ((m.z0 + t * speed * 1.35) % span);
+        if (z > 6.0) z -= span;
+        if (z < -span + 6.0) z += span;
+        pa[i * 3] = Math.cos(m.ang + t * 0.4) * m.rad;
+        pa[i * 3 + 1] = Math.sin(m.ang + t * 0.4) * m.rad;
+        pa[i * 3 + 2] = z;
+      }
+      sGeo.attributes.position.needsUpdate = true;
+    }
+
+    root.visible = false;
+    scene.add(root);
+    return { root, update };
+  })();
+
+  // --- MILESTONE 10: CRYSTALLINE 3D PLANCK CUBE (ℓ_P) + TURBULENT QUANTUM FOAM ---
+  const heroPlanck = (() => {
+    const root = new THREE.Group();
+    const cubeGroup = new THREE.Group();
+    root.add(cubeGroup);
+
+    const S = 1.46;
+    cubeGroup.add(new THREE.Mesh(
+      new THREE.BoxGeometry(S, S, S),
+      new THREE.MeshStandardMaterial({
+        color: 0x22c8ff, emissive: 0x0e6b99, emissiveIntensity: 0.95,
+        roughness: 0.12, metalness: 0.42, transparent: true, opacity: 0.42,
+      })
+    ));
+
+    const h = S * 0.5;
+    const edgeMat = new THREE.MeshBasicMaterial({ color: 0xb8f8ff });
+    const edgeHaloMat = new THREE.MeshBasicMaterial({
+      color: 0x35e6ff, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false,
+    });
+    const edgeDirs = [
+      { axis: 'x', coords: [[-h, -h], [-h, h], [h, -h], [h, h]] },
+      { axis: 'y', coords: [[-h, -h], [-h, h], [h, -h], [h, h]] },
+      { axis: 'z', coords: [[-h, -h], [-h, h], [h, -h], [h, h]] },
+    ];
+    const cylGeo = new THREE.CylinderGeometry(0.022, 0.022, S, 12);
+    const haloGeo = new THREE.CylinderGeometry(0.062, 0.062, S, 12);
+    for (const d of edgeDirs) {
+      for (const [a, b] of d.coords) {
+        for (const [geo, mat] of [[cylGeo, edgeMat], [haloGeo, edgeHaloMat]]) {
+          const m = new THREE.Mesh(geo, mat);
+          if (d.axis === 'x') { m.rotation.z = Math.PI / 2; m.position.set(0, a, b); }
+          else if (d.axis === 'y') { m.position.set(a, 0, b); }
+          else { m.rotation.x = Math.PI / 2; m.position.set(a, b, 0); }
+          cubeGroup.add(m);
+        }
+      }
+    }
+
+    const nodeGeo = new THREE.SphereGeometry(0.056, 14, 10);
+    const nodeMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    for (const sx of [-h, h]) for (const sy of [-h, h]) for (const sz of [-h, h]) {
+      const n = new THREE.Mesh(nodeGeo, nodeMat); n.position.set(sx, sy, sz); cubeGroup.add(n);
+    }
+
+    const innerGrid = new THREE.Mesh(
+      new THREE.BoxGeometry(S * 0.62, S * 0.62, S * 0.62, 2, 2, 2),
+      new THREE.MeshBasicMaterial({
+        color: 0xffcf5c, wireframe: true, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending,
+      })
+    );
+    cubeGroup.add(innerGrid);
+
+    const coreGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: texGlowCyan, color: 0x35e6ff, transparent: true, opacity: 0.58, blending: THREE.AdditiveBlending, depthWrite: false,
+    }));
+    coreGlow.scale.set(2.8, 2.8, 1);
+    cubeGroup.add(coreGlow);
+
+    // Subtle turbulent 3D quantum spacetime foam ring surrounding the cube (kept behind/around, never obscuring!)
+    const foamGroup = new THREE.Group();
+    const foamBubbles = [];
+    const rng = mulberry32(615615);
+    const bubGeo = new THREE.IcosahedronGeometry(1.0, 2);
+    for (let i = 0; i < 38; i++) {
+      const ang = rng() * Math.PI * 2;
+      const rad = 1.45 + rng() * 1.45;
+      const y0 = (rng() - 0.5) * 2.6;
+      const r0 = 0.06 + rng() * 0.14;
+      const col = i % 3 === 0 ? 0x35e6ff : (i % 3 === 1 ? 0x9b6bff : 0xffcf5c);
+      const bm = new THREE.Mesh(
+        bubGeo,
+        new THREE.MeshBasicMaterial({
+          color: col, wireframe: true, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false,
+        })
+      );
+      bm.position.set(Math.cos(ang) * rad, y0, Math.sin(ang) * rad - 0.9);
+      foamGroup.add(bm);
+      foamBubbles.push({ mesh: bm, r0, ang, rad, y0, spd: 1.5 + rng() * 2.8, ph: rng() * 6.28 });
+    }
+    root.add(foamGroup);
+
+    const qGridGeo = new THREE.PlaneGeometry(7.8, 7.8, 26, 26);
+    const qGrid = new THREE.Mesh(
+      qGridGeo,
+      new THREE.MeshBasicMaterial({
+        color: 0x35e6ff, wireframe: true, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending,
+      })
+    );
+    qGrid.rotation.x = -Math.PI * 0.42;
+    qGrid.position.set(0, -1.75, -0.5);
+    root.add(qGrid);
+
+    function update(t, implodeU = 0) {
+      const sc = Math.max(0.02, 1.0 - easeInOutCubic(implodeU) * 0.96);
+      cubeGroup.scale.setScalar(sc);
+      const jitter = implodeU > 0.01 ? Math.sin(t * 72.0) * 0.08 * implodeU : 0;
+      cubeGroup.position.set(jitter, Math.sin(t * 1.8) * 0.06, 0);
+      cubeGroup.rotation.set(0.46 + t * 0.55 + implodeU * 3.2, t * 0.82 + implodeU * 5.0, 0.18);
+      innerGrid.rotation.y = -t * 0.9;
+
+      for (const b of foamBubbles) {
+        const pull = 1.0 - implodeU * 0.85;
+        const pulse = b.r0 * (0.65 + 0.55 * Math.sin(t * b.spd + b.ph)) * pull;
+        b.mesh.scale.setScalar(Math.max(0.01, pulse));
+        b.mesh.position.set(
+          Math.cos(b.ang + t * 0.22) * b.rad * pull,
+          b.y0 * pull + Math.sin(b.spd * t * 0.6 + b.ph) * 0.14,
+          Math.sin(b.ang + t * 0.22) * b.rad * pull - 0.9
+        );
+      }
+
+      const pa = qGridGeo.attributes.position.array;
+      for (let i = 0; i < pa.length; i += 3) {
+        const gx = pa[i], gy = pa[i + 1];
+        const dist = Math.hypot(gx, gy);
+        const ripple = Math.sin(gx * 2.2 + t * 3.4) * Math.cos(gy * 2.2 - t * 2.8) * 0.14;
+        const well = -implodeU * 2.4 / (0.45 + dist * dist * 0.6);
+        pa[i + 2] = ripple + well;
+      }
+      qGridGeo.attributes.position.needsUpdate = true;
+    }
+
+    root.visible = false;
+    scene.add(root);
+    return { root, update };
+  })();
+
+  // --- MILESTONE 11: CUT #616 3D BLACK HOLE (INTERSTELLAR GARGANTUA LENSING + WARPED FUNNEL) ---
+  const heroBlackHole = (() => {
+    const root = new THREE.Group();
+
+    const ehRadius = 0.78;
+    const eventHorizon = new THREE.Mesh(
+      new THREE.SphereGeometry(ehRadius, 64, 48),
+      new THREE.MeshBasicMaterial({ color: 0x000000 })
+    );
+    eventHorizon.renderOrder = 2;
+    root.add(eventHorizon);
+
+    // Razor-sharp Golden-White Einstein Gravitational Lensing Ring + Relativistic Halo
+    const lensingPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(5.6, 5.6),
+      new THREE.ShaderMaterial({
+        uniforms: { uTime: { value: 0 }, uPulse: { value: 1.0 } },
+        vertexShader: `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv * 2.0 - 1.0;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          uniform float uPulse;
+          varying vec2 vUv;
+          void main() {
+            float r = length(vUv);
+            float ang = atan(vUv.y, vUv.x);
+            float photonR = 0.296;
+            float photonRing = exp(-pow((r - photonR) * 52.0, 2.0)) * 1.75;
+            float einsteinHalo = exp(-pow((r - 0.332) * 12.5, 2.0)) * 0.92;
+            float swirl = 0.78 + 0.22 * sin(ang * 3.0 - uTime * 2.8) + 0.14 * cos(ang * 7.0 + uTime * 4.2);
+            float doppler = 0.85 + 0.30 * cos(ang + 0.45);
+            float outerAura = exp(-pow(max(0.0, r - 0.30) * 4.2, 1.7)) * 0.44 * smoothstep(0.275, 0.315, r);
+            float insideMask = smoothstep(0.278, 0.295, r);
+
+            vec3 whiteHot = vec3(1.0, 0.98, 0.90);
+            vec3 goldCol  = vec3(1.0, 0.74, 0.22);
+            vec3 emberCol = vec3(1.0, 0.32, 0.12);
+
+            vec3 col = whiteHot * photonRing * doppler
+                     + goldCol * einsteinHalo * swirl * doppler
+                     + emberCol * outerAura * swirl;
+            col *= insideMask * uPulse;
+            float alpha = clamp((photonRing + einsteinHalo * 0.85 + outerAura) * insideMask * uPulse, 0.0, 1.0);
+            gl_FragColor = vec4(col, alpha);
+          }
+        `,
+        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      })
+    );
+    lensingPlane.renderOrder = 3;
+    root.add(lensingPlane);
+
+    // Swirling 3D Incandescent Accretion Disk wrapping cleanly around the Event Horizon
+    const diskGeo = new THREE.RingGeometry(ehRadius * 1.08, 2.45, 96, 24);
+    const diskMat = new THREE.ShaderMaterial({
+      uniforms: { uTime: { value: 0 } },
+      vertexShader: `
+        varying vec2 vPos;
+        void main() {
+          vPos = position.xy;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        varying vec2 vPos;
+        void main() {
+          float r = length(vPos);
+          float ang = atan(vPos.y, vPos.x);
+          float rn = clamp((r - 0.84) / 1.60, 0.0, 1.0);
+          float spiral1 = 0.5 + 0.5 * sin(ang * 5.0 - r * 9.5 - uTime * 4.5);
+          float spiral2 = 0.5 + 0.5 * cos(ang * 9.0 - r * 14.0 - uTime * 6.2);
+          float bands = 0.55 + 0.45 * (spiral1 * 0.65 + spiral2 * 0.35);
+          float radial = smoothstep(0.0, 0.10, rn) * pow(1.0 - rn, 1.45);
+          float doppler = 0.78 + 0.45 * cos(ang - 0.35);
+          vec3 col = mix(vec3(1.0, 0.94, 0.72), vec3(1.0, 0.54, 0.14), smoothstep(0.0, 0.52, rn));
+          col = mix(col, vec3(0.85, 0.16, 0.24), smoothstep(0.52, 1.0, rn));
+          float a = radial * bands * doppler * 1.15;
+          gl_FragColor = vec4(col * a * 1.30, clamp(a, 0.0, 1.0));
+        }
+      `,
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    });
+    const accretionDisk = new THREE.Mesh(diskGeo, diskMat);
+    accretionDisk.rotation.set(Math.PI * 0.43, 0.10, -0.14);
+    accretionDisk.renderOrder = 4;
+    root.add(accretionDisk);
+
+    // Deeply Warped 3D Spacetime Gravitational Funnel Grid
+    const wellGeo = new THREE.PlaneGeometry(8.6, 8.6, 38, 38);
+    const pa = wellGeo.attributes.position.array;
+    for (let i = 0; i < pa.length; i += 3) {
+      const gx = pa[i], gy = pa[i + 1];
+      const d = Math.hypot(gx, gy);
+      pa[i + 2] = -2.45 / (0.38 + d * d * 0.50);
+    }
+    wellGeo.attributes.position.needsUpdate = true;
+    const wellMesh = new THREE.Mesh(
+      wellGeo,
+      new THREE.MeshBasicMaterial({
+        color: 0x35c8ff, wireframe: true, transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending,
+      })
+    );
+    wellMesh.rotation.x = -Math.PI * 0.40;
+    wellMesh.position.set(0, -1.15, -0.35);
+    root.add(wellMesh);
+
+    const shockRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.9, 1.05, 72),
+      new THREE.MeshBasicMaterial({
+        color: 0xffcf5c, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false,
+      })
+    );
+    root.add(shockRing);
+
+    function update(t, ageSec, finaleBlend) {
+      const pop = easeOutCubic(clamp(ageSec / 0.36, 0, 1));
+      const baseScale = lerp(1.12, 0.68, finaleBlend) * (0.25 + 0.75 * pop);
+      root.scale.setScalar(baseScale);
+      // Positioned gracefully below finale typography AND above supernovaguide.com watermark!
+      root.position.set(0, lerp(0.08, -0.58, finaleBlend), 0);
+
+      lensingPlane.material.uniforms.uTime.value = t;
+      lensingPlane.material.uniforms.uPulse.value = 1.0 + Math.exp(-ageSec * 4.5) * 0.60;
+      lensingPlane.lookAt(camera.position);
+
+      diskMat.uniforms.uTime.value = t;
+      accretionDisk.rotation.z = -0.14 + Math.sin(t * 0.5) * 0.05;
+      wellMesh.rotation.z = t * 0.14;
+
+      const shU = clamp(ageSec / 0.72, 0, 1);
+      shockRing.scale.setScalar(0.6 + shU * 4.4);
+      shockRing.material.opacity = (1.0 - shU) * (1.0 - shU) * 0.80 * (ageSec >= 0 ? 1 : 0);
+    }
+
+    root.visible = false;
+    scene.add(root);
+    return { root, update };
+  })();
+
+  // ---------------------------------------------------------------------------
+  // HUD DOM References & Helpers
+  // ---------------------------------------------------------------------------
+  const topHudEl = document.getElementById('top-hud');
+  const cutPillEl = document.getElementById('cut-pill');
+  const cutTextEl = document.getElementById('cut-text');
+  const scaleValEl = document.getElementById('scale-val');
+  const logbarFillEl = document.getElementById('logbar-fill');
+  const logbarPipEl = document.getElementById('logbar-pip');
+  const hookHeadlineEl = document.getElementById('hook-headline');
+  const msCalloutEl = document.getElementById('milestone-callout');
+  const msBadgeEl = document.getElementById('ms-badge');
+  const msSubEl = document.getElementById('ms-sub');
+  const finaleEl = document.getElementById('finale-overlay');
+  const brandFooterEl = document.getElementById('brand-footer');
+  const flashLayerEl = document.getElementById('flash-layer');
+  const coverOverlayEl = document.getElementById('cover-overlay');
+
+  function formatCutNumber(cutInt, isAlert = false) {
+    const padded = String(Math.max(1, Math.min(616, Math.round(cutInt)))).padStart(3, '0');
+    cutTextEl.innerHTML = `CUT #${padded} <span class="dim">/ 615</span>`;
+    cutPillEl.classList.toggle('alert', isAlert);
+    cutPillEl.classList.toggle('gold', !isAlert && cutInt >= 615);
+  }
+
+  function setLogBar(log10Meters) {
+    const frac = clamp((27.0 - log10Meters) / (27.0 - (-35.0)), 0.015, 1.0);
+    const pct = (frac * 100).toFixed(2) + '%';
+    logbarFillEl.style.width = pct;
+    logbarPipEl.style.left = pct;
+  }
+
+  function setMilestoneCallout({ show, badge = '', sub = '', style = '', showKatex = false, opacity = 1.0 }) {
+    msCalloutEl.style.opacity = show ? String(clamp(opacity, 0, 1)) : '0';
+    msCalloutEl.classList.toggle('has-katex', Boolean(showKatex));
+    if (!show) return;
+    katexEl.style.display = showKatex ? 'block' : 'none';
+    msBadgeEl.style.display = badge ? 'inline-flex' : 'none';
+    msBadgeEl.textContent = badge;
+    msBadgeEl.className = 'ms-badge' + (style ? ' ' + style : '');
+    msSubEl.textContent = sub;
+    msSubEl.style.display = sub ? 'block' : 'none';
+  }
+
+  function hideAllHeroes() {
+    heroUniverse.root.visible = false;
+    heroMilkyWay.root.visible = false;
+    heroSun.root.visible = false;
+    heroEarth.root.visible = false;
+    heroHuman.root.visible = false;
+    heroDNA.root.visible = false;
+    heroAtom.root.visible = false;
+    heroProton.root.visible = false;
+    heroWarp.root.visible = false;
+    heroPlanck.root.visible = false;
+    heroBlackHole.root.visible = false;
+  }
+
+  const DEFAULT_TIMELINE = {
+    mode: '2clip',
+    cues: {
+      mode: '2clip',
+      total_duration: 41.64,
+      cue_hook: 0.0,
+      cue_cut_1: 3.88,
+      cue_splits_open: 5.80,
+      cue_cut_59: 6.86,
+      cue_mw_slice: 7.78,
+      cue_milky_way: 8.80,
+      cue_cut_177: 9.62,
+      cue_sun_core: 10.60,
+      cue_cut_198: 11.84,
+      cue_earth_mantle: 12.67,
+      cue_cut_266: 14.06,
+      cue_human: 14.74,
+      cue_cut_355: 15.78,
+      cue_dna: 16.70,
+      cue_cut_367: 18.02,
+      cue_carbon_atom: 19.02,
+      cue_empty_space: 20.00,
+      cue_cut_416: 22.70,
+      cue_proton: 23.62,
+      cue_quarks: 24.68,
+      cue_watch_vanish: 25.84,
+      cue_450: 27.44,
+      cue_550: 27.92,
+      cue_cut_615: 28.92,
+      cue_planck_length: 30.16,
+      cue_pixel_reality: 31.14,
+      cue_try_616: 32.88,
+      cue_try_616_end: 34.02,
+      cue_collapses: 34.44,
+      cue_black_hole: 35.48,
+      cue_doubling: 36.70,
+      cue_fills_universe: 39.20,
+      last_word_end: 40.26,
+    },
+  };
+
+  // ---------------------------------------------------------------------------
+  // Master Deterministic Frame Renderer: window.renderFrame(t, timeline)
+  // ---------------------------------------------------------------------------
+  window.renderFrame = function renderFrame(t, timeline) {
+    const tl = timeline || window.__TIMELINE__ || DEFAULT_TIMELINE;
+    const c = tl.cues || DEFAULT_TIMELINE.cues;
+    const is2Clip = (tl.mode || c.mode || '2clip') === '2clip';
+
+    coverOverlayEl.style.display = 'none';
+    topHudEl.style.display = 'flex';
+    finaleEl.style.opacity = '0';
+    brandFooterEl.style.opacity = '0';
+
+    bgStarsGroup.rotation.y = t * 0.018;
+    bgStarsGroup.rotation.x = t * 0.007;
+
+    hideAllHeroes();
+    laserSystem.visible = false;
+
+    const tCut1     = c.cue_cut_1 ?? 3.88;
+    const tSplit1   = c.cue_splits_open ?? 5.80;
+    const tMW       = c.cue_cut_59 ?? 6.86;
+    const tMWSlice  = c.cue_mw_slice ?? (tMW + 0.55);
+    const tSun      = c.cue_cut_177 ?? 9.62;
+    const tSunSlice = (c.cue_sun_core ?? (tSun + 0.90)) + 0.10;
+    const tEarth    = c.cue_cut_198 ?? 11.84;
+    const tEarthSl  = (c.cue_earth_mantle ?? (tEarth + 0.80)) + 0.08;
+    const tHuman    = is2Clip ? (c.cue_cut_266 ?? 14.06) : -1;
+    const tHumanSl  = is2Clip ? ((c.cue_human ?? 14.74) + 0.05) : -1;
+    const tDNA      = c.cue_cut_355 ?? 15.78;
+    const tDNASl    = (c.cue_dna ?? (tDNA + 0.85)) + 0.10;
+    const tAtom     = is2Clip ? (c.cue_cut_367 ?? 18.02) : -1;
+    const tAtomSl   = is2Clip ? ((c.cue_carbon_atom ?? 19.02) + 0.15) : -1;
+    const tProton   = c.cue_cut_416 ?? 22.70;
+    const tProtonSl = (c.cue_proton ?? c.cue_quarks ?? (tProton + 0.9)) + 0.04;
+    const tWarp     = c.cue_watch_vanish ?? ((c.cue_quarks_end ?? (tProton + 2.8)) + 0.05);
+    const tPlanck   = c.cue_cut_615 ?? 28.92;
+    const tPlanckSl = tPlanck + 0.48;
+    const tTry616   = c.cue_try_616 ?? 32.88;
+    const t616Slice = (c.cue_try_616_end ?? (tTry616 + 1.0)) - 0.35;
+    const tCollapse = c.cue_collapses ?? (t616Slice + 0.80);
+    const tBH       = c.cue_black_hole ?? 35.48;
+    const tFinale   = c.cue_doubling ?? 36.70;
+
+    // Calibrated portrait camera distance (camZ ~ 8.35 -> hero fills ~65% of frame width cleanly!)
+    let camZ = 8.35;
+    let camY = 0.05;
+    let camX = 0.0;
+    let flashOpacity = 0.0;
+    let skyTint = 0x0b1534;
+
+    function calcSliceAndDive(tNow, tStart, tSlice, tNext) {
+      const enterU = easeOutCubic(clamp((tNow - tStart) / 0.34, 0, 1));
+      const dtSlice = tNow - tSlice;
+      const splitU = dtSlice >= 0 ? easeOutCubic(clamp(dtSlice / 0.42, 0, 1)) : 0;
+      const diveStart = Math.max(tSlice + 0.25, tNext - 0.36);
+      const diveU = easeInOutCubic(clamp((tNow - diveStart) / Math.max(0.18, tNext - diveStart), 0, 1));
+      return { enterU, dtSlice, splitU, diveU };
+    }
+
+    if (t < 2.6) {
+      hookHeadlineEl.style.opacity = String(1.0 - smoothstep(1.95, 2.52, t));
+    } else {
+      hookHeadlineEl.style.opacity = '0';
+    }
+
+    if (t < tMW) {
+      // 1. HOOK SLICE (t = 0.00s..tCut1) + CUT #001 OBSERVABLE UNIVERSE
+      heroUniverse.root.visible = true;
+      skyTint = 0x101336;
+      formatCutNumber(1, false);
+      scaleValEl.innerHTML = '93B ly';
+      setLogBar(26.94);
+
+      let splitU = 0, dtLaser = -1, diveU = 0;
+      if (t < tCut1) {
+        dtLaser = t - 0.35;
+        const openU = dtLaser >= 0 ? easeOutCubic(clamp(dtLaser / 0.38, 0, 1)) : 0;
+        const closeU = smoothstep(tCut1 - 0.72, tCut1 - 0.08, t);
+        splitU = openU * (1.0 - closeU * 0.88);
+        camZ = 8.25 - openU * 0.35 + closeU * 0.25;
+        setMilestoneCallout({
+          show: t >= 2.2,
+          badge: 'OBSERVABLE UNIVERSE',
+          sub: '8.8 × 10²⁶ meters across',
+          opacity: smoothstep(2.2, 2.55, t),
+        });
+      } else {
+        const sd = calcSliceAndDive(t, tCut1, tSplit1, tMW);
+        dtLaser = sd.dtSlice;
+        splitU = sd.splitU;
+        diveU = sd.diveU;
+        camZ = 8.30 - splitU * 0.40 - diveU * 4.4;
+        setMilestoneCallout({
+          show: true,
+          badge: 'CUT #1 · OBSERVABLE UNIVERSE',
+          sub: '93 billion light-years',
+          opacity: 1.0 - diveU,
+        });
+      }
+
+      heroUniverse.root.scale.setScalar(1.0 + diveU * 0.55);
+      heroUniverse.applySplit(splitU + diveU * 0.72, clamp(1.0 - Math.abs(dtLaser) * 3.0, 0, 1), t * 0.22);
+      flashOpacity = updateLaserAndSparks(dtLaser, false, 0x35e6ff);
+
+    } else if (t < tSun) {
+      // 2. CUT #059 — MILKY WAY BARRED-SPIRAL GALAXY
+      heroMilkyWay.root.visible = true;
+      skyTint = 0x0b1230;
+      const sd = calcSliceAndDive(t, tMW, tMWSlice, tSun);
+      formatCutNumber(lerp(1, 59, easeOutCubic(clamp((t - tMW) / 0.35, 0, 1))), false);
+      scaleValEl.innerHTML = '105,700 ly';
+      setLogBar(lerp(26.94, 21.0, sd.enterU));
+
+      heroMilkyWay.root.scale.setScalar(lerp(0.55, 1.0, sd.enterU) + sd.diveU * 0.72);
+      heroMilkyWay.applySplit(sd.splitU + sd.diveU * 0.75, t);
+      camZ = 8.40 - sd.splitU * 0.35 - sd.diveU * 4.5;
+      flashOpacity = updateLaserAndSparks(sd.dtSlice, false, 0x35e6ff);
+      setMilestoneCallout({
+        show: true,
+        badge: 'CUT #59 · MILKY WAY GALAXY',
+        sub: '100+ billion stars cleaved in two',
+        opacity: sd.enterU * (1.0 - sd.diveU),
+      });
+
+    } else if (t < tEarth) {
+      // 3. CUT #177 — THE SUN (BLAZING CORE CROSS-SECTION EXPOSED TOWARD CAMERA!)
+      heroSun.root.visible = true;
+      skyTint = 0x1a0e10;
+      const sd = calcSliceAndDive(t, tSun, tSunSlice, tEarth);
+      formatCutNumber(lerp(59, 177, easeOutCubic(clamp((t - tSun) / 0.32, 0, 1))), false);
+      scaleValEl.innerHTML = '1.39M km';
+      setLogBar(lerp(21.0, 9.14, sd.enterU));
+
+      heroSun.root.scale.setScalar(lerp(0.54, 1.0, sd.enterU) + sd.diveU * 0.65);
+      heroSun.applySplit(sd.splitU + sd.diveU * 0.72, clamp(1.0 - Math.abs(sd.dtSlice) * 3.2, 0, 1), t * 0.28);
+      camZ = 8.25 - sd.splitU * 0.45 - sd.diveU * 4.4;
+      flashOpacity = updateLaserAndSparks(sd.dtSlice, false, 0xffd166);
+      setMilestoneCallout({
+        show: true,
+        badge: 'CUT #177 · THE SUN',
+        sub: '15,000,000 K thermonuclear core',
+        style: 'gold',
+        opacity: sd.enterU * (1.0 - sd.diveU),
+      });
+
+    } else if ((is2Clip && t < tHuman) || (!is2Clip && t < tDNA)) {
+      // 4. CUT #198 — EARTH (MOLTEN MANTLE & IRON CORE EXPOSED TOWARD CAMERA!)
+      heroEarth.root.visible = true;
+      skyTint = 0x07152e;
+      const tNext = is2Clip ? tHuman : tDNA;
+      const sd = calcSliceAndDive(t, tEarth, tEarthSl, tNext);
+      formatCutNumber(lerp(177, 198, easeOutCubic(clamp((t - tEarth) / 0.28, 0, 1))), false);
+      scaleValEl.innerHTML = '12,742 km';
+      setLogBar(lerp(9.14, 7.10, sd.enterU));
+
+      heroEarth.root.scale.setScalar(lerp(0.55, 1.0, sd.enterU) + sd.diveU * 0.65);
+      for (const cl of earthClouds) cl.rotation.y = t * 0.34;
+      heroEarth.applySplit(sd.splitU + sd.diveU * 0.72, clamp(1.0 - Math.abs(sd.dtSlice) * 3.2, 0, 1), t * 0.24);
+      camZ = 8.25 - sd.splitU * 0.45 - sd.diveU * 4.4;
+      flashOpacity = updateLaserAndSparks(sd.dtSlice, false, 0x35e6ff);
+      setMilestoneCallout({
+        show: true,
+        badge: 'CUT #198 · EARTH',
+        sub: 'Molten mantle & iron core exposed',
+        opacity: sd.enterU * (1.0 - sd.diveU),
+      });
+
+    } else if (is2Clip && t < tDNA) {
+      // 5. CUT #266 — HOLOGRAPHIC HUMAN (2-Clip Mode)
+      heroHuman.root.visible = true;
+      skyTint = 0x06192c;
+      const sd = calcSliceAndDive(t, tHuman, tHumanSl, tDNA);
+      formatCutNumber(lerp(198, 266, easeOutCubic(clamp((t - tHuman) / 0.28, 0, 1))), false);
+      scaleValEl.innerHTML = '1.75 m';
+      setLogBar(lerp(7.10, 0.24, sd.enterU));
+
+      heroHuman.root.scale.setScalar(lerp(0.58, 1.0, sd.enterU) + sd.diveU * 0.68);
+      heroHuman.applySplit(sd.splitU + sd.diveU * 0.72, t);
+      camZ = 8.35 - sd.splitU * 0.35 - sd.diveU * 4.4;
+      flashOpacity = updateLaserAndSparks(sd.dtSlice, false, 0x35e6ff);
+      setMilestoneCallout({
+        show: true,
+        badge: 'CUT #266 · HUMAN SCALE',
+        sub: 'Diving into the microscopic world',
+        opacity: sd.enterU * (1.0 - sd.diveU),
+      });
+
+    } else if ((is2Clip && t < tAtom) || (!is2Clip && t < tProton)) {
+      // 6. CUT #355 — DNA DOUBLE HELIX
+      heroDNA.root.visible = true;
+      skyTint = 0x08182e;
+      const tNext = is2Clip ? tAtom : tProton;
+      const sd = calcSliceAndDive(t, tDNA, tDNASl, tNext);
+      formatCutNumber(lerp(is2Clip ? 266 : 198, 355, easeOutCubic(clamp((t - tDNA) / 0.30, 0, 1))), false);
+      scaleValEl.innerHTML = '2 nm';
+      setLogBar(lerp(is2Clip ? 0.24 : 7.10, -8.70, sd.enterU));
+
+      heroDNA.root.scale.setScalar(lerp(0.55, 0.96, sd.enterU) + sd.diveU * 0.65);
+      heroDNA.applySplit(sd.splitU + sd.diveU * 0.68, t);
+      camZ = 8.20 - sd.splitU * 0.35 - sd.diveU * 4.3;
+      flashOpacity = updateLaserAndSparks(sd.dtSlice, false, 0x35e6ff);
+      setMilestoneCallout({
+        show: true,
+        badge: 'CUT #355 · STRAND OF DNA',
+        sub: '2 nanometers wide',
+        opacity: sd.enterU * (1.0 - sd.diveU),
+      });
+
+    } else if (is2Clip && t < tProton) {
+      // 7. CUT #367 — CARBON ATOM (99.99% EMPTY SPACE)
+      heroAtom.root.visible = true;
+      skyTint = 0x0d1033;
+      const sd = calcSliceAndDive(t, tAtom, tAtomSl, tProton);
+      formatCutNumber(lerp(355, 367, easeOutCubic(clamp((t - tAtom) / 0.28, 0, 1))), false);
+      scaleValEl.innerHTML = '0.14 nm';
+      setLogBar(lerp(-8.70, -9.85, sd.enterU));
+
+      heroAtom.root.scale.setScalar(lerp(0.55, 1.0, sd.enterU) + sd.diveU * 0.72);
+      heroAtom.applySplit(sd.splitU + sd.diveU * 0.70, t);
+      camZ = 8.40 - sd.splitU * 0.40 - sd.diveU * 4.5;
+      flashOpacity = updateLaserAndSparks(sd.dtSlice, false, 0x8b5cf6);
+      const emptyActive = t >= (c.cue_empty_space ?? (tAtom + 1.8));
+      setMilestoneCallout({
+        show: true,
+        badge: emptyActive ? '99.99% EMPTY SPACE' : 'CUT #367 · CARBON ATOM',
+        sub: emptyActive ? 'Quantum electron cloud · pinprick nucleus' : '0.14 nanometers',
+        style: emptyActive ? 'gold' : '',
+        opacity: sd.enterU * (1.0 - sd.diveU),
+      });
+
+    } else if (t < tWarp) {
+      // 8. CUT #416 — PROTON & 3 VIVID R/G/B VIBRATING QUARKS + GLUON FLUX TUBES
+      heroProton.root.visible = true;
+      skyTint = 0x1e0924;
+      const sd = calcSliceAndDive(t, tProton, tProtonSl, tWarp);
+      formatCutNumber(lerp(is2Clip ? 367 : 355, 416, easeOutCubic(clamp((t - tProton) / 0.30, 0, 1))), false);
+      scaleValEl.innerHTML = '1.7 fm';
+      setLogBar(lerp(is2Clip ? -9.85 : -8.70, -14.77, sd.enterU));
+
+      heroProton.root.scale.setScalar(lerp(0.55, 1.0, sd.enterU) + sd.diveU * 0.65);
+      heroProton.applySplit(sd.splitU + sd.diveU * 0.65, clamp(1.0 - Math.abs(sd.dtSlice) * 3.2, 0, 1), t);
+      camZ = 8.10 - sd.splitU * 0.55 - sd.diveU * 4.3;
+      flashOpacity = updateLaserAndSparks(sd.dtSlice, false, 0xff5c8a);
+      setMilestoneCallout({
+        show: true,
+        badge: sd.splitU > 0.25 ? '3 QUARKS · GLUON FLUX TUBES' : 'CUT #416 · PROTON',
+        sub: '1.7 femtometers (1.7 × 10⁻¹⁵ m)',
+        style: sd.splitU > 0.25 ? 'gold' : '',
+        opacity: sd.enterU * (1.0 - sd.diveU),
+      });
+
+    } else if (t < tPlanck) {
+      // 9. HYPER-WARP QUANTUM TUNNEL
+      heroWarp.root.visible = true;
+      skyTint = 0x0c0a2c;
+      const warpDur = Math.max(0.5, tPlanck - tWarp);
+      const u = clamp((t - tWarp) / warpDur, 0, 1);
+
+      const t450 = c.cue_450 ?? (tWarp + warpDur * 0.48);
+      const t550 = c.cue_550 ?? (tWarp + warpDur * 0.72);
+      let cutNow;
+      if (t < t450) {
+        cutNow = lerp(416, 450, easeInOutCubic(clamp((t - tWarp) / Math.max(0.2, t450 - tWarp), 0, 1)));
+      } else if (t < t550) {
+        cutNow = lerp(450, 550, easeInOutCubic(clamp((t - t450) / Math.max(0.2, t550 - t450), 0, 1)));
+      } else {
+        cutNow = lerp(550, 614, easeInOutCubic(clamp((t - t550) / Math.max(0.2, tPlanck - t550), 0, 1)));
+      }
+      formatCutNumber(cutNow, false);
+      const expNow = Math.round(lerp(-15, -34, (cutNow - 416) / (615 - 416)));
+      scaleValEl.innerHTML = `10<sup>${expNow}</sup> m`;
+      setLogBar(lerp(-14.77, -34.5, (cutNow - 416) / (615 - 416)));
+
+      heroWarp.update(u, t);
+      camZ = 7.2 - u * 0.8;
+      camX = Math.sin(t * 9.0) * 0.04 * u;
+      camY = 0.05 + Math.cos(t * 7.5) * 0.04 * u;
+      setMilestoneCallout({
+        show: true,
+        badge: 'SUB-ATOMIC VOID · SCALE VANISHING',
+        sub: `Cut #${Math.round(cutNow)} → approaching quantum floor`,
+        opacity: smoothstep(0.0, 0.14, u) * (1.0 - smoothstep(0.88, 1.0, u)),
+      });
+
+    } else if (t < tBH) {
+      // 10. CUT #615 PLANCK CUBE -> CUT #616 SHATTER & IMPLOSION
+      heroPlanck.root.visible = true;
+      const in616 = t >= tTry616;
+      const dt616Slice = t - t616Slice;
+      const implodeU = t >= tCollapse ? clamp((t - tCollapse) / Math.max(0.2, tBH - tCollapse), 0, 1) : 0;
+
+      skyTint = in616 ? 0x1d0919 : 0x071a30;
+      formatCutNumber(in616 ? 616 : 615, in616);
+      scaleValEl.innerHTML = '1.6×10<sup>−35</sup> m';
+      setLogBar(-34.80);
+
+      const enterU = easeOutCubic(clamp((t - tPlanck) / 0.38, 0, 1));
+      heroPlanck.root.scale.setScalar(lerp(0.55, 1.02, enterU));
+      heroPlanck.update(t, implodeU);
+
+      camZ = 8.15 - enterU * 0.35 - implodeU * 1.9;
+      if (t < tTry616) {
+        flashOpacity = updateLaserAndSparks(t - tPlanckSl, false, 0x35e6ff);
+        setMilestoneCallout({
+          show: true,
+          showKatex: true,
+          badge: 'CUT #615 · PIXEL SIZE OF REALITY',
+          sub: '',
+          style: 'gold',
+          opacity: enterU,
+        });
+      } else {
+        flashOpacity = updateLaserAndSparks(dt616Slice, true, 0xff5c77);
+        setMilestoneCallout({
+          show: true,
+          showKatex: false,
+          badge: 'CUT #616 · PHYSICS BREAKS',
+          sub: 'Energy density exceeds Schwarzschild limit!',
+          style: 'crimson',
+          opacity: 1.0 - implodeU * 0.5,
+        });
+      }
+
+    } else {
+      // 11. CUT #616 BLACK HOLE COLLAPSE + VIRAL FINALE
+      heroBlackHole.root.visible = true;
+      skyTint = 0x140a14;
+      const ageBH = t - tBH;
+      const finaleBlend = easeInOutCubic(clamp((t - tFinale) / 0.62, 0, 1));
+
+      if (finaleBlend < 0.5) {
+        formatCutNumber(616, true);
+        scaleValEl.innerHTML = 'r<sub>s</sub> &gt; ℓ<sub>P</sub>';
+      } else {
+        formatCutNumber(615, false);
+        scaleValEl.innerHTML = '1.6×10<sup>−35</sup> m';
+      }
+      setLogBar(-35.0);
+
+      heroBlackHole.update(t, ageBH, finaleBlend);
+      camZ = lerp(8.15, 8.35, finaleBlend) - Math.exp(-ageBH * 6.0) * 0.65;
+      const shake = Math.exp(-ageBH * 7.5) * 0.08;
+      camX = Math.sin(ageBH * 54.0) * shake;
+      camY = 0.05 + Math.cos(ageBH * 46.0) * shake;
+      flashOpacity = Math.exp(-Math.pow((ageBH - 0.04) / 0.14, 2)) * 0.72;
+
+      if (t < tFinale + 0.25) {
+        setMilestoneCallout({
+          show: true,
+          badge: 'CUT #616 · BLACK HOLE FORMED',
+          sub: 'Too much energy in a Planck volume',
+          style: 'crimson',
+          opacity: easeOutCubic(clamp(ageBH / 0.22, 0, 1)) * (1.0 - finaleBlend),
+        });
+      } else {
+        setMilestoneCallout({ show: false });
+      }
+
+      finaleEl.style.opacity = String(finaleBlend);
+      finaleEl.style.transform = `translateY(${((1.0 - finaleBlend) * 26).toFixed(1)}px)`;
+      brandFooterEl.style.opacity = String(smoothstep(0.35, 0.95, finaleBlend));
+    }
+
+    skyDome.material.uniforms.uTint.value.setHex(skyTint);
+    camera.position.set(camX, camY, camZ);
+    camera.lookAt(0, 0.02, 0);
+    flashLayerEl.style.opacity = String(clamp(flashOpacity, 0, 0.85));
+
+    renderer.render(scene, camera);
+  };
+
+  // ---------------------------------------------------------------------------
+  // Dedicated 4:5 Safe Cover Renderer: window.renderCover()
+  // ---------------------------------------------------------------------------
+  window.renderCover = function renderCover() {
+    topHudEl.style.display = 'none';
+    hookHeadlineEl.style.opacity = '0';
+    msCalloutEl.style.opacity = '0';
+    finaleEl.style.opacity = '0';
+    brandFooterEl.style.opacity = '0';
+    coverOverlayEl.style.display = 'block';
+
+    hideAllHeroes();
+    heroUniverse.root.visible = true;
+    heroUniverse.root.scale.setScalar(0.88);
+    heroUniverse.root.position.set(0, -0.14, 0);
+    // Mid-slice with BOTH glowing cosmic-web interior faces swung toward camera + blazing cyan laser!
+    heroUniverse.applySplit(0.58, 0.95, 0.55);
+
+    const flashOp = updateLaserAndSparks(0.09, false, 0x35e6ff);
+    skyDome.material.uniforms.uTint.value.setHex(0x11163b);
+    bgStarsGroup.rotation.set(0.12, 0.35, 0);
+
+    camera.position.set(0, 0.04, 8.30);
+    camera.lookAt(0, -0.02, 0);
+    flashLayerEl.style.opacity = String(clamp(flashOp * 0.38, 0, 0.30));
+
+    renderer.render(scene, camera);
+  };
+
+  if (params.get('mode') === 'cover') {
+    window.renderCover();
+  } else {
+    window.renderFrame(0.0, DEFAULT_TIMELINE);
+  }
+  window.__SCENE_READY__ = true;
+})();
+</script>
+</body>
+</html>
