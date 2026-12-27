@@ -7,3 +7,6 @@ __pycache__/
 *.py[cod]
 .DS_Store
 Thumbs.db
+
+# Temporary USAAAO exam PDFs (never commit raw PDFs)
+_tmp_usaaao_pdfs/

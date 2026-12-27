@@ -1006,9 +1006,18 @@
             height: auto;
             border-radius: var(--radius-md);
             border: 1px solid var(--border-light);
-            margin: 12px 0;
+            margin: 14px auto;
             cursor: zoom-in;
             display: block;
+        }
+        .user-diagram[src$=".svg"] {
+            background: #FFFFFF;
+            padding: 8px;
+            box-sizing: border-box;
+            width: 100%;
+            max-width: 780px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.32);
         }
 
         .task-box {
@@ -1317,6 +1326,12 @@
             object-fit: contain;
             border-radius: var(--radius-md);
             border: 1px solid var(--border-light);
+        }
+        #imageModal img.svg-modal-img {
+            background: #FFFFFF;
+            padding: 12px;
+            box-sizing: border-box;
+            width: min(90vw, 1080px);
         }
 
         /* --- RESPONSIVE BREAKPOINTS --- */
@@ -2389,6 +2404,8 @@
             const img = document.getElementById('img01');
             if (modal && img && el) {
                 img.src = el.src;
+                img.alt = el.alt || 'Enlarged diagram';
+                img.classList.toggle('svg-modal-img', /\.svg(?:$|[?#])/i.test(el.src || ''));
                 modal.style.display = 'flex';
             }
         };

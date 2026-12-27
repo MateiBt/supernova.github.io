@@ -42,9 +42,29 @@ const FILE_TO_MODULE = {
 const currentFileKey = window.location.pathname.split('/').pop().replace('.html', '');
 const activeModuleCode = FILE_TO_MODULE[currentFileKey] || null;
 
+const ROUND_ORDER_ASC = {
+    'Practice Round': 0,
+    'First Round': 1,
+    'NAO / Second Round': 2
+};
+
 // Unified registry (js/data/usaaao_index.js). Keep the historical oldest-year-first
 // display order on module pages; Array#sort is stable so paper order is preserved.
-const rawProblems = [...USAAAO_PROBLEMS].sort((a, b) => a.year - b.year);
+const rawProblems = [...USAAAO_PROBLEMS].sort((a, b) =>
+    (a.year - b.year) || ((ROUND_ORDER_ASC[a.round] ?? 9) - (ROUND_ORDER_ASC[b.round] ?? 9))
+);
+
+function isNaoProblem(problem) {
+    return problem && (problem.round === 'NAO / Second Round' || problem.format === 'free-response');
+}
+
+function buildSourceBadgeHtml(problem) {
+    if (isNaoProblem(problem)) {
+        const formatLabel = problem.format === 'mcq' ? 'MCQ' : 'Free-Response';
+        return `<span class="source-badge round-badge-nao">${problem.id} · USAAAO NAO · ${problem.year} · ${formatLabel}</span>`;
+    }
+    return `<span class="source-badge">${problem.id} / ${problem.competition} ${problem.year}</span>`;
+}
 
 // Filter problems for the current module page (defaults untagged legacy problems to T1)
 const allProblems = activeModuleCode
@@ -100,8 +120,8 @@ function syncPracticeSidebar() {
 function normalizeDiagramHtml(html) {
     if (!html) return '';
     return html
-        .replace(/src="assets\//g, 'src="../assets/')
-        .replace(/(USAAAO_\d{4}\/Q[\d-]+_USAAAO_\d{4})\.png/gi, '$1.jpeg');
+        .replace(/src=(["'])assets\//g, 'src=$1../assets/')
+        .replace(/(USAAAO_\d{4}\/Q[\d-]+_USAAAO_\d{4})\.png(?=["'])/gi, '$1.jpeg');
 }
 
 function getGuestBarHost() {
@@ -165,11 +185,11 @@ function buildAuthenticatedCard(problem) {
     const solveBtnText = solved ? 'Solved' : 'Mark as Solved';
 
     const card = document.createElement('div');
-    card.className = 'problem-card';
+    card.className = isNaoProblem(problem) ? 'problem-card nao-card' : 'problem-card';
 
     card.innerHTML = `
         <div class="card-header-badges">
-            <span class="source-badge">${problem.id} / ${problem.competition} ${problem.year}</span>
+            ${buildSourceBadgeHtml(problem)}
             <span class="diff-badge diff-${problem.difficultyClass}"><i class="fas fa-${problem.icon}"></i> Diff: ${problem.difficultyText}</span>
         </div>
         <div class="problem-text">
@@ -182,7 +202,7 @@ function buildAuthenticatedCard(problem) {
             </button>
         </div>
         <details>
-            <summary>View Solution</summary>
+            <summary>${isNaoProblem(problem) ? 'View Official Step-by-Step Solution' : 'View Solution'}</summary>
             <div class="solution-box">
                 ${normalizeDiagramHtml(problem.solutionHtml)}
             </div>
@@ -203,13 +223,13 @@ function buildAuthenticatedCard(problem) {
 
 function buildGuestUnlockedSampleCard(problem) {
     const card = document.createElement('div');
-    card.className = 'problem-card';
+    card.className = isNaoProblem(problem) ? 'problem-card nao-card' : 'problem-card';
     card.dataset.guestSample = problem.uniqueId;
 
     card.innerHTML = `
         <div class="card-header-badges">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <span class="source-badge">${problem.id} / ${problem.competition} ${problem.year}</span>
+                ${buildSourceBadgeHtml(problem)}
                 <span class="sn-guest-badge"><i class="fa-solid fa-unlock"></i> Guest Sample Unlocked</span>
             </div>
             <span class="diff-badge diff-${problem.difficultyClass}"><i class="fas fa-${problem.icon}"></i> Diff: ${problem.difficultyText}</span>
@@ -245,7 +265,9 @@ function buildGuestUnlockedSampleCard(problem) {
 
 function buildGuestLockedProblemCard(problem) {
     const card = document.createElement('div');
-    card.className = 'problem-card sn-problem-locked';
+    card.className = isNaoProblem(problem)
+        ? 'problem-card nao-card sn-problem-locked'
+        : 'problem-card sn-problem-locked';
     card.dataset.guestLocked = problem.uniqueId;
 
     // Anti-abuse: do NOT inject problem.description or problem.solutionHtml into the DOM for guests.
@@ -258,7 +280,7 @@ function buildGuestLockedProblemCard(problem) {
     card.innerHTML = `
         <div class="card-header-badges">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <span class="source-badge">${problem.id} / ${problem.competition} ${problem.year}</span>
+                ${buildSourceBadgeHtml(problem)}
                 <span class="sn-locked-badge"><i class="fa-solid fa-lock"></i> Sign In Required</span>
             </div>
             <span class="diff-badge diff-${problem.difficultyClass}"><i class="fas fa-${problem.icon}"></i> Diff: ${problem.difficultyText}</span>
@@ -349,31 +371,100 @@ function renderPaginationControls() {
     const totalPages = Math.ceil(filteredProblems.length / itemsPerPage);
     if (totalPages <= 1) return;
 
-    for (let i = 1; i <= totalPages; i++) {
+    const goToPage = (target) => {
+        if (target < 1 || target > totalPages || target === currentPage) return;
+        if (!isAuthenticated() && target > 1) {
+            triggerGuestLimitModal({ context: 'locked_problem', mode: 'signup' });
+            return;
+        }
+        currentPage = target;
+        renderPage();
+        const mainEl = document.querySelector('.dashboard-main');
+        if (mainEl) {
+            mainEl.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+            const section = document.querySelector('.problem-section');
+            if (section) {
+                window.scrollTo({
+                    top: section.offsetTop - 120,
+                    behavior: 'smooth'
+                });
+            }
+        }
+    };
+
+    const makeBtn = (label, page, { active = false, disabled = false, ariaLabel = '' } = {}) => {
         const btn = document.createElement('button');
-        btn.className = 'page-btn' + (i === currentPage ? ' active' : '');
-        btn.innerText = i;
-        btn.onclick = () => {
-            if (!isAuthenticated() && i > 1) {
-                triggerGuestLimitModal({ context: 'locked_problem', mode: 'signup' });
-                return;
-            }
-            currentPage = i;
-            renderPage();
-            const mainEl = document.querySelector('.dashboard-main');
-            if (mainEl) {
-                mainEl.scrollTo({ top: 0, behavior: 'smooth' });
-            } else {
-                const section = document.querySelector('.problem-section');
-                if (section) {
-                    window.scrollTo({
-                        top: section.offsetTop - 120,
-                        behavior: 'smooth'
-                    });
-                }
-            }
-        };
-        container.appendChild(btn);
+        btn.type = 'button';
+        btn.className = 'page-btn' + (active ? ' active' : '');
+        btn.textContent = label;
+        if (ariaLabel) btn.setAttribute('aria-label', ariaLabel);
+        if (disabled) {
+            btn.disabled = true;
+            btn.style.opacity = '0.4';
+            btn.style.cursor = 'not-allowed';
+        } else {
+            btn.onclick = () => goToPage(page);
+        }
+        return btn;
+    };
+
+    const items = [];
+    if (totalPages <= 9) {
+        for (let i = 1; i <= totalPages; i++) items.push(i);
+    } else {
+        items.push(1);
+        const start = Math.max(2, currentPage - 2);
+        const end = Math.min(totalPages - 1, currentPage + 2);
+        if (start > 2) items.push('...');
+        for (let i = start; i <= end; i++) items.push(i);
+        if (end < totalPages - 1) items.push('...');
+        items.push(totalPages);
+    }
+
+    if (totalPages > 9) {
+        container.appendChild(makeBtn('‹', currentPage - 1, { disabled: currentPage === 1, ariaLabel: 'Previous page' }));
+    }
+
+    for (const item of items) {
+        if (item === '...') {
+            const span = document.createElement('span');
+            span.className = 'page-ellipsis';
+            span.textContent = '…';
+            span.setAttribute('aria-hidden', 'true');
+            container.appendChild(span);
+        } else {
+            container.appendChild(makeBtn(String(item), item, { active: item === currentPage }));
+        }
+    }
+
+    if (totalPages > 9) {
+        container.appendChild(makeBtn('›', currentPage + 1, { disabled: currentPage === totalPages, ariaLabel: 'Next page' }));
+    }
+}
+
+function mountRoundFilter() {
+    if (document.getElementById('roundFilter')) return;
+    const filtersBox = document.querySelector('.filters-container');
+    if (!filtersBox) return;
+
+    const group = document.createElement('div');
+    group.className = 'filter-group';
+    group.innerHTML = `
+        <label class="filter-label" for="roundFilter">Exam Round</label>
+        <select id="roundFilter" class="filter-select">
+            <option value="all">All Rounds</option>
+            <option value="first">First Round (MCQ)</option>
+            <option value="nao">NAO / Second Round (Free-Response)</option>
+        </select>
+    `;
+
+    const searchInput = document.getElementById('searchFilter');
+    const searchGroup = searchInput ? searchInput.closest('.filter-group') : null;
+    if (searchGroup && searchGroup.parentElement === filtersBox) {
+        searchGroup.insertAdjacentElement('afterend', group);
+    } else {
+        filtersBox.appendChild(group);
     }
 }
 
@@ -384,10 +475,12 @@ window.applyFilters = function(resetPage = false) {
     }
 
     const searchInput = document.getElementById('searchFilter');
+    const roundInput = document.getElementById('roundFilter');
     const diffInput = document.getElementById('diffFilter');
     const statusInput = document.getElementById('statusFilter');
 
     const searchVal = searchInput ? searchInput.value.toLowerCase() : '';
+    const roundVal = roundInput ? roundInput.value : 'all';
     const diffVal = diffInput ? diffInput.value : 'all';
     const statusVal = statusInput ? statusInput.value : 'all';
 
@@ -397,8 +490,17 @@ window.applyFilters = function(resetPage = false) {
         const searchableDesc = (authed || isGuestSampleProblem(problem.uniqueId))
             ? problem.description
             : '';
-        const textToSearch = `${problem.id} ${problem.competition} ${problem.year} ${problem.title} ${searchableDesc}`.toLowerCase();
+        const textToSearch = `${problem.id} ${problem.competition} ${problem.year} ${problem.round || ''} ${problem.format || ''} ${problem.title} ${searchableDesc}`.toLowerCase();
         const matchSearch = textToSearch.includes(searchVal);
+
+        let matchRound = false;
+        if (roundVal === 'all') {
+            matchRound = true;
+        } else if (roundVal === 'nao') {
+            matchRound = isNaoProblem(problem);
+        } else if (roundVal === 'first') {
+            matchRound = !isNaoProblem(problem);
+        }
 
         let matchDiff = false;
         if (diffVal === 'all') {
@@ -417,7 +519,7 @@ window.applyFilters = function(resetPage = false) {
             matchStatus = true;
         }
 
-        return matchSearch && matchDiff && matchStatus;
+        return matchSearch && matchRound && matchDiff && matchStatus;
     });
 
     // Pin whitelisted guest sample problem first for unauthenticated visitors
@@ -477,11 +579,15 @@ window.handleProblemSolved = async function(uniqueId) {
 window.openImageModal = function(element) {
     const modal = document.getElementById("imageModal");
     const modalImg = document.getElementById("img01");
-    if (!modal || !modalImg) return;
+    if (!modal || !modalImg || !element) return;
     modal.style.display = "flex";
     modal.style.alignItems = "center";
     modal.style.justifyContent = "center";
     modalImg.src = element.src;
+    modalImg.alt = element.alt || "Enlarged diagram";
+    const isSvg = /\.svg(?:$|[?#])/i.test(element.src || "");
+    modalImg.style.background = isSvg ? "#FFFFFF" : "";
+    modalImg.style.padding = isSvg ? "10px" : "";
 };
 
 window.closeImageModal = function() {
@@ -497,12 +603,15 @@ document.addEventListener('keydown', function(event) {
 
 function init() {
     syncPracticeSidebar();
+    mountRoundFilter();
 
     const sEl = document.getElementById('searchFilter');
+    const rEl = document.getElementById('roundFilter');
     const dEl = document.getElementById('diffFilter');
     const stEl = document.getElementById('statusFilter');
 
     if (sEl) sEl.addEventListener('keyup', () => window.applyFilters(true));
+    if (rEl) rEl.addEventListener('change', () => window.applyFilters(true));
     if (dEl) dEl.addEventListener('change', () => window.applyFilters(true));
     if (stEl) stEl.addEventListener('change', () => window.applyFilters(true));
 

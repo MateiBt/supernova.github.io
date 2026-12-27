@@ -116,13 +116,8 @@ SUBTITLE_PHRASES: list[dict[str, Any]] = [
     },
     {
         "start": ["Wait"],
-        "end": ["Wait"],
-        "lines": ["Wait:"],
-    },
-    {
-        "start": ["what", "color"],
         "end": ["your", "house"],
-        "lines": ["what color does it turn", "after he passes your house?"],
+        "lines": ["Wait: what color does it turn", "after he passes your house?"],
     },
     {
         "start": ["Comment", "it"],
@@ -238,12 +233,12 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     events: list[str] = []
     for idx, (st, en, lines) in enumerate(resolved):
         is_last = idx == len(resolved) - 1
-        # End final subtitle cleanly before the bottom credit fades in during the 2.2s hold
-        next_st = resolved[idx + 1][0] if not is_last else last_word_end + 0.30
+        # End final subtitle cleanly before the bottom credit fades in during the 1.1s hold
+        next_st = resolved[idx + 1][0] if not is_last else last_word_end + 0.16
         cue_st = max(0.0, st - 0.04)
-        tail_pad = 0.24 if is_last else 0.20
-        cue_en = min(en + tail_pad, next_st - 0.05)
-        cue_en = max(cue_en, cue_st + 0.32)
+        tail_pad = 0.11 if is_last else 0.14
+        cue_en = min(en + tail_pad, next_st - 0.04)
+        cue_en = max(cue_en, cue_st + 0.30)
 
         styled = [_apply_highlights(ln) for ln in lines]
         body = r"\N".join(styled)
@@ -498,6 +493,9 @@ def verify_exports(
         assert abs(dur - expected_duration) <= 0.15, (
             f"{mp4.name} duration {dur:.3f}s vs expected {expected_duration:.3f}s"
         )
+        assert 20.5 <= dur <= 23.0, (
+            f"{mp4.name} duration {dur:.3f}s is outside required [20.5s, 23.0s] pacing window!"
+        )
         vd = _vol(mp4)
         summary[label] = {
             "path": str(mp4),
@@ -535,11 +533,11 @@ def extract_qa_keyframes(mp4_path: Path, cues: dict[str, Any], qa_dir: Path) -> 
 
     samples = [
         ("00_frame0_hook", 0.00),
-        ("01_beat1_shift", min(float(cues["cue_wouldnt_look_red"]) + 1.15, total - 0.1)),
-        ("02_beat2_wavefronts_325", min(float(cues["cue_325"]) + 0.45, total - 0.1)),
-        ("03_beat3_uv_invisible", min(float(cues["cue_invisible"]) + 0.45, total - 0.1)),
-        ("04_beat4_flyby_mystery", min(float(cues["cue_passes_house"]) + 0.90, total - 0.1)),
-        ("05_final_hold_credit", max(0.0, total - 0.45)),
+        ("01_beat1_shift", min(float(cues["cue_wouldnt_look_red"]) + 0.85, total - 0.1)),
+        ("02_beat2_wavefronts_325", min(float(cues["cue_325"]) + 0.40, total - 0.1)),
+        ("03_beat3_uv_invisible", min(float(cues["cue_invisible"]) + 0.30, total - 0.1)),
+        ("04_beat4_flyby_mystery", min(float(cues["cue_passes_house"]) + 0.65, total - 0.1)),
+        ("05_final_hold_credit", max(0.0, total - 0.35)),
     ]
     extracted: list[Path] = []
     for name, t_sec in samples:

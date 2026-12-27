@@ -837,6 +837,7 @@
           noseRGB = [255, 59, 92],
           noseVisibility = 1.0,
           ghostRingAlpha = 0.0,
+          mysteryRingAlpha = 0.0,
           shockAlpha = 0.0,
           shockShift = 0.0, // 0 = crimson-cyan-violet, 1 = pure electric cyan-violet
           airGlowAlpha = 0.0,
@@ -1249,6 +1250,56 @@
           ctx.restore();
         }
 
+        // 9. Beat 4 Faint Pulsing Dashed '?' Ring when Receding Past 700 nm (zero spoilers!)
+        if (mysteryRingAlpha > 0.01) {
+          ctx.save();
+          const mPulse = 0.5 + 0.5 * Math.sin(t * 5.6);
+          const ringScale = 1.0 + 0.055 * mPulse;
+          const a = mysteryRingAlpha * (0.76 + 0.24 * mPulse);
+
+          // Soft translucent mystery halo (subtle cool-white + faint deep-ruby edge)
+          const mHalo = ctx.createRadialGradient(0, 0, 8, 0, 0, 42);
+          mHalo.addColorStop(0.0, "rgba(255, 255, 255, 0)");
+          mHalo.addColorStop(0.55, `rgba(255, 224, 232, ${(0.16 * a).toFixed(3)})`);
+          mHalo.addColorStop(1.0, "rgba(180, 56, 82, 0)");
+          ctx.fillStyle = mHalo;
+          ctx.beginPath();
+          ctx.arc(0, 0, 42, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Crisp rotating dashed ring matching Beat 3 invisible aesthetic
+          ctx.setLineDash([6.5, 5]);
+          ctx.lineDashOffset = -t * 14;
+          ctx.strokeStyle = `rgba(245, 247, 250, ${(0.88 * a).toFixed(3)})`;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.arc(0, 0, 22 * ringScale, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Subtle 4-point outer reticle ticks
+          ctx.strokeStyle = `rgba(255, 207, 92, ${(0.50 * a).toFixed(3)})`;
+          ctx.lineWidth = 1.7;
+          const mr = 27.5 * ringScale;
+          ctx.beginPath();
+          ctx.moveTo(mr, 0); ctx.lineTo(mr + 6.5, 0);
+          ctx.moveTo(-mr, 0); ctx.lineTo(-mr - 6.5, 0);
+          ctx.moveTo(0, mr); ctx.lineTo(0, mr + 6.5);
+          ctx.moveTo(0, -mr); ctx.lineTo(0, -mr - 6.5);
+          ctx.stroke();
+
+          // Upright centered pulsing '?' glyph inside the dashed nose ring
+          ctx.rotate(-tiltRad);
+          ctx.shadowColor = `rgba(255, 255, 255, ${(0.55 * a).toFixed(3)})`;
+          ctx.shadowBlur = 12;
+          ctx.font = "700 24px 'Space Mono', monospace";
+          ctx.fillStyle = `rgba(255, 255, 255, ${(0.95 * a).toFixed(3)})`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("?", 0, 1.5);
+          ctx.restore();
+        }
+
         ctx.restore();
       }
 
@@ -1487,10 +1538,10 @@
           elB1Accent.style.textShadow = "0 0 30px rgba(255, 59, 92, 0.42), 0 8px 28px rgba(4, 7, 18, 0.9)";
         }
 
-        // Heroic zoomed-in sleigh + Rudolph streaking across y = 840 (strictly inside x = 80..920)
+        // Heroic zoomed-in sleigh + Rudolph streaking cleanly across y = 788 (strictly inside x = 80..920)
         const bob = Math.sin(t * 2.2) * 11;
         const noseX = 720 + Math.sin(t * 0.9) * 14;
-        const noseY = 825 + bob;
+        const noseY = 788 + bob;
 
         // Approaching chromatic wavefront pulses streaming ahead at Frame 0
         ctx.save();
@@ -1521,7 +1572,7 @@
           reindeerStride: 1.0
         });
 
-        // Crisp floating wavelength readout badge cleanly below Rudolph's nose (y = 1010..1072)
+        // Crisp floating wavelength readout badge cleanly below Rudolph's nose
         const badgeText = shiftU < 0.08
           ? "REST: λ₀ = 650 nm (RED)"
           : `DOPPLER SHIFT: ${Math.round(curNm)} nm`;
@@ -1529,7 +1580,7 @@
         const bw = ctx.measureText(badgeText).width + 44;
         const bh = 48;
         const bx = SAFE_CX - bw * 0.5;
-        const by = 1046;
+        const by = 1014;
 
         roundRectPath(bx, by, bw, bh, 14);
         ctx.fillStyle = "rgba(8, 13, 27, 0.86)";
@@ -1548,30 +1599,6 @@
         ctx.textAlign = "left";
         ctx.textBaseline = "middle";
         ctx.fillText(badgeText, bx + 38, by + bh * 0.5 + 1);
-
-        // Subtle velocity vector arrow cleanly above the sleigh
-        const vx0 = 420;
-        const vx1 = 680;
-        const vy = 626;
-        ctx.strokeStyle = "rgba(53, 230, 255, 0.72)";
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.moveTo(vx0, vy);
-        ctx.lineTo(vx1, vy);
-        ctx.stroke();
-        ctx.fillStyle = "#35E6FF";
-        ctx.beginPath();
-        ctx.moveTo(vx1 + 12, vy);
-        ctx.lineTo(vx1 - 4, vy - 8);
-        ctx.lineTo(vx1 - 4, vy + 8);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.font = "700 21px 'Space Mono', monospace";
-        ctx.fillStyle = "#35E6FF";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "bottom";
-        ctx.fillText("v = 0.60 c  →", (vx0 + vx1) * 0.5, vy - 12);
 
         ctx.restore();
       }
@@ -1997,10 +2024,23 @@
         ctx.save();
         ctx.globalAlpha = weight;
 
-        // Flyby choreography synced precisely to "passes your house?" (t = 26.22s) & Doppler swoosh (26.16s)
-        const flyU = smoothstep(cues.cue_what_color - 0.15, cues.cue_passes_house + 1.35, t);
-        const postPassU = smoothstep(cues.cue_passes_house - 0.10, cues.cue_passes_house + 1.15, t);
-        const holdDrift = Math.max(0, t - (cues.cue_passes_house + 1.35));
+        // Tightened flyby & spectrum-marker choreography synced precisely to "passes your house?"
+        const flyU = smoothstep(cues.cue_what_color - 0.15, cues.cue_passes_house + 0.95, t);
+        const postPassU = smoothstep(cues.cue_passes_house - 0.10, cues.cue_passes_house + 0.85, t);
+        const holdDrift = Math.max(0, t - (cues.cue_passes_house + 0.95));
+
+        // Spectrum marker slides past Red (0.74 -> 700 nm boundary at 0.80 -> ??? at 0.93)
+        const recSlideU = smoothstep(cues.cue_passes_house - 0.12, cues.cue_passes_house + 0.88, t);
+        const recMarkerNorm = lerp(0.74, 0.93, easeOutCubic(recSlideU));
+        const qPulse = 0.5 + 0.5 * Math.sin(t * 6.0);
+
+        // Physics-consistent nose vanish: as marker crosses 700 nm (0.80) into ???,
+        // smoothly fade Rudolph's nose from deep dim red into a faint pulsing dashed '?' ring!
+        const dimRedU = smoothstep(0.74, 0.83, recMarkerNorm);
+        const vanishBeyond700U = smoothstep(0.78, 0.89, recMarkerNorm);
+        const recedingNoseRGB = mixRGB([255, 59, 92], [135, 22, 46], dimRedU);
+        const recedingNoseVis = lerp(0.90, 0.0, easeOutCubic(vanishBeyond700U));
+        const recedingMysteryAlpha = smoothstep(0.79, 0.90, recMarkerNorm);
 
         // 1. Dark-Glass Receding Flyby Stage (y = 608..1122, x = 84..916)
         const stX = SAFE_L + 4;
@@ -2028,9 +2068,9 @@
         drawWarmRooftop(roofX, roofY, weight);
 
         // Sleigh streaks past rooftop from left-mid -> upper-right deep stars (staying cleanly inside viewport margin)
-        const sleighX = lerp(stX + 270, stX + stW - 122, easeOutCubic(flyU)) + Math.min(holdDrift * 8, 22);
-        const sleighY = lerp(stY + 260, stY + 134, easeOutCubic(flyU)) - Math.min(holdDrift * 3.5, 10);
-        const sleighScale = lerp(1.06, 0.72, easeOutCubic(flyU));
+        const sleighX = lerp(stX + 270, stX + stW - 122, easeOutCubic(flyU)) + Math.min(holdDrift * 8, 20);
+        const sleighY = lerp(stY + 260, stY + 134, easeOutCubic(flyU)) - Math.min(holdDrift * 3.5, 9);
+        const sleighScale = lerp(1.06, 0.74, easeOutCubic(flyU));
 
         // Visibly STRETCHED trailing light waves radiating behind the receding sleigh toward the rooftop!
         ctx.save();
@@ -2089,15 +2129,16 @@
         }
         ctx.restore();
 
-        // Draw receding sleigh
+        // Draw receding sleigh: nose smoothly dims red -> vanishes into faint pulsing dashed '?' ring!
         drawSleighAndRudolph(sleighX, sleighY, sleighScale, {
           tiltRad: -0.22,
           t,
-          noseRGB: mixRGB([255, 59, 92], [215, 52, 82], postPassU),
-          noseVisibility: 0.92,
-          shockAlpha: 0.25 * (1 - postPassU * 0.5),
+          noseRGB: recedingNoseRGB,
+          noseVisibility: recedingNoseVis,
+          mysteryRingAlpha: recedingMysteryAlpha,
+          shockAlpha: 0.25 * (1 - vanishBeyond700U),
           shockShift: 0.0,
-          airGlowAlpha: 0.22,
+          airGlowAlpha: 0.26,
           drawFullSleigh: true,
           reindeerStride: 0.95
         });
@@ -2140,11 +2181,6 @@
         ctx.restore(); // end stage clip
 
         // 2. Receding Mystery Spectrum Bar below (y = 1146..1368)
-        // Pulsing white "? nm" marker slides past Red (0.74) off the right edge into ??? (0.93)
-        const recSlideU = smoothstep(cues.cue_passes_house - 0.12, cues.cue_passes_house + 1.15, t);
-        const recMarkerNorm = lerp(0.74, 0.93, easeOutCubic(recSlideU));
-        const qPulse = 0.5 + 0.5 * Math.sin(t * 6.0);
-
         drawSpectrumBar(SAFE_L + 4, 1146, SAFE_W - 8, 222, {
           alpha: weight,
           markerNorm: recMarkerNorm,
@@ -2189,19 +2225,19 @@
         elCoverOverlay.style.display = "none";
         const cues = Object.assign({}, DEFAULT_CUES, (timeline && timeline.cues) || {});
 
-        // Beat transition timestamps aligned to Whisper speech pauses
-        const tB2 = cues.cue_as_the_sleigh - 0.32;     // ~7.06s
-        const tB3 = cues.cue_ultraviolet - 0.32;       // ~18.58s
-        const tB4 = cues.cue_wait - 0.18;              // ~23.24s
+        // Tightened beat transition timestamps aligned cleanly to Whisper speech pauses
+        const tB2 = cues.cue_as_the_sleigh - 0.18;
+        const tB3 = cues.cue_ultraviolet - 0.18;
+        const tB4 = cues.cue_wait - 0.22;
 
-        // Smooth cross-fade weights (Beat 1 is 1.000 at t = 0.00s!)
-        const w1 = 1.0 - smoothstep(tB2, tB2 + 0.45, t);
-        const w2 = smoothstep(tB2, tB2 + 0.45, t) * (1.0 - smoothstep(tB3, tB3 + 0.45, t));
-        const w3 = smoothstep(tB3, tB3 + 0.45, t) * (1.0 - smoothstep(tB4, tB4 + 0.42, t));
-        const w4 = smoothstep(tB4, tB4 + 0.42, t);
+        // Crisp 0.32s cross-fade weights (Beat 1 is 1.000 at t = 0.00s!)
+        const w1 = 1.0 - smoothstep(tB2, tB2 + 0.32, t);
+        const w2 = smoothstep(tB2, tB2 + 0.32, t) * (1.0 - smoothstep(tB3, tB3 + 0.32, t));
+        const w3 = smoothstep(tB3, tB3 + 0.32, t) * (1.0 - smoothstep(tB4, tB4 + 0.30, t));
+        const w4 = smoothstep(tB4, tB4 + 0.30, t);
 
         const streakFactor = w1 * 0.95 + w2 * 0.35 + w3 * 0.72 + w4 * 0.40;
-        const uvMood = w3 + w2 * smoothstep(cues.cue_325 - 0.5, cues.cue_325 + 0.5, t) * 0.6;
+        const uvMood = w3 + w2 * smoothstep(cues.cue_325 - 0.4, cues.cue_325 + 0.4, t) * 0.6;
         const warmMood = w4;
 
         drawCosmosBackdrop(t, streakFactor, uvMood, warmMood);
@@ -2220,9 +2256,9 @@
 
         // Beat 2: Top pill + KaTeX Relativity Formula (progressive '= 325 nm' reveal on cue_325!)
         setOverlay(elB2Top, w2, (1 - w2) * -10);
-        const mathIn = smoothstep(cues.cue_relativity_squeezes - 0.25, cues.cue_relativity_squeezes + 0.55, t);
+        const mathIn = smoothstep(cues.cue_relativity_squeezes - 0.20, cues.cue_relativity_squeezes + 0.42, t);
         setOverlay(elB2Math, w2 * mathIn, (1 - mathIn) * 18);
-        const rhsIn = smoothstep(cues.cue_325 - 0.25, cues.cue_325 + 0.35, t);
+        const rhsIn = smoothstep(cues.cue_325 - 0.20, cues.cue_325 + 0.28, t);
         const elEqLhs = document.getElementById("eq-doppler-lhs");
         const elEqRhs = document.getElementById("eq-doppler-rhs");
         if (elEqLhs) {
@@ -2232,26 +2268,26 @@
           elEqRhs.style.opacity = clamp(rhsIn, 0, 1).toFixed(3);
           elEqRhs.style.transform = `translate3d(0, ${((1 - rhsIn) * 8).toFixed(1)}px, 0)`;
         }
-        const subIn = smoothstep(cues.cue_right_in_half - 0.15, cues.cue_325 + 0.35, t);
+        const subIn = smoothstep(cues.cue_right_in_half - 0.12, cues.cue_325 + 0.28, t);
         elEqSub.style.opacity = clamp(subIn, 0, 1).toFixed(3);
         elEqSub.style.transform = `translate3d(0, ${((1 - subIn) * 10).toFixed(1)}px, 0)`;
 
         // Beat 3: UV-A Invisible Header + Visible Range Comparison Card
         setOverlay(elB3Top, w3, (1 - w3) * -12);
-        const visCardIn = smoothstep(cues.cue_ultraviolet + 0.35, cues.cue_invisible + 0.25, t);
+        const visCardIn = smoothstep(cues.cue_ultraviolet + 0.25, cues.cue_invisible + 0.20, t);
         setOverlay(elB3Bottom, w3 * visCardIn, (1 - visCardIn) * 16);
 
         // Beat 4: Centered Dark-Glass Comment Prompt Card
-        const promptIn = smoothstep(tB4 + 0.05, cues.cue_what_color + 0.25, t);
+        const promptIn = smoothstep(tB4 + 0.04, cues.cue_what_color + 0.18, t);
         setOverlay(elB4Prompt, w4 * promptIn, (1 - promptIn) * -16);
         const commentPulse = t >= cues.cue_comment
           ? 0.85 + 0.15 * Math.sin((t - cues.cue_comment) * 5.5)
           : 0.78;
         elB4Sub.style.opacity = commentPulse.toFixed(3);
 
-        // Final 2.2s Hold Quiet Credit (fades in ONLY after final subtitle ends!)
-        const creditStart = Math.max(cues.last_word_end + 0.34, cues.cue_final_hold + 0.22);
-        const creditAlpha = smoothstep(creditStart, creditStart + 0.45, t);
+        // Final 1.1s Hold Quiet Credit (fades in cleanly right after final subtitle ends!)
+        const creditStart = cues.last_word_end + 0.16;
+        const creditAlpha = smoothstep(creditStart, creditStart + 0.28, t);
         setOverlay(elFinalCredit, creditAlpha, (1 - creditAlpha) * 10);
       };
 
