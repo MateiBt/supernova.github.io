@@ -9,10 +9,10 @@
 | **USAAAO Practice Round (2015)** | 20 | `js/data/usaaao_2015_practice.js` (Q1–Q20) |
 | **USAAAO First Round (2015–2026)** | 340 | 12 papers covering 365 individual MCQs (some combined multi-part entries) |
 | **USAAAO NAO / Second Round (2014–2026)** | 145 | 13 papers (`usaaao_nao_2014.js` – `usaaao_nao_2026.js`, incl. 2025 & 2026 NAC) |
-| **POTD (Daily Rotations)** | 77 | `js/data/rotations_data.js` |
-| **POTW (Weekly Flagship)** | 10 | `js/data/rotations_data.js` (Weeks 1–10) |
+| **POTD (Daily Rotations)** | 80 | `js/data/rotations_data.js` |
+| **POTW (Weekly Flagship)** | 12 | `js/data/rotations_data.js` (Weeks 1–12) |
 | **POTM (Monthly Flagship)** | 2 | `js/data/rotations_data.js` (Months 1–2) |
-| **Grand Total** | **594** | **100% registered in `js/auth.js` `difficultyMap` (634 total entries incl. legacy aliases)** |
+| **Grand Total** | **599** | **100% registered in `js/auth.js` `difficultyMap` (639 total entries incl. legacy aliases)** |
 
 ### Per-Module Curriculum Breakdown (`T1–T12`, `D1–D2`, `O1–O2`)
 
@@ -20,14 +20,14 @@
 |---|---|---:|---:|---:|
 | `T1` | Positional & Celestial Mechanics | 163 | 16 | **179** |
 | `T2` | Radiation Physics & Relativity | 30 | 9 | **39** |
-| `T3` | Astronomical Instrumentation | 31 | 5 | **36** |
+| `T3` | Astronomical Instrumentation | 31 | 6 | **37** |
 | `T4` | Stellar Parameters & Spectra | 43 | 7 | **50** |
 | `T5` | Stellar Structure & Atmospheres | 26 | 6 | **32** |
-| `T6` | Interstellar Medium & Star Formation | 8 | 6 | **14** |
-| `T7` | Stellar Evolution | 25 | 3 | **28** |
+| `T6` | Interstellar Medium & Star Formation | 8 | 7 | **15** |
+| `T7` | Stellar Evolution | 25 | 4 | **29** |
 | `T8` | Stellar Remnants & GR | 20 | 9 | **29** |
-| `T9` | Planetary Systems & Exoplanets | 59 | 5 | **64** |
-| `T10` | Galactic Structure | 22 | 4 | **26** |
+| `T9` | Planetary Systems & Exoplanets | 59 | 6 | **65** |
+| `T10` | Galactic Structure | 22 | 5 | **27** |
 | `T11` | Galactic Evolution & AGN | 4 | 5 | **9** |
 | `T12` | Cosmology & Universe Structure | 37 | 5 | **42** |
 | `D1` | Data Analysis: Methods & Plotting | 1 | 3 | **4** |
@@ -112,7 +112,7 @@
 - **USAAAO sampled quantitative recalculation (17 problems across 2015–2026 First Round & NAO):** 17/17 PASS within `< 0.4%` (`p1_usaaao_nao_2015`–`2026`, `q5_6_usaaao_2015`, `q2_3_usaaao_2017`, `q8_9_usaaao_2019`, `q2_3_usaaao_2020`, `q12_usaaao_2023`, `q11_12_usaaao_2024`, `q4_usaaao_2025`, `q10_usaaao_2026`).
 - **Unverified / Missing Exam PDFs:** **2026 Third Exam (Theory / Practical)** is not yet present in `js/data/`.
 
-## 4. Figure Classification Inventory (All 594 Problems)
+## 4. Figure Classification Inventory (All 599 Problems)
 
 Every problem is sorted into one of four mutually exclusive figure buckets:
 - **Bucket A (Keep Intact):** Already has a hand-made GeoGebra `user-diagram` or authentic official exam photo, star chart, or data plot.
@@ -122,13 +122,13 @@ Every problem is sorted into one of four mutually exclusive figure buckets:
 
 | Collection | Bucket A (Keep) | Bucket B (Schematic) | Bucket C (Plot) | Bucket D (Skip) | Total |
 |---|---:|---:|---:|---:|---:|
-| POTD | 76 | 0 | 0 | 1 | 77 |
+| POTD | 79 | 0 | 0 | 1 | 80 |
 | POTM | 2 | 0 | 0 | 0 | 2 |
-| POTW | 10 | 0 | 0 | 0 | 10 |
+| POTW | 12 | 0 | 0 | 0 | 12 |
 | USAAAO First Round | 57 | 160 | 71 | 52 | 340 |
 | USAAAO NAO / Second Round | 32 | 54 | 57 | 2 | 145 |
 | USAAAO Practice Round | 0 | 14 | 3 | 3 | 20 |
-| **TOTAL** | **177** | **228** | **131** | **58** | **594** |
+| **TOTAL** | **182** | **228** | **131** | **58** | **599** |
 
 ### Wave F1 Target Roster (POTM & POTW Breakdown)
 
@@ -146,11 +146,13 @@ Every problem is sorted into one of four mutually exclusive figure buckets:
 | `potw_2026_w8` | `T7` | **Bucket A** | `assets/img/figures/rotations/potw_2026_w8_desc.svg`, `assets/img/figures/rotations/potw_2026_w8_sol.svg` | Wave F1 deterministic SVG(s) (`_desc.svg` / `_sol.svg`) |
 | `potw_2026_w9` | `T12` | **Bucket A** | `assets/img/figures/rotations/potw_2026_w9_sol.svg` | Wave F1 deterministic SVG(s) (`_desc.svg` / `_sol.svg`) |
 | `potw_2026_w10` | `T10` | **Bucket A** | `assets/img/figures/rotations/potw_2026_w10_desc.svg`, `assets/img/figures/rotations/potw_2026_w10_sol.svg` | Wave F1 deterministic SVG(s) (`_desc.svg` / `_sol.svg`) |
+| `potw_2026_w11` | `T3` | **Bucket A** | `assets/img/figures/rotations/potw_2026_w11_desc.svg`, `assets/img/figures/rotations/potw_2026_w11_sol.svg` | Wave F1 deterministic SVG(s) (`_desc.svg` / `_sol.svg`) |
+| `potw_2027_w12` | `T6` | **Bucket A** | `assets/img/figures/rotations/potw_2027_w12_desc.svg`, `assets/img/figures/rotations/potw_2027_w12_sol.svg` | Wave F1 deterministic SVG(s) (`_desc.svg` / `_sol.svg`) |
 
 ### Full Bucket ID Index (Collapsible by Bucket)
 
 <details>
-<summary><strong>Bucket A — Existing Intact Figures (Keep Untouched) (177 problems)</strong></summary>
+<summary><strong>Bucket A — Existing Intact Figures (Keep Untouched) (182 problems)</strong></summary>
 
 | `uniqueId` | Collection | Module | Classification Basis |
 |---|---|---|---|
@@ -319,6 +321,9 @@ Every problem is sorted into one of four mutually exclusive figure buckets:
 | `potd_2027_01_01` | POTD | `T2` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
 | `potd_2027_01_02` | POTD | `T8` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
 | `potd_2027_01_03` | POTD | `T11` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `potd_2027_01_04` | POTD | `T9` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `potd_2027_01_05` | POTD | `T7` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `potd_2027_01_06` | POTD | `T10` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
 | `potw_2026_w1` | POTW | `T1` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
 | `potw_2026_w2` | POTW | `T1` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
 | `potw_2026_w3` | POTW | `T1` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
@@ -329,6 +334,8 @@ Every problem is sorted into one of four mutually exclusive figure buckets:
 | `potw_2026_w8` | POTW | `T7` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
 | `potw_2026_w9` | POTW | `T12` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
 | `potw_2026_w10` | POTW | `T10` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `potw_2026_w11` | POTW | `T3` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `potw_2027_w12` | POTW | `T6` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
 | `potm_2026_m1` | POTM | `T5 & T7` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
 | `potm_2026_m2` | POTM | `T1 & T2` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
 
