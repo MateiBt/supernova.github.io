@@ -21,11 +21,13 @@ from PIL import Image, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-ROT_DIR = REPO_ROOT / "assets" / "img" / "figures" / "rotations"
-POTD_DIR = REPO_ROOT / "assets" / "img" / "figures" / "potd"
+FIGURES_DIR = REPO_ROOT / "assets" / "img" / "figures"
+ROT_DIR = FIGURES_DIR / "rotations"
+POTD_DIR = FIGURES_DIR / "potd"
 DEFAULT_OUT_F1 = REPO_ROOT / "docs" / "contact_sheet_wave_f1.png"
 DEFAULT_OUT_F2A = REPO_ROOT / "docs" / "contact_sheet_wave_f2a.png"
 DEFAULT_OUT_F2B = REPO_ROOT / "docs" / "contact_sheet_wave_f2b.png"
+DEFAULT_OUT_F2C = REPO_ROOT / "docs" / "contact_sheet_new_potd_potw.png"
 
 ROWS_F1 = [
     ("potm_2026_m1", "POTM 1 — Chimera Flash (AGB He-Shell)", "potm_2026_m1_desc.svg", "potm_2026_m1_sol.svg"),
@@ -123,6 +125,14 @@ ROWS_F2B = [
     ("potd_2027_01_01", "Day 75 [potd_2027_01_01] — SS 433 Twin-Jet Relativistic Doppler", "potd_2027_01_01_desc.svg", "potd_2027_01_01_sol.svg"),
     ("potd_2027_01_02", "Day 76 [potd_2027_01_02] — WD Gravitational Redshift & Mestel", None, "potd_2027_01_02_sol.svg"),
     ("potd_2027_01_03", "Day 77 [potd_2027_01_03] — Seyfert 1 Reverberation Mapping", "potd_2027_01_03_desc.svg", "potd_2027_01_03_sol.svg"),
+]
+
+ROWS_F2C = [
+    ("potd_2027_01_04", "Day 78 [potd_2027_01_04] — Eccentric Exoplanet Transits (T9)", "potd/potd_2027_01_04_desc.svg", "potd/potd_2027_01_04_sol.svg"),
+    ("potd_2027_01_05", "Day 79 [potd_2027_01_05] — Type Ia Ni-56/Co-56 Light Curve (T7)", "potd/potd_2027_01_05_desc.svg", "potd/potd_2027_01_05_sol.svg"),
+    ("potd_2027_01_06", "Day 80 [potd_2027_01_06] — Epicycles & Lindblad Resonances (T10)", "potd/potd_2027_01_06_desc.svg", "potd/potd_2027_01_06_sol.svg"),
+    ("potw_2026_w11", "Week 11 [potw_2026_w11] — Echelle Gratings & RV Precision (T3)", "rotations/potw_2026_w11_desc.svg", "rotations/potw_2026_w11_sol.svg"),
+    ("potw_2027_w12", "Week 12 [potw_2027_w12] — Sedov–Taylor & Radiative SNR (T6)", "rotations/potw_2027_w12_desc.svg", "rotations/potw_2027_w12_sol.svg"),
 ]
 
 
@@ -256,8 +266,8 @@ def build_sheet(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Build Wave F1, F2A, or F2B visual contact sheet PNG.")
-    parser.add_argument("--wave", choices=["f1", "f2a", "f2b"], default="f1")
+    parser = argparse.ArgumentParser(description="Build Wave F1, F2A, F2B, or F2C visual contact sheet PNG.")
+    parser.add_argument("--wave", choices=["f1", "f2a", "f2b", "f2c"], default="f1")
     parser.add_argument("--out", type=Path, default=None)
     parser.add_argument("--slices-dir", type=Path, default=None, help="Optional dir for zoomed high-res QA slices.")
     args = parser.parse_args()
@@ -276,12 +286,19 @@ def main() -> int:
         title = "Wave F2A Contact Sheet — POTD Days 1–35 Vector Figures (52 SVGs + 1 Bucket A Preserved, Day 10 Bucket D Skipped)"
         full_tile = (640, 330)
         slice_rows = 5
-    else:
+    elif args.wave == "f2b":
         rows = ROWS_F2B
         svg_dir = POTD_DIR
         out_path = args.out or DEFAULT_OUT_F2B
         title = "Wave F2B Contact Sheet — POTD Days 36–77 Vector Figures (60 SVGs: 18 Statement + 42 Solution)"
         full_tile = (640, 330)
+        slice_rows = 5
+    else:
+        rows = ROWS_F2C
+        svg_dir = FIGURES_DIR
+        out_path = args.out or DEFAULT_OUT_F2C
+        title = "Wave F2C Contact Sheet — New POTDs (Days 78–80) & POTWs (Weeks 11–12) Vector Figures (10 SVGs)"
+        full_tile = (780, 440)
         slice_rows = 5
 
     svg_paths: list[Path] = []
