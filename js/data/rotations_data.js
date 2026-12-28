@@ -4613,6 +4613,214 @@ Converting \\(D_L = 198\\ \\mathrm{Mpc} = 6.1096 \\times 10^{24}\\ \\mathrm{m}\\
 <p>Finally, the Keplerian orbital period of BLR gas at \\(R_{\\mathrm{BLR}}\\) is:</p>
 <p>$$ P_{\\mathrm{BLR}} = 2\\pi\\sqrt{\\frac{R_{\\mathrm{BLR}}^3}{G M_{\\mathrm{BH}}}} = 2\\pi\\sqrt{\\frac{(6.0727 \\times 10^{14})^3}{(6.67430 \\times 10^{-11})(1.3190 \\times 10^{38})}} = 1.002 \\times 10^9\\ \\mathrm{s} = \\mathbf{31.8\\ \\mathrm{yr}} $$</p>
 <p>Because the dynamical orbital period (\\(31.8\\ \\mathrm{yr}\\)) exceeds the light-crossing lag (\\(23.4\\ \\text{days}\\)) by a factor of nearly \\(500\\), the BLR cloud distribution barely moves during a month-long flare, justifying the static-geometry assumption of reverberation mapping.</p>`
+    },
+
+    // Day 78 — 04.01.2027 (2027-W01)
+    "2027-01-04": {
+        type: "potd",
+        date: "2027-01-04",
+        startDate: "2027-01-04",
+        endDate: "2027-01-04",
+        isoWeek: "2027-W01",
+        monthKey: "2027-01",
+        uniqueId: "potd_2027_01_04",
+        dayNumber: 78,
+        scheduledDate: "04.01.2027",
+        points: 10.0,
+        title: "Eccentric Exoplanet Transits, Secondary Eclipse Timing, and Orbital Heating Swing",
+        author: "Matei",
+        module: "T9 · Planetary Systems & Exoplanets",
+        difficultyClass: "easy",
+        difficultyText: "3.2 / 10.0",
+        description: `<p>Space-based infrared and optical photometry monitors a warm Jupiter (\\(M_p \\ll M_\\star\\), \\(R_p \\ll R_\\star\\)) orbiting a solar-type star (\\(M_\\star = 1.00\\,M_\\odot\\), \\(R_\\star = R_\\odot = 6.957 \\times 10^8\\ \\mathrm{m}\\), \\(T_\\star = 5772\\ \\mathrm{K}\\)) on a moderately eccentric, strictly edge-on (\\(i = 90^\\circ\\)) orbit with orbital period \\(P = 20.0\\ \\text{days}\\). Measure the argument of periastron \\(\\omega\\) prograde in the orbital plane from the ascending node toward the observer's line of sight, so central primary transit occurs at true anomaly \\(\\nu_{\\mathrm{tra}} = \\frac{\\pi}{2} - \\omega\\) and central secondary eclipse occurs at \\(\\nu_{\\mathrm{sec}} = \\frac{3\\pi}{2} - \\omega\\).</p>
+<p>Photometric fitting yields a primary-transit duration \\(T_{\\mathrm{tra}} = 4.16\\ \\mathrm{hr}\\), a secondary-eclipse duration \\(T_{\\mathrm{sec}} = 5.75\\ \\mathrm{hr}\\), and an elapsed time from mid-transit to mid-secondary eclipse of \\(\\Delta t_{\\mathrm{sec}} = 11.53\\ \\text{days}\\).</p>
+<img src="assets/img/figures/potd/potd_2027_01_04_desc.svg" alt="POTD Day 78 — Eccentric Exoplanet Transit and Secondary Eclipse Geometry" class="user-diagram" onclick="window.openImageModal(this)">
+<ol type="a" style="padding-left: 20px; line-height: 1.8;">
+    <li>Using Kepler's third law, calculate the orbital semimajor axis \\(a\\) (in \\(\\mathrm{m}\\) and \\(\\mathrm{AU}\\)) and the mean circular reference speed \\(v_0 = 2\\pi a / P\\) (in \\(\\mathrm{km\\,s^{-1}}\\)). <em>(2.0 points)</em></li>
+    <li>Approximating the planet's sky-plane velocity across the stellar disk (chord length \\(2R_\\star \\ll r\\)) as constant during each eclipse, use conservation of specific orbital angular momentum \\(h = r\\,v_\\perp\\) and the Keplerian polar equation \\(r(\\nu) = \\dfrac{a(1 - e^2)}{1 + e\\cos\\nu}\\) to prove that
+    $$ \\frac{T_{\\mathrm{sec}}}{T_{\\mathrm{tra}}} = \\frac{1 + e\\sin\\omega}{1 - e\\sin\\omega}, $$
+    and compute \\(e\\sin\\omega\\). <em>(3.0 points)</em></li>
+    <li>For small-to-moderate eccentricity, the mid-secondary-eclipse time offset obeys \\(\\Delta t_{\\mathrm{sec}} - \\dfrac{P}{2} \\simeq \\dfrac{2P}{\\pi}\\,e\\cos\\omega\\). Calculate \\(e\\cos\\omega\\), the orbital eccentricity \\(e\\), and the argument of periastron \\(\\omega\\) (in degrees). <em>(2.5 points)</em></li>
+    <li>Determine the periastron and apastron distances \\(r_p\\) and \\(r_a\\) (in \\(\\mathrm{AU}\\)), the ratio of incident stellar fluxes \\(F_p / F_a\\), and the planet's radiative equilibrium temperatures \\(T_{\\mathrm{eq},p}\\) and \\(T_{\\mathrm{eq},a}\\) (in \\(\\mathrm{K}\\)) assuming Bond albedo \\(A_B = 0.20\\) and full-globe heat redistribution (\\(f = 1/4\\), so \\(T_{\\mathrm{eq}}(r) = T_\\star (1 - A_B)^{1/4}\\sqrt{R_\\star / (2r)}\\)). <em>(2.5 points)</em></li>
+</ol>
+<p><strong>Constants:</strong> \\(G = 6.67430 \\times 10^{-11}\\ \\mathrm{m^3\\,kg^{-1}\\,s^{-2}}\\), \\(M_\\odot = 1.98847 \\times 10^{30}\\ \\mathrm{kg}\\), \\(R_\\odot = 6.957 \\times 10^8\\ \\mathrm{m}\\), \\(1\\ \\mathrm{AU} = 1.49598 \\times 10^{11}\\ \\mathrm{m}\\), \\(1\\ \\text{day} = 86{,}400\\ \\mathrm{s}\\).</p>`,
+        solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Keplerian orbital geometry at transit and occultation, angular momentum conservation for eclipse duration ratios, Winn's secondary-eclipse timing offset, and eccentric radiative equilibrium heating swing.</p>
+
+<img src="assets/img/figures/potd/potd_2027_01_04_sol.svg" alt="POTD Day 78 Solution — Exact Eccentric Orbit and Equilibrium Temperature Swing" class="user-diagram" onclick="window.openImageModal(this)">
+
+<p><strong>(a) Semimajor Axis &amp; Circular Reference Speed (2.0 points):</strong><br>
+Converting \\(P = 20.0\\ \\text{days} = 1.7280 \\times 10^6\\ \\mathrm{s}\\) and applying Kepler's third law for \\(M_p \\ll M_\\star = M_\\odot\\):</p>
+<p>$$ a = \\left(\\frac{G M_\\star P^2}{4\\pi^2}\\right)^{1/3} = \\left(\\frac{(6.67430 \\times 10^{-11})(1.98847 \\times 10^{30})(1.7280 \\times 10^6)^2}{4\\pi^2}\\right)^{1/3} = \\mathbf{2.157 \\times 10^{10}\\ \\mathrm{m}} = \\mathbf{0.1442\\ \\mathrm{AU}} $$</p>
+<p>The mean circular reference speed is:</p>
+<p>$$ v_0 = \\frac{2\\pi a}{P} = \\frac{2\\pi(2.1572 \\times 10^{10}\\ \\mathrm{m})}{1.7280 \\times 10^6\\ \\mathrm{s}} = 7.844 \\times 10^4\\ \\mathrm{m\\,s^{-1}} = \\mathbf{78.4\\ \\mathrm{km\\,s^{-1}}} $$</p>
+
+<p><strong>(b) Eclipse Duration Ratio &amp; \\(e\\sin\\omega\\) (3.0 points):</strong><br>
+At both central primary transit and central secondary eclipse (\\(i = 90^\\circ\\)), the sky-plane transverse velocity component crossing the stellar diameter \\(2R_\\star\\) is strictly perpendicular to the radius vector \\(\\mathbf{r}\\), so \\(v_\\perp = r\\dot{\\nu} = h / r\\). Consequently, each eclipse duration scales linearly with the instantaneous star–planet separation:</p>
+<p>$$ T \\simeq \\frac{2R_\\star}{v_\\perp} = \\frac{2R_\\star\\,r}{h} \\implies \\frac{T_{\\mathrm{sec}}}{T_{\\mathrm{tra}}} = \\frac{r_{\\mathrm{sec}}}{r_{\\mathrm{tra}}} $$</p>
+<p>Evaluating \\(r(\\nu) = a(1 - e^2)/(1 + e\\cos\\nu)\\) at \\(\\nu_{\\mathrm{tra}} = \\frac{\\pi}{2} - \\omega\\) (where \\(\\cos\\nu_{\\mathrm{tra}} = +\\sin\\omega\\)) and \\(\\nu_{\\mathrm{sec}} = \\frac{3\\pi}{2} - \\omega\\) (where \\(\\cos\\nu_{\\mathrm{sec}} = -\\sin\\omega\\)):</p>
+<p>$$ \\frac{T_{\\mathrm{sec}}}{T_{\\mathrm{tra}}} = \\frac{a(1 - e^2) / (1 - e\\sin\\omega)}{a(1 - e^2) / (1 + e\\sin\\omega)} = \\mathbf{\\frac{1 + e\\sin\\omega}{1 - e\\sin\\omega}} $$</p>
+<p>Solving explicitly for \\(e\\sin\\omega\\) and substituting \\(T_{\\mathrm{tra}} = 4.16\\ \\mathrm{hr}\\) and \\(T_{\\mathrm{sec}} = 5.75\\ \\mathrm{hr}\\):</p>
+<p>$$ e\\sin\\omega = \\frac{T_{\\mathrm{sec}} - T_{\\mathrm{tra}}}{T_{\\mathrm{sec}} + T_{\\mathrm{tra}}} = \\frac{5.75 - 4.16}{5.75 + 4.16} = \\frac{1.59}{9.91} = \\mathbf{+0.160} \\quad (0.1604) $$</p>
+<p><em>(Notice that \\(T_{\\mathrm{sec}} \\gt T_{\\mathrm{tra}}\\) implies \\(r_{\\mathrm{sec}} \\gt r_{\\mathrm{tra}}\\): the planet transits closer to periastron where it moves faster, and passes behind the star closer to apastron where it moves slower.)</em></p>
+
+<p><strong>(c) Secondary-Eclipse Timing Offset, Eccentricity &amp; Periastron Orientation (2.5 points):</strong><br>
+Inverting the timing-shift relation with \\(\\Delta t_{\\mathrm{sec}} = 11.53\\ \\text{days}\\) and \\(P/2 = 10.00\\ \\text{days}\\):</p>
+<p>$$ e\\cos\\omega \\simeq \\frac{\\pi}{2P}\\left(\\Delta t_{\\mathrm{sec}} - \\frac{P}{2}\\right) = \\frac{\\pi}{40.0}(11.53 - 10.00) = \\mathbf{+0.120} \\quad (0.1202) $$</p>
+<p>Combining the two orthogonal eccentricity vector components:</p>
+<p>$$ e = \\sqrt{(e\\sin\\omega)^2 + (e\\cos\\omega)^2} = \\sqrt{(0.1604)^2 + (0.1202)^2} = \\mathbf{0.200} $$</p>
+<p>$$ \\omega = \\arctan\\!\\left(\\frac{e\\sin\\omega}{e\\cos\\omega}\\right) = \\arctan\\!\\left(\\frac{0.1604}{0.1202}\\right) = \\mathbf{53.2^\\circ} $$</p>
+<p><em>(Exact Kepler-equation consistency check: for \\(e = 0.2005\\) and \\(\\omega = 53.2^\\circ\\), evaluating \\(M(\\nu_{\\mathrm{sec}}) - M(\\nu_{\\mathrm{tra}})\\) gives \\(\\Delta t_{\\mathrm{sec,exact}} = 11.55\\ \\text{days}\\)—within \\(0.14\\%\\) of the measured \\(11.53\\ \\text{days}\\)—and \\(2R_\\star / v_{\\perp,\\mathrm{tra}} = 4.16\\ \\mathrm{hr}\\), confirming full self-consistency.)</em></p>
+
+<p><strong>(d) Periastron/Apastron Distances, Flux Ratio &amp; Equilibrium Temperature Swing (2.5 points):</strong><br>
+With \\(a = 0.1442\\ \\mathrm{AU}\\) and \\(e = 0.2005\\):</p>
+<p>$$ r_p = a(1 - e) = 0.1442(1 - 0.2005) = \\mathbf{0.1153\\ \\mathrm{AU}} \\quad (1.725 \\times 10^{10}\\ \\mathrm{m}) $$</p>
+<p>$$ r_a = a(1 + e) = 0.1442(1 + 0.2005) = \\mathbf{0.1731\\ \\mathrm{AU}} \\quad (2.590 \\times 10^{10}\\ \\mathrm{m}) $$</p>
+<p>By the inverse-square law, the ratio of stellar insolation between periastron and apastron is:</p>
+<p>$$ \\frac{F_p}{F_a} = \\left(\\frac{r_a}{r_p}\\right)^2 = \\left(\\frac{1 + e}{1 - e}\\right)^2 = \\left(\\frac{1.2005}{0.7995}\\right)^2 = \\mathbf{2.25} $$</p>
+<p>Evaluating the equilibrium temperature \\(T_{\\mathrm{eq}}(r) = T_\\star (1 - A_B)^{1/4}\\sqrt{R_\\star / (2r)}\\) with \\((1 - 0.20)^{1/4} = 0.94574\\):</p>
+<p>$$ T_{\\mathrm{eq},p} = (5772)(0.94574)\\sqrt{\\frac{6.957 \\times 10^8}{2(1.7247 \\times 10^{10})}} = \\mathbf{775\\ \\mathrm{K}} $$</p>
+<p>$$ T_{\\mathrm{eq},a} = T_{\\mathrm{eq},p}\\sqrt{\\frac{1 - e}{1 + e}} = 775.2\\sqrt{\\frac{0.7995}{1.2005}} = \\mathbf{633\\ \\mathrm{K}} $$</p>`
+    },
+
+    // Day 79 — 05.01.2027 (2027-W01)
+    "2027-01-05": {
+        type: "potd",
+        date: "2027-01-05",
+        startDate: "2027-01-05",
+        endDate: "2027-01-05",
+        isoWeek: "2027-W01",
+        monthKey: "2027-01",
+        uniqueId: "potd_2027_01_05",
+        dayNumber: 79,
+        scheduledDate: "05.01.2027",
+        points: 10.0,
+        title: "Radioactive Ni-56/Co-56 Heating, Photon Diffusion, and the Bolometric Light Curve of a Type Ia Supernova",
+        author: "Matei",
+        module: "T7 · Stellar Evolution",
+        difficultyClass: "medium",
+        difficultyText: "5.0 / 10.0",
+        description: `<p>The thermonuclear detonation of a Chandrasekhar-mass carbon–oxygen white dwarf produces a Type Ia supernova with total ejecta mass \\(M_{\\mathrm{ej}} = 1.40\\,M_\\odot\\) expanding homologously as a uniform sphere of radius \\(R(t) = v_{\\mathrm{ej}}\\,t\\), where \\(v_{\\mathrm{ej}} = 1.00 \\times 10^4\\ \\mathrm{km\\,s^{-1}}\\), and constant effective optical opacity \\(\\kappa = 0.0100\\ \\mathrm{m^2\\,kg^{-1}}\\). Because adiabatic expansion rapidly cools the initial explosion heat, the optical light curve is powered almost entirely by the radioactive decay chain of an initial mass \\(M_{\\mathrm{Ni},0} = 0.600\\,M_\\odot\\) of newly synthesized \\(^{56}\\mathrm{Ni}\\):</p>
+<p>$$ ^{56}\\mathrm{Ni} \\xrightarrow{\\tau_{\\mathrm{Ni}} = 8.80\\ \\mathrm{d}} {}^{56}\\mathrm{Co} \\xrightarrow{\\tau_{\\mathrm{Co}} = 111.3\\ \\mathrm{d}} {}^{56}\\mathrm{Fe} \\text{ (stable)}, $$</p>
+<p>where \\(\\tau_{\\mathrm{Ni}}\\) and \\(\\tau_{\\mathrm{Co}}\\) are the exponential mean lifetimes (\\(\\tau = t_{1/2}/\\ln 2\\)). Each \\(^{56}\\mathrm{Ni}\\) decay deposits thermalized \\(\\gamma\\)-ray energy \\(Q_{\\mathrm{Ni}} = 1.75\\ \\mathrm{MeV}\\), and each \\(^{56}\\mathrm{Co}\\) decay deposits \\(Q_{\\mathrm{Co}} = 3.73\\ \\mathrm{MeV}\\) (neutrino energy escapes freely). Take the mass of an \\(A = 56\\) nucleus to be \\(m_{56} = 56\\,m_u\\).</p>
+<img src="assets/img/figures/potd/potd_2027_01_05_desc.svg" alt="POTD Day 79 — Homologous Type Ia Ejecta and Radioactive Photon Diffusion" class="user-diagram" onclick="window.openImageModal(this)">
+<ol type="a" style="padding-left: 20px; line-height: 1.8;">
+    <li>Solve the coupled Bateman decay equations \\(\\dfrac{dN_{\\mathrm{Ni}}}{dt} = -\\dfrac{N_{\\mathrm{Ni}}}{\\tau_{\\mathrm{Ni}}}\\) and \\(\\dfrac{dN_{\\mathrm{Co}}}{dt} = \\dfrac{N_{\\mathrm{Ni}}}{\\tau_{\\mathrm{Ni}}} - \\dfrac{N_{\\mathrm{Co}}}{\\tau_{\\mathrm{Co}}}\\) subject to \\(N_{\\mathrm{Ni}}(0) = N_0\\) and \\(N_{\\mathrm{Co}}(0) = 0\\). Find the time \\(t_{\\mathrm{Co,max}}\\) (in days) at which the \\(^{56}\\mathrm{Co}\\) population peaks, and write an explicit expression for the total instantaneous radioactive heating power \\(L_{\\mathrm{rad}}(t)\\) assuming full \\(\\gamma\\)-ray trapping. <em>(2.5 points)</em></li>
+    <li>Inside a uniform spherical ejecta cloud of density \\(\\rho(t) = \\dfrac{3M_{\\mathrm{ej}}}{4\\pi R^3}\\) and photon mean free path \\(\\ell_{\\mathrm{mfp}} = (\\kappa\\rho)^{-1}\\), optical photons escape on the random-walk diffusion timescale \\(t_{\\mathrm{diff}}(t) \\simeq \\dfrac{R^2}{c\\,\\ell_{\\mathrm{mfp}}} = \\dfrac{\\kappa\\rho R^2}{c}\\). Setting \\(t_{\\mathrm{diff}}(t_{\\mathrm{peak}}) = t_{\\mathrm{peak}}\\), derive the characteristic light-curve peak timescale \\(t_{\\mathrm{peak}}\\) in terms of \\(\\kappa, M_{\\mathrm{ej}}, c\\), and \\(v_{\\mathrm{ej}}\\), and evaluate \\(t_{\\mathrm{peak}}\\) (in days). <em>(2.5 points)</em></li>
+    <li>According to <strong>Arnett's Rule</strong>, at maximum light the emerging bolometric luminosity equals the instantaneous radioactive energy deposition rate: \\(L_{\\mathrm{peak}} \\simeq L_{\\mathrm{rad}}(t_{\\mathrm{peak}})\\). Compute \\(L_{\\mathrm{peak}}\\) (in \\(\\mathrm{W}\\) and \\(L_\\odot\\)) and the peak bolometric absolute magnitude \\(M_{\\mathrm{bol,peak}}\\) (given \\(M_{\\mathrm{bol},\\odot} = 4.74\\)). <em>(2.5 points)</em></li>
+    <li>In the late-time cobalt-dominated regime (\\(t \\gg \\tau_{\\mathrm{Ni}}\\), assuming complete \\(\\gamma\\)-ray trapping), show that \\(L_{\\mathrm{rad}}(t) \\propto e^{-t/\\tau_{\\mathrm{Co}}}\\) and derive the exact bolometric magnitude decline rate \\(\\dfrac{dM_{\\mathrm{bol}}}{dt}\\) (in \\(\\mathrm{mag\\,day^{-1}}\\)). Briefly explain physically why observed Type Ia light curves decline faster than this theoretical rate at \\(t \\gtrsim 80\\text{–}100\\ \\text{days}\\). <em>(2.5 points)</em></li>
+</ol>
+<p><strong>Constants:</strong> \\(c = 2.99792 \\times 10^8\\ \\mathrm{m\\,s^{-1}}\\), \\(M_\\odot = 1.98847 \\times 10^{30}\\ \\mathrm{kg}\\), \\(L_\\odot = 3.828 \\times 10^{26}\\ \\mathrm{W}\\), \\(m_u = 1.66054 \\times 10^{-27}\\ \\mathrm{kg}\\), \\(1\\ \\mathrm{MeV} = 1.60218 \\times 10^{-13}\\ \\mathrm{J}\\), \\(1\\ \\text{day} = 86{,}400\\ \\mathrm{s}\\).</p>`,
+        solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Coupled Bateman radioactive decay equations, photon random-walk diffusion in homologous supernova ejecta, Arnett's Rule for Type Ia peak luminosity, and the canonical \\(^{56}\\mathrm{Co}\\) exponential light-curve tail.</p>
+
+<img src="assets/img/figures/potd/potd_2027_01_05_sol.svg" alt="POTD Day 79 Solution — Bateman Abundances and Arnett Bolometric Light Curve" class="user-diagram" onclick="window.openImageModal(this)">
+
+<p><strong>(a) Bateman Decay Solutions, \\(^{56}\\mathrm{Co}\\) Peak Time &amp; Heating Power (2.5 points):</strong><br>
+Integrating the parent equation directly gives \\(N_{\\mathrm{Ni}}(t) = N_0 e^{-t/\\tau_{\\mathrm{Ni}}}\\). Substituting this into the daughter equation yields a first-order linear ODE:</p>
+<p>$$ \\frac{dN_{\\mathrm{Co}}}{dt} + \\frac{N_{\\mathrm{Co}}}{\\tau_{\\mathrm{Co}}} = \\frac{N_0}{\\tau_{\\mathrm{Ni}}} e^{-t/\\tau_{\\mathrm{Ni}}} $$</p>
+<p>Multiplying by the integrating factor \\(e^{t/\\tau_{\\mathrm{Co}}}\\) and integrating from \\(0\\) to \\(t\\) with \\(N_{\\mathrm{Co}}(0) = 0\\):</p>
+<p>$$ N_{\\mathrm{Co}}(t)\\,e^{t/\\tau_{\\mathrm{Co}}} = \\frac{N_0}{\\tau_{\\mathrm{Ni}}} \\int_0^t e^{(1/\\tau_{\\mathrm{Co}} - 1/\\tau_{\\mathrm{Ni}})t'}\\,dt' \\implies \\mathbf{N_{\\mathrm{Co}}(t) = N_0\\,\\frac{\\tau_{\\mathrm{Co}}}{\\tau_{\\mathrm{Co}} - \\tau_{\\mathrm{Ni}}}\\left(e^{-t/\\tau_{\\mathrm{Co}}} - e^{-t/\\tau_{\\mathrm{Ni}}}\\right)} $$</p>
+<p>Setting \\(dN_{\\mathrm{Co}}/dt = 0\\) gives \\(\\frac{1}{\\tau_{\\mathrm{Co}}} e^{-t/\\tau_{\\mathrm{Co}}} = \\frac{1}{\\tau_{\\mathrm{Ni}}} e^{-t/\\tau_{\\mathrm{Ni}}}\\), so the \\(^{56}\\mathrm{Co}\\) abundance peaks at:</p>
+<p>$$ t_{\\mathrm{Co,max}} = \\frac{\\tau_{\\mathrm{Ni}}\\,\\tau_{\\mathrm{Co}}}{\\tau_{\\mathrm{Co}} - \\tau_{\\mathrm{Ni}}}\\ln\\!\\left(\\frac{\\tau_{\\mathrm{Co}}}{\\tau_{\\mathrm{Ni}}}\\right) = \\frac{(8.80)(111.3)}{111.3 - 8.80}\\ln\\!\\left(\\frac{111.3}{8.80}\\right) = (9.5556)(2.5375) = \\mathbf{24.2\\ \\text{days}} \\quad (24.25\\ \\text{days}) $$</p>
+<p>Under complete \\(\\gamma\\)-ray trapping, the instantaneous radioactive heating luminosity is the sum of the two decay rates weighted by their thermalized energies per decay:</p>
+<p>$$ \\mathbf{L_{\\mathrm{rad}}(t) = Q_{\\mathrm{Ni}}\\,\\frac{N_{\\mathrm{Ni}}(t)}{\\tau_{\\mathrm{Ni}}} + Q_{\\mathrm{Co}}\\,\\frac{N_{\\mathrm{Co}}(t)}{\\tau_{\\mathrm{Co}}} = M_{\\mathrm{Ni},0}\\left[\\varepsilon_{\\mathrm{Ni}}\\,e^{-t/\\tau_{\\mathrm{Ni}}} + \\varepsilon_{\\mathrm{Co}}\\,\\frac{\\tau_{\\mathrm{Co}}}{\\tau_{\\mathrm{Co}} - \\tau_{\\mathrm{Ni}}}\\left(e^{-t/\\tau_{\\mathrm{Co}}} - e^{-t/\\tau_{\\mathrm{Ni}}}\\right)\\right]} $$</p>
+<p>where \\(\\varepsilon_{\\mathrm{Ni}} = Q_{\\mathrm{Ni}} / (56\\,m_u\\,\\tau_{\\mathrm{Ni}})\\) and \\(\\varepsilon_{\\mathrm{Co}} = Q_{\\mathrm{Co}} / (56\\,m_u\\,\\tau_{\\mathrm{Co}})\\) are the specific heating rates per unit mass.</p>
+
+<p><strong>(b) Photon Diffusion Peak Timescale (2.5 points):</strong><br>
+Substituting \\(\\rho(t) = \\dfrac{3M_{\\mathrm{ej}}}{4\\pi R^3}\\) and \\(R(t) = v_{\\mathrm{ej}}\\,t\\) into the random-walk diffusion time:</p>
+<p>$$ t_{\\mathrm{diff}}(t) = \\frac{\\kappa\\rho R^2}{c} = \\frac{3\\kappa M_{\\mathrm{ej}}}{4\\pi c R(t)} = \\frac{3\\kappa M_{\\mathrm{ej}}}{4\\pi c v_{\\mathrm{ej}}\\,t} $$</p>
+<p>Because \\(t_{\\mathrm{diff}} \\propto t^{-1}\\) drops while the expansion age \\(t\\) grows, trapped radiation breaks out efficiently around \\(t_{\\mathrm{diff}}(t_{\\mathrm{peak}}) = t_{\\mathrm{peak}}\\):</p>
+<p>$$ \\mathbf{t_{\\mathrm{peak}} = \\sqrt{\\frac{3\\kappa M_{\\mathrm{ej}}}{4\\pi c v_{\\mathrm{ej}}}}} $$</p>
+<p>Substituting \\(\\kappa = 0.0100\\ \\mathrm{m^2\\,kg^{-1}}\\), \\(M_{\\mathrm{ej}} = 1.40(1.98847 \\times 10^{30}) = 2.7839 \\times 10^{30}\\ \\mathrm{kg}\\), and \\(v_{\\mathrm{ej}} = 1.00 \\times 10^7\\ \\mathrm{m\\,s^{-1}}\\):</p>
+<p>$$ t_{\\mathrm{peak}} = \\sqrt{\\frac{3(0.0100)(2.7839 \\times 10^{30})}{4\\pi(2.99792 \\times 10^8)(1.00 \\times 10^7)}} = 1.4889 \\times 10^6\\ \\mathrm{s} = \\mathbf{17.2\\ \\text{days}} $$</p>
+
+<p><strong>(c) Arnett Peak Bolometric Luminosity &amp; Absolute Magnitude (2.5 points):</strong><br>
+First evaluate the initial number of \\(^{56}\\mathrm{Ni}\\) nuclei and specific heating rates with \\(m_{56} = 56(1.66054 \\times 10^{-27}) = 9.2990 \\times 10^{-26}\\ \\mathrm{kg}\\) and \\(M_{\\mathrm{Ni},0} = 1.1931 \\times 10^{30}\\ \\mathrm{kg}\\):</p>
+<p>$$ \\varepsilon_{\\mathrm{Ni}} = \\frac{1.75 \\times 1.60218 \\times 10^{-13}}{(9.2990 \\times 10^{-26})(8.80 \\times 86{,}400)} = 3.966 \\times 10^6\\ \\mathrm{W\\,kg^{-1}}, \\qquad \\varepsilon_{\\mathrm{Co}} = \\frac{3.73 \\times 1.60218 \\times 10^{-13}}{(9.2990 \\times 10^{-26})(111.3 \\times 86{,}400)} = 6.683 \\times 10^5\\ \\mathrm{W\\,kg^{-1}} $$</p>
+<p>At \\(t_{\\mathrm{peak}} = 17.233\\ \\text{days}\\), the nuclide fractions are \\(f_{\\mathrm{Ni}} = e^{-17.233/8.80} = 0.1411\\) and \\(f_{\\mathrm{Co}} = \\frac{111.3}{102.5}(e^{-17.233/111.3} - 0.1411) = 0.7769\\). Hence:</p>
+<p>$$ L_{\\mathrm{Ni}}(t_{\\mathrm{peak}}) = (1.1931 \\times 10^{30})(3.9657 \\times 10^6)(0.1411) = 6.676 \\times 10^{35}\\ \\mathrm{W} $$</p>
+<p>$$ L_{\\mathrm{Co}}(t_{\\mathrm{peak}}) = (1.1931 \\times 10^{30})(6.6830 \\times 10^5)(0.7769) = 6.194 \\times 10^{35}\\ \\mathrm{W} $$</p>
+<p>$$ L_{\\mathrm{peak}} = L_{\\mathrm{Ni}} + L_{\\mathrm{Co}} = \\mathbf{1.29 \\times 10^{36}\\ \\mathrm{W}} = \\mathbf{3.36 \\times 10^9\\,L_\\odot} $$</p>
+<p>The corresponding peak bolometric absolute magnitude is:</p>
+<p>$$ M_{\\mathrm{bol,peak}} = M_{\\mathrm{bol},\\odot} - 2.5\\log_{10}\\!\\left(\\frac{L_{\\mathrm{peak}}}{L_\\odot}\\right) = 4.74 - 2.5\\log_{10}(3.362 \\times 10^9) = 4.74 - 23.82 = \\mathbf{-19.08\\ \\mathrm{mag}} $$</p>
+
+<p><strong>(d) Late-Time \\(^{56}\\mathrm{Co}\\) Magnitude Decline Rate &amp; \\(\\gamma\\)-Ray Escape (2.5 points):</strong><br>
+For \\(t \\gg \\tau_{\\mathrm{Ni}} = 8.80\\ \\text{days}\\), \\(e^{-t/\\tau_{\\mathrm{Ni}}} \\to 0\\), so \\(L_{\\mathrm{rad}}(t)\\) approaches the pure cobalt exponential tail \\(L_{\\mathrm{rad}}(t) \\simeq L_c\\,e^{-t/\\tau_{\\mathrm{Co}}}\\). Differentiating Pogson's relation \\(M_{\\mathrm{bol}}(t) = \\mathrm{const} - 2.5\\log_{10} L_{\\mathrm{rad}}(t) = \\mathrm{const} + \\frac{2.5}{\\ln 10}\\frac{t}{\\tau_{\\mathrm{Co}}}\\):</p>
+<p>$$ \\frac{dM_{\\mathrm{bol}}}{dt} = \\frac{2.5}{(\\ln 10)\\,\\tau_{\\mathrm{Co}}} = \\frac{2.5}{(2.30259)(111.3\\ \\text{days})} = \\mathbf{0.00976\\ \\mathrm{mag\\,day^{-1}}} \\quad (0.976\\ \\mathrm{mag\\ per\\ 100\\ days}) $$</p>
+<p>In real Type Ia supernovae, the ejecta column density falls rapidly as \\(\\Sigma \\propto \\rho R \\propto R^{-2} \\propto t^{-2}\\), causing the \\(\\gamma\\)-ray optical depth \\(\\tau_\\gamma = \\kappa_\\gamma \\rho R = \\frac{3\\kappa_\\gamma M_{\\mathrm{ej}}}{4\\pi v_{\\mathrm{ej}}^2 t^2}\\) to drop below unity around \\(t \\sim 50\\text{–}60\\ \\text{days}\\) (for Compton \\(\\gamma\\)-ray opacity \\(\\kappa_\\gamma \\approx 0.003\\ \\mathrm{m^2\\,kg^{-1}}\\)). Consequently, an ever-larger fraction of \\(^{56}\\mathrm{Co}\\) \\(\\gamma\\)-rays escapes directly without heating the ejecta, making the observed optical/bolometric light curve fade significantly faster than \\(0.00976\\ \\mathrm{mag\\,day^{-1}}\\) after \\(\\sim 80\\text{–}100\\ \\text{days}\\).</p>`
+    },
+
+    // Day 80 — 06.01.2027 (2027-W01)
+    "2027-01-06": {
+        type: "potd",
+        date: "2027-01-06",
+        startDate: "2027-01-06",
+        endDate: "2027-01-06",
+        isoWeek: "2027-W01",
+        monthKey: "2027-01",
+        uniqueId: "potd_2027_01_06",
+        dayNumber: 80,
+        scheduledDate: "06.01.2027",
+        points: 10.0,
+        title: "Epicyclic Oscillations, Guiding-Center Ellipses, and Lindblad Resonances in a Galactic Disk",
+        author: "Matei",
+        module: "T10 · Galactic Structure & Dynamics",
+        difficultyClass: "hard",
+        difficultyText: "7.0 / 10.0",
+        description: `<p>A star orbits in the midplane (\\(z = 0\\)) of an axisymmetric galactic gravitational potential \\(\\Phi(R)\\), where circular orbits obey \\(R\\,\\Omega^2(R) = \\dfrac{d\\Phi}{dR}\\) and have circular speed \\(v_c(R) = R\\,\\Omega(R)\\) (take galactic rotation to be counterclockwise, \\(\\Omega \\gt 0\\)). Consider a nearly circular orbit with conserved specific angular momentum \\(L_z = R^2\\dot{\\phi} = R_g^2\\Omega_g\\), where \\(R_g\\) is its guiding-center radius and \\(\\Omega_g \\equiv \\Omega(R_g)\\). Define the small radial and co-rotating azimuthal displacements \\(x(t) \\equiv R(t) - R_g\\) (\\(|x| \\ll R_g\\)) and \\(y(t) \\equiv R_g[\\phi(t) - \\Omega_g t]\\).</p>
+<img src="assets/img/figures/potd/potd_2027_01_06_desc.svg" alt="POTD Day 80 — Galactic Guiding Center and Perturbed Disk Orbit Coordinates" class="user-diagram" onclick="window.openImageModal(this)">
+<ol type="a" style="padding-left: 20px; line-height: 1.8;">
+    <li>Writing the radial equation of motion as \\(\\ddot{R} = -\\dfrac{d\\Phi_{\\mathrm{eff}}}{dR}\\) with effective potential \\(\\Phi_{\\mathrm{eff}}(R) = \\Phi(R) + \\dfrac{L_z^2}{2R^2}\\), expand \\(\\Phi_{\\mathrm{eff}}(R)\\) to second order around \\(R = R_g\\) to prove that \\(x(t)\\) executes simple harmonic motion \\(\\ddot{x} + \\kappa^2 x = 0\\) with <strong>epicyclic frequency</strong>
+    $$ \\kappa^2(R_g) = R_g\\left.\\frac{d\\Omega^2}{dR}\\right|_{R_g} + 4\\Omega_g^2. $$
+    Evaluate the exact ratio \\(\\kappa / \\Omega\\) for (i) a Keplerian point-mass potential (\\(v_c \\propto R^{-1/2}\\)), (ii) a flat rotation curve (\\(v_c = \\mathrm{const}\\)), and (iii) a uniform-density solid-body core (\\(v_c \\propto R\\)). <em>(2.5 points)</em></li>
+    <li>For a radial oscillation \\(x(t) = X_0\\cos(\\kappa t)\\), linearize \\(\\dot{\\phi} = L_z / R^2\\) to first order in \\(x / R_g\\) and integrate (with zero mean azimuthal drift) to derive \\(y(t)\\). Prove that in the co-rotating guiding-center frame the star traces a <strong>retrograde</strong> ellipse (clockwise opposite to galactic rotation) with semi-axis ratio \\(Y_0 / X_0 = 2\\Omega_g / \\kappa\\), and evaluate \\(Y_0 / X_0\\) for a flat rotation curve. <em>(2.5 points)</em></li>
+    <li>In the Milky Way solar neighborhood (\\(R_0 = 8.20\\ \\mathrm{kpc}\\), locally flat rotation curve \\(v_c = 230\\ \\mathrm{km\\,s^{-1}}\\)), a disk star crosses \\(R_g = R_0\\) with outward radial velocity \\(u_0 = 32.0\\ \\mathrm{km\\,s^{-1}}\\) and circular azimuthal speed \\(v_\\phi = v_c\\). Compute \\(\\Omega_0\\) and \\(\\kappa_0\\) (in \\(\\mathrm{km\\,s^{-1}\\,kpc^{-1}}\\) and \\(\\mathrm{Myr}^{-1}\\)), the azimuthal and radial periods \\(P_\\Omega = 2\\pi/\\Omega_0\\) and \\(P_\\kappa = 2\\pi/\\kappa_0\\) (in \\(\\mathrm{Myr}\\)), the epicyclic semi-axes \\(X_0\\) and \\(Y_0\\) (in \\(\\mathrm{kpc}\\)), and the azimuthal advance angle \\(\\Delta\\phi_{\\mathrm{per}} = \\Omega_0 P_\\kappa\\) (in degrees) between successive pericenters. Explain why galactic orbits form open rosettes rather than closed ellipses. <em>(2.5 points)</em></li>
+    <li>A rigid two-armed (\\(m = 2\\)) spiral density wave rotates across the flat-rotation-curve disk (\\(v_c = 230\\ \\mathrm{km\\,s^{-1}}\\)) at constant pattern speed \\(\\Omega_p = 25.0\\ \\mathrm{km\\,s^{-1}\\,kpc^{-1}}\\). Resonances occur at Corotation (CR: \\(\\Omega = \\Omega_p\\)) and at the Inner and Outer Lindblad Resonances (ILR/OLR: \\(m[\\Omega(R) - \\Omega_p] = \\pm\\kappa(R)\\)). Derive closed-form expressions for \\(R_{\\mathrm{ILR}}\\), \\(R_{\\mathrm{CR}}\\), and \\(R_{\\mathrm{OLR}}\\) in terms of \\(v_c\\) and \\(\\Omega_p\\), compute all three radii (in \\(\\mathrm{kpc}\\)), and state where the Sun (\\(R_0 = 8.20\\ \\mathrm{kpc}\\)) lies relative to these resonances. <em>(2.5 points)</em></li>
+</ol>
+<p><strong>Constants:</strong> \\(1\\ \\mathrm{kpc} = 3.08568 \\times 10^{19}\\ \\mathrm{m}\\), \\(1\\ \\mathrm{Myr} = 3.15576 \\times 10^{13}\\ \\mathrm{s}\\).</p>`,
+        solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Epicyclic radial stability in axisymmetric galactic potentials, retrograde guiding-center ellipses, open rosette orbits in flat halos, and Lindblad resonances of spiral density waves.</p>
+
+<img src="assets/img/figures/potd/potd_2027_01_06_sol.svg" alt="POTD Day 80 Solution — Galactic Rosette Orbit, Retrograde Epicycle and Lindblad Resonances" class="user-diagram" onclick="window.openImageModal(this)">
+
+<p><strong>(a) Epicyclic Frequency \\(\\kappa\\) &amp; Canonical Potentials (2.5 points):</strong><br>
+Differentiating the effective potential \\(\\Phi_{\\mathrm{eff}}(R) = \\Phi(R) + \\dfrac{L_z^2}{2R^2}\\) twice with respect to \\(R\\):</p>
+<p>$$ \\frac{d\\Phi_{\\mathrm{eff}}}{dR} = \\frac{d\\Phi}{dR} - \\frac{L_z^2}{R^3} = R\\,\\Omega^2(R) - \\frac{L_z^2}{R^3} $$</p>
+<p>At the guiding radius \\(R = R_g\\), \\(L_z = R_g^2\\Omega_g\\) makes \\(\\left.\\dfrac{d\\Phi_{\\mathrm{eff}}}{dR}\\right|_{R_g} = 0\\) identically. Taking the second derivative at \\(R = R_g\\):</p>
+<p>$$ \\left.\\frac{d^2\\Phi_{\\mathrm{eff}}}{dR^2}\\right|_{R_g} = \\left.\\frac{d}{dR}\\left(R\\,\\Omega^2(R)\\right)\\right|_{R_g} + \\frac{3 L_z^2}{R_g^4} = \\Omega_g^2 + R_g\\left.\\frac{d\\Omega^2}{dR}\\right|_{R_g} + 3\\Omega_g^2 = R_g\\left.\\frac{d\\Omega^2}{dR}\\right|_{R_g} + 4\\Omega_g^2 $$</p>
+<p>Expanding \\(\\Phi_{\\mathrm{eff}}(R_g + x) \\simeq \\Phi_{\\mathrm{eff}}(R_g) + \\frac{1}{2}\\kappa^2 x^2\\) yields \\(\\ddot{x} = -d\\Phi_{\\mathrm{eff}}/dx = -\\kappa^2 x\\), proving simple harmonic motion with \\(\\mathbf{\\kappa^2(R_g) = R_g(d\\Omega^2/dR)|_{R_g} + 4\\Omega_g^2}\\). For a power-law rotation curve \\(v_c \\propto R^\\alpha\\), \\(\\Omega^2 \\propto R^{2\\alpha - 2}\\), giving \\(R(d\\Omega^2/dR) = (2\\alpha - 2)\\Omega^2\\) and \\(\\kappa/\\Omega = \\sqrt{2\\alpha + 2}\\):</p>
+<ul style="padding-left: 20px; line-height: 1.8;">
+    <li><strong>(i) Keplerian (\\(\\alpha = -1/2\\)):</strong> \\(\\kappa / \\Omega = \\mathbf{1}\\) (radial and azimuthal frequencies match exactly, closing every ellipse).</li>
+    <li><strong>(ii) Flat rotation curve (\\(\\alpha = 0\\)):</strong> \\(\\kappa / \\Omega = \\mathbf{\\sqrt{2}} \\approx 1.414\\).</li>
+    <li><strong>(iii) Solid-body core (\\(\\alpha = +1\\)):</strong> \\(\\kappa / \\Omega = \\mathbf{2}\\) (harmonic oscillator closing in a centered ellipse with two radial cycles per orbit).</li>
+</ul>
+
+<p><strong>(b) Retrograde Guiding-Center Epicycle &amp; Axis Ratio (2.5 points):</strong><br>
+Expanding \\(\\dot{\\phi} = L_z / R^2 = R_g^2\\Omega_g / (R_g + x)^2\\) to first order in \\(x / R_g\\):</p>
+<p>$$ \\dot{\\phi} \\simeq \\Omega_g\\left(1 - \\frac{2x}{R_g}\\right) \\implies \\dot{y} = R_g(\\dot{\\phi} - \\Omega_g) = -2\\Omega_g\\,x(t) = -2\\Omega_g X_0\\cos(\\kappa t) $$</p>
+<p>Integrating with zero mean azimuthal offset (\\(\\langle y \\rangle = 0\\)):</p>
+<p>$$ \\mathbf{y(t) = -\\frac{2\\Omega_g}{\\kappa}\\,X_0\\sin(\\kappa t) = -Y_0\\sin(\\kappa t)}, \\qquad \\frac{x^2}{X_0^2} + \\frac{y^2}{Y_0^2} = 1, \\qquad \\mathbf{\\frac{Y_0}{X_0} = \\frac{2\\Omega_g}{\\kappa}} $$</p>
+<p>In the local right-handed frame (\\(+x\\) radially outward, \\(+y\\) along counterclockwise galactic rotation), as \\(\\kappa t\\) advances from \\(0\\) to \\(\\pi/2\\), the star moves from \\((+X_0, 0)\\) to \\((0, -Y_0)\\)—clockwise around the guiding center, i.e., <strong>retrograde</strong> (angular momentum conservation makes the star lag behind the guiding center when outside \\(R_g\\) and surge ahead when inside \\(R_g\\)). For a flat rotation curve (\\(\\kappa = \\sqrt{2}\\,\\Omega_g\\)), the axis ratio is \\(\\mathbf{Y_0 / X_0 = \\sqrt{2}} \\approx 1.414\\).</p>
+
+<p><strong>(c) Solar-Neighborhood Epicyclic Parameters &amp; Rosette Advance (2.5 points):</strong><br>
+Using the unit conversion \\(1\\ \\mathrm{km\\,s^{-1}\\,kpc^{-1}} = \\frac{10^3\\ \\mathrm{m\\,s^{-1}}}{3.08568 \\times 10^{19}\\ \\mathrm{m}} \\times 3.15576 \\times 10^{13}\\ \\mathrm{s\\,Myr^{-1}} = 1.02271 \\times 10^{-3}\\ \\mathrm{Myr}^{-1}\\):</p>
+<p>$$ \\Omega_0 = \\frac{v_c}{R_0} = \\frac{230}{8.20} = \\mathbf{28.05\\ \\mathrm{km\\,s^{-1}\\,kpc^{-1}}} = \\mathbf{0.02869\\ \\mathrm{Myr}^{-1}} \\implies P_\\Omega = \\frac{2\\pi}{\\Omega_0} = \\mathbf{219\\ \\mathrm{Myr}} $$</p>
+<p>$$ \\kappa_0 = \\sqrt{2}\\,\\Omega_0 = \\mathbf{39.67\\ \\mathrm{km\\,s^{-1}\\,kpc^{-1}}} = \\mathbf{0.04057\\ \\mathrm{Myr}^{-1}} \\implies P_\\kappa = \\frac{2\\pi}{\\kappa_0} = \\mathbf{155\\ \\mathrm{Myr}} $$</p>
+<p>Since the star crosses \\(R = R_0\\) (\\(x = 0\\)) with radial speed \\(\\dot{x} = u_0 = 32.0\\ \\mathrm{km\\,s^{-1}}\\), its radial oscillation is \\(x(t) = X_0\\sin(\\kappa_0 t)\\) with amplitudes:</p>
+<p>$$ X_0 = \\frac{u_0}{\\kappa_0} = \\frac{32.0\\ \\mathrm{km\\,s^{-1}}}{39.667\\ \\mathrm{km\\,s^{-1}\\,kpc^{-1}}} = \\mathbf{0.807\\ \\mathrm{kpc}}, \\qquad Y_0 = \\sqrt{2}\\,X_0 = \\mathbf{1.14\\ \\mathrm{kpc}} $$</p>
+<p>Between successive pericenters (one radial period \\(P_\\kappa\\)), the guiding center advances in azimuth by:</p>
+<p>$$ \\Delta\\phi_{\\mathrm{per}} = \\Omega_0 P_\\kappa = 2\\pi\\,\\frac{\\Omega_0}{\\kappa_0} = \\sqrt{2}\\,\\pi\\ \\mathrm{rad} = \\mathbf{254.6^\\circ} $$</p>
+<p>Because \\(\\kappa_0 / \\Omega_0 = \\sqrt{2}\\) is irrational (incommensurable with \\(1\\)), the star reaches pericenter \\(105.4^\\circ\\) short of a full \\(360^\\circ\\) revolution and never retraces its path, filling an open annular <strong>rosette</strong> between \\(R \\approx R_0 - X_0\\) and \\(R_0 + X_0\\).</p>
+
+<p><strong>(d) Two-Armed Spiral Lindblad Resonances (2.5 points):</strong><br>
+In a flat-rotation-curve disk, \\(\\Omega(R) = v_c / R\\) and \\(\\kappa(R) = \\sqrt{2}\\,v_c / R\\). Solving the resonance conditions for \\(m = 2\\):</p>
+<ul style="padding-left: 20px; line-height: 1.8;">
+    <li><strong>Corotation (\\(\\Omega = \\Omega_p\\)):</strong>
+    $$ R_{\\mathrm{CR}} = \\frac{v_c}{\\Omega_p} = \\frac{230}{25.0} = \\mathbf{9.20\\ \\mathrm{kpc}} $$</li>
+    <li><strong>Inner Lindblad Resonance (\\(\\Omega - \\kappa/2 = \\Omega_p\\)):</strong>
+    $$ R_{\\mathrm{ILR}} = \\left(1 - \\frac{\\sqrt{2}}{2}\\right)\\frac{v_c}{\\Omega_p} = (0.29289)(9.20) = \\mathbf{2.69\\ \\mathrm{kpc}} $$</li>
+    <li><strong>Outer Lindblad Resonance (\\(\\Omega + \\kappa/2 = \\Omega_p\\)):</strong>
+    $$ R_{\\mathrm{OLR}} = \\left(1 + \\frac{\\sqrt{2}}{2}\\right)\\frac{v_c}{\\Omega_p} = (1.70711)(9.20) = \\mathbf{15.7\\ \\mathrm{kpc}} $$</li>
+</ul>
+<p>Since \\(R_{\\mathrm{ILR}} = 2.69\\ \\mathrm{kpc} \\lt R_0 = 8.20\\ \\mathrm{kpc} \\lt R_{\\mathrm{CR}} = 9.20\\ \\mathrm{kpc} \\lt R_{\\mathrm{OLR}} = 15.7\\ \\mathrm{kpc}\\), the Sun sits cleanly inside the <strong>inner spiral-wave propagation zone</strong> (between the ILR and just inside Corotation), where stars overtake the spiral pattern from behind (\\(\\Omega_0 \\gt \\Omega_p\\)).</p>`
     }
 };
 
@@ -6285,6 +6493,300 @@ Since the V-shape boundary satisfies \\(\\frac{1}{D} = m|a - a_c| = \\frac{|a - 
     <li>Revised inspiral time: \\(t_{\\mathrm{strip}} = 2(11.70\\ \\mathrm{Gyr}) = \\mathbf{23.4\\ \\mathrm{Gyr}} > t_H = 13.8\\ \\mathrm{Gyr}\\). Whereas the constant-mass model predicts complete destruction before today, tidal stripping weakens the cluster's gravitational wake enough for it to <strong>survive one Hubble time</strong> at:
     $$ r(t_H) = 2.00\\left(1 - \\frac{13.8}{23.39}\\right) = \\mathbf{0.820\\ \\mathrm{kpc}}, \\qquad M_c(t_H) = M_0\\,\\frac{r(t_H)}{r_0} = \\mathbf{8.20 \\times 10^5\\,M_\\odot} \\quad [0.5\\text{ pts}] $$</li>
 </ul>`
+    },
+
+    // Week 11 — 2026-W53 (28.12.2026 – 03.01.2027)
+    "2026-W53": {
+        type: "potw",
+        isoWeek: "2026-W53",
+        startDate: "2026-12-28",
+        endDate: "2027-01-03",
+        monthKey: "2026-12",
+        uniqueId: "potw_2026_w11",
+        weekNumber: 11,
+        scheduledDate: "28.12.2026 – 03.01.2027",
+        points: 10.0,
+        title: "Echelle Diffraction Gratings, Étendue Resolution Limits, and Photon-Noise Radial-Velocity Precision",
+        author: "Matei",
+        module: "T3 · Astronomical Instrumentation & Optical Spectroscopy",
+        difficultyClass: "medium",
+        difficultyText: "6.2 / 10.0",
+        description: `<p>Detecting the tiny gravitational reflex wobble of a Sun-like star orbited by a rocky exoplanet requires radial-velocity stability of order \\(1\\ \\mathrm{m\\,s^{-1}}\\)—corresponding to spectral shifts of \\(\\Delta\\lambda / \\lambda \\sim 3 \\times 10^{-9}\\) across thousands of narrow metallic absorption lines. Modern exoplanet spectrographs (such as HARPS and ESPRESSO) achieve resolving powers \\(R \\sim 10^5\\) not by ruling impossibly fine gratings, but by operating a coarsely ruled, steeply blazed <strong>echelle grating</strong> in very high diffraction orders (\\(m \\sim 100\\)) paired with a <strong>cross-disperser</strong> that stacks overlapping orders into a compact 2D echellogram on a CCD.</p>
+<p>In this problem, you will derive the optical scaling laws governing an echelle spectrograph from first principles, design the optical parameters of a \\(3.60\\ \\mathrm{m}\\) telescope instrument, and derive the fundamental photon-noise radial-velocity precision limit.</p>
+
+<img src="assets/img/figures/rotations/potw_2026_w11_desc.svg" alt="Sawtooth echelle reflection grating facets at blaze angle theta_B and cross-dispersed spectrograph optical train" class="user-diagram" onclick="window.openImageModal(this)">
+
+<div class="task-box" style="margin-top: 16px; border-left-color: var(--accent-blue);">
+    <div class="task-box-header">
+        <span>Part I — Generalized Grating Equation, Littrow Blaze &amp; Diffraction-Limited Resolving Power</span>
+        <span class="task-pts">3.5 Points</span>
+    </div>
+    <p style="font-size: 0.92rem; color: var(--text-main); margin-bottom: 10px;">
+        Consider a planar reflection grating with groove spacing \\(d = 1/\\sigma_g\\) illuminated by a collimated monochromatic beam of diameter \\(D_{\\mathrm{col}}\\) incident at angle \\(\\alpha\\) and diffracted at angle \\(\\beta\\), both measured on the <em>same side</em> of the grating normal.
+    </p>
+    <ol type="a" style="padding-left: 20px; line-height: 1.85; font-size: 0.92rem;">
+        <li>From the optical path difference between adjacent grooves, write the constructive interference equation relating \\(d, \\alpha, \\beta, m\\), and \\(\\lambda\\). Differentiating at fixed incidence angle \\(\\alpha\\), obtain the angular dispersion \\(\\dfrac{d\\beta}{d\\lambda}\\). Show that in the <strong>Littrow autocollimation configuration</strong> (\\(\\alpha = \\beta = \\theta_B\\), where \\(\\theta_B\\) is the groove blaze angle), the angular dispersion simplifies to
+        $$ \\left.\\frac{d\\beta}{d\\lambda}\\right|_{\\mathrm{Lit}} = \\frac{2\\tan\\theta_B}{\\lambda}, $$
+        completely independent of the groove spacing \\(d\\). <em>(1.5 points)</em></li>
+        <li>A collimated beam of width \\(D_{\\mathrm{col}}\\) illuminates a ruled grating length \\(W = D_{\\mathrm{col}} / \\cos\\theta_B\\) containing \\(N = W/d\\) grooves. Using the Rayleigh diffraction limit \\(R_{\\mathrm{diff}} = m N\\), prove that at Littrow geometry
+        $$ R_{\\mathrm{diff}} = \\frac{2 W \\sin\\theta_B}{\\lambda} = \\frac{2 D_{\\mathrm{col}}\\tan\\theta_B}{\\lambda}, $$
+        and explain physically why \\(R_{\\mathrm{diff}}\\) equals the maximum optical path difference across the illuminated grating divided by \\(\\lambda\\). <em>(1.0 point)</em></li>
+        <li>An R4 echelle grating (\\(\\tan\\theta_B = 4.00\\)) has groove density \\(\\sigma_g = 31.6\\ \\mathrm{lines\\,mm^{-1}}\\) and illuminated length \\(W = 400\\ \\mathrm{mm}\\). Near the \\(\\mathrm{Na\\ D_2}\\) line (\\(\\lambda_0 = 588.995\\ \\mathrm{nm}\\)), calculate the exact integer Littrow order \\(m_0\\), the exact Littrow blaze wavelength \\(\\lambda_{\\mathrm{Lit}}(m_0)\\) (in \\(\\mathrm{nm}\\)), the collimated beam diameter \\(D_{\\mathrm{col}}\\) (in \\(\\mathrm{mm}\\)), and the diffraction-limited resolving power \\(R_{\\mathrm{diff}}\\) at \\(\\lambda_{\\mathrm{Lit}}(m_0)\\). <em>(1.0 point)</em></li>
+    </ol>
+</div>
+
+<div class="task-box" style="border-left-color: var(--accent-rose);">
+    <div class="task-box-header">
+        <span>Part II — Étendue Conservation, Slit-Limited Resolution &amp; Detector Sampling</span>
+        <span class="task-pts">3.0 Points</span>
+    </div>
+    <p style="font-size: 0.92rem; color: var(--text-main); margin-bottom: 10px;">
+        On a ground-based telescope of aperture \\(D_{\\mathrm{tel}}\\) feeding an entrance slit of angular width \\(\\phi_s\\) on the sky, the spectral resolution is normally limited by the projected geometric width of the slit rather than by grating diffraction.
+    </p>
+    <ol type="a" style="padding-left: 20px; line-height: 1.85; font-size: 0.92rem;">
+        <li>Conservation of optical étendue (Lagrange invariant) between telescope aperture and collimator implies \\(D_{\\mathrm{tel}}\\,\\phi_s = D_{\\mathrm{col}}\\,\\Delta\\alpha\\), where \\(\\Delta\\alpha\\) is the angular width of the entrance slit as seen from the collimator. Differentiating the grating equation at fixed \\(\\lambda\\) gives the anamorphic relation \\(\\cos\\alpha\\,\\Delta\\alpha = -\\cos\\beta\\,\\Delta\\beta\\). Combining this with your Littrow dispersion from Part I(a), derive the fundamental <strong>slit-limited spectrograph scaling law</strong>:
+        $$ R_{\\mathrm{slit}} = \\frac{\\lambda}{\\Delta\\lambda_{\\mathrm{slit}}} = \\frac{2 D_{\\mathrm{col}}\\tan\\theta_B}{D_{\\mathrm{tel}}\\,\\phi_s} = \\frac{2 W \\sin\\theta_B}{D_{\\mathrm{tel}}\\,\\phi_s}. $$
+        Comment briefly on why building high-resolution spectrographs for \\(30\\text{–}40\\ \\mathrm{m}\\) Extremely Large Telescopes requires adaptive optics or image slicers. <em>(1.5 points)</em></li>
+        <li>Couple the R4 echelle of Part I(c) to a \\(D_{\\mathrm{tel}} = 3.60\\ \\mathrm{m}\\) telescope with an effective entrance slit width \\(\\phi_s = 0.50''\\). Compute the slit-limited resolving power \\(R_{\\mathrm{slit}}\\), the spectral velocity resolution element \\(\\Delta v_{\\mathrm{res}} = c / R_{\\mathrm{slit}}\\) (in \\(\\mathrm{km\\,s^{-1}}\\)), and the camera focal length \\(f_{\\mathrm{cam}}\\) (in \\(\\mathrm{mm}\\)) required so that the projected slit width spans exactly \\(n_{\\mathrm{px}} = 3.0\\) pixels on a CCD with pixel pitch \\(p = 15.0\\ \\mu\\mathrm{m}\\). <em>(1.5 points)</em></li>
+    </ol>
+</div>
+
+<div class="task-box" style="border-left-color: var(--accent-gold);">
+    <div class="task-box-header">
+        <span>Part III — Free Spectral Range, Cross-Dispersion &amp; Photon-Noise Radial-Velocity Floor</span>
+        <span class="task-pts">3.5 Points</span>
+    </div>
+    <p style="font-size: 0.92rem; color: var(--text-main); margin-bottom: 10px;">
+        Because adjacent high orders diffract onto the same exit angle \\(\\beta\\), a low-order <strong>cross-disperser</strong> grating separates them vertically on the 2D detector before stellar absorption lines are centroided for radial-velocity measurement.
+    </p>
+    <ol type="a" style="padding-left: 20px; line-height: 1.85; font-size: 0.92rem;">
+        <li>Define the <strong>free spectral range (FSR)</strong> \\(\\Delta\\lambda_{\\mathrm{FSR}}\\) of order \\(m\\) as the wavelength separation between \\(\\lambda\\) in order \\(m\\) and the shorter wavelength \\(\\lambda - \\Delta\\lambda_{\\mathrm{FSR}}\\) in order \\(m + 1\\) that lands at the exact same diffraction angle \\(\\beta\\). Show that \\(\\Delta\\lambda_{\\mathrm{FSR}} = \\dfrac{\\lambda}{m + 1}\\) and compute \\(\\Delta\\lambda_{\\mathrm{FSR}}\\) (in \\(\\mathrm{nm}\\)) and the corresponding angular span \\(\\Delta\\beta_{\\mathrm{FSR}} \\simeq \\left(\\dfrac{d\\beta}{d\\lambda}\\right)\\Delta\\lambda_{\\mathrm{FSR}}\\) (in degrees) for order \\(m_0 = 104\\) at \\(\\lambda_{\\mathrm{Lit}}(104)\\). <em>(1.0 point)</em></li>
+        <li>A cross-dispersing reflection grating of groove density \\(\\sigma_{\\mathrm{cd}} = 300\\ \\mathrm{lines\\,mm^{-1}}\\) operates in first order (\\(m_{\\mathrm{cd}} = 1\\)) near normal exit (\\(\\cos\\beta_{\\mathrm{cd}} \\approx 1\\)) perpendicular to the echelle dispersion axis. Using your camera focal length \\(f_{\\mathrm{cam}}\\) from Part II(b), compute the vertical spatial separation \\(\\Delta y_{\\mathrm{ord}}\\) (in \\(\\mu\\mathrm{m}\\) and pixels) on the CCD between orders \\(m_0 = 104\\) and \\(m_0 + 1 = 105\\) at the blaze angle. <em>(1.0 point)</em></li>
+        <li>Model a single isolated stellar absorption line in velocity space as a Gaussian profile \\(n(v) = n_c\\left[1 - d_0\\,e^{-v^2/(2\\sigma_0^2)}\\right]\\), where \\(n_c\\) is the continuum photon density per unit velocity, \\(d_0\\) is the fractional line depth, and \\(\\mathrm{FWHM} = 2\\sqrt{2\\ln 2}\\,\\sigma_0\\). In the continuum-noise-dominated (shallow-line, \\(d_0 \\ll 1\\)) limit, the Cramér–Rao photon-noise radial-velocity variance is set by the Fisher information integral
+        $$ \\frac{1}{\\sigma_v^2} = \\mathcal{I}(v) = \\int_{-\\infty}^{\\infty} \\frac{1}{n_c}\\left(\\frac{\\partial n}{\\partial v}\\right)^2 dv. $$
+        Evaluating this integral (given \\(\\int_{-\\infty}^{\\infty} x^2 e^{-x^2}\\,dx = \\dfrac{\\sqrt{\\pi}}{2}\\)) and letting \\(N_{\\mathrm{FWHM}} = n_c\\,\\mathrm{FWHM}\\) be the continuum photon count per line FWHM (so \\(\\mathrm{SNR}_{\\mathrm{res}} = \\sqrt{N_{\\mathrm{FWHM}}}\\)), derive the Bouchy–Pepe–Queloz scaling formula
+        $$ \\sigma_v = \\frac{1}{(\\pi \\cdot 2\\ln 2)^{1/4}}\\,\\frac{\\mathrm{FWHM}}{d_0\\,\\mathrm{SNR}_{\\mathrm{res}}} \\approx 0.692\\,\\frac{\\mathrm{FWHM}}{d_0\\,\\mathrm{SNR}_{\\mathrm{res}}}. $$
+        Compute \\(\\sigma_v\\) (in \\(\\mathrm{m\\,s^{-1}}\\)) for a single solar Fe I line of observed \\(\\mathrm{FWHM} = 5.50\\ \\mathrm{km\\,s^{-1}}\\), depth \\(d_0 = 0.30\\), and \\(\\mathrm{SNR}_{\\mathrm{res}} = 100\\), and determine the combined radial-velocity precision when \\(N_{\\mathrm{lines}} = 2000\\) equivalent independent lines are cross-correlated simultaneously. <em>(1.5 points)</em></li>
+    </ol>
+</div>
+<p><strong>Constants:</strong> \\(c = 2.99792 \\times 10^8\\ \\mathrm{m\\,s^{-1}}\\), \\(1'' = 4.84814 \\times 10^{-6}\\ \\mathrm{rad}\\).</p>`,
+        solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Reflection echelle grating equation and Littrow autocollimation, optical étendue (Lagrange invariant) resolution scaling, cross-dispersed free spectral range, and Cramér–Rao Fisher information radial-velocity precision.</p>
+
+<img src="assets/img/figures/rotations/potw_2026_w11_sol.svg" alt="Cross-dispersed 2D echellogram around order m=104 and Gaussian absorption line Fisher information RV weight" class="user-diagram" onclick="window.openImageModal(this)">
+
+<h4>Part I — Generalized Grating Equation, Littrow Blaze &amp; Diffraction-Limited Resolving Power (3.5 Points)</h4>
+
+<p><strong>I(a) Grating Equation, Angular Dispersion &amp; Littrow Identity [1.5 pts]:</strong></p>
+<p>When incident and diffracted rays lie on the same side of the grating normal, the optical path differences before and after reflection add constructively:</p>
+<p>$$ \\mathbf{d(\\sin\\alpha + \\sin\\beta) = m\\lambda} \\quad [0.5\\text{ pts}] $$</p>
+<p>Differentiating with respect to \\(\\lambda\\) at fixed incidence angle \\(\\alpha\\) yields \\(d\\cos\\beta\\,\\frac{d\\beta}{d\\lambda} = m\\), hence the angular dispersion:</p>
+<p>$$ \\frac{d\\beta}{d\\lambda} = \\frac{m}{d\\cos\\beta} \\quad [0.5\\text{ pts}] $$</p>
+<p>In the Littrow configuration (\\(\\alpha = \\beta = \\theta_B\\)), the grating equation becomes \\(2d\\sin\\theta_B = m\\lambda \\implies m/d = 2\\sin\\theta_B / \\lambda\\). Substituting into \\(d\\beta / d\\lambda\\) cancels \\(d\\) and \\(m\\) completely:</p>
+<p>$$ \\left.\\frac{d\\beta}{d\\lambda}\\right|_{\\mathrm{Lit}} = \\frac{2\\sin\\theta_B}{\\lambda\\cos\\theta_B} = \\mathbf{\\frac{2\\tan\\theta_B}{\\lambda}} \\quad [0.5\\text{ pts}] $$</p>
+
+<p><strong>I(b) Diffraction-Limited Resolving Power &amp; Maximum OPD [1.0 pt]:</strong></p>
+<p>Substituting \\(N = W/d\\) and \\(m = (2d\\sin\\theta_B)/\\lambda\\) into \\(R_{\\mathrm{diff}} = m N\\), and using \\(W = D_{\\mathrm{col}}/\\cos\\theta_B\\):</p>
+<p>$$ R_{\\mathrm{diff}} = m N = \\left(\\frac{2d\\sin\\theta_B}{\\lambda}\\right)\\left(\\frac{W}{d}\\right) = \\mathbf{\\frac{2 W \\sin\\theta_B}{\\lambda} = \\frac{2 D_{\\mathrm{col}}\\tan\\theta_B}{\\lambda}} \\quad [0.5\\text{ pts}] $$</p>
+<p>Physically, the edge-to-edge optical path difference between rays striking opposite ends of the grating of ruled width \\(W\\) at Littrow incidence/diffraction is \\(\\mathrm{OPD}_{\\max} = W(\\sin\\theta_B + \\sin\\theta_B) = 2 W\\sin\\theta_B\\). Thus \\(R_{\\mathrm{diff}} = \\mathrm{OPD}_{\\max}/\\lambda\\): the resolving power counts the total number of wavelengths of path delay spanned across the wavefront, which is why steep blaze angles (\\(\\theta_B \\to 76^\\circ\\), \\(\\tan\\theta_B = 4\\)) pack huge resolving power into a compact beam diameter. <em>[0.5 pts]</em></p>
+
+<p><strong>I(c) R4 Echelle Parameters at \\(\\mathrm{Na\\ D_2}\\) [1.0 pt]:</strong></p>
+<p>With \\(\\tan\\theta_B = 4.00\\), we have \\(\\theta_B = \\arctan(4) = 75.96^\\circ\\), \\(\\sin\\theta_B = 4/\\sqrt{17} = 0.97014\\), \\(\\cos\\theta_B = 1/\\sqrt{17} = 0.24254\\), and groove spacing \\(d = 1 / (31.6 \\times 10^3\\ \\mathrm{m^{-1}}) = 31.646\\ \\mu\\mathrm{m}\\). Evaluating the continuous Littrow order at \\(\\lambda_0 = 588.995\\ \\mathrm{nm}\\):</p>
+<p>$$ m = \\frac{2 d \\sin\\theta_B}{\\lambda_0} = \\frac{2(31.6456 \\times 10^{-6})(0.970143)}{588.995 \\times 10^{-9}} = 104.25 \\implies \\mathbf{m_0 = 104} \\quad [0.25\\text{ pts}] $$</p>
+<p>The exact Littrow blaze wavelength of order \\(m_0 = 104\\), collimated beam diameter, and diffraction-limited resolving power are:</p>
+<p>$$ \\lambda_{\\mathrm{Lit}}(104) = \\frac{2 d \\sin\\theta_B}{104} = \\mathbf{590.40\\ \\mathrm{nm}}, \\qquad D_{\\mathrm{col}} = W\\cos\\theta_B = (400\\ \\mathrm{mm})(0.24254) = \\mathbf{97.0\\ \\mathrm{mm}} \\quad [0.5\\text{ pts}] $$</p>
+<p>$$ R_{\\mathrm{diff}} = m_0 N = 104 \\times (400\\ \\mathrm{mm} \\times 31.6\\ \\mathrm{mm^{-1}}) = 104 \\times 12{,}640 = \\mathbf{1.315 \\times 10^6} \\quad [0.25\\text{ pts}] $$</p>
+
+<hr style="border:none; border-top:1px solid var(--border-subtle); margin:16px 0;">
+
+<h4>Part II — Étendue Conservation, Slit-Limited Resolution &amp; Detector Sampling (3.0 Points)</h4>
+
+<p><strong>II(a) Slit-Limited Spectrograph Scaling Law [1.5 pts]:</strong></p>
+<p>At Littrow geometry (\\(\\alpha = \\beta = \\theta_B\\)), the anamorphic magnification factor is unity: \\(|\\Delta\\beta| = \\frac{\\cos\\alpha}{\\cos\\beta}\\,\\Delta\\alpha = \\Delta\\alpha\\). By étendue conservation, \\(\\Delta\\alpha = (D_{\\mathrm{tel}} / D_{\\mathrm{col}})\\,\\phi_s\\). Converting the projected slit angular width \\(\\Delta\\beta\\) into a spectral resolution element \\(\\Delta\\lambda_{\\mathrm{slit}}\\) via the Littrow angular dispersion \\(d\\beta / d\\lambda = 2\\tan\\theta_B / \\lambda\\):</p>
+<p>$$ \\Delta\\lambda_{\\mathrm{slit}} = \\frac{\\Delta\\beta}{d\\beta / d\\lambda} = \\frac{(D_{\\mathrm{tel}}/D_{\\mathrm{col}})\\,\\phi_s}{2\\tan\\theta_B / \\lambda} \\implies \\mathbf{R_{\\mathrm{slit}} = \\frac{\\lambda}{\\Delta\\lambda_{\\mathrm{slit}}} = \\frac{2 D_{\\mathrm{col}}\\tan\\theta_B}{D_{\\mathrm{tel}}\\,\\phi_s} = \\frac{2 W\\sin\\theta_B}{D_{\\mathrm{tel}}\\,\\phi_s}} \\quad [1.0\\text{ pt}] $$</p>
+<p>Because \\(R_{\\mathrm{slit}}\\,\\phi_s \\propto D_{\\mathrm{col}} / D_{\\mathrm{tel}}\\) at fixed seeing \\(\\phi_s\\), scaling a telescope aperture up by \\(10\\times\\) (to a \\(30\\text{–}40\\ \\mathrm{m}\\) ELT) would force an impractical \\(10\\times\\) larger collimated beam and meter-scale monolithic gratings unless the effective slit width \\(\\phi_s\\) is shrunk via <strong>adaptive optics</strong> (approaching the diffraction limit \\(\\phi_s \\sim \\lambda/D_{\\mathrm{tel}}\\), where \\(D_{\\mathrm{tel}}\\) cancels!) or optical <strong>image slicers</strong>. <em>[0.5 pts]</em></p>
+
+<p><strong>II(b) Resolving Power, Velocity Element &amp; Camera Focal Length [1.5 pts]:</strong></p>
+<p>With \\(D_{\\mathrm{tel}} = 3.60\\ \\mathrm{m}\\), \\(\\phi_s = 0.50'' = 2.4241 \\times 10^{-6}\\ \\mathrm{rad}\\), and \\(W\\sin\\theta_B = (0.400\\ \\mathrm{m})(0.970143) = 0.38806\\ \\mathrm{m}\\):</p>
+<p>$$ R_{\\mathrm{slit}} = \\frac{2(0.38806)}{(3.60)(2.4241 \\times 10^{-6})} = \\mathbf{88{,}900} \\quad (8.894 \\times 10^4) \\quad [0.5\\text{ pts}] $$</p>
+<p>$$ \\Delta v_{\\mathrm{res}} = \\frac{c}{R_{\\mathrm{slit}}} = \\frac{2.99792 \\times 10^5\\ \\mathrm{km\\,s^{-1}}}{88{,}936} = \\mathbf{3.37\\ \\mathrm{km\\,s^{-1}}} \\quad [0.5\\text{ pts}] $$</p>
+<p>The angular slit width at the collimator (and equally at the camera in Littrow mode) is \\(\\Delta\\beta = \\Delta\\alpha = (D_{\\mathrm{tel}} / D_{\\mathrm{col}})\\,\\phi_s = (3.60 / 0.097014)(2.4241 \\times 10^{-6}) = 8.9951 \\times 10^{-5}\\ \\mathrm{rad}\\). Requiring the projected slit width \\(f_{\\mathrm{cam}}\\,\\Delta\\beta\\) to equal \\(n_{\\mathrm{px}}\\,p = 3.0 \\times 15.0\\ \\mu\\mathrm{m} = 45.0\\ \\mu\\mathrm{m}\\):</p>
+<p>$$ f_{\\mathrm{cam}} = \\frac{n_{\\mathrm{px}}\\,p}{\\Delta\\beta} = \\frac{45.0 \\times 10^{-6}\\ \\mathrm{m}}{8.9951 \\times 10^{-5}\\ \\mathrm{rad}} = 0.5003\\ \\mathrm{m} = \\mathbf{500\\ \\mathrm{mm}} \\quad (f/5.16\\text{ camera}) \\quad [0.5\\text{ pts}] $$</p>
+
+<hr style="border:none; border-top:1px solid var(--border-subtle); margin:16px 0;">
+
+<h4>Part III — Free Spectral Range, Cross-Dispersion &amp; Photon-Noise Radial-Velocity Floor (3.5 Points)</h4>
+
+<p><strong>III(a) Free Spectral Range &amp; Angular Span [1.0 pt]:</strong></p>
+<p>Order \\(m\\) at wavelength \\(\\lambda\\) and order \\(m + 1\\) at wavelength \\(\\lambda' = \\lambda - \\Delta\\lambda_{\\mathrm{FSR}}\\) diffract to the same angle \\(\\beta\\) when \\(m\\lambda = (m + 1)(\\lambda - \\Delta\\lambda_{\\mathrm{FSR}})\\), yielding:</p>
+<p>$$ \\mathbf{\\Delta\\lambda_{\\mathrm{FSR}} = \\frac{\\lambda}{m + 1}} \\implies \\Delta\\lambda_{\\mathrm{FSR}}(104) = \\frac{590.40\\ \\mathrm{nm}}{105} = \\mathbf{5.62\\ \\mathrm{nm}} \\quad [0.5\\text{ pts}] $$</p>
+<p>Multiplying by the Littrow angular dispersion \\(d\\beta / d\\lambda = m_0 / (d\\cos\\theta_B)\\):</p>
+<p>$$ \\Delta\\beta_{\\mathrm{FSR}} = \\frac{m_0}{d\\cos\\theta_B}\\,\\Delta\\lambda_{\\mathrm{FSR}} = \\frac{104}{(31.646\\ \\mu\\mathrm{m})(0.24254)}\\,(5.6228\\ \\mathrm{nm}) = 0.07618\\ \\mathrm{rad} = \\mathbf{4.36^\\circ} \\quad (4.41^\\circ\\text{ using } \\lambda / (d\\cos\\theta_B)) \\quad [0.5\\text{ pts}] $$</p>
+
+<p><strong>III(b) Cross-Disperser Vertical Order Separation [1.0 pt]:</strong></p>
+<p>At the blaze angle, adjacent orders \\(m_0 = 104\\) and \\(m_0 + 1 = 105\\) differ in wavelength by exactly \\(\\Delta\\lambda_{\\mathrm{FSR}} = 5.6228\\ \\mathrm{nm}\\). The first-order cross-disperser (\\(m_{\\mathrm{cd}} = 1\\), \\(\\cos\\beta_{\\mathrm{cd}} \\approx 1\\)) introduces an orthogonal angular separation \\(\\Delta\\beta_{\\mathrm{cd}} = m_{\\mathrm{cd}}\\,\\sigma_{\\mathrm{cd}}\\,\\Delta\\lambda_{\\mathrm{FSR}}\\), producing a detector spacing:</p>
+<p>$$ \\Delta y_{\\mathrm{ord}} = f_{\\mathrm{cam}}\\,m_{\\mathrm{cd}}\\,\\sigma_{\\mathrm{cd}}\\,\\Delta\\lambda_{\\mathrm{FSR}} = (0.50027\\ \\mathrm{m})(1)(300 \\times 10^3\\ \\mathrm{m^{-1}})(5.6228 \\times 10^{-9}\\ \\mathrm{m}) = \\mathbf{844\\ \\mu\\mathrm{m}} = \\mathbf{56.3\\ \\mathrm{pixels}} \\quad [1.0\\text{ pt}] $$</p>
+<p><em>(A 56-pixel vertical gap cleanly separates adjacent orders with ample room for simultaneous sky and thorium–argon calibration fibers.)</em></p>
+
+<p><strong>III(c) Cramér–Rao Photon-Noise Radial-Velocity Precision [1.5 pts]:</strong></p>
+<p>Differentiating \\(n(v) = n_c\\left[1 - d_0 e^{-v^2/(2\\sigma_0^2)}\\right]\\) with respect to \\(v\\) gives \\(\\dfrac{\\partial n}{\\partial v} = n_c d_0\\,\\dfrac{v}{\\sigma_0^2}\\,e^{-v^2/(2\\sigma_0^2)}\\). Substituting into the Fisher information integral and changing variables to \\(x = v / \\sigma_0\\):</p>
+<p>$$ \\mathcal{I}(v) = \\int_{-\\infty}^{\\infty} \\frac{1}{n_c}\\left(n_c d_0\\,\\frac{v}{\\sigma_0^2}\\,e^{-v^2/(2\\sigma_0^2)}\\right)^2 dv = \\frac{n_c d_0^2}{\\sigma_0} \\int_{-\\infty}^{\\infty} x^2 e^{-x^2}\\,dx = \\frac{\\sqrt{\\pi}}{2}\\,\\frac{n_c d_0^2}{\\sigma_0} \\quad [0.5\\text{ pts}] $$</p>
+<p>Writing \\(n_c = N_{\\mathrm{FWHM}} / \\mathrm{FWHM}\\) and \\(\\sigma_0 = \\mathrm{FWHM} / (2\\sqrt{2\\ln 2})\\), we obtain \\(\\mathcal{I}(v) = \\sqrt{\\pi \\cdot 2\\ln 2}\\,\\dfrac{d_0^2\\,N_{\\mathrm{FWHM}}}{\\mathrm{FWHM}^2}\\). Taking \\(\\sigma_v = \\mathcal{I}^{-1/2}\\) with \\(\\mathrm{SNR}_{\\mathrm{res}} = \\sqrt{N_{\\mathrm{FWHM}}}\\):</p>
+<p>$$ \\mathbf{\\sigma_v = \\frac{1}{(\\pi \\cdot 2\\ln 2)^{1/4}}\\,\\frac{\\mathrm{FWHM}}{d_0\\,\\mathrm{SNR}_{\\mathrm{res}}} = 0.6922\\,\\frac{\\mathrm{FWHM}}{d_0\\,\\mathrm{SNR}_{\\mathrm{res}}}} \\quad [0.5\\text{ pts}] $$</p>
+<p>Evaluating for \\(\\mathrm{FWHM} = 5500\\ \\mathrm{m\\,s^{-1}}\\), \\(d_0 = 0.30\\), and \\(\\mathrm{SNR}_{\\mathrm{res}} = 100\\):</p>
+<ul style="padding-left: 20px; line-height: 1.8;">
+    <li><strong>Single absorption line:</strong> \\(\\sigma_{v,1} = 0.6922\\,\\dfrac{5500}{(0.30)(100)} = \\mathbf{127\\ \\mathrm{m\\,s^{-1}}}\\).</li>
+    <li><strong>Combining \\(N_{\\mathrm{lines}} = 2000\\) independent lines:</strong> Fisher informations add linearly (\\(\\sigma_{v,\\mathrm{tot}} = \\sigma_{v,1} / \\sqrt{N_{\\mathrm{lines}}}\\)), giving
+    $$ \\sigma_{v,\\mathrm{tot}} = \\frac{126.9\\ \\mathrm{m\\,s^{-1}}}{\\sqrt{2000}} = \\mathbf{2.84\\ \\mathrm{m\\,s^{-1}}} \\quad [0.5\\text{ pts}] $$</li>
+</ul>`
+    },
+
+    // Week 12 — 2027-W01 (04.01.2027 – 10.01.2027)
+    "2027-W01": {
+        type: "potw",
+        isoWeek: "2027-W01",
+        startDate: "2027-01-04",
+        endDate: "2027-01-10",
+        monthKey: "2027-01",
+        uniqueId: "potw_2027_w12",
+        weekNumber: 12,
+        scheduledDate: "04.01.2027 – 10.01.2027",
+        points: 10.0,
+        title: "Rankine–Hugoniot Shocks, the Thin-Shell Sedov–Taylor Blast Wave, and Radiative Supernova Remnants",
+        author: "Matei",
+        module: "T6 · Interstellar Medium & Gas Dynamics",
+        difficultyClass: "hard",
+        difficultyText: "7.6 / 10.0",
+        description: `<p>When a massive star explodes as a core-collapse supernova, it injects \\(E_0 \\sim 10^{44}\\ \\mathrm{J}\\) of kinetic energy into the surrounding interstellar medium (ISM), driving a supersonic blast wave that heats ambient gas to X-ray temperatures, sweeps up hundreds of solar masses of interstellar matter, and ultimately deposits turbulent momentum across tens of parsecs before merging into the galactic disk.</p>
+<p>In this problem, you will derive the Rankine–Hugoniot strong-shock jump conditions from conservation laws, construct an exact closed-form thin-shell solution for the adiabatic Sedov–Taylor phase, and calculate the radiative cooling transition and snowplow momentum budget of a canonical supernova remnant.</p>
+
+<img src="assets/img/figures/rotations/potw_2027_w12_desc.svg" alt="Spherical thin-shell supernova blast wave and 1D steady Rankine-Hugoniot shock jump geometry" class="user-diagram" onclick="window.openImageModal(this)">
+
+<div class="task-box" style="margin-top: 16px; border-left-color: var(--accent-blue);">
+    <div class="task-box-header">
+        <span>Part I — Rankine–Hugoniot Jump Conditions &amp; Strong-Shock Thermalization</span>
+        <span class="task-pts">3.5 Points</span>
+    </div>
+    <p style="font-size: 0.92rem; color: var(--text-main); margin-bottom: 10px;">
+        Transform to the rest frame of a steady, planar, adiabatic shock moving at speed \\(v_s\\) into stationary cold ideal gas of adiabatic index \\(\\gamma = 5/3\\), density \\(\\rho_1\\), pressure \\(P_1\\), and upstream sound speed \\(c_{s,1} = \\sqrt{\\gamma P_1 / \\rho_1}\\). In the shock frame, gas enters at \\(v_1 = v_s\\) (Mach number \\(\\mathcal{M}_1 = v_1 / c_{s,1}\\)) and exits downstream with \\((\\rho_2, P_2, v_2, T_2)\\).
+    </p>
+    <ol type="a" style="padding-left: 20px; line-height: 1.85; font-size: 0.92rem;">
+        <li>Write the three 1D steady-state Rankine–Hugoniot conservation laws for mass flux, momentum flux, and specific enthalpy plus kinetic energy flux across the shock. Eliminating \\(P_2\\) and \\(v_2\\), prove the exact density compression ratio
+        $$ \\frac{\\rho_2}{\\rho_1} = \\frac{(\\gamma + 1)\\,\\mathcal{M}_1^2}{(\\gamma - 1)\\,\\mathcal{M}_1^2 + 2}, $$
+        and evaluate the strong-shock limit (\\(\\mathcal{M}_1 \\gg 1\\)) for \\(\\gamma = 5/3\\). <em>(1.5 points)</em></li>
+        <li>In the strong-shock limit (\\(P_1 \\to 0\\), \\(\\gamma = 5/3\\)), derive the downstream pressure \\(P_2\\), the lab-frame post-shock gas velocity \\(u_2 = v_s - v_2\\), and the post-shock temperature \\(T_2\\) in terms of \\(\\rho_1, v_s\\), and mean molecular weight \\(\\mu\\). Show explicitly that the specific bulk kinetic energy \\(\\frac{1}{2}u_2^2\\) equals the specific internal thermal energy \\(e_{\\mathrm{th},2} = \\frac{P_2}{(\\gamma - 1)\\rho_2}\\) (an exact 50/50 equipartition behind the shock). <em>(1.0 point)</em></li>
+        <li>Model the ambient ISM as cosmic-abundance gas with hydrogen number density \\(n_H = 1.00\\ \\mathrm{cm^{-3}}\\) and helium fraction \\(n_{\\mathrm{He}} / n_H = 0.10\\) (so mass density \\(\\rho_0 = 1.40\\,m_p n_H\\)). Behind the strong shock, H and He are fully ionized (\\(n_e = 1.20\\,n_H\\), \\(n_{\\mathrm{tot}} = 2.30\\,n_H\\), hence \\(\\mu = 1.40/2.30 = 0.6087\\)). For a young remnant shock at \\(v_s = 3000\\ \\mathrm{km\\,s^{-1}}\\), compute \\(P_2\\) (in \\(\\mathrm{Pa}\\)) and \\(T_2\\) (in \\(\\mathrm{K}\\) and \\(\\mathrm{keV}\\) via \\(k_B T_2\\)). <em>(1.0 point)</em></li>
+    </ol>
+</div>
+
+<div class="task-box" style="border-left-color: var(--accent-rose);">
+    <div class="task-box-header">
+        <span>Part II — Thin-Shell Kompaneets–Sedov–Taylor Derivation &amp; Adiabatic Expansion</span>
+        <span class="task-pts">3.0 Points</span>
+    </div>
+    <p style="font-size: 0.92rem; color: var(--text-main); margin-bottom: 10px;">
+        During the adiabatic Sedov–Taylor phase (after swept ISM mass exceeds the ejecta mass \\(M_{\\mathrm{ej}}\\), while radiative cooling remains negligible), total energy \\(E_0\\) is conserved. Because the shock compresses gas by a factor of \\(4\\), adopt the <strong>thin-shell approximation</strong>: all swept ISM mass \\(M(R) = \\frac{4}{3}\\pi\\rho_0 R^3\\) resides in a thin shell just behind \\(R(t)\\) moving at the post-shock lab speed \\(u = \\frac{2}{\\gamma + 1}\\dot{R}\\), pushed outward by a hot low-density interior cavity of uniform pressure \\(P_c\\).
+    </p>
+    <ol type="a" style="padding-left: 20px; line-height: 1.85; font-size: 0.92rem;">
+        <li>Assume the self-similar expansion law \\(R(t) = \\xi_0 (E_0 / \\rho_0)^{1/5}\\,t^{2/5}\\). Applying the radial momentum equation of the swept shell, \\(\\dfrac{d}{dt}(M u) = 4\\pi R^2 P_c\\), prove that the interior cavity pressure equals exactly half the immediate post-shock pressure: \\(P_c = \\frac{1}{2}P_2 = \\dfrac{\\rho_0 \\dot{R}^2}{\\gamma + 1}\\). Computing \\(E_{\\mathrm{kin}} = \\frac{1}{2}Mu^2\\) and \\(E_{\\mathrm{th}} = \\dfrac{P_c}{\\gamma - 1}\\left(\\frac{4}{3}\\pi R^3\\right)\\), determine the energy fractions \\(E_{\\mathrm{kin}}/E_0\\) and \\(E_{\\mathrm{th}}/E_0\\) for \\(\\gamma = 5/3\\), and derive the exact closed-form similarity constant
+        $$ \\xi_0(\\gamma) = \\left[\\frac{75(\\gamma - 1)(\\gamma + 1)^2}{16\\pi(3\\gamma - 1)}\\right]^{1/5}, $$
+        evaluating \\(\\xi_0(5/3)\\) numerically (comparing it to the exact numerical Sedov solution \\(1.152\\)). <em>(1.5 points)</em></li>
+        <li>Consider a core-collapse supernova with \\(E_0 = 1.00 \\times 10^{44}\\ \\mathrm{J}\\) and ejecta mass \\(M_{\\mathrm{ej}} = 5.00\\,M_\\odot\\) expanding into the uniform ISM of Part I(c) (\\(n_H = 1.00\\ \\mathrm{cm^{-3}}\\), \\(\\rho_0 = 1.40\\,m_p n_H\\)). Calculate the initial free-expansion speed \\(v_{\\mathrm{ej}} = \\sqrt{2E_0 / M_{\\mathrm{ej}}}\\) (in \\(\\mathrm{km\\,s^{-1}}\\)), the Sedov–Taylor transition radius \\(R_{\\mathrm{ST}}\\) (where swept mass equals \\(M_{\\mathrm{ej}}\\)) and time \\(t_{\\mathrm{ST}} = R_{\\mathrm{ST}} / v_{\\mathrm{ej}}\\), and the remnant radius \\(R\\) (in \\(\\mathrm{pc}\\)), shock speed \\(v_s\\) (in \\(\\mathrm{km\\,s^{-1}}\\)), and post-shock temperature \\(T_2\\) (in \\(\\mathrm{K}\\) and \\(\\mathrm{keV}\\)) at age \\(t = 1000\\ \\mathrm{yr}\\). <em>(1.5 points)</em></li>
+    </ol>
+</div>
+
+<div class="task-box" style="border-left-color: var(--accent-gold);">
+    <div class="task-box-header">
+        <span>Part III — Radiative Cooling Transition &amp; Momentum-Conserving Snowplow Phase</span>
+        <span class="task-pts">3.5 Points</span>
+    </div>
+    <p style="font-size: 0.92rem; color: var(--text-main); margin-bottom: 10px;">
+        As the remnant decelerates and cools below \\(T_2 \\sim 10^7\\ \\mathrm{K}\\), metal-line emission radiates away thermal energy at volumetric rate \\(\\mathcal{L} = n_{e,2}\\,n_{H,2}\\,\\Lambda(T_2)\\), approximated by Kahn's law \\(\\Lambda(T) = \\Lambda_0\\,(T / 10^6\\ \\mathrm{K})^{-1/2}\\) with \\(\\Lambda_0 = 1.30 \\times 10^{-35}\\ \\mathrm{W\\,m^3}\\).
+    </p>
+    <ol type="a" style="padding-left: 20px; line-height: 1.85; font-size: 0.92rem;">
+        <li>The adiabatic Sedov–Taylor phase ends when the post-shock isobaric radiative cooling time \\(t_{\\mathrm{cool}} = \\dfrac{\\frac{5}{2}n_{\\mathrm{tot},2}\\,k_B T_2}{n_{e,2}\\,n_{H,2}\\,\\Lambda(T_2)}\\) (with strong-shock density jump \\(n_{H,2} = 4 n_H\\), \\(n_{e,2} = 1.20\\,n_{H,2}\\), \\(n_{\\mathrm{tot},2} = 2.30\\,n_{H,2}\\)) drops to match the remnant age \\(t\\). Prove that the radiative transition time scales as \\(t_{\\mathrm{rad}} \\propto E_0^{3/14}\\,n_H^{-4/7}\\), and compute \\(t_{\\mathrm{rad}}\\) (in \\(\\mathrm{kyr}\\)), \\(R_{\\mathrm{rad}}\\) (in \\(\\mathrm{pc}\\)), \\(v_{s,\\mathrm{rad}}\\) (in \\(\\mathrm{km\\,s^{-1}}\\)), and \\(T_{2,\\mathrm{rad}}\\) (in \\(\\mathrm{K}\\)). <em>(1.5 points)</em></li>
+        <li>Once radiative cooling drains the cavity pressure (\\(P_c \\to 0\\)), the cold dense shell coasts into the ambient ISM by conserving radial momentum: \\(M(R)\\dot{R} = p_{\\mathrm{rad}} = M(R_{\\mathrm{rad}})\\,u_{\\mathrm{rad}}\\), where \\(u_{\\mathrm{rad}} = \\frac{3}{4}v_{s,\\mathrm{rad}}\\) is the shell speed at \\(t_{\\mathrm{rad}}\\). Integrate this equation to prove the Oort snowplow law
+        $$ R(t) = R_{\\mathrm{rad}}\\left[1 + 4\\,\\frac{u_{\\mathrm{rad}}}{R_{\\mathrm{rad}}}(t - t_{\\mathrm{rad}})\\right]^{1/4}. $$
+        Compute the total radial momentum \\(p_{\\mathrm{rad}}\\) injected into the ISM (in \\(M_\\odot\\,\\mathrm{km\\,s^{-1}}\\)), the merge radius \\(R_{\\mathrm{merge}}\\) (in \\(\\mathrm{pc}\\)) and total lifetime \\(t_{\\mathrm{merge}}\\) (in \\(\\mathrm{Myr}\\)) when the shell decelerates to the ambient turbulent sound speed \\(c_s = 10.0\\ \\mathrm{km\\,s^{-1}}\\), and the percentage of the supernova's initial explosion energy \\(E_0\\) that has been radiated away by \\(t_{\\mathrm{merge}}\\). <em>(2.0 points)</em></li>
+    </ol>
+</div>
+<p><strong>Constants:</strong> \\(k_B = 1.38065 \\times 10^{-23}\\ \\mathrm{J\\,K^{-1}}\\), \\(m_p = 1.67262 \\times 10^{-27}\\ \\mathrm{kg}\\), \\(M_\\odot = 1.98847 \\times 10^{30}\\ \\mathrm{kg}\\), \\(1\\ \\mathrm{keV} = 1.60218 \\times 10^{-16}\\ \\mathrm{J}\\), \\(1\\ \\mathrm{pc} = 3.08568 \\times 10^{16}\\ \\mathrm{m}\\), \\(1\\ \\mathrm{yr} = 3.15576 \\times 10^7\\ \\mathrm{s}\\).</p>`,
+        solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Exact 1D Rankine–Hugoniot strong-shock jumps, closed-form thin-shell Kompaneets–Sedov–Taylor blast wave solution, Kahn-law radiative cooling shell formation, and Oort momentum-conserving snowplow dissipation.</p>
+
+<img src="assets/img/figures/rotations/potw_2027_w12_sol.svg" alt="Three-phase supernova remnant expansion R(t) and Rankine-Hugoniot shock density jump vs Mach number" class="user-diagram" onclick="window.openImageModal(this)">
+
+<h4>Part I — Rankine–Hugoniot Jump Conditions &amp; Strong-Shock Thermalization (3.5 Points)</h4>
+
+<p><strong>I(a) Rankine–Hugoniot Conservation Laws &amp; Compression Ratio [1.5 pts]:</strong></p>
+<p>In the 1D steady shock frame, mass flux, momentum flux, and specific total enthalpy (with specific enthalpy \\(w = \\frac{\\gamma}{\\gamma - 1}\\frac{P}{\\rho}\\)) are conserved across the discontinuity:</p>
+<p>$$ \\rho_1 v_1 = \\rho_2 v_2, \\qquad P_1 + \\rho_1 v_1^2 = P_2 + \\rho_2 v_2^2, \\qquad \\frac{1}{2}v_1^2 + \\frac{\\gamma}{\\gamma - 1}\\frac{P_1}{\\rho_1} = \\frac{1}{2}v_2^2 + \\frac{\\gamma}{\\gamma - 1}\\frac{P_2}{\\rho_2} \\quad [0.5\\text{ pts}] $$</p>
+<p>Define the compression ratio \\(\\chi \\equiv \\rho_2 / \\rho_1 = v_1 / v_2\\), so \\(v_2 = v_1 / \\chi\\). From momentum conservation, \\(P_2 = P_1 + \\rho_1 v_1^2(1 - 1/\\chi)\\). Using \\(P_1 / \\rho_1 = c_{s,1}^2 / \\gamma = v_1^2 / (\\gamma\\mathcal{M}_1^2)\\), divide the energy equation by \\(v_1^2\\):</p>
+<p>$$ \\frac{1}{2} + \\frac{1}{(\\gamma - 1)\\mathcal{M}_1^2} = \\frac{1}{2\\chi^2} + \\frac{\\gamma}{\\gamma - 1}\\frac{1}{\\chi}\\left[\\frac{1}{\\gamma\\mathcal{M}_1^2} + 1 - \\frac{1}{\\chi}\\right] $$</p>
+<p>Multiplying through by \\(2(\\gamma - 1)\\chi^2\\) and grouping powers of \\(\\chi\\) yields a quadratic with the trivial no-shock root \\(\\chi = 1\\) factored out:</p>
+<p>$$ (\\chi - 1)\\left[((\\gamma - 1)\\mathcal{M}_1^2 + 2)\\chi - (\\gamma + 1)\\mathcal{M}_1^2\\right] = 0 \\implies \\mathbf{\\frac{\\rho_2}{\\rho_1} = \\frac{(\\gamma + 1)\\,\\mathcal{M}_1^2}{(\\gamma - 1)\\,\\mathcal{M}_1^2 + 2}} \\quad [0.75\\text{ pts}] $$</p>
+<p>In the strong-shock limit (\\(\\mathcal{M}_1 \\to \\infty\\)) for a monatomic gas (\\(\\gamma = 5/3\\)):</p>
+<p>$$ \\frac{\\rho_2}{\\rho_1} \\to \\frac{\\gamma + 1}{\\gamma - 1} = \\frac{8/3}{2/3} = \\mathbf{4} \\quad [0.25\\text{ pts}] $$</p>
+
+<p><strong>I(b) Strong-Shock Pressure, Lab Speed, Temperature &amp; 50/50 Equipartition [1.0 pt]:</strong></p>
+<p>With \\(\\chi = 4\\) (\\(v_2 = v_s / 4\\)) and \\(P_1 \\to 0\\):</p>
+<p>$$ \\mathbf{u_2 = v_s - v_2 = \\frac{3}{4}\\,v_s}, \\qquad \\mathbf{P_2 = \\rho_1 v_s^2\\left(1 - \\frac{1}{4}\\right) = \\frac{3}{4}\\,\\rho_1 v_s^2} \\quad [0.5\\text{ pts}] $$</p>
+<p>Applying the ideal gas law \\(P_2 = \\dfrac{\\rho_2 k_B T_2}{\\mu m_p}\\) with \\(\\rho_2 = 4\\rho_1\\):</p>
+<p>$$ \\mathbf{T_2 = \\frac{\\mu m_p P_2}{4\\rho_1 k_B} = \\frac{3}{16}\\,\\frac{\\mu m_p}{k_B}\\,v_s^2} \\quad [0.25\\text{ pts}] $$</p>
+<p>Comparing the downstream specific bulk kinetic energy and specific internal thermal energy:</p>
+<p>$$ \\frac{1}{2}u_2^2 = \\frac{1}{2}\\left(\\frac{3}{4}v_s\\right)^2 = \\frac{9}{32}\\,v_s^2, \\qquad e_{\\mathrm{th},2} = \\frac{P_2}{(\\gamma - 1)\\rho_2} = \\frac{\\frac{3}{4}\\rho_1 v_s^2}{\\frac{2}{3}(4\\rho_1)} = \\frac{9}{32}\\,v_s^2 \\implies \\mathbf{\\frac{1}{2}u_2^2 = e_{\\mathrm{th},2}} \\quad [0.25\\text{ pts}] $$</p>
+
+<p><strong>I(c) Post-Shock Pressure &amp; X-Ray Temperature at \\(v_s = 3000\\ \\mathrm{km\\,s^{-1}}\\) [1.0 pt]:</strong></p>
+<p>Converting \\(n_H = 1.00\\ \\mathrm{cm^{-3}} = 1.00 \\times 10^6\\ \\mathrm{m^{-3}}\\), the ambient mass density is \\(\\rho_0 = 1.40\\,m_p n_H = 1.40(1.67262 \\times 10^{-27})(10^6) = 2.3417 \\times 10^{-21}\\ \\mathrm{kg\\,m^{-3}}\\). With \\(v_s = 3.00 \\times 10^6\\ \\mathrm{m\\,s^{-1}}\\) and \\(\\mu = 1.40/2.30 = 0.60870\\):</p>
+<p>$$ P_2 = \\frac{3}{4}(2.3417 \\times 10^{-21})(3.00 \\times 10^6)^2 = \\mathbf{1.58 \\times 10^{-8}\\ \\mathrm{Pa}} \\quad [0.5\\text{ pts}] $$</p>
+<p>$$ T_2 = \\frac{3}{16}\\,\\frac{(0.60870)(1.67262 \\times 10^{-27})}{1.38065 \\times 10^{-23}}(3.00 \\times 10^6)^2 = \\mathbf{1.24 \\times 10^8\\ \\mathrm{K}}, \\qquad k_B T_2 = \\mathbf{10.7\\ \\mathrm{keV}} \\quad [0.5\\text{ pts}] $$</p>
+
+<hr style="border:none; border-top:1px solid var(--border-subtle); margin:16px 0;">
+
+<h4>Part II — Thin-Shell Kompaneets–Sedov–Taylor Derivation &amp; Adiabatic Expansion (3.0 Points)</h4>
+
+<p><strong>II(a) Exact Thin-Shell Pressure, Energy Partition &amp; Similarity Constant \\(\\xi_0\\) [1.5 pts]:</strong></p>
+<p>For \\(R(t) \\propto t^{2/5}\\), we have \\(\\dot{R} = \\frac{2}{5}\\frac{R}{t}\\) and \\(\\ddot{R} = -\\frac{3}{5}\\frac{\\dot{R}}{t} = -\\frac{3}{2}\\frac{\\dot{R}^2}{R}\\). Differentiating the radial momentum \\(M u = \\frac{4}{3}\\pi\\rho_0 \\frac{2}{\\gamma + 1} R^3\\dot{R}\\):</p>
+<p>$$ \\frac{d}{dt}(R^3\\dot{R}) = 3R^2\\dot{R}^2 + R^3\\ddot{R} = 3R^2\\dot{R}^2 - \\frac{3}{2}R^2\\dot{R}^2 = \\frac{3}{2}R^2\\dot{R}^2 $$</p>
+<p>Equating \\(\\dfrac{d}{dt}(Mu) = 4\\pi R^2 P_c\\) gives:</p>
+<p>$$ 4\\pi R^2 P_c = \\frac{8\\pi\\rho_0}{3(\\gamma + 1)}\\left(\\frac{3}{2}R^2\\dot{R}^2\\right) = 4\\pi R^2\\left(\\frac{\\rho_0\\dot{R}^2}{\\gamma + 1}\\right) \\implies \\mathbf{P_c = \\frac{\\rho_0\\dot{R}^2}{\\gamma + 1} = \\frac{1}{2}\\,P_2} \\quad [0.5\\text{ pts}] $$</p>
+<p>Evaluating the shell kinetic energy and cavity thermal energy:</p>
+<p>$$ E_{\\mathrm{kin}} = \\frac{1}{2}\\left(\\frac{4}{3}\\pi\\rho_0 R^3\\right)\\left(\\frac{2}{\\gamma + 1}\\dot{R}\\right)^2 = \\frac{8\\pi}{3(\\gamma + 1)^2}\\rho_0 R^3\\dot{R}^2, \\qquad E_{\\mathrm{th}} = \\frac{P_c}{\\gamma - 1}\\left(\\frac{4}{3}\\pi R^3\\right) = \\frac{4\\pi}{3(\\gamma^2 - 1)}\\rho_0 R^3\\dot{R}^2 $$</p>
+<p>Their ratio is \\(E_{\\mathrm{kin}} / E_{\\mathrm{th}} = \\dfrac{2(\\gamma - 1)}{\\gamma + 1}\\), which for \\(\\gamma = 5/3\\) equals \\(1/2\\), yielding the exact partition \\(\\mathbf{E_{\\mathrm{kin}} / E_0 = 1/3}\\) and \\(\\mathbf{E_{\\mathrm{th}} / E_0 = 2/3}\\). <em>[0.5 pts]</em></p>
+<p>Summing \\(E_0 = E_{\\mathrm{kin}} + E_{\\mathrm{th}} = \\dfrac{4\\pi(3\\gamma - 1)}{3(\\gamma - 1)(\\gamma + 1)^2}\\,\\rho_0 R^3\\dot{R}^2\\) and substituting \\(R^3\\dot{R}^2 = \\frac{4}{25}\\xi_0^5 (E_0 / \\rho_0)\\) cancels \\(E_0, \\rho_0\\), and \\(t\\) identically:</p>
+<p>$$ \\xi_0(\\gamma) = \\mathbf{\\left[\\frac{75(\\gamma - 1)(\\gamma + 1)^2}{16\\pi(3\\gamma - 1)}\\right]^{1/5}} \\xrightarrow{\\gamma = 5/3} \\left(\\frac{50}{9\\pi}\\right)^{1/5} = \\mathbf{1.121} \\quad (2.7\\%\\text{ below exact } 1.152) \\quad [0.5\\text{ pts}] $$</p>
+
+<p><strong>II(b) Free-Expansion Transition &amp; Young Remnant State at \\(t = 1000\\ \\mathrm{yr}\\) [1.5 pts]:</strong></p>
+<p>With \\(M_{\\mathrm{ej}} = 5.00\\,M_\\odot = 9.9424 \\times 10^{30}\\ \\mathrm{kg}\\), \\(E_0 = 1.00 \\times 10^{44}\\ \\mathrm{J}\\), and \\(\\rho_0 = 2.3417 \\times 10^{-21}\\ \\mathrm{kg\\,m^{-3}}\\):</p>
+<p>$$ v_{\\mathrm{ej}} = \\sqrt{\\frac{2E_0}{M_{\\mathrm{ej}}}} = \\sqrt{\\frac{2.00 \\times 10^{44}}{9.9424 \\times 10^{30}}} = 4.485 \\times 10^6\\ \\mathrm{m\\,s^{-1}} = \\mathbf{4485\\ \\mathrm{km\\,s^{-1}}} \\quad [0.25\\text{ pts}] $$</p>
+<p>$$ R_{\\mathrm{ST}} = \\left(\\frac{3 M_{\\mathrm{ej}}}{4\\pi\\rho_0}\\right)^{1/3} = \\left(\\frac{3(9.9424 \\times 10^{30})}{4\\pi(2.3417 \\times 10^{-21})}\\right)^{1/3} = 1.004 \\times 10^{17}\\ \\mathrm{m} = \\mathbf{3.26\\ \\mathrm{pc}} \\quad [0.25\\text{ pts}] $$</p>
+<p>$$ t_{\\mathrm{ST}} = \\frac{R_{\\mathrm{ST}}}{v_{\\mathrm{ej}}} = \\frac{1.0045 \\times 10^{17}}{4.4851 \\times 10^6} = 2.240 \\times 10^{10}\\ \\mathrm{s} = \\mathbf{710\\ \\mathrm{yr}} \\quad [0.25\\text{ pts}] $$</p>
+<p>At \\(t = 1000\\ \\mathrm{yr} = 3.15576 \\times 10^{10}\\ \\mathrm{s} \\gt t_{\\mathrm{ST}}\\), applying the Sedov–Taylor solution with \\(\\xi_0 = 1.1208\\) and \\((E_0/\\rho_0)^{1/5} = (4.2704 \\times 10^{64})^{1/5} = 8.4368 \\times 10^{12}\\ \\mathrm{m\\,s^{-2/5}}\\):</p>
+<p>$$ R(1000\\ \\mathrm{yr}) = (1.1208)(8.4368 \\times 10^{12})(3.15576 \\times 10^{10})^{2/5} = 1.497 \\times 10^{17}\\ \\mathrm{m} = \\mathbf{4.85\\ \\mathrm{pc}} \\quad [0.25\\text{ pts}] $$</p>
+<p>$$ v_s = \\frac{2}{5}\\frac{R}{t} = \\frac{0.4(1.4972 \\times 10^{17})}{3.15576 \\times 10^{10}} = \\mathbf{1898\\ \\mathrm{km\\,s^{-1}}}, \\qquad T_2 = \\frac{3}{16}\\frac{\\mu m_p}{k_B}v_s^2 = \\mathbf{4.98 \\times 10^7\\ \\mathrm{K}} \\quad (\\mathbf{4.29\\ \\mathrm{keV}}) \\quad [0.5\\text{ pts}] $$</p>
+
+<hr style="border:none; border-top:1px solid var(--border-subtle); margin:16px 0;">
+
+<h4>Part III — Radiative Cooling Transition &amp; Momentum-Conserving Snowplow Phase (3.5 Points)</h4>
+
+<p><strong>III(a) Kahn-Law Radiative Transition Scaling &amp; Shell Formation [1.5 pts]:</strong></p>
+<p>Substituting \\(\\Lambda(T_2) = \\Lambda_0 (T_2 / T_{\\mathrm{ref}})^{-1/2}\\) (\\(T_{\\mathrm{ref}} = 10^6\\ \\mathrm{K}\\)) and \\(n_{H,2} = 4 n_H\\), \\(n_{e,2} = 1.20\\,n_{H,2}\\), \\(n_{\\mathrm{tot},2} = 2.30\\,n_{H,2}\\) into \\(t_{\\mathrm{cool}}\\):</p>
+<p>$$ t_{\\mathrm{cool}}(t) = \\frac{\\frac{5}{2}(2.30)\\,k_B\\,T_2^{3/2}}{(1.20)(4 n_H)\\,\\Lambda_0\\,T_{\\mathrm{ref}}^{1/2}} = C_{\\mathrm{cool}}\\,T_2^{3/2}, \\qquad C_{\\mathrm{cool}} \\propto n_H^{-1} $$</p>
+<p>In the Sedov–Taylor phase, \\(v_s \\propto (E_0 / n_H)^{1/5}\\,t^{-3/5}\\), so \\(T_2 \\propto v_s^2 \\propto (E_0 / n_H)^{2/5}\\,t^{-6/5}\\) and \\(T_2^{3/2} \\propto (E_0 / n_H)^{3/5}\\,t^{-9/5}\\). Setting \\(t_{\\mathrm{cool}}(t_{\\mathrm{rad}}) = t_{\\mathrm{rad}}\\):</p>
+<p>$$ t_{\\mathrm{rad}} \\propto n_H^{-1}\\,\\left(\\frac{E_0}{n_H}\\right)^{3/5}\\,t_{\\mathrm{rad}}^{-9/5} \\implies t_{\\mathrm{rad}}^{14/5} \\propto E_0^{3/5}\\,n_H^{-8/5} \\implies \\mathbf{t_{\\mathrm{rad}} \\propto E_0^{3/14}\\,n_H^{-4/7}} \\quad [0.75\\text{ pts}] $$</p>
+<p>Evaluating the exact prefactors \\(C_{\\mathrm{cool}} = 1.2704 \\times 10^3\\ \\mathrm{s\\,K^{-3/2}}\\) and \\(C_T = \\frac{3\\mu m_p}{16 k_B}(0.4\\xi_0)^2 (E_0/\\rho_0)^{2/5} = 1.9810 \\times 10^{20}\\ \\mathrm{K\\,s^{6/5}}\\):</p>
+<p>$$ t_{\\mathrm{rad}} = \\left(C_{\\mathrm{cool}}\\,C_T^{3/2}\\right)^{5/14} = 9.587 \\times 10^{11}\\ \\mathrm{s} = \\mathbf{30.4\\ \\mathrm{kyr}} \\quad [0.25\\text{ pts}] $$</p>
+<p>$$ R_{\\mathrm{rad}} = \\xi_0\\left(\\frac{E_0}{\\rho_0}\\right)^{1/5} t_{\\mathrm{rad}}^{2/5} = \\mathbf{19.0\\ \\mathrm{pc}}, \\qquad v_{s,\\mathrm{rad}} = \\frac{2 R_{\\mathrm{rad}}}{5 t_{\\mathrm{rad}}} = \\mathbf{245\\ \\mathrm{km\\,s^{-1}}}, \\qquad T_{2,\\mathrm{rad}} = \\mathbf{8.28 \\times 10^5\\ \\mathrm{K}} \\quad [0.5\\text{ pts}] $$</p>
+
+<p><strong>III(b) Oort Momentum-Conserving Snowplow, Merge Scale &amp; Radiated Energy Fraction [2.0 pts]:</strong></p>
+<p>Writing \\(M(R) = \\frac{4}{3}\\pi\\rho_0 R^3\\), momentum conservation \\(M(R)\\dot{R} = M(R_{\\mathrm{rad}})\\,u_{\\mathrm{rad}}\\) reduces to \\(R^3\\,dR = R_{\\mathrm{rad}}^3\\,u_{\\mathrm{rad}}\\,dt\\). Integrating from \\((t_{\\mathrm{rad}}, R_{\\mathrm{rad}})\\) to \\((t, R)\\):</p>
+<p>$$ \\frac{1}{4}\\left(R^4 - R_{\\mathrm{rad}}^4\\right) = R_{\\mathrm{rad}}^3\\,u_{\\mathrm{rad}}(t - t_{\\mathrm{rad}}) \\implies \\mathbf{R(t) = R_{\\mathrm{rad}}\\left[1 + 4\\,\\frac{u_{\\mathrm{rad}}}{R_{\\mathrm{rad}}}(t - t_{\\mathrm{rad}})\\right]^{1/4}} \\quad [0.5\\text{ pts}] $$</p>
+<p>At shell formation, the swept mass is \\(M_{\\mathrm{rad}} = \\frac{4}{3}\\pi\\rho_0 R_{\\mathrm{rad}}^3 = 1.979 \\times 10^{33}\\ \\mathrm{kg} = 995\\,M_\\odot\\) and the bulk shell speed is \\(u_{\\mathrm{rad}} = \\frac{3}{4}v_{s,\\mathrm{rad}} = 183.5\\ \\mathrm{km\\,s^{-1}}\\), giving the total injected radial momentum:</p>
+<p>$$ p_{\\mathrm{rad}} = M_{\\mathrm{rad}}\\,u_{\\mathrm{rad}} = 3.632 \\times 10^{38}\\ \\mathrm{kg\\,m\\,s^{-1}} = \\mathbf{1.83 \\times 10^5\\,M_\\odot\\,\\mathrm{km\\,s^{-1}}} \\quad [0.5\\text{ pts}] $$</p>
+<p>The shell dissolves into ISM turbulence when \\(\\dot{R} = c_s = 10.0\\ \\mathrm{km\\,s^{-1}}\\), where \\((R_{\\mathrm{merge}} / R_{\\mathrm{rad}})^3 = u_{\\mathrm{rad}} / c_s = 18.35\\):</p>
+<p>$$ R_{\\mathrm{merge}} = R_{\\mathrm{rad}}\\left(\\frac{u_{\\mathrm{rad}}}{c_s}\\right)^{1/3} = (19.01\\ \\mathrm{pc})(18.35)^{1/3} = \\mathbf{50.1\\ \\mathrm{pc}} \\quad [0.25\\text{ pts}] $$</p>
+<p>$$ t_{\\mathrm{merge}} = t_{\\mathrm{rad}} + \\frac{R_{\\mathrm{rad}}}{4 u_{\\mathrm{rad}}}\\left[\\left(\\frac{R_{\\mathrm{merge}}}{R_{\\mathrm{rad}}}\\right)^4 - 1\\right] = 30.4\\ \\mathrm{kyr} + 1200\\ \\mathrm{kyr} = \\mathbf{1.23\\ \\mathrm{Myr}} \\quad [0.25\\text{ pts}] $$</p>
+<p>Finally, the surviving bulk kinetic energy of the shell at dissipation is \\(E_{\\mathrm{kin,merge}} = \\frac{1}{2}p_{\\mathrm{rad}}\\,c_s = \\frac{1}{2}(3.632 \\times 10^{38})(1.00 \\times 10^4) = 1.816 \\times 10^{42}\\ \\mathrm{J} = 1.82\\%\\,E_0\\), meaning that by the time the remnant fades into the ISM, a remarkable</p>
+<p>$$ f_{\\mathrm{rad}} = 1 - \\frac{E_{\\mathrm{kin,merge}}}{E_0} = \\mathbf{98.2\\%} \\quad [0.5\\text{ pts}] $$</p>
+<p>of the supernova's original \\(10^{44}\\ \\mathrm{J}\\) explosion energy has been radiated away into space.</p>`
     }
 };
 
