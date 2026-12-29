@@ -18,6 +18,7 @@ export const usaaao_nao_2021 = [
         title: "Jupiter's Intrinsic Temperature & Internal Heat Flux (Short Q1)",
         description: `<p><span class="nao-points-tag">[Short Q1 · 5 points]</span> Jupiter emits more energy to space than it receives from the Sun. The internal heat flux of Jupiter can be quantified by the "intrinsic" temperature of the planet \\(T_{\\text{int}}\\). The effective temperature \\(T_{\\text{eff}}\\) of a planet is related to its intrinsic temperature and equilibrium temperature \\(T_{\\text{eq}}\\) by \\(T_{\\text{eff}}^4 = T_{\\text{eq}}^4 + T_{\\text{int}}^4\\). Given that Jupiter's albedo is \\(0.5\\), its emissivity is \\(1\\), its average separation from the Sun is \\(5.2\\text{ AU}\\), and its effective temperature is \\(134\\text{ K}\\), estimate its intrinsic temperature in Kelvin. You may use the Sun's surface temperature equal to \\(5777\\text{ K}\\).</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Planetary radiative equilibrium temperature and decomposition of total emitted flux into absorbed sunlight plus internal Kelvin–Helmholtz heat.</p>
+<img src="assets/img/figures/usaaao_nao/p1_usaaao_nao_2021_sol.svg" alt="USAAAO NAO 2021 P1 Solution — Jupiter Radiative Energy Balance &amp; Internal Heat Flux" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Equilibrium Temperature of Jupiter (\\(T_{\\text{eq}}\\))</strong></p>
 <p>Balancing absorbed solar power \\((1 - A)\\pi R_J^2 \\cdot \\sigma T_\\odot^4 \\left(\\frac{R_\\odot}{a}\\right)^2\\) against isotropic thermal emission \\(4\\pi R_J^2 \\epsilon \\sigma T_{\\text{eq}}^4\\) gives:</p>
 <p>$$ T_{\\text{eq}} = T_\\odot \\left(\\frac{R_\\odot}{a}\\right)^{1/2} \\left(\\frac{1 - A}{4\\epsilon}\\right)^{1/4} $$</p>
@@ -43,6 +44,7 @@ export const usaaao_nao_2021 = [
         description: `<p><span class="nao-points-tag">[Short Q2 · 5 points]</span> The convection zone of the Sun is the major region of the solar interior that is closest to the surface. It is characterized by convection currents that quickly carry heat to the surface. As a pocket of gas rises, it expands and becomes less and less dense. For it to continue to rise, the temperature gradient in the Sun must be steeper than the adiabatic gradient, which is the temperature that the gas would have if it were allowed to expand without any heat input.</p>
 <p>In the Sun, the adiabatic gradient satisfies \\(T \\propto p^{0.4}\\), where \\(T\\) is the temperature and \\(p\\) is the pressure at any given point. The bottom of the convection zone is about \\(200{,}000\\text{ km}\\) beneath the surface of the Sun, and has a temperature of about \\(2 \\times 10^6\\text{ K}\\) and a density of about \\(200\\text{ kg/m}^3\\). Estimate an upper bound for the temperature of the convection zone where the density is \\(1.2\\text{ kg/m}^3\\) (the density of air). You may assume the ideal gas law holds in the convective zone.</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Schwarzschild convective instability criterion (super-adiabatic temperature drop) combined with the monatomic ideal-gas adiabat (\\(\\gamma = 5/3\\)).</p>
+<img src="assets/img/figures/usaaao_nao/p2_usaaao_nao_2021_sol.svg" alt="USAAAO NAO 2021 P2 Solution — Solar Convection Zone Adiabatic Temperature Upper Bound" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Relate Temperature and Density Along an Adiabat</strong></p>
 <p>Because the actual temperature drops <em>at least as steeply</em> with decreasing density/pressure as the adiabatic gradient (\\(|d\\ln T/d\\ln p| \\ge 0.4\\)), following the exact adiabat outward from the base of the convection zone gives an <strong>upper bound</strong> on the temperature at any lower density. From the ideal gas law \\(p \\propto \\rho T\\) substituted into \\(T \\propto p^{0.4}\\):</p>
 <p>$$ T \\propto (\\rho T)^{0.4} = \\rho^{0.4} T^{0.4} \\implies T^{0.6} \\propto \\rho^{0.4} \\implies T \\propto \\rho^{2/3} $$</p>
@@ -65,6 +67,7 @@ export const usaaao_nao_2021 = [
         title: "Distance Independence of Galaxy Surface Brightness (Short Q3)",
         description: `<p><span class="nao-points-tag">[Short Q3 · 5 points]</span> Galaxies are very hard to spot, even those that are nearest to us. For instance, Andromeda, despite having an apparent magnitude of \\(3.44\\), appears very "dim" in the sky. This is because its light is very spread out, since its solid angle in the sky is so large (around 3 times that of the Sun!). Hence, it is often useful to use the surface magnitude of a galaxy, defined as the magnitude that a certain solid angle of that galaxy has. It is usually measured in \\(\\text{mag/arcmin}^2\\). Show that, in a non-expanding universe, the surface magnitude is independent of the distance to the galaxy.</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Conservation of specific intensity (surface brightness \\(I = F/\\Omega\\)) in Euclidean, non-expanding spacetime.</p>
+<img src="assets/img/figures/usaaao_nao/p3_usaaao_nao_2021_sol.svg" alt="USAAAO NAO 2021 P3 Solution — Conservation of Surface Brightness in Euclidean Space" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Proof via Magnitudes &amp; Distance Modulus:</strong></p>
 <p>Let \\(m_{\\text{unit}}\\) be the surface magnitude (magnitude per unit solid angle \\(\\Omega_{\\text{unit}}\\), e.g. \\(1\\text{ arcmin}^2\\)), \\(m_{\\text{total}}\\) the integrated apparent magnitude, \\(F_{\\text{total}}\\) the total received flux, and \\(\\Omega_{\\text{total}}\\) the solid angle subtended by the galaxy. For a uniform patch (or mean surface brightness), the flux from unit solid angle is \\(F_{\\text{unit}} = F_{\\text{total}}(\\Omega_{\\text{unit}} / \\Omega_{\\text{total}})\\). Applying Pogson's equation:</p>
 <p>$$ m_{\\text{unit}} - m_{\\text{total}} = -2.5\\log_{10}\\left(\\frac{F_{\\text{unit}}}{F_{\\text{total}}}\\right) = -2.5\\log_{10}\\left(\\frac{\\Omega_{\\text{unit}}}{\\Omega_{\\text{total}}}\\right) $$</p>
@@ -91,8 +94,10 @@ export const usaaao_nao_2021 = [
         title: "Orbital Eccentricity from State Vectors (Short Q4)",
         description: `<p><span class="nao-points-tag">[Short Q4 · 5 points]</span> An Earth satellite has the following position (\\(\\vec{r}\\)) and velocity (\\(\\vec{v}\\)) vectors at a given instant:</p>
 <p>$$ \\vec{r} = 7000\\,\\hat{i} + 9000\\,\\hat{j}\\text{ (km)}, \\qquad \\vec{v} = -2\\,\\hat{i} + 5\\,\\hat{j}\\text{ (km/s)} $$</p>
-<p>Calculate the eccentricity of the satellite orbit. <em>Hint: The eccentricity of the orbit is related to total energy \\(E\\) and angular momentum \\(L\\) as \\(e = \\sqrt{1 + \\frac{2EL^2}{G^2 M^2 m^3}}\\), where \\(M\\) is Earth's mass and \\(m\\) is the mass of the satellite.</em></p>`,
+<p>Calculate the eccentricity of the satellite orbit. <em>Hint: The eccentricity of the orbit is related to total energy \\(E\\) and angular momentum \\(L\\) as \\(e = \\sqrt{1 + \\frac{2EL^2}{G^2 M^2 m^3}}\\), where \\(M\\) is Earth's mass and \\(m\\) is the mass of the satellite.</em></p>
+<img src="assets/img/figures/usaaao_nao/p4_usaaao_nao_2021_desc.svg" alt="USAAAO NAO 2021 P4 — Instantaneous Satellite State Vectors (r, v) in Earth Frame" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Determining Keplerian orbital elements from instantaneous state vectors \\((\\vec{r}, \\vec{v})\\) via specific energy/angular momentum or the Laplace–Runge–Lenz eccentricity vector.</p>
+<img src="assets/img/figures/usaaao_nao/p4_usaaao_nao_2021_sol.svg" alt="USAAAO NAO 2021 P4 Solution — Exact Solved Keplerian Ellipse &amp; LRL Eccentricity Vector" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Method 1: Specific Energy &amp; Specific Angular Momentum</strong></p>
 <p>Converting to SI units with \\(\\mu = GM_\\oplus = (6.6743 \\times 10^{-11})(5.9722 \\times 10^{24}) = 3.986 \\times 10^{14}\\text{ m}^3\\text{s}^{-2}\\):</p>
 <ul>
@@ -123,6 +128,7 @@ export const usaaao_nao_2021 = [
         title: "Wait Time Until Winter Solstice Sunset in Chicago (Short Q5)",
         description: `<p><span class="nao-points-tag">[Short Q5 · 5 points]</span> An astronomer who lives in Chicago (\\(\\phi = 41.88^\\circ\\text{ N};\\ \\lambda = 87.63^\\circ\\text{ W}\\)) was very bored during the day of the winter solstice in the Northern Hemisphere, so he started thinking about the sunset. The astronomer could not wait to see the sunset on that day. Considering that the true solar time at his location was \\(2{:}30\\text{ pm}\\), how long did he have to wait to see the sunset? The declination of the Sun on the winter solstice is \\(\\delta = -23.44^\\circ\\).</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Sunset hour angle from the spherical law of cosines and conversion to true local solar time.</p>
+<img src="assets/img/figures/usaaao_nao/p5_usaaao_nao_2021_sol.svg" alt="USAAAO NAO 2021 P5 Solution — Chicago Winter Solstice Diurnal Arc &amp; Sunset Hour Angle" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Sunset Hour Angle (\\(H\\))</strong></p>
 <p>Neglecting atmospheric refraction and the finite solar disk, the Sun sets when its altitude is \\(h = 0^\\circ\\):</p>
 <p>$$ \\sin h = \\sin\\phi\\sin\\delta + \\cos\\phi\\cos\\delta\\cos H = 0 \\implies \\cos H = -\\tan\\phi\\tan\\delta $$</p>
@@ -155,6 +161,7 @@ export const usaaao_nao_2021 = [
 <div class="nao-subpart"><strong>(e)</strong> So far, we have only analyzed the motion from the perspective of an observer on Earth. From the perspective of an observer on the moving spaceship, how do the time on the spaceship \\(\\Delta t_S'\\) and the time on Earth \\(\\Delta t_E'\\) relate to each other?</div>
 <div class="nao-subpart"><strong>(f)</strong> What can we conclude about the relative passing of time in two different frames that are in relative motion to one another?</div>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Einstein's postulates of special relativity—constancy of \\(c\\) and equivalence of inertial frames—applied to the transverse light clock.</p>
+<img src="assets/img/figures/usaaao_nao/p6_usaaao_nao_2021_sol.svg" alt="USAAAO NAO 2021 P6 Solution — Transverse Light Clock Moving-Frame Geometry &amp; γ(β)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Part (a): Proper Round-Trip Time (Rest Frame)</strong></p>
 <p>When the clock is at rest, the photon travels straight out a distance \\(d\\) and back a distance \\(d\\) at speed \\(c\\):</p>
 <p>$$ \\mathbf{\\Delta t_E = \\frac{2d}{c}} $$</p>
@@ -204,6 +211,7 @@ export const usaaao_nao_2021 = [
 <div class="nao-subpart"><strong>(f)</strong> Derive the \\(\\Delta v\\) for each orbital transition in the bi-elliptic transfer, and sum them to find the total \\(\\Delta v\\).</div>
 <div class="nao-subpart"><strong>(g)</strong> Factoring in all your previous results, which transfer would you like to use? Why?</div>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Conservation laws in two-body Keplerian transfers, transit times via Kepler's Third Law, and \\(\\Delta v\\) efficiency comparison between Hohmann and bi-elliptic transfers (critical radius ratio \\(r_2/r_1 \\approx 11.94\\)).</p>
+<img src="assets/img/figures/usaaao_nao/p7_usaaao_nao_2021_sol.svg" alt="USAAAO NAO 2021 P7 Solution — Exact Hohmann vs. Bi-Elliptic Δv/v_1 Crossover Curve" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Part (a): Conserved Physical Quantities</strong></p>
 <p>During coasting flight solely under the Sun's conservative central gravitational force, both <strong>angular momentum</strong> and <strong>total mechanical energy</strong> are conserved:</p>
 <ul>
@@ -249,6 +257,7 @@ export const usaaao_nao_2021 = [
         difficultyText: "8.0 / 10.0",
         title: "Radial Satellite Ejection from a Circular Space Station Orbit (Medium Q3)",
         description: `<p><span class="nao-points-tag">[Medium Q3 · 30 points]</span> A space station of mass \\(M\\) (printed as \\(m\\) in the original prompt) is orbiting a planet of mass \\(M_0\\) on a circular orbit of radius \\(r\\). At a certain moment, a satellite of mass \\(m\\) is launched from the space station with a relative velocity \\(\\vec{w}\\) oriented towards the center of the planet. Assume that \\(w < \\sqrt{\\frac{GM_0}{r}}\\).</p>
+<img src="assets/img/figures/usaaao_nao/p8_usaaao_nao_2021_desc.svg" alt="USAAAO NAO 2021 P8 — Radial Satellite Ejection from Circular Space Station Orbit" class="user-diagram" onclick="window.openImageModal(this)">
 <div class="nao-subpart"><strong>(a)</strong> Justify the shape of the satellite's orbit after launching and, for the satellite–planet system, determine the following quantities:
 <ol>
     <li>Satellite's velocity relative to the planet, immediately after launch, \\(v\\)</li>
@@ -261,6 +270,7 @@ export const usaaao_nao_2021 = [
 </ol></div>
 <div class="nao-subpart"><strong>(b)</strong> Determine the shape of the space station's orbit relative to the planet after the satellite was launched.</div>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Orthogonal radial impulse perturbation to a circular Keplerian orbit—exact derivation of all orbital elements via conservation of energy and angular momentum.</p>
+<img src="assets/img/figures/usaaao_nao/p8_usaaao_nao_2021_sol.svg" alt="USAAAO NAO 2021 P8 Solution — Exact Post-Ejection Ellipse (Semi-Latus Rectum p = r)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Part (a): Satellite Post-Launch Orbit &amp; Complete Orbital Elements</strong></p>
 <p>Before launch, the circular orbital speed around the planet is \\(u = \\sqrt{\\frac{GM_0}{r}}\\), directed tangentially (perpendicular to the radial vector \\(\\vec{r}\\)). Immediately after receiving radial velocity \\(\\vec{w} \\perp \\vec{u}\\) toward the planet:</p>
 <p><strong>(1) Launch Velocity Magnitude:</strong></p>
@@ -337,6 +347,7 @@ export const usaaao_nao_2021 = [
 </ol></div>
 <div class="nao-subpart"><strong>(i) (3 points)</strong> Find the quark–antiquark asymmetry \\(\\delta_q \\equiv \\frac{n_q - n_{\\bar{q}}}{n_q + n_{\\bar{q}}} \\ll 1\\) (assuming \\(\\gamma + \\gamma \\leftrightarrow q + \\bar{q}\\) annihilation leaves over excess quarks to form nucleons) that would yield the baryon-to-photon ratio found in part (g).</div>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Big Bang Nucleosynthesis (BBN) freeze-out, free-neutron beta decay, primordial helium mass fraction \\(Y_p\\), nuclear Saha equation for the deuterium bottleneck, and baryogenesis asymmetry.</p>
+<img src="assets/img/figures/usaaao_nao/p9_usaaao_nao_2021_sol.svg" alt="USAAAO NAO 2021 P9 Solution — BBN Neutron-to-Proton Freeze-Out &amp; Deuterium Bottleneck" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Part (a): Weak Freeze-Out Time &amp; Neutron-to-Proton Ratio</strong></p>
 <ul>
     <li><strong>(i)</strong> At \\(k_B T = 0.8\\text{ MeV} = 1.282 \\times 10^{-13}\\text{ J}\\), the temperature is \\(T = \\frac{1.282 \\times 10^{-13}}{1.3806 \\times 10^{-23}} = 9.28 \\times 10^9\\text{ K}\\). Solving \\(T(t) = 10^{10}\\text{ K}\\,(t/1\\text{ s})^{-1/2}\\):
@@ -403,6 +414,7 @@ export const usaaao_nao_2021 = [
         title: "The 2020 Great Conjunction: Multi-Planet Alignments, Optics & Extinction (Long Q2)",
         description: `<p><span class="nao-points-tag">[Long Q2 · 35 points]</span> In 2020, during the day of the winter solstice for the Northern Hemisphere, Jupiter and Saturn were at their minimum angular separation (approximately \\(6.11'\\)) during the Great Conjunction.</p>
 <p><strong>Given constants:</strong> Mean orbital radius of Jupiter \\(r_J = 5.2\\text{ AU}\\); Mean orbital radius of Saturn \\(r_S = 9.5\\text{ AU}\\); Radius of Jupiter \\(R_J = 7.1492 \\times 10^7\\text{ m}\\); Radius of Saturn \\(R_S = 5.8232 \\times 10^7\\text{ m}\\); Apparent magnitude of the Sun \\(m_\\odot = -26.74\\); Central wavelength of visible light \\(\\lambda = 550\\text{ nm}\\).</p>
+<img src="assets/img/figures/usaaao_nao/p10_usaaao_nao_2021_desc.svg" alt="USAAAO NAO 2021 P10 — Concentric Circular Orbits &amp; 2020 Great Conjunction Sightline" class="user-diagram" onclick="window.openImageModal(this)">
 <div class="nao-subpart"><strong>(a) (6 points)</strong> Consider a system with three planets in circular, concentric, and coplanar orbits around a star. Suppose that the three planets and the star are initially aligned. Will they necessarily align again after this moment? Prove your answer with quantitative arguments. Assume that the sidereal periods of all planets are rational numbers in terms of some unit period.</div>
 <div class="nao-subpart"><strong>(b) (4 points)</strong> Suppose that there were \\(N\\) planets instead of three in the system from part (a), where \\(N > 3\\) is an integer. If the orbits were still circular, concentric, and coplanar, and the planets and star were all initially aligned, would they necessarily align again afterwards? Assume that the sidereal periods of all planets are rational numbers in terms of some unit period.</div>
 <div class="nao-subpart"><strong>(c) (8 points)</strong> In the system from (a), if the three planets were not initially aligned with respect to the star, would they necessarily be perfectly aligned at some point? Again, use quantitative arguments to prove your answer.</div>
@@ -410,6 +422,7 @@ export const usaaao_nao_2021 = [
 <div class="nao-subpart"><strong>(e) (8 points)</strong> Calculate the total apparent magnitude of the planets together in the conjunction. Assume that the observers see Jupiter and Saturn as a single point in the sky, but Saturn is not covered (totally or partially) by Jupiter. Neglect atmospheric extinction, consider that the planets reflect isotropically, and consider that the albedos of both Jupiter and Saturn are equal to one. Also assume that both Jupiter and Saturn were almost in opposition with respect to Earth (even though this was not the case for this conjunction).</div>
 <div class="nao-subpart"><strong>(f) (5 points)</strong> Calculate the difference in the magnitude of the conjunction at the zenith and at a zenith distance of \\(15^\\circ\\). Assume that the zenith optical depth of Earth's atmosphere for visible light is \\(0.50\\).</div>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Rational-period synodic Diophantine alignment proofs, Rayleigh diffraction limit, reflected planetary photometry, and plane-parallel atmospheric airmass extinction.</p>
+<img src="assets/img/figures/usaaao_nao/p10_usaaao_nao_2021_sol.svg" alt="USAAAO NAO 2021 P10 Solution — Diffraction Limit &amp; Plane-Parallel Extinction Curve" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Part (a): Triple Alignment When Initially Aligned (3 Planets)</strong></p>
 <p><strong>Yes, they will necessarily align again periodically.</strong> Label the planets \\(1, 2, 3\\) outward with rational sidereal periods \\(T_1 < T_2 < T_3\\). The synodic periods relative to planet 1 are:</p>
 <p>$$ S_{1,2} = \\frac{T_1 T_2}{T_2 - T_1}, \\qquad S_{1,3} = \\frac{T_1 T_3}{T_3 - T_1} $$</p>
