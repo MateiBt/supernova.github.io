@@ -21,6 +21,7 @@ export const usaaao_nao_2016 = [
         title: "Long-Period Comet Aphelion Distance & Perihelion Speed (Short P1)",
         description: `<p><span class="nao-points-tag">[Short P1 · 6 points]</span> A comet has an orbital period of \\(300\\text{ years}\\). If at perihelion, the comet is \\(0.05\\text{ AU}\\) from the Sun, what is the aphelion distance? Determine the orbital velocity of the comet at its closest approach to the Sun.</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Kepler's third law for heliocentric orbits and the vis-viva equation at perihelion. <em>(First-principles Python-verified solution; no official 2016 solutions PDF is published on usaaao.org.)</em></p>
+<img src="assets/img/figures/usaaao_nao/p1_usaaao_nao_2016_sol.svg" alt="USAAAO NAO 2016 P1 — 300-Year Sun-Grazing Comet Orbit" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Semi-Major Axis and Aphelion Distance</strong></p>
 <p>In astronomical units and years for a body orbiting the Sun, Kepler's third law is \\(P^2 = a^3\\):</p>
 <p>$$ a = P^{2/3} = (300)^{2/3} = 44.814\\text{ AU} $$</p>
@@ -45,6 +46,7 @@ export const usaaao_nao_2016 = [
         title: "E-ELT Direct-Imaging Distance Limit for an Earth-Twin in the L-Band (Short P2)",
         description: `<p><span class="nao-points-tag">[Short P2 · 6 points]</span> What is the maximum distance at which the E-ELT (with a \\(39.3\\text{ m}\\) diameter primary mirror) could detect an Earth-like planet around a Sun-like star in the L-band (\\(3.0\\text{–}4.0\\text{ microns}\\))?</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Diffraction-limited Rayleigh angular resolution \\(\\theta_{\\min} = 1.22\\lambda/D\\) applied to a \\(1\\text{ AU}\\) star–planet separation. <em>(First-principles Python-verified solution.)</em></p>
+<img src="assets/img/figures/usaaao_nao/p2_usaaao_nao_2016_sol.svg" alt="USAAAO NAO 2016 P2 — E-ELT L-Band Diffraction Resolution Limit" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Diffraction-Limited Angular Resolution of the E-ELT</strong></p>
 <p>To spatially resolve an Earth-like planet at maximum orbital elongation (\\(a = 1\\text{ AU}\\)) from its Sun-like host star, the angular separation \\(\\theta = a/d\\) must exceed the telescope's Rayleigh diffraction limit \\(\\theta_{\\min} = 1.22\\frac{\\lambda}{D}\\).</p>
 <p>The maximum possible detection distance across the L-band (\\(3.0\\text{–}4.0\\,\\mu\\text{m}\\)) occurs at the shortest wavelength \\(\\lambda = 3.0\\,\\mu\\text{m}\\) (the band center is \\(\\lambda = 3.5\\,\\mu\\text{m}\\)):</p>
@@ -74,6 +76,7 @@ $$ \\theta_{\\min} = 1.22\\frac{3.0 \\times 10^{-6}\\text{ m}}{39.3\\text{ m}} =
         title: "Exoplanet Eccentricity from an Asymmetric Radial Velocity Curve (Short P3)",
         description: `<p><span class="nao-points-tag">[Short P3 · 6 points]</span> A star displays a variation in radial velocity with a period of \\(297\\text{ days}\\). The radial velocity curve has a maximum of \\(1289\\text{ m/s}\\) above baseline and a minimum of \\(373\\text{ m/s}\\) below baseline. If the variation is due to the presence of a planet, determine the eccentricity of the planet.</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Radial velocity extrema of an eccentric Keplerian orbit, \\(v_r(\\theta) - v_0 = K[e\\cos\\omega + \\cos(\\theta + \\omega)]\\). <em>(First-principles Python-verified solution.)</em></p>
+<img src="assets/img/figures/usaaao_nao/p3_usaaao_nao_2016_sol.svg" alt="USAAAO NAO 2016 P3 — Exact Eccentric RV Curve (e = 0.551)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Exact Eccentric Radial Velocity Extrema</strong></p>
 <p>Relative to the systemic (baseline) velocity \\(v_0\\), the reflex radial velocity of a host star induced by a planet on an elliptical orbit with eccentricity \\(e\\) and argument of periastron \\(\\omega\\) is:</p>
 <p>$$ \\Delta v_r(\\theta) = K\\big[e\\cos\\omega + \\cos(\\theta + \\omega)\\big] $$</p>
@@ -109,54 +112,7 @@ $$ e = \\frac{v_p - v_a}{v_p + v_a} = \\frac{1289 - 373}{1289 + 373} = \\mathbf{
 <li><strong>Line-of-sight geometry (presence or absence of a bright background continuum source):</strong> Whether the observer looks directly through the cloud toward a bright continuum source (e.g., a star or quasar), or views the excited cloud against the dark sky.</li>
 <li><strong>Gas temperature &amp; excitation state relative to the background (and optical depth):</strong> Whether the cloud is optically thin, low-density gas photoionized/excited by nearby hot (O/B) stars so that spontaneous radiative de-excitation dominates (\\(B_\\nu(T_{\\text{gas}}) > I_{\\nu,0}\\)), or cooler foreground gas absorbing discrete resonant wavelengths out of a hotter background continuum (\\(B_\\nu(T_{\\text{gas}}) < I_{\\nu,0}\\)) and re-emitting isotropically out of the line of sight.</li>
 </ol>
-<div style="text-align: center; margin: 16px 0;">
-<svg viewBox="0 0 680 270" width="100%" style="max-width: 660px; background: #101115; border: 1px solid rgba(255,255,255,0.12); border-radius: 10px;" xmlns="http://www.w3.org/2000/svg">
-  <text x="20" y="26" fill="#FFCF5C" font-family="sans-serif" font-size="14" font-weight="bold">Case 1: Emission-Line Nebula (Dark Continuum + Bright Lines)</text>
-  <circle cx="85" cy="80" r="14" fill="#FFCF5C"/>
-  <text x="52" y="112" fill="#e2e8f0" font-family="sans-serif" font-size="11">Hot O/B Star</text>
-  <line x1="104" y1="80" x2="185" y2="80" stroke="#B39CD0" stroke-width="2" stroke-dasharray="5,4"/>
-  <text x="115" y="70" fill="#B39CD0" font-family="sans-serif" font-size="10">UV photons</text>
-  <ellipse cx="260" cy="80" rx="68" ry="30" fill="rgba(255,193,204,0.18)" stroke="#FFC1CC" stroke-width="2"/>
-  <text x="214" y="76" fill="#FFC1CC" font-family="sans-serif" font-size="11">Hot, Thin, Excited</text>
-  <text x="228" y="92" fill="#FFC1CC" font-family="sans-serif" font-size="11">Gas Nebula</text>
-  <line x1="330" y1="80" x2="430" y2="80" stroke="#FFC1CC" stroke-width="2.2"/>
-  <polygon points="430,75 442,80 430,85" fill="#FFC1CC"/>
-  <text x="342" y="70" fill="#e2e8f0" font-family="sans-serif" font-size="10">Discrete lines</text>
-  <text x="336" y="96" fill="#94a3b8" font-family="sans-serif" font-size="10">(no star behind)</text>
-  <rect x="465" y="64" width="190" height="32" rx="4" fill="#050507" stroke="#64748b"/>
-  <line x1="495" y1="65" x2="495" y2="95" stroke="#60a5fa" stroke-width="2.5"/>
-  <line x1="535" y1="65" x2="535" y2="95" stroke="#34d399" stroke-width="2.5"/>
-  <line x1="612" y1="65" x2="612" y2="95" stroke="#f87171" stroke-width="2.5"/>
-  <text x="488" y="112" fill="#cbd5e1" font-family="sans-serif" font-size="11">Observer sees bright lines</text>
-
-  <line x1="20" y1="135" x2="660" y2="135" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
-
-  <text x="20" y="162" fill="#35E6FF" font-family="sans-serif" font-size="14" font-weight="bold">Case 2: Absorption-Line Nebula (Bright Continuum + Dark Lines)</text>
-  <circle cx="85" cy="212" r="14" fill="#FFCF5C"/>
-  <text x="42" y="244" fill="#e2e8f0" font-family="sans-serif" font-size="11">Background Star</text>
-  <line x1="104" y1="212" x2="188" y2="212" stroke="#FFCF5C" stroke-width="2.5"/>
-  <text x="112" y="202" fill="#FFCF5C" font-family="sans-serif" font-size="10">Continuum</text>
-  <ellipse cx="260" cy="212" rx="68" ry="30" fill="rgba(53,230,255,0.14)" stroke="#35E6FF" stroke-width="2"/>
-  <text x="218" y="208" fill="#35E6FF" font-family="sans-serif" font-size="11">Cooler Gas Cloud</text>
-  <text x="216" y="224" fill="#35E6FF" font-family="sans-serif" font-size="11">(scatters lines out)</text>
-  <line x1="330" y1="212" x2="430" y2="212" stroke="#35E6FF" stroke-width="2.2"/>
-  <polygon points="430,207 442,212 430,217" fill="#35E6FF"/>
-  <text x="336" y="202" fill="#e2e8f0" font-family="sans-serif" font-size="10">Transmitted light</text>
-  <defs>
-    <linearGradient id="contSpec2016" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#6366f1"/>
-      <stop offset="35%" stop-color="#22d3ee"/>
-      <stop offset="65%" stop-color="#fde047"/>
-      <stop offset="100%" stop-color="#ef4444"/>
-    </linearGradient>
-  </defs>
-  <rect x="465" y="196" width="190" height="32" rx="4" fill="url(#contSpec2016)" stroke="#64748b"/>
-  <line x1="495" y1="196" x2="495" y2="228" stroke="#050507" stroke-width="3"/>
-  <line x1="535" y1="196" x2="535" y2="228" stroke="#050507" stroke-width="3"/>
-  <line x1="612" y1="196" x2="612" y2="228" stroke="#050507" stroke-width="3"/>
-  <text x="480" y="244" fill="#cbd5e1" font-family="sans-serif" font-size="11">Observer sees dark absorption</text>
-</svg>
-</div>
+<img src="assets/img/figures/usaaao_nao/p4_usaaao_nao_2016_sol.svg" alt="USAAAO NAO 2016 P4 — Kirchhoff&amp;#x27;s Laws: Emission vs. Absorption Nebulae" class="user-diagram" onclick="window.openImageModal(this)">
 <ul>
 <li><strong>Case 1 — Emission-Line Nebula (e.g., H II regions like the Orion Nebula, planetary nebulae):</strong> A hot, optically thin, low-density gas cloud is energized by ultraviolet radiation (or shocks) from nearby hot stars. When viewed <em>off-axis</em> against the dark sky (\\(I_{\\nu,0} \\approx 0\\)), atoms recombine and cascade downward through quantized energy levels, emitting discrete photons (such as \\(\\text{H}\\alpha\\) and \\([\\text{O III}]\\)) against an otherwise dark spectrum.</li>
 <li><strong>Case 2 — Absorption-Line Nebula (foreground interstellar clouds):</strong> A relatively cool, diffuse gas cloud lies <em>directly along the line of sight</em> in front of a hotter, bright continuum source (star or AGN, \\(I_{\\nu,0} > B_\\nu(T_{\\text{gas}})\\)). Atoms in the cloud selectively absorb photons whose energies match upward bound–bound transitions and subsequently re-emit them in random directions (\\(4\\pi\\text{ sr}\\)), removing light from the observer's narrow beam and carving dark absorption lines into the bright continuum.</li>
@@ -175,8 +131,10 @@ $$ e = \\frac{v_p - v_a}{v_p + v_a} = \\frac{1289 - 373}{1289 + 373} = \\mathbf{
         icon: "fire",
         difficultyText: "7.2 / 10.0",
         title: "Vector Proof of the Equilateral Lagrange Points L4 and L5 (Short P5)",
-        description: `<p><span class="nao-points-tag">[Short P5 · 6 points]</span> Prove that a Lagrange point exists at the vertex of the equilateral triangle whose base is the line between the primary and secondary body.</p>`,
+        description: `<p><span class="nao-points-tag">[Short P5 · 6 points]</span> Prove that a Lagrange point exists at the vertex of the equilateral triangle whose base is the line between the primary and secondary body.</p>
+<img src="assets/img/figures/usaaao_nao/p5_usaaao_nao_2016_desc.svg" alt="USAAAO NAO 2016 P5 — Equilateral Triangle L4/L5 Setup" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Restricted three-body circular co-rotation condition — proving that at the equilateral vertex the net gravitational acceleration points exactly toward the system barycenter with magnitude \\(\\Omega^2 r\\). <em>(First-principles proof.)</em></p>
+<img src="assets/img/figures/usaaao_nao/p5_usaaao_nao_2016_sol.svg" alt="USAAAO NAO 2016 P5 — Exact Vector Proof of Equilateral L4" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Setup in the Barycentric Frame</strong></p>
 <p>Let the primary and secondary bodies have masses \\(M_1\\) and \\(M_2\\), separated by a constant distance \\(d\\), orbiting their common center of mass \\(O\\) in circular orbits at angular frequency \\(\\Omega\\). Place the origin at the center of mass \\(O\\), so their position vectors \\(\\vec{r}_1\\) and \\(\\vec{r}_2\\) satisfy:</p>
 <p>$$ M_1\\vec{r}_1 + M_2\\vec{r}_2 = \\vec{0}, \\qquad |\\vec{r}_1 - \\vec{r}_2| = d $$</p>
@@ -207,6 +165,7 @@ $$ e = \\frac{v_p - v_a}{v_p + v_a} = \\frac{1289 - 373}{1289 + 373} = \\mathbf{
         title: "Apparent L-Band Magnitude of the Sun via Planck's Law (Short P6)",
         description: `<p><span class="nao-points-tag">[Short P6 · 6 points]</span> The Sun has an effective temperature of \\(5778\\text{ K}\\). If the spectral radiance is given by Planck's Law, \\(B_\\lambda(\\lambda, T) = \\frac{2hc^2}{\\lambda^5}\\frac{1}{e^{hc/(\\lambda k_B T)} - 1}\\), and the Sun's V-band magnitude is \\(-26.7\\), determine the Sun's apparent magnitude in the L-band (centered on \\(3.5\\text{ microns}\\)).</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Evaluating Planck's blackbody function at \\(\\lambda_V = 0.55\\,\\mu\\text{m}\\) and \\(\\lambda_L = 3.5\\,\\mu\\text{m}\\) and calibrating Johnson photometric color indices against Vega (\\(T_{\\text{Vega}} \\approx 9600\\text{ K}\\)). <em>(First-principles Python-verified solution.)</em></p>
+<img src="assets/img/figures/usaaao_nao/p6_usaaao_nao_2016_sol.svg" alt="USAAAO NAO 2016 P6 — Solar vs. Vega Planck Curves in V and L Bands" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Evaluate Planck's Spectral Radiance for the Sun at V and L</strong></p>
 <p>Using \\(\\lambda_V = 0.55\\,\\mu\\text{m} = 5.50 \\times 10^{-7}\\text{ m}\\), \\(\\lambda_L = 3.50\\,\\mu\\text{m} = 3.50 \\times 10^{-6}\\text{ m}\\), \\(T_\\odot = 5778\\text{ K}\\), and \\(\\frac{hc}{k_B} = 1.4388 \\times 10^{-2}\\text{ m K}\\):</p>
 <ul>
@@ -236,6 +195,7 @@ $$ e = \\frac{v_p - v_a}{v_p + v_a} = \\frac{1289 - 373}{1289 + 373} = \\mathbf{
         title: "Individual Apparent Magnitudes of Alpha Centauri A and B (Short P7)",
         description: `<p><span class="nao-points-tag">[Short P7 · 6 points]</span> Alpha Centauri is a binary system located \\(4.37\\text{ ly}\\) from Earth with a total apparent magnitude of \\(-0.27\\). If Alpha Centauri A and B have temperatures of \\(5790\\text{ K}\\) and \\(5260\\text{ K}\\), respectively, and radii of \\(1.227\\) and \\(0.865\\) solar radii, respectively, find the apparent magnitude of Alpha Centauri A and B individually.</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Stefan–Boltzmann luminosity ratio and combining binary fluxes via Pogson's magnitude scale. <em>(First-principles Python-verified solution.)</em></p>
+<img src="assets/img/figures/usaaao_nao/p7_usaaao_nao_2016_sol.svg" alt="USAAAO NAO 2016 P7 — Alpha Centauri A &amp;amp; B Flux Partition &amp;amp; Magnitudes" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Luminosity (and Flux) Ratio of Component A to Component B</strong></p>
 <p>Because both stars lie at the same distance (\\(4.37\\text{ ly}\\)) from Earth, their observed bolometric flux ratio equals their luminosity ratio from the Stefan–Boltzmann law \\(L = 4\\pi R^2 \\sigma T^4\\):</p>
 <p>$$ \\frac{F_A}{F_B} = \\frac{L_A}{L_B} = \\left(\\frac{R_A}{R_B}\\right)^2 \\left(\\frac{T_A}{T_B}\\right)^4 = \\left(\\frac{1.227}{0.865}\\right)^2 \\left(\\frac{5790}{5260}\\right)^4 = (2.0121)(1.4682) = 2.9541 $$</p>
@@ -262,6 +222,7 @@ $$ e = \\frac{v_p - v_a}{v_p + v_a} = \\frac{1289 - 373}{1289 + 373} = \\mathbf{
         title: "Relativistic Time Dilation of Cosmic-Ray Muons (Short P8)",
         description: `<p><span class="nao-points-tag">[Short P8 · 6 points]</span> Muons are subatomic particles similar to electrons with a mass of \\(105.7\\text{ MeV}/c^2\\) and lifetime of \\(2.2\\text{ microseconds}\\) produced by cosmic ray collisions in the upper atmosphere (approximately \\(20\\text{ km}\\) above the Earth's surface). If the muons are produced with a velocity of \\(0.998c\\), and \\(10{,}000\\text{ muons/m}^2\\text{/minute}\\) are observed at sea level, what is the muon flux when the muons are created?</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Special-relativistic time dilation (\\(\\tau_{\\text{lab}} = \\gamma\\tau_0\\)) and exponential radioactive decay survival fraction. <em>(First-principles Python-verified solution.)</em></p>
+<img src="assets/img/figures/usaaao_nao/p8_usaaao_nao_2016_sol.svg" alt="USAAAO NAO 2016 P8 — Relativistic vs. Classical Muon Survival" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Lorentz Factor \\(\\gamma\\)</strong></p>
 <p>For \\(\\beta = v/c = 0.998\\):</p>
 <p>$$ \\gamma = \\frac{1}{\\sqrt{1 - \\beta^2}} = \\frac{1}{\\sqrt{1 - 0.998^2}} = \\frac{1}{\\sqrt{0.003996}} = 15.819 $$</p>
@@ -290,6 +251,7 @@ $$ e = \\frac{v_p - v_a}{v_p + v_a} = \\frac{1289 - 373}{1289 + 373} = \\mathbf{
         title: "UBV Photometry, Interstellar Extinction & Stellar Distance (Short P9)",
         description: `<p><span class="nao-points-tag">[Short P9 · 6 points]</span> A star is observed with UBV magnitudes \\(m_U = 16.31\\), \\(m_B = 14.52\\), \\(m_V = 13.76\\). Spectral analysis gives \\(M_{\\text{bol}} = 7.31\\), \\(\\text{BC} = -1.02\\), \\((U - B)_0 = 1.222\\). Determine the distance to the star.</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Bolometric correction (\\(\\text{BC} = M_{\\text{bol}} - M_V\\)), UBV interstellar reddening law (\\(E(U - B)/E(B - V) \\approx 0.72\\), \\(A_V = 3.1\\,E(B - V)\\)), and the extinction-corrected distance modulus. <em>(First-principles Python-verified solution.)</em></p>
+<img src="assets/img/figures/usaaao_nao/p9_usaaao_nao_2016_sol.svg" alt="USAAAO NAO 2016 P9 — UBV Interstellar Reddening &amp;amp; Extinction" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Absolute Visual Magnitude \\(M_V\\)</strong></p>
 <p>By standard IAU convention, the bolometric correction is \\(\\text{BC} = M_{\\text{bol}} - M_V\\) (negative for stars since bolometric luminosity exceeds V-band luminosity):</p>
 <p>$$ M_V = M_{\\text{bol}} - \\text{BC} = 7.31 - (-1.02) = 8.33 $$</p>
@@ -317,8 +279,10 @@ $$ e = \\frac{v_p - v_a}{v_p + v_a} = \\frac{1289 - 373}{1289 + 373} = \\mathbf{
         icon: "fire",
         difficultyText: "5.8 / 10.0",
         title: "Eclipsing Binary Stellar Radius Ratio from Contact Durations (Short P10)",
-        description: `<p><span class="nao-points-tag">[Short P10 · 6 points]</span> A binary star system has a primary eclipse lasting \\(1\\text{ hour } 19.2\\text{ minutes}\\) in total, with minimum brightness lasting \\(44.16\\text{ minutes}\\). Determine the ratio of the radius of the larger star to the smaller star.</p>`,
+        description: `<p><span class="nao-points-tag">[Short P10 · 6 points]</span> A binary star system has a primary eclipse lasting \\(1\\text{ hour } 19.2\\text{ minutes}\\) in total, with minimum brightness lasting \\(44.16\\text{ minutes}\\). Determine the ratio of the radius of the larger star to the smaller star.</p>
+<img src="assets/img/figures/usaaao_nao/p10_usaaao_nao_2016_desc.svg" alt="USAAAO NAO 2016 P10 — Eclipsing Binary Four-Contact Setup" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Contact-time geometry of a central (\\(i = 90^\\circ\\)), circular eclipsing binary light curve. <em>(First-principles Python-verified solution.)</em></p>
+<img src="assets/img/figures/usaaao_nao/p10_usaaao_nao_2016_sol.svg" alt="USAAAO NAO 2016 P10 — Exact Contact Geometry &amp;amp; R_L/R_S = 3.52" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Relate Eclipse Contact Times to Stellar Radii</strong></p>
 <p>Assume an edge-on (\\(i = 90^\\circ\\)), circular orbit with constant relative orbital speed \\(v\\) during eclipse, and let \\(R_L\\) and \\(R_S\\) denote the radii of the larger and smaller stars:</p>
 <ul>
@@ -346,6 +310,7 @@ $$ T_{\\min} = t_3 - t_2 = \\frac{2(R_L - R_S)}{v} = 44.16\\text{ min} $$</li>
         title: "Non-Eclipsed Apparent Magnitude of a Totally Eclipsing Binary (Short P11)",
         description: `<p><span class="nao-points-tag">[Short P11 · 6 points]</span> An eclipsing binary system has a magnitude \\(m_p = 14.2\\) during the primary transit and \\(m_s = 13.7\\) during the secondary transit. Find the normal (non-eclipsed) apparent magnitude of the system.</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Combining individual stellar fluxes from total primary and secondary occultations via Pogson's magnitude equation. <em>(First-principles Python-verified solution.)</em></p>
+<img src="assets/img/figures/usaaao_nao/p11_usaaao_nao_2016_sol.svg" alt="USAAAO NAO 2016 P11 — Totally Eclipsing Binary Light Curve" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Relate Eclipse Magnitudes to Component Fluxes</strong></p>
 <p>For the non-eclipsed magnitude to be uniquely determined solely from \\(m_p\\) and \\(m_s\\) (without stellar radii or surface-brightness ratios), both transits must be complete mutual eclipses (two stars of equal radius \\(R_1 = R_2\\) viewed edge-on):</p>
 <ul>
@@ -373,6 +338,7 @@ $$ T_{\\min} = t_3 - t_2 = \\frac{2(R_L - R_S)}{v} = 44.16\\text{ min} $$</li>
         title: "Exoplanet Radius & Error Propagation from Transit Depth (Short P12)",
         description: `<p><span class="nao-points-tag">[Short P12 · 6 points]</span> A star has a radius \\(R_* = 0.897 \\pm 0.091\\,R_\\odot\\). An orbiting exoplanet causes a \\(0.37\\) percent dip in brightness. Calculate the size of the planet in solar radii, including error bounds.</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Transit depth relation \\(\\delta = (R_p / R_*)^2\\) and linear uncertainty propagation. <em>(First-principles Python-verified solution.)</em></p>
+<img src="assets/img/figures/usaaao_nao/p12_usaaao_nao_2016_sol.svg" alt="USAAAO NAO 2016 P12 — 0.37% Transit Depth &amp;amp; Error Propagation" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Planet Radius from Transit Depth</strong></p>
 <p>A \\(0.37\\%\\) drop in stellar flux corresponds to fractional transit depth \\(\\delta = 0.0037 = \\left(\\frac{R_p}{R_*}\\right)^2\\), so:</p>
 <p>$$ R_p = R_*\\sqrt{\\delta} = (0.897\\,R_\\odot)\\sqrt{0.0037} = (0.897\\,R_\\odot)(0.060828) = 0.05456\\,R_\\odot $$</p>
@@ -412,8 +378,10 @@ $$ T_{\\min} = t_3 - t_2 = \\frac{2(R_L - R_S)}{v} = 44.16\\text{ min} $$</li>
 <p class="nao-subpart"><strong>(d) [3 pt]</strong> At the instant Miaplacidus crosses the local meridian of an observer in Jakarta, what is the latitude and longitude of an observer who will see Aldebaran at the zenith?</p>
 <p class="nao-subpart"><strong>(e) [6 pt]</strong> For an observer at Jakarta, how long will Aldebaran be above the horizon, from rising to setting? <em>(Printed as "from sunset to sunrise" on the original exam sheet.)</em></p>
 <p class="nao-subpart"><strong>(f) [6 pt]</strong> What is the angular separation between Regulus and Hadar?</p>
-<p class="nao-subpart"><strong>(g) [5 pt]</strong> When Aldebaran is rising, what is the altitude of Miaplacidus as seen by an observer in Jakarta?</p>`,
+<p class="nao-subpart"><strong>(g) [5 pt]</strong> When Aldebaran is rising, what is the altitude of Miaplacidus as seen by an observer in Jakarta?</p>
+<img src="assets/img/figures/usaaao_nao/p13_usaaao_nao_2016_desc.svg" alt="USAAAO NAO 2016 Long P1 — Celestial Sphere for Jakarta (6.17° S)" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Sidereal vs. solar time intervals, horizon visibility bounds, meridian culmination, sub-stellar geographic coordinates, semi-diurnal hour angles, and spherical law of cosines. <em>(First-principles Python-verified solution.)</em></p>
+<img src="assets/img/figures/usaaao_nao/p13_usaaao_nao_2016_sol.svg" alt="USAAAO NAO 2016 Long P1 — Jakarta Celestial Geometry (Parts a–g)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Part (a): Wait Time Between Meridian Transits of Deneb and Miaplacidus</strong></p>
 <p>A star transits the upper local meridian when \\(\\text{LST} = \\alpha\\). Moving from Deneb (\\(\\alpha = 20^{\\text{h}}\\,41^{\\text{m}}\\)) to Miaplacidus (\\(\\alpha = 9^{\\text{h}}\\,13^{\\text{m}}\\)) wraps past \\(24^{\\text{h}}\\):</p>
 <p>$$ \\Delta t_{\\text{sid}} = (24^{\\text{h}} - 20^{\\text{h}}\\,41^{\\text{m}}) + 9^{\\text{h}}\\,13^{\\text{m}} = 3^{\\text{h}}\\,19^{\\text{m}} + 9^{\\text{h}}\\,13^{\\text{m}} = \\mathbf{12^{\\text{h}}\\,32^{\\text{m}}\\text{ sidereal time}} $$</p>
@@ -476,6 +444,7 @@ $$ \\lambda_{\\text{obs}} = 106.82^\\circ\\text{ E} - 69.25^\\circ = \\mathbf{37
 <p class="nao-subpart"><strong>(e) [5 pt]</strong> How old was the universe at the time when the temperature was comparable to the temperature in the Solar core, \\(T_c = 1.5 \\times 10^7\\text{ K}\\)?</p>
 <p class="nao-subpart"><strong>(f) [5 pt]</strong> What were typical photon energies then?</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Blackbody radiation energy &amp; photon number density, cosmological density parameter scaling (\\(\\rho_r \\propto (1+z)^4\\), \\(\\rho_m \\propto (1+z)^3\\)), and flat-universe expansion laws (\\(a \\propto t^{2/3}\\) matter-dominated, \\(a \\propto t^{1/2}\\) radiation-dominated). <em>(First-principles Python-verified solution.)</em></p>
+<img src="assets/img/figures/usaaao_nao/p14_usaaao_nao_2016_sol.svg" alt="USAAAO NAO 2016 Long P2 — Cosmic Density Crossover &amp;amp; Thermal History" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Part (a): CMB Energy Density and \\(\\Omega_{\\text{CMB}}\\)</strong></p>
 <p>Using \\(a = \\frac{4\\sigma}{c} = 7.5657 \\times 10^{-16}\\text{ J m}^{-3}\\text{ K}^{-4}\\) and \\(T_{\\text{CMB}} = 2.73\\text{ K}\\):</p>
 <p>$$ u_{\\text{CMB}} = a T_{\\text{CMB}}^4 = (7.5657 \\times 10^{-16})(2.73)^4 = \\mathbf{4.20 \\times 10^{-14}\\text{ J m}^{-3}} = \\mathbf{4.20 \\times 10^{-13}\\text{ erg cm}^{-3}} \\; (0.262\\text{ eV cm}^{-3}) $$</p>

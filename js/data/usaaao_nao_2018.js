@@ -18,6 +18,7 @@ export const usaaao_nao_2018 = [
         title: "Radial Velocity Semi-Amplitude of an Earth-Twin (Short Q1)",
         description: `<p><span class="nao-points-tag">[Short Q1 · 5 points]</span> In order to detect an Earth-twin, we need significant advances in the precision of spectrographs to detect the periodic Doppler shift of nearby stars. Estimate the radial velocity semi-amplitude, in \\(\\text{m/s}\\), that a planet with the mass, radius, and semi-major axis of Earth would cause in the motion of a star with the mass of the Sun. Assume that the Earth-twin has zero eccentricity. Note that the mass of Earth is \\(5.97 \\times 10^{24}\\text{ kg}\\), and the distance from the Earth to the Sun is \\(1.5 \\times 10^8\\text{ km}\\). <em>(Printed as \\(1.5 \\times 10^8\\text{ m}\\) on the original exam sheet; corrected to \\(1.5 \\times 10^8\\text{ km}\\) in the official solution.)</em></p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Center-of-mass momentum conservation for a circular star–planet binary viewed edge-on (\\(\\sin i = 1\\)).</p>
+<img src="assets/img/figures/usaaao_nao/p1_usaaao_nao_2018_sol.svg" alt="USAAAO NAO 2018 Q1 — Earth-Twin Stellar Radial Velocity Reflex (8.9 cm/s)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Orbital Speed of the Earth-Twin</strong></p>
 <p>For a circular orbit of radius \\(a = 1.5 \\times 10^{11}\\text{ m}\\) around a Sun-like star (\\(M_* = M_\\odot = 1.9885 \\times 10^{30}\\text{ kg} \\gg M_p\\)):</p>
 <p>$$ v_p = \\sqrt{\\frac{G M_*}{a}} = \\sqrt{\\frac{(6.6743 \\times 10^{-11})(1.9885 \\times 10^{30})}{1.5 \\times 10^{11}}} = 2.975 \\times 10^4\\text{ m/s} \\approx 29.8\\text{ km/s} $$</p>
@@ -41,6 +42,7 @@ export const usaaao_nao_2018 = [
         title: "Orbital Eccentricity of Hypothesized Planet Nine (Short Q2)",
         description: `<p><span class="nao-points-tag">[Short Q2 · 5 points]</span> Planet Nine is a hypothesized planet in the outer Solar System that may explain the clustering of orbital elements of distant trans-Neptunian objects. The hypothesized periapse of Planet Nine is \\(200\\text{ AU}\\), and the apoapse is expected to be at approximately \\(1200\\text{ AU}\\). What would the eccentricity of Planet Nine be? How does this eccentricity compare to that of the 8 major planets in the Solar System?</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Relating apsidal distances \\(r_p = a(1-e)\\) and \\(r_a = a(1+e)\\) to orbital eccentricity \\(e\\).</p>
+<img src="assets/img/figures/usaaao_nao/p2_usaaao_nao_2018_sol.svg" alt="USAAAO NAO 2018 Q2 — Planet Nine Exact Ellipse (e = 0.714) vs. Major Planets" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Compute the Eccentricity</strong></p>
 <p>From \\(r_p = a(1 - e) = 200\\text{ AU}\\) and \\(r_a = a(1 + e) = 1200\\text{ AU}\\):</p>
 <p>$$ e = \\frac{r_a - r_p}{r_a + r_p} = \\frac{1200 - 200}{1200 + 200} = \\frac{1000}{1400} = \\frac{5}{7} \\approx \\mathbf{0.714} $$</p>
@@ -62,6 +64,7 @@ export const usaaao_nao_2018 = [
         title: "Main-Sequence Lifetimes Across Stellar Masses (Short Q3)",
         description: `<p><span class="nao-points-tag">[Short Q3 · 5 points]</span> What is the main-sequence lifetime of a star with a mass of \\(0.1\\) solar masses, and a star with a mass of \\(10\\) solar masses? Assume that stellar luminosity \\(L \\propto M^{3.5}\\), where \\(M\\) is stellar mass, and that the main-sequence lifetime of the Sun is \\(10\\) billion years.</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Nuclear fuel reserve scales proportionally to stellar mass (\\(E_{\\text{nuc}} \\propto M\\)) while burn rate equals luminosity (\\(L \\propto M^{3.5}\\)).</p>
+<img src="assets/img/figures/usaaao_nao/p3_usaaao_nao_2018_sol.svg" alt="USAAAO NAO 2018 Q3 — Main-Sequence Lifetime Scaling t_{MS} ∝ M^{-2.5}" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Mass–Lifetime Scaling Relation</strong></p>
 <p>Since the available hydrogen fuel scales with mass \\(M\\) and is consumed at rate \\(L \\propto M^{3.5}\\):</p>
 <p>$$ t_{\\text{MS}} \\propto \\frac{M}{L} \\propto \\frac{M}{M^{3.5}} = M^{-2.5} \\implies t_{\\text{MS}} = t_\\odot \\left(\\frac{M}{M_\\odot}\\right)^{-2.5} $$</p>
@@ -88,6 +91,7 @@ $$ t_{\\text{MS}} = (10\\text{ Gyr})(10)^{-2.5} = 10^{-1.5}\\text{ Gyr} = 0.0316
         title: "VLA Radio Baseline vs. Optical Telescope Aperture (Short Q4)",
         description: `<p><span class="nao-points-tag">[Short Q4 · 5 points]</span> The Very Large Array radio interferometer (\\(\\lambda = 1\\text{ m}\\)) has a maximum baseline of \\(D = 36.4\\text{ km}\\). How large will an optical telescope have to be to achieve a similar angular resolution in visible light (\\(\\lambda = 5500\\text{ \\AA}\\))?</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Diffraction-limited angular resolution \\(\\theta \\propto \\lambda / D\\).</p>
+<img src="assets/img/figures/usaaao_nao/p4_usaaao_nao_2018_sol.svg" alt="USAAAO NAO 2018 Q4 — Iso-Resolution Line: 36.4 km VLA vs. 2.0 cm Optical Lens" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Equate Angular Resolutions</strong></p>
 <p>Matching the diffraction-limited angular resolution \\(\\theta = 1.22\\frac{\\lambda}{D}\\) (the factor \\(1.22\\) cancels when comparing equal resolutions; using \\(\\theta = \\lambda/D\\) for the interferometer gives a comparable \\(24.4\\text{ mm}\\)):</p>
 <p>$$ \\frac{\\lambda_{\\text{opt}}}{D_{\\text{opt}}} = \\frac{\\lambda_{\\text{radio}}}{D_{\\text{radio}}} \\implies D_{\\text{opt}} = D_{\\text{radio}}\\frac{\\lambda_{\\text{opt}}}{\\lambda_{\\text{radio}}} $$</p>
@@ -111,6 +115,7 @@ $$ t_{\\text{MS}} = (10\\text{ Gyr})(10)^{-2.5} = 10^{-1.5}\\text{ Gyr} = 0.0316
         title: "Telescope Focal Ratio from Magnification & Eyepiece (Short Q5)",
         description: `<p><span class="nao-points-tag">[Short Q5 · 5 points]</span> An amateur astronomer observes the Moon with a \\(20\\text{-cm}\\) telescope, and accomplishes \\(160\\times\\) magnification with an eyepiece with focal length \\(10\\text{ mm}\\). What is the f-number of the telescope?</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Angular magnification \\(M = F/f_e\\) and focal ratio (f-number) \\(N = F/D\\).</p>
+<img src="assets/img/figures/usaaao_nao/p5_usaaao_nao_2018_sol.svg" alt="USAAAO NAO 2018 Q5 — 20 cm Telescope f/8 Ray Diagram (160×)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Telescope Objective Focal Length \\(F\\)</strong></p>
 <p>Magnification is the ratio of the objective focal length \\(F\\) to the eyepiece focal length \\(f_e\\):</p>
 <p>$$ M = \\frac{F}{f_e} \\implies F = M\\,f_e = 160 \\times 10\\text{ mm} = 1600\\text{ mm} $$</p>
@@ -133,6 +138,7 @@ $$ t_{\\text{MS}} = (10\\text{ Gyr})(10)^{-2.5} = 10^{-1.5}\\text{ Gyr} = 0.0316
         title: "Human Body Blackbody Power & Peak Wavelength (Short Q6)",
         description: `<p><span class="nao-points-tag">[Short Q6 · 5 points]</span> The average person has \\(1.4\\text{ m}^2\\) of skin. What is the energy per second radiated by the average person in the form of blackbody radiation? What is the peak wavelength of emitted radiation? Why can't we see it with our eyes?</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Stefan–Boltzmann law \\(L = A\\sigma T^4\\) and Wien's displacement law \\(\\lambda_{\\text{peak}} = b/T\\) applied at human body temperature.</p>
+<img src="assets/img/figures/usaaao_nao/p6_usaaao_nao_2018_sol.svg" alt="USAAAO NAO 2018 Q6 — Human Body 310 K Planck Curve (λ_{peak} = 9.35 μm)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Radiated Power (Stefan–Boltzmann Law)</strong></p>
 <p>Using human body temperature \\(T \\approx 37^\\circ\\text{C} \\approx 310\\text{ K}\\) (surface skin temperature is typically \\(\\sim 33\\text{–}37^\\circ\\text{C}\\); the official solution takes \\(37^\\circ\\text{C} = 310\\text{ K}\\)) and \\(\\sigma = 5.670 \\times 10^{-8}\\text{ W m}^{-2}\\text{ K}^{-4}\\):</p>
 <p>$$ L = A\\sigma T^4 = (1.4\\text{ m}^2)(5.670 \\times 10^{-8}\\text{ W m}^{-2}\\text{ K}^{-4})(310\\text{ K})^4 \\approx \\mathbf{733\\text{ W}} $$</p>
@@ -155,8 +161,10 @@ $$ t_{\\text{MS}} = (10\\text{ Gyr})(10)^{-2.5} = 10^{-1.5}\\text{ Gyr} = 0.0316
         icon: "star",
         difficultyText: "4.4 / 10.0",
         title: "Vernal Equinox Noon Shadow Latitude (Short Q7)",
-        description: `<p><span class="nao-points-tag">[Short Q7 · 5 points]</span> On March 21st at true noon, the length of the shadow of a vertical rod was equal to its height. On which geographic latitude did this happen?</p>`,
+        description: `<p><span class="nao-points-tag">[Short Q7 · 5 points]</span> On March 21st at true noon, the length of the shadow of a vertical rod was equal to its height. On which geographic latitude did this happen?</p>
+<img src="assets/img/figures/usaaao_nao/p7_usaaao_nao_2018_desc.svg" alt="USAAAO NAO 2018 Q7 — Vertical Rod &amp;amp; Equal-Length Noon Shadow Setup" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Solar culmination altitude on the vernal equinox (\\(\\delta_\\odot = 0^\\circ\\)) and gnomon shadow trigonometry.</p>
+<img src="assets/img/figures/usaaao_nao/p7_usaaao_nao_2018_sol.svg" alt="USAAAO NAO 2018 Q7 — Equinox Meridian Geometry (φ = 45° N or 45° S)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Solar Altitude from the Shadow Length</strong></p>
 <p>For a vertical rod of height \\(H\\) casting a shadow of length \\(S\\), the Sun's altitude \\(h\\) satisfies \\(\\tan h = H/S\\). Since \\(S = H\\):</p>
 <p>$$ \\tan h = 1 \\implies h = 45^\\circ $$</p>
@@ -179,6 +187,7 @@ $$ t_{\\text{MS}} = (10\\text{ Gyr})(10)^{-2.5} = 10^{-1.5}\\text{ Gyr} = 0.0316
         title: "Proton–Deuterium Fusion Energy in the pp Chain (Short Q8)",
         description: `<p><span class="nao-points-tag">[Short Q8 · 5 points]</span> In stars like the Sun, helium nuclei are formed by fusing hydrogen nuclei together in a process known as the proton-proton chain. One step of the proton-proton chain consists of a deuterium nucleus (\\(m_d = 2.01410\\text{ u}\\)) fusing together with a hydrogen nucleus (\\(m_{\\text{H}} = 1.00783\\text{ u}\\)) to form a helium-3 nucleus (\\(m_{\\text{He}} = 3.01603\\text{ u}\\)), where \\(\\text{u} = 1.6605 \\times 10^{-27}\\text{ kg}\\). How much energy is released during this fusion reaction?</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Nuclear mass defect \\(\\Delta m\\) and Einstein's mass–energy equivalence \\(Q = \\Delta m\\,c^2\\) for \\({}^2_1\\text{H} + {}^1_1\\text{H} \\to {}^3_2\\text{He} + \\gamma\\).</p>
+<img src="assets/img/figures/usaaao_nao/p8_usaaao_nao_2018_sol.svg" alt="USAAAO NAO 2018 Q8 — pp-I Chain Reaction: d + p → ³He + γ (5.50 MeV)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Calculate the Mass Defect</strong></p>
 <p><em>(Notice that atomic masses are given, and the two orbital electrons on the left balance the two orbital electrons of neutral \\({}^3\\text{He}\\) on the right, so the electron masses cancel identically.)</em></p>
 <p>$$ \\Delta m = m_d + m_{\\text{H}} - m_{\\text{He}} = (2.01410 + 1.00783 - 3.01603)\\text{ u} = 0.00590\\text{ u} $$</p>
@@ -203,6 +212,7 @@ $$ t_{\\text{MS}} = (10\\text{ Gyr})(10)^{-2.5} = 10^{-1.5}\\text{ Gyr} = 0.0316
         title: "Solar Wind Ram-Pressure Force on the Moon (Short Q9)",
         description: `<p><span class="nao-points-tag">[Short Q9 · 5 points]</span> Solar wind consists of protons that fly with a speed of \\(300\\text{ km/s}\\) and fill the space of interplanetary matter around Earth with \\(10\\text{ particles/cm}^3\\). With what force is this "wind" hitting the Moon? Recall that the mass of a proton is \\(m_p = 1.6 \\times 10^{-24}\\text{ g}\\) and the radius of the Moon is \\(R_m = 1737\\text{ km}\\).</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Momentum flux (ram pressure \\(P_{\\text{ram}} = n m_p v^2\\)) absorbed across the projected cross-sectional disk \\(\\pi R_m^2\\) of an airless, unmagnetized body.</p>
+<img src="assets/img/figures/usaaao_nao/p9_usaaao_nao_2018_sol.svg" alt="USAAAO NAO 2018 Q9 — Solar Wind Ram-Pressure Force on the Moon" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Momentum Flux (Ram Pressure) of the Solar Wind</strong></p>
 <p>Because the Moon has neither a global magnetic field nor a substantial atmosphere, incoming solar-wind protons strike the lunar surface and are absorbed (inelastic impact, transferring momentum \\(\\Delta p = m_p v\\) per proton). In time \\(\\Delta t\\), the number of protons hitting a cross-sectional area \\(A\\) perpendicular to the flow is \\(N = n A v\\,\\Delta t\\), where \\(n = 10\\text{ cm}^{-3} = 10^7\\text{ m}^{-3}\\). By Newton's second law, the force is the rate of momentum transfer:</p>
 <p>$$ F = \\frac{\\Delta P}{\\Delta t} = (n A v)(m_p v) = A\\,n m_p v^2 $$</p>
@@ -226,6 +236,7 @@ $$ t_{\\text{MS}} = (10\\text{ Gyr})(10)^{-2.5} = 10^{-1.5}\\text{ Gyr} = 0.0316
         title: "Total Solar Power Intercepted by Mars (Short Q10)",
         description: `<p><span class="nao-points-tag">[Short Q10 · 5 points]</span> Mars orbits the Sun at an average distance of \\(2.28 \\times 10^{11}\\text{ m}\\) and has a radius of \\(3.39 \\times 10^6\\text{ m}\\). The Sun has a luminosity of \\(3.828 \\times 10^{26}\\text{ W}\\). How much solar energy falls on the surface of Mars each second? Ignore any effects of Mars' thin atmosphere.</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Inverse-square solar irradiance multiplied by the planet's cross-sectional disk area \\(\\pi R_{\\text{Mars}}^2\\).</p>
+<img src="assets/img/figures/usaaao_nao/p10_usaaao_nao_2018_sol.svg" alt="USAAAO NAO 2018 Q10 — Solar Flux Shell &amp;amp; Power Intercepted by Mars" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Solar Flux at Mars' Orbital Distance</strong></p>
 <p>At \\(d = 2.28 \\times 10^{11}\\text{ m}\\), the Sun's luminosity spreads uniformly over a sphere of area \\(4\\pi d^2\\):</p>
 <p>$$ F_{\\text{Mars}} = \\frac{L_\\odot}{4\\pi d^2} = \\frac{3.828 \\times 10^{26}\\text{ W}}{4\\pi(2.28 \\times 10^{11}\\text{ m})^2} = 586.0\\text{ W/m}^2 $$</p>
@@ -248,6 +259,7 @@ $$ t_{\\text{MS}} = (10\\text{ Gyr})(10)^{-2.5} = 10^{-1.5}\\text{ Gyr} = 0.0316
         title: "Virialization Luminosity of a Collapsing Disk Galaxy (Short Q11)",
         description: `<p><span class="nao-points-tag">[Short Q11 · 5 points]</span> When a gravitationally bound system (such as a galaxy) forms, it transitions from a just-bound state (\\(E_{\\text{kin}} = |E_{\\text{pot}}|\\)) to a virialized state (\\(E_{\\text{kin}} = 0.5|E_{\\text{pot}}|\\)) and the excess binding energy has to be radiated away. Consider an idealized disk galaxy with an exactly flat rotation curve with a rotation speed of \\(v_{\\text{circ}} = 220\\text{ km/s}\\) (you can neglect the kinetic energy in random motions). Its density profile cuts off abruptly at a radius of \\(R_{\\max} = 50\\text{ kpc}\\). Assume that it took \\(500\\text{ million years}\\) for this galaxy to collapse to its present state. What was its mean luminosity (in units of solar luminosity) due to the release of the binding energy during that period?</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Virial theorem energy dissipation during galaxy formation (\\(E_{\\text{rad}} = |E_{\\text{final}}| = E_{\\text{kin,final}}\\)) and flat-rotation-curve enclosed mass \\(M = v_{\\text{circ}}^2 R_{\\max}/G\\).</p>
+<img src="assets/img/figures/usaaao_nao/p11_usaaao_nao_2018_sol.svg" alt="USAAAO NAO 2018 Q11 — Virialization Energy Dissipation &amp;amp; Flat Rotation Curve" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Energy Radiated During Virialization</strong></p>
 <p>In the initial just-bound state (\\(E_{\\text{kin}} = |E_{\\text{pot}}|\\)), the total mechanical energy is \\(E_i = E_{\\text{kin},i} + E_{\\text{pot},i} = 0\\). In the final virialized state (\\(E_{\\text{kin},f} = \\frac{1}{2}|E_{\\text{pot},f}|\\)), the total energy is:</p>
 <p>$$ E_f = E_{\\text{kin},f} - 2E_{\\text{kin},f} = -E_{\\text{kin},f} $$</p>
@@ -283,6 +295,7 @@ $$ t_{\\text{MS}} = (10\\text{ Gyr})(10)^{-2.5} = 10^{-1.5}\\text{ Gyr} = 0.0316
 <p class="nao-subpart"><strong>(b) [5 pt]</strong> Determine the density of WASP-14b.</p>
 <p class="nao-subpart"><strong>(c) [5 pt]</strong> Determine the eccentricity of the orbit of WASP-14b.</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Kepler's third law, Pogson magnitude-to-flux conversion for transit depth, Doppler reflex velocity mass determination, and exact analytical derivation of eccentric radial velocity asymmetry \\(v_r(\\theta) = K[e\\cos\\omega + \\cos(\\theta + \\omega)]\\).</p>
+<img src="assets/img/figures/usaaao_nao/p12_usaaao_nao_2018_sol.svg" alt="USAAAO NAO 2018 Long Q1 — WASP-14b Orbit Orientation &amp;amp; Eccentric RV Fit" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Part (a): Semi-Major Axis of WASP-14b</strong></p>
 <p>Because \\(M_p \\ll M_*\\) and \\(a_* \\ll a_p\\), Kepler's third law reduces to \\(a_p^3 = \\frac{G M_*}{4\\pi^2} P^2\\). With \\(M_* = 1.211 \\times 1.9885 \\times 10^{30}\\text{ kg} = 2.4080 \\times 10^{30}\\text{ kg}\\) and \\(P = 2.243753 \\times 86{,}400\\text{ s} = 1.93860 \\times 10^5\\text{ s}\\):</p>
 <p>$$ a_p = \\left(\\frac{(6.6743 \\times 10^{-11})(2.4080 \\times 10^{30})(1.93860 \\times 10^5)^2}{4\\pi^2}\\right)^{1/3} = \\mathbf{5.348 \\times 10^9\\text{ m}} = \\mathbf{0.03575\\text{ AU}} $$</p>
@@ -329,8 +342,10 @@ $$ \\dot{z}_{\\min} = K(e\\cos\\omega - 1) = (-6.01) - (-4.99) = -1.02\\text{ km
 <p class="nao-subpart"><strong>(a) [4 pt]</strong> What is the angular distance between Sualocin and Rotanev?</p>
 <p class="nao-subpart"><strong>(b) [3 pt]</strong> What is the distance between these stars in parsecs?</p>
 <p class="nao-subpart"><strong>(c) [3 pt]</strong> On the alien's planet, what is the angular separation in the sky between Sualocin and our Sun?</p>
-<p class="nao-subpart"><strong>(d) [5 pt]</strong> How much greater is the flux received by the planet from Sualocin than that received from our Sun?</p>`,
+<p class="nao-subpart"><strong>(d) [5 pt]</strong> How much greater is the flux received by the planet from Sualocin than that received from our Sun?</p>
+<img src="assets/img/figures/usaaao_nao/p13_usaaao_nao_2018_desc.svg" alt="USAAAO NAO 2018 Long Q2 — Sun, Rotanev &amp;amp; Sualocin 3D Setup" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Spherical law of cosines for angular separation on the sky, planar law of cosines for 3D interstellar triangles, and inverse-square flux ratios from absolute magnitudes. (Note: The official 2018 NAO solution PDF omitted the written solution for Long Q2; derived here from first principles and independently verified.)</p>
+<img src="assets/img/figures/usaaao_nao/p13_usaaao_nao_2018_sol.svg" alt="USAAAO NAO 2018 Long Q2 — Sualocin &amp;amp; Rotanev 3D Triangle &amp;amp; Sky Chart" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Part (a): Angular Distance Between Sualocin and Rotanev (as Seen from Earth)</strong></p>
 <p>Convert both equatorial positions to decimal degrees:</p>
 <ul>
@@ -375,6 +390,7 @@ $$ \\dot{z}_{\\min} = K(e\\cos\\omega - 1) = (-6.01) - (-4.99) = -1.02\\text{ km
 <p class="nao-subpart"><strong>(b) [5 pt]</strong> At what wavelength would the blackbody spectrum peak, and what region of the electromagnetic spectrum would this be?</p>
 <p class="nao-subpart"><strong>(c) [5 pt]</strong> The mean bolometric luminosity per unit volume emitted by stars in the universe today is about \\(3 \\times 10^8\\,L_\\odot/\\text{Mpc}^3\\). How long would it take stars at this rate to fuse all the hydrogen and helium in the universe? Compare to the present age of the universe.</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Nuclear binding energy density of cosmic baryons (\\(75\\%\\) H + \\(25\\%\\) He fused to \\({}^{56}\\text{Fe}\\)), blackbody radiation energy density \\(u = aT^4\\), Wien's displacement law, and cosmic stellar fuel depletion timescale.</p>
+<img src="assets/img/figures/usaaao_nao/p14_usaaao_nao_2018_sol.svg" alt="USAAAO NAO 2018 Long Q3 — Nuclear Binding Energy Curve &amp;amp; Cosmic Fuel Budget" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Part (a): Thermalized Blackbody Temperature</strong></p>
 <p>Convert the baryon mass density to SI: \\(\\rho_b = 4.2 \\times 10^{-31}\\text{ g/cm}^3 = 4.2 \\times 10^{-28}\\text{ kg/m}^3\\). Consider the net energy released per nucleon fused into \\({}^{56}_{26}\\text{Fe}\\) (\\(B/A = 8.8\\text{ MeV}\\)):</p>
 <ul>

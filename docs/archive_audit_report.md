@@ -126,9 +126,9 @@ Every problem is sorted into one of four mutually exclusive figure buckets:
 | POTM | 2 | 0 | 0 | 0 | 2 |
 | POTW | 12 | 0 | 0 | 0 | 12 |
 | USAAAO First Round | 57 | 160 | 71 | 52 | 340 |
-| USAAAO NAO / Second Round | 73 | 37 | 33 | 2 | 145 |
+| USAAAO NAO / Second Round | 139 | 0 | 0 | 6 | 145 |
 | USAAAO Practice Round | 0 | 14 | 3 | 3 | 20 |
-| **TOTAL** | **223** | **211** | **107** | **58** | **599** |
+| **TOTAL** | **289** | **174** | **74** | **62** | **599** |
 
 ### Wave F1 Target Roster (POTM & POTW Breakdown)
 
@@ -152,7 +152,7 @@ Every problem is sorted into one of four mutually exclusive figure buckets:
 ### Full Bucket ID Index (Collapsible by Bucket)
 
 <details>
-<summary><strong>Bucket A — Existing Intact Figures (Keep Untouched) (223 problems)</strong></summary>
+<summary><strong>Bucket A — Existing Intact Figures (Keep Untouched) (289 problems)</strong></summary>
 
 | `uniqueId` | Collection | Module | Classification Basis |
 |---|---|---|---|
@@ -269,14 +269,40 @@ Every problem is sorted into one of four mutually exclusive figure buckets:
 | `p10_usaaao_nao_2020` | USAAAO NAO / Second Round | `T4` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
 | `p11_usaaao_nao_2020` | USAAAO NAO / Second Round | `T7` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
 | `p12_usaaao_nao_2020` | USAAAO NAO / Second Round | `T5` | Existing user-diagram / GeoGebra figure (8 intact asset(s)) |
-| `p5_usaaao_nao_2019` | USAAAO NAO / Second Round | `T1` | Existing official exam figure / chart / photo (1 intact asset(s)) |
-| `p6_usaaao_nao_2019` | USAAAO NAO / Second Round | `T9` | Existing official exam figure / chart / photo (1 intact asset(s)) |
-| `p10_usaaao_nao_2019` | USAAAO NAO / Second Round | `T9` | Existing official exam figure / chart / photo (1 intact asset(s)) |
-| `p11_usaaao_nao_2019` | USAAAO NAO / Second Round | `T8` | Existing official exam figure / chart / photo (1 intact asset(s)) |
-| `p12_usaaao_nao_2018` | USAAAO NAO / Second Round | `T9` | Existing official exam figure / chart / photo (2 intact asset(s)) |
+| `p1_usaaao_nao_2019` | USAAAO NAO / Second Round | `T12` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p2_usaaao_nao_2019` | USAAAO NAO / Second Round | `T1` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `p3_usaaao_nao_2019` | USAAAO NAO / Second Round | `T1` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `p4_usaaao_nao_2019` | USAAAO NAO / Second Round | `T5` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p5_usaaao_nao_2019` | USAAAO NAO / Second Round | `T1` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `p6_usaaao_nao_2019` | USAAAO NAO / Second Round | `T9` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `p7_usaaao_nao_2019` | USAAAO NAO / Second Round | `T8` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p8_usaaao_nao_2019` | USAAAO NAO / Second Round | `T12` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p9_usaaao_nao_2019` | USAAAO NAO / Second Round | `T1` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `p10_usaaao_nao_2019` | USAAAO NAO / Second Round | `T9` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `p11_usaaao_nao_2019` | USAAAO NAO / Second Round | `T8` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `p1_usaaao_nao_2018` | USAAAO NAO / Second Round | `T9` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p2_usaaao_nao_2018` | USAAAO NAO / Second Round | `T1` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p3_usaaao_nao_2018` | USAAAO NAO / Second Round | `T7` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p4_usaaao_nao_2018` | USAAAO NAO / Second Round | `T3` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p5_usaaao_nao_2018` | USAAAO NAO / Second Round | `T3` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p6_usaaao_nao_2018` | USAAAO NAO / Second Round | `T2` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p7_usaaao_nao_2018` | USAAAO NAO / Second Round | `T1` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `p8_usaaao_nao_2018` | USAAAO NAO / Second Round | `T5` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p9_usaaao_nao_2018` | USAAAO NAO / Second Round | `T9` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p10_usaaao_nao_2018` | USAAAO NAO / Second Round | `T9` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p11_usaaao_nao_2018` | USAAAO NAO / Second Round | `T10` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p12_usaaao_nao_2018` | USAAAO NAO / Second Round | `T9` | Existing user-diagram / GeoGebra figure (3 intact asset(s)) |
+| `p13_usaaao_nao_2018` | USAAAO NAO / Second Round | `T1` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `p14_usaaao_nao_2018` | USAAAO NAO / Second Round | `T12` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
 | `q1_usaaao_2018` | USAAAO First Round | `T1` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
-| `p3_usaaao_nao_2017` | USAAAO NAO / Second Round | `T11` | Existing official exam figure / chart / photo (1 intact asset(s)) |
-| `p8_usaaao_nao_2017` | USAAAO NAO / Second Round | `T1` | Existing official exam figure / chart / photo (1 intact asset(s)) |
+| `p1_usaaao_nao_2017` | USAAAO NAO / Second Round | `T8` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p2_usaaao_nao_2017` | USAAAO NAO / Second Round | `T9` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p3_usaaao_nao_2017` | USAAAO NAO / Second Round | `T11` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `p4_usaaao_nao_2017` | USAAAO NAO / Second Round | `T12` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `p5_usaaao_nao_2017` | USAAAO NAO / Second Round | `T5` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p6_usaaao_nao_2017` | USAAAO NAO / Second Round | `T1` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `p7_usaaao_nao_2017` | USAAAO NAO / Second Round | `T9` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `p8_usaaao_nao_2017` | USAAAO NAO / Second Round | `T1` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
 | `p9_usaaao_nao_2017` | USAAAO NAO / Second Round | `T10` | Existing official exam figure / chart / photo (4 intact asset(s)) |
 | `q12_usaaao_2017` | USAAAO First Round | `T1` | Existing official exam figure / chart / photo (1 intact asset(s)) |
 | `q14_usaaao_2017` | USAAAO First Round | `T1` | Existing official exam figure / chart / photo (1 intact asset(s)) |
@@ -284,8 +310,48 @@ Every problem is sorted into one of four mutually exclusive figure buckets:
 | `q19_22_usaaao_2017` | USAAAO First Round | `T4` | Existing official exam figure / chart / photo (1 intact asset(s)) |
 | `q25_usaaao_2017` | USAAAO First Round | `T12` | Existing official exam figure / chart / photo (1 intact asset(s)) |
 | `q30_usaaao_2017` | USAAAO First Round | `O1` | Existing official exam figure / chart / photo (1 intact asset(s)) |
-| `p14_usaaao_nao_2015` | USAAAO NAO / Second Round | `T4` | Existing official exam figure / chart / photo (1 intact asset(s)) |
+| `p1_usaaao_nao_2016` | USAAAO NAO / Second Round | `T1` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p2_usaaao_nao_2016` | USAAAO NAO / Second Round | `T3` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p3_usaaao_nao_2016` | USAAAO NAO / Second Round | `T9` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p4_usaaao_nao_2016` | USAAAO NAO / Second Round | `T6` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p5_usaaao_nao_2016` | USAAAO NAO / Second Round | `T1` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `p6_usaaao_nao_2016` | USAAAO NAO / Second Round | `T2` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p7_usaaao_nao_2016` | USAAAO NAO / Second Round | `T4` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p8_usaaao_nao_2016` | USAAAO NAO / Second Round | `T2` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p9_usaaao_nao_2016` | USAAAO NAO / Second Round | `T4` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p10_usaaao_nao_2016` | USAAAO NAO / Second Round | `T4` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `p11_usaaao_nao_2016` | USAAAO NAO / Second Round | `T4` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p12_usaaao_nao_2016` | USAAAO NAO / Second Round | `T9` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p13_usaaao_nao_2016` | USAAAO NAO / Second Round | `T1` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `p14_usaaao_nao_2016` | USAAAO NAO / Second Round | `T12` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p1_usaaao_nao_2015` | USAAAO NAO / Second Round | `T4` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p2_usaaao_nao_2015` | USAAAO NAO / Second Round | `T9` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p3_usaaao_nao_2015` | USAAAO NAO / Second Round | `T9` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p4_usaaao_nao_2015` | USAAAO NAO / Second Round | `T7` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p5_usaaao_nao_2015` | USAAAO NAO / Second Round | `T12` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p6_usaaao_nao_2015` | USAAAO NAO / Second Round | `T4` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p7_usaaao_nao_2015` | USAAAO NAO / Second Round | `T12` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p8_usaaao_nao_2015` | USAAAO NAO / Second Round | `T9` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `p9_usaaao_nao_2015` | USAAAO NAO / Second Round | `T3` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p10_usaaao_nao_2015` | USAAAO NAO / Second Round | `T1` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `p11_usaaao_nao_2015` | USAAAO NAO / Second Round | `T1` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `p12_usaaao_nao_2015` | USAAAO NAO / Second Round | `T1` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `p13_usaaao_nao_2015` | USAAAO NAO / Second Round | `T1` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `p14_usaaao_nao_2015` | USAAAO NAO / Second Round | `T4` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
 | `q12_usaaao_2015` | USAAAO First Round | `T1` | Existing official exam figure / chart / photo (1 intact asset(s)) |
+| `p3_usaaao_nao_2014` | USAAAO NAO / Second Round | `T1` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p4_usaaao_nao_2014` | USAAAO NAO / Second Round | `T7` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p6_usaaao_nao_2014` | USAAAO NAO / Second Round | `T3` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p8_usaaao_nao_2014` | USAAAO NAO / Second Round | `T3` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p9_usaaao_nao_2014` | USAAAO NAO / Second Round | `T3` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p10_usaaao_nao_2014` | USAAAO NAO / Second Round | `O2` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p12_usaaao_nao_2014` | USAAAO NAO / Second Round | `T1` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p13_usaaao_nao_2014` | USAAAO NAO / Second Round | `T1` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p14_usaaao_nao_2014` | USAAAO NAO / Second Round | `T1` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p16_usaaao_nao_2014` | USAAAO NAO / Second Round | `T1` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p17_usaaao_nao_2014` | USAAAO NAO / Second Round | `T1` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
+| `p18_usaaao_nao_2014` | USAAAO NAO / Second Round | `T1` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
+| `p19_usaaao_nao_2014` | USAAAO NAO / Second Round | `T12` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
 | `potd_2026_10_19` | POTD | `T1` | Existing user-diagram / GeoGebra figure (1 intact asset(s)) |
 | `potd_2026_10_20` | POTD | `T1` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
 | `potd_2026_10_21` | POTD | `T4` | Existing user-diagram / GeoGebra figure (2 intact asset(s)) |
@@ -383,7 +449,7 @@ Every problem is sorted into one of four mutually exclusive figure buckets:
 </details>
 
 <details>
-<summary><strong>Bucket B — Geometric / Physical Schematic SVGs Needed (211 problems)</strong></summary>
+<summary><strong>Bucket B — Geometric / Physical Schematic SVGs Needed (174 problems)</strong></summary>
 
 | `uniqueId` | Collection | Module | Classification Basis |
 |---|---|---|---|
@@ -465,10 +531,6 @@ Every problem is sorted into one of four mutually exclusive figure buckets:
 | `q28_usaaao_2020` | USAAAO First Round | `T6` | Geometric / orbital / spherical / optical / physical schematic |
 | `q29_usaaao_2020` | USAAAO First Round | `T3` | Geometric / orbital / spherical / optical / physical schematic |
 | `q30_usaaao_2020` | USAAAO First Round | `T3` | Geometric / orbital / spherical / optical / physical schematic |
-| `p1_usaaao_nao_2019` | USAAAO NAO / Second Round | `T12` | Multi-step physical / conceptual schematic |
-| `p3_usaaao_nao_2019` | USAAAO NAO / Second Round | `T1` | Geometric / orbital / spherical / optical / physical schematic |
-| `p8_usaaao_nao_2019` | USAAAO NAO / Second Round | `T12` | Multi-step physical / conceptual schematic |
-| `p9_usaaao_nao_2019` | USAAAO NAO / Second Round | `T1` | Geometric / orbital / spherical / optical / physical schematic |
 | `q2_usaaao_2019` | USAAAO First Round | `T10` | Geometric / orbital / spherical / optical / physical schematic |
 | `q5_usaaao_2019` | USAAAO First Round | `T1` | Geometric / orbital / spherical / optical / physical schematic |
 | `q6_usaaao_2019` | USAAAO First Round | `T1` | Geometric / orbital / spherical / optical / physical schematic |
@@ -484,12 +546,6 @@ Every problem is sorted into one of four mutually exclusive figure buckets:
 | `q27_usaaao_2019` | USAAAO First Round | `T4` | Geometric / orbital / spherical / optical / physical schematic |
 | `q28_usaaao_2019` | USAAAO First Round | `T9` | Geometric / orbital / spherical / optical / physical schematic |
 | `q30_usaaao_2019` | USAAAO First Round | `T1` | Geometric / orbital / spherical / optical / physical schematic |
-| `p2_usaaao_nao_2018` | USAAAO NAO / Second Round | `T1` | Geometric / orbital / spherical / optical / physical schematic |
-| `p4_usaaao_nao_2018` | USAAAO NAO / Second Round | `T3` | Geometric / orbital / spherical / optical / physical schematic |
-| `p5_usaaao_nao_2018` | USAAAO NAO / Second Round | `T3` | Geometric / orbital / spherical / optical / physical schematic |
-| `p6_usaaao_nao_2018` | USAAAO NAO / Second Round | `T2` | Multi-step physical / conceptual schematic |
-| `p7_usaaao_nao_2018` | USAAAO NAO / Second Round | `T1` | Geometric / orbital / spherical / optical / physical schematic |
-| `p13_usaaao_nao_2018` | USAAAO NAO / Second Round | `T1` | Geometric / orbital / spherical / optical / physical schematic |
 | `q2_usaaao_2018` | USAAAO First Round | `T2` | Geometric / orbital / spherical / optical / physical schematic |
 | `q4_usaaao_2018` | USAAAO First Round | `T1` | Geometric / orbital / spherical / optical / physical schematic |
 | `q5_usaaao_2018` | USAAAO First Round | `T1` | Geometric / orbital / spherical / optical / physical schematic |
@@ -506,9 +562,6 @@ Every problem is sorted into one of four mutually exclusive figure buckets:
 | `q28_usaaao_2018` | USAAAO First Round | `T3` | Geometric / orbital / spherical / optical / physical schematic |
 | `q29_usaaao_2018` | USAAAO First Round | `T3` | Geometric / orbital / spherical / optical / physical schematic |
 | `q30_usaaao_2018` | USAAAO First Round | `T4` | Geometric / orbital / spherical / optical / physical schematic |
-| `p4_usaaao_nao_2017` | USAAAO NAO / Second Round | `T12` | Multi-step physical / conceptual schematic |
-| `p5_usaaao_nao_2017` | USAAAO NAO / Second Round | `T5` | Geometric / orbital / spherical / optical / physical schematic |
-| `p7_usaaao_nao_2017` | USAAAO NAO / Second Round | `T9` | Geometric / orbital / spherical / optical / physical schematic |
 | `q1_usaaao_2017` | USAAAO First Round | `T8` | Geometric / orbital / spherical / optical / physical schematic |
 | `q2_3_usaaao_2017` | USAAAO First Round | `T1` | Geometric / orbital / spherical / optical / physical schematic |
 | `q4_usaaao_2017` | USAAAO First Round | `T1` | Geometric / orbital / spherical / optical / physical schematic |
@@ -524,12 +577,6 @@ Every problem is sorted into one of four mutually exclusive figure buckets:
 | `q28_usaaao_2017` | USAAAO First Round | `T1` | Geometric / orbital / spherical / optical / physical schematic |
 | `q29_usaaao_2017` | USAAAO First Round | `O1` | Geometric / orbital / spherical / optical / physical schematic |
 | `q31_usaaao_2017` | USAAAO First Round | `O1` | Geometric / orbital / spherical / optical / physical schematic |
-| `p1_usaaao_nao_2016` | USAAAO NAO / Second Round | `T1` | Geometric / orbital / spherical / optical / physical schematic |
-| `p2_usaaao_nao_2016` | USAAAO NAO / Second Round | `T3` | Geometric / orbital / spherical / optical / physical schematic |
-| `p4_usaaao_nao_2016` | USAAAO NAO / Second Round | `T6` | Geometric / orbital / spherical / optical / physical schematic |
-| `p5_usaaao_nao_2016` | USAAAO NAO / Second Round | `T1` | Geometric / orbital / spherical / optical / physical schematic |
-| `p7_usaaao_nao_2016` | USAAAO NAO / Second Round | `T4` | Geometric / orbital / spherical / optical / physical schematic |
-| `p13_usaaao_nao_2016` | USAAAO NAO / Second Round | `T1` | Geometric / orbital / spherical / optical / physical schematic |
 | `q4_usaaao_2016` | USAAAO First Round | `T1` | Geometric / orbital / spherical / optical / physical schematic |
 | `q6_usaaao_2016` | USAAAO First Round | `T10` | Geometric / orbital / spherical / optical / physical schematic |
 | `q7_usaaao_2016` | USAAAO First Round | `T1` | Geometric / orbital / spherical / optical / physical schematic |
@@ -550,10 +597,6 @@ Every problem is sorted into one of four mutually exclusive figure buckets:
 | `q27_usaaao_2016` | USAAAO First Round | `O1` | Geometric / orbital / spherical / optical / physical schematic |
 | `q29_usaaao_2016` | USAAAO First Round | `O1` | Geometric / orbital / spherical / optical / physical schematic |
 | `q32_usaaao_2016` | USAAAO First Round | `O1` | Geometric / orbital / spherical / optical / physical schematic |
-| `p6_usaaao_nao_2015` | USAAAO NAO / Second Round | `T4` | Geometric / orbital / spherical / optical / physical schematic |
-| `p8_usaaao_nao_2015` | USAAAO NAO / Second Round | `T9` | Geometric / orbital / spherical / optical / physical schematic |
-| `p9_usaaao_nao_2015` | USAAAO NAO / Second Round | `T3` | Geometric / orbital / spherical / optical / physical schematic |
-| `p13_usaaao_nao_2015` | USAAAO NAO / Second Round | `T1` | Geometric / orbital / spherical / optical / physical schematic |
 | `q2_usaaao_2015` | USAAAO First Round | `T1` | Geometric / orbital / spherical / optical / physical schematic |
 | `q3_usaaao_2015` | USAAAO First Round | `T1` | Geometric / orbital / spherical / optical / physical schematic |
 | `q5_6_usaaao_2015` | USAAAO First Round | `T3` | Geometric / orbital / spherical / optical / physical schematic |
@@ -584,25 +627,11 @@ Every problem is sorted into one of four mutually exclusive figure buckets:
 | `q17_usaaao_2015_practice` | USAAAO Practice Round | `T4` | Geometric / orbital / spherical / optical / physical schematic |
 | `q18_usaaao_2015_practice` | USAAAO Practice Round | `T1` | Geometric / orbital / spherical / optical / physical schematic |
 | `q20_usaaao_2015_practice` | USAAAO Practice Round | `T9` | Geometric / orbital / spherical / optical / physical schematic |
-| `p1_usaaao_nao_2014` | USAAAO NAO / Second Round | `O1` | Geometric / orbital / spherical / optical / physical schematic |
-| `p2_usaaao_nao_2014` | USAAAO NAO / Second Round | `O1` | Geometric / orbital / spherical / optical / physical schematic |
-| `p3_usaaao_nao_2014` | USAAAO NAO / Second Round | `T1` | Geometric / orbital / spherical / optical / physical schematic |
-| `p4_usaaao_nao_2014` | USAAAO NAO / Second Round | `T7` | Geometric / orbital / spherical / optical / physical schematic |
-| `p5_usaaao_nao_2014` | USAAAO NAO / Second Round | `T9` | Geometric / orbital / spherical / optical / physical schematic |
-| `p6_usaaao_nao_2014` | USAAAO NAO / Second Round | `T3` | Geometric / orbital / spherical / optical / physical schematic |
-| `p9_usaaao_nao_2014` | USAAAO NAO / Second Round | `T3` | Geometric / orbital / spherical / optical / physical schematic |
-| `p10_usaaao_nao_2014` | USAAAO NAO / Second Round | `O2` | Geometric / orbital / spherical / optical / physical schematic |
-| `p12_usaaao_nao_2014` | USAAAO NAO / Second Round | `T1` | Geometric / orbital / spherical / optical / physical schematic |
-| `p13_usaaao_nao_2014` | USAAAO NAO / Second Round | `T1` | Geometric / orbital / spherical / optical / physical schematic |
-| `p14_usaaao_nao_2014` | USAAAO NAO / Second Round | `T1` | Geometric / orbital / spherical / optical / physical schematic |
-| `p16_usaaao_nao_2014` | USAAAO NAO / Second Round | `T1` | Geometric / orbital / spherical / optical / physical schematic |
-| `p17_usaaao_nao_2014` | USAAAO NAO / Second Round | `T1` | Geometric / orbital / spherical / optical / physical schematic |
-| `p18_usaaao_nao_2014` | USAAAO NAO / Second Round | `T1` | Geometric / orbital / spherical / optical / physical schematic |
 
 </details>
 
 <details>
-<summary><strong>Bucket C — Quantitative Plot SVGs Needed (107 problems)</strong></summary>
+<summary><strong>Bucket C — Quantitative Plot SVGs Needed (74 problems)</strong></summary>
 
 | `uniqueId` | Collection | Module | Classification Basis |
 |---|---|---|---|
@@ -647,9 +676,6 @@ Every problem is sorted into one of four mutually exclusive figure buckets:
 | `q23_24_usaaao_2020` | USAAAO First Round | `T8` | Quantitative curve / spectrum / profile / phase-space plot |
 | `q26_usaaao_2020` | USAAAO First Round | `T12` | Quantitative curve / spectrum / profile / phase-space plot |
 | `q27_usaaao_2020` | USAAAO First Round | `T3` | Quantitative curve / spectrum / profile / phase-space plot |
-| `p2_usaaao_nao_2019` | USAAAO NAO / Second Round | `T1` | Quantitative curve / spectrum / profile / phase-space plot |
-| `p4_usaaao_nao_2019` | USAAAO NAO / Second Round | `T5` | Quantitative curve / spectrum / profile / phase-space plot |
-| `p7_usaaao_nao_2019` | USAAAO NAO / Second Round | `T8` | Quantitative curve / spectrum / profile / phase-space plot |
 | `q1_usaaao_2019` | USAAAO First Round | `T10` | Quantitative curve / spectrum / profile / phase-space plot |
 | `q7_usaaao_2019` | USAAAO First Round | `T2` | Quantitative curve / spectrum / profile / phase-space plot |
 | `q10_usaaao_2019` | USAAAO First Round | `T9` | Quantitative curve / spectrum / profile / phase-space plot |
@@ -660,13 +686,6 @@ Every problem is sorted into one of four mutually exclusive figure buckets:
 | `q20_usaaao_2019` | USAAAO First Round | `T4` | Quantitative curve / spectrum / profile / phase-space plot |
 | `q24_usaaao_2019` | USAAAO First Round | `T1` | Quantitative curve / spectrum / profile / phase-space plot |
 | `q25_usaaao_2019` | USAAAO First Round | `T4` | Quantitative curve / spectrum / profile / phase-space plot |
-| `p1_usaaao_nao_2018` | USAAAO NAO / Second Round | `T9` | Quantitative curve / spectrum / profile / phase-space plot |
-| `p3_usaaao_nao_2018` | USAAAO NAO / Second Round | `T7` | Quantitative curve / spectrum / profile / phase-space plot |
-| `p8_usaaao_nao_2018` | USAAAO NAO / Second Round | `T5` | Quantitative curve / spectrum / profile / phase-space plot |
-| `p9_usaaao_nao_2018` | USAAAO NAO / Second Round | `T9` | Quantitative curve / spectrum / profile / phase-space plot |
-| `p10_usaaao_nao_2018` | USAAAO NAO / Second Round | `T9` | Quantitative curve / spectrum / profile / phase-space plot |
-| `p11_usaaao_nao_2018` | USAAAO NAO / Second Round | `T10` | Quantitative curve / spectrum / profile / phase-space plot |
-| `p14_usaaao_nao_2018` | USAAAO NAO / Second Round | `T12` | Quantitative curve / spectrum / profile / phase-space plot |
 | `q3_usaaao_2018` | USAAAO First Round | `T2` | Quantitative curve / spectrum / profile / phase-space plot |
 | `q7_usaaao_2018` | USAAAO First Round | `T1` | Quantitative curve / spectrum / profile / phase-space plot |
 | `q11_usaaao_2018` | USAAAO First Round | `T9` | Quantitative curve / spectrum / profile / phase-space plot |
@@ -674,32 +693,12 @@ Every problem is sorted into one of four mutually exclusive figure buckets:
 | `q22_usaaao_2018` | USAAAO First Round | `T9` | Quantitative curve / spectrum / profile / phase-space plot |
 | `q23_usaaao_2018` | USAAAO First Round | `T9` | Quantitative curve / spectrum / profile / phase-space plot |
 | `q24_usaaao_2018` | USAAAO First Round | `T9` | Quantitative curve / spectrum / profile / phase-space plot |
-| `p1_usaaao_nao_2017` | USAAAO NAO / Second Round | `T8` | Quantitative curve / spectrum / profile / phase-space plot |
-| `p2_usaaao_nao_2017` | USAAAO NAO / Second Round | `T9` | Quantitative curve / spectrum / profile / phase-space plot |
-| `p6_usaaao_nao_2017` | USAAAO NAO / Second Round | `T1` | Quantitative curve / spectrum / profile / phase-space plot |
 | `q9_usaaao_2017` | USAAAO First Round | `T11` | Quantitative curve / spectrum / profile / phase-space plot |
 | `q23_usaaao_2017` | USAAAO First Round | `T12` | Quantitative curve / spectrum / profile / phase-space plot |
-| `p3_usaaao_nao_2016` | USAAAO NAO / Second Round | `T9` | Quantitative curve / spectrum / profile / phase-space plot |
-| `p6_usaaao_nao_2016` | USAAAO NAO / Second Round | `T2` | Quantitative curve / spectrum / profile / phase-space plot |
-| `p8_usaaao_nao_2016` | USAAAO NAO / Second Round | `T2` | Quantitative curve / spectrum / profile / phase-space plot |
-| `p9_usaaao_nao_2016` | USAAAO NAO / Second Round | `T4` | Quantitative curve / spectrum / profile / phase-space plot |
-| `p10_usaaao_nao_2016` | USAAAO NAO / Second Round | `T4` | Quantitative curve / spectrum / profile / phase-space plot |
-| `p11_usaaao_nao_2016` | USAAAO NAO / Second Round | `T4` | Quantitative curve / spectrum / profile / phase-space plot |
-| `p12_usaaao_nao_2016` | USAAAO NAO / Second Round | `T9` | Quantitative curve / spectrum / profile / phase-space plot |
-| `p14_usaaao_nao_2016` | USAAAO NAO / Second Round | `T12` | Quantitative curve / spectrum / profile / phase-space plot |
 | `q1_usaaao_2016` | USAAAO First Round | `T4` | Quantitative curve / spectrum / profile / phase-space plot |
 | `q2_usaaao_2016` | USAAAO First Round | `T1` | Quantitative curve / spectrum / profile / phase-space plot |
 | `q3_usaaao_2016` | USAAAO First Round | `T9` | Quantitative curve / spectrum / profile / phase-space plot |
 | `q5_usaaao_2016` | USAAAO First Round | `T10` | Quantitative curve / spectrum / profile / phase-space plot |
-| `p1_usaaao_nao_2015` | USAAAO NAO / Second Round | `T4` | Quantitative curve / spectrum / profile / phase-space plot |
-| `p2_usaaao_nao_2015` | USAAAO NAO / Second Round | `T9` | Quantitative curve / spectrum / profile / phase-space plot |
-| `p3_usaaao_nao_2015` | USAAAO NAO / Second Round | `T9` | Quantitative curve / spectrum / profile / phase-space plot |
-| `p4_usaaao_nao_2015` | USAAAO NAO / Second Round | `T7` | Quantitative curve / spectrum / profile / phase-space plot |
-| `p5_usaaao_nao_2015` | USAAAO NAO / Second Round | `T12` | Quantitative curve / spectrum / profile / phase-space plot |
-| `p7_usaaao_nao_2015` | USAAAO NAO / Second Round | `T12` | Quantitative curve / spectrum / profile / phase-space plot |
-| `p10_usaaao_nao_2015` | USAAAO NAO / Second Round | `T1` | Quantitative curve / spectrum / profile / phase-space plot |
-| `p11_usaaao_nao_2015` | USAAAO NAO / Second Round | `T1` | Quantitative curve / spectrum / profile / phase-space plot |
-| `p12_usaaao_nao_2015` | USAAAO NAO / Second Round | `T1` | Quantitative curve / spectrum / profile / phase-space plot |
 | `q1_usaaao_2015` | USAAAO First Round | `O1` | Quantitative curve / spectrum / profile / phase-space plot |
 | `q4_usaaao_2015` | USAAAO First Round | `O2` | Quantitative curve / spectrum / profile / phase-space plot |
 | `q8_usaaao_2015` | USAAAO First Round | `T9` | Quantitative curve / spectrum / profile / phase-space plot |
@@ -710,14 +709,11 @@ Every problem is sorted into one of four mutually exclusive figure buckets:
 | `q1_usaaao_2015_practice` | USAAAO Practice Round | `T12` | Quantitative curve / spectrum / profile / phase-space plot |
 | `q2_usaaao_2015_practice` | USAAAO Practice Round | `T4` | Quantitative curve / spectrum / profile / phase-space plot |
 | `q16_usaaao_2015_practice` | USAAAO Practice Round | `T4` | Quantitative curve / spectrum / profile / phase-space plot |
-| `p7_usaaao_nao_2014` | USAAAO NAO / Second Round | `T9` | Quantitative curve / spectrum / profile / phase-space plot |
-| `p8_usaaao_nao_2014` | USAAAO NAO / Second Round | `T3` | Quantitative curve / spectrum / profile / phase-space plot |
-| `p19_usaaao_nao_2014` | USAAAO NAO / Second Round | `T12` | Quantitative curve / spectrum / profile / phase-space plot |
 
 </details>
 
 <details>
-<summary><strong>Bucket D — Pure Text / Definition MCQs (Skip) (58 problems)</strong></summary>
+<summary><strong>Bucket D — Pure Text / Definition MCQs (Skip) (62 problems)</strong></summary>
 
 | `uniqueId` | Collection | Module | Classification Basis |
 |---|---|---|---|
@@ -776,6 +772,10 @@ Every problem is sorted into one of four mutually exclusive figure buckets:
 | `q6_usaaao_2015_practice` | USAAAO Practice Round | `T8` | Pure text / conceptual / factual MCQ (diagram adds zero pedagogical value) |
 | `q14_usaaao_2015_practice` | USAAAO Practice Round | `T12` | Pure text / conceptual / factual MCQ (diagram adds zero pedagogical value) |
 | `q19_usaaao_2015_practice` | USAAAO Practice Round | `T4` | Pure text / conceptual / factual MCQ (diagram adds zero pedagogical value) |
+| `p1_usaaao_nao_2014` | USAAAO NAO / Second Round | `O1` | Pure text / conceptual / factual MCQ (diagram adds zero pedagogical value) |
+| `p2_usaaao_nao_2014` | USAAAO NAO / Second Round | `O1` | Pure text / conceptual / factual MCQ (diagram adds zero pedagogical value) |
+| `p5_usaaao_nao_2014` | USAAAO NAO / Second Round | `T9` | Pure text / conceptual / factual MCQ (diagram adds zero pedagogical value) |
+| `p7_usaaao_nao_2014` | USAAAO NAO / Second Round | `T9` | Pure text / conceptual / factual MCQ (diagram adds zero pedagogical value) |
 | `p11_usaaao_nao_2014` | USAAAO NAO / Second Round | `T4` | Pure text / conceptual / factual MCQ (diagram adds zero pedagogical value) |
 | `p15_usaaao_nao_2014` | USAAAO NAO / Second Round | `T5` | Pure text / conceptual / factual MCQ (diagram adds zero pedagogical value) |
 | `potd_2026_10_28` | POTD | `T2` | Pure text / conceptual / factual MCQ (diagram adds zero pedagogical value) |
