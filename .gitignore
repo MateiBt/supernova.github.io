@@ -10,3 +10,9 @@ Thumbs.db
 
 # Temporary USAAAO exam PDFs (never commit raw PDFs)
 _tmp_usaaao_pdfs/
+
+# Eclipse Edit Reel raw source footage & intermediate working renders
+scripts/eclipse_edit_reel/raw/
+scripts/eclipse_edit_reel/work/
+scripts/eclipse_edit_reel/qa/
+scripts/eclipse_edit_reel/qa_*.png

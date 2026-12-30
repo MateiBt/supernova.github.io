@@ -1,0 +1,385 @@
+{
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "t_audio_start": 13.3738,
+  "t_audio_start_mmss": "00:13.37",
+  "t_drop": 2.0333,
+  "t_drop_absolute_audio": 15.4071,
+  "total_duration": 8.1333,
+  "total_frames": 244,
+  "sync_diagnostics": {
+    "t_audio_start": 13.3738,
+    "coarse_offset_s": 13.375,
+    "env_1ms_offset_s": 13.374,
+    "fine_waveform_offset_s": 13.3738,
+    "envelope_ncc": 0.8921,
+    "waveform_ncc": 0.9868,
+    "estimated_stretch": 1.0,
+    "stretch_ncc": 0.8921
+  },
+  "audio_analysis": {
+    "t_drop_audio": 2.02,
+    "bpm_est": 125.0,
+    "beat_period_s": 0.48,
+    "kick_times": [
+      0.1325,
+      0.6125,
+      1.0925,
+      1.555,
+      2.04,
+      2.5575,
+      3.0,
+      3.5175,
+      3.9575,
+      4.4375,
+      4.9175,
+      5.4125,
+      5.885,
+      6.365,
+      6.8925,
+      7.3725,
+      7.8075,
+      8.2875,
+      8.745
+    ],
+    "onset_peaks": [
+      {
+        "t": 0.105,
+        "strength": 0.77
+      },
+      {
+        "t": 0.465,
+        "strength": 0.665
+      },
+      {
+        "t": 0.82,
+        "strength": 0.721
+      },
+      {
+        "t": 1.065,
+        "strength": 0.573
+      },
+      {
+        "t": 1.305,
+        "strength": 0.753
+      },
+      {
+        "t": 1.55,
+        "strength": 0.888
+      },
+      {
+        "t": 2.02,
+        "strength": 0.629
+      },
+      {
+        "t": 2.385,
+        "strength": 0.577
+      },
+      {
+        "t": 2.575,
+        "strength": 0.476
+      },
+      {
+        "t": 3.0,
+        "strength": 0.61
+      },
+      {
+        "t": 3.225,
+        "strength": 0.389
+      },
+      {
+        "t": 3.48,
+        "strength": 0.609
+      },
+      {
+        "t": 3.705,
+        "strength": 0.425
+      },
+      {
+        "t": 3.945,
+        "strength": 0.569
+      },
+      {
+        "t": 4.425,
+        "strength": 0.514
+      },
+      {
+        "t": 4.67,
+        "strength": 0.396
+      },
+      {
+        "t": 4.98,
+        "strength": 0.511
+      },
+      {
+        "t": 5.46,
+        "strength": 0.484
+      },
+      {
+        "t": 5.885,
+        "strength": 0.637
+      },
+      {
+        "t": 6.345,
+        "strength": 0.612
+      },
+      {
+        "t": 6.585,
+        "strength": 0.45
+      },
+      {
+        "t": 6.845,
+        "strength": 0.607
+      },
+      {
+        "t": 7.065,
+        "strength": 0.465
+      },
+      {
+        "t": 7.305,
+        "strength": 0.614
+      },
+      {
+        "t": 7.49,
+        "strength": 0.392
+      },
+      {
+        "t": 7.785,
+        "strength": 0.601
+      },
+      {
+        "t": 7.98,
+        "strength": 0.403
+      },
+      {
+        "t": 8.265,
+        "strength": 0.612
+      },
+      {
+        "t": 8.505,
+        "strength": 0.486
+      },
+      {
+        "t": 8.745,
+        "strength": 0.653
+      }
+    ]
+  },
+  "ref_visual_cuts": [
+    {
+      "frame": 56,
+      "time_s": 1.8667,
+      "mad": 74.37,
+      "hist_dist": 0.891,
+      "score": 5.649
+    },
+    {
+      "frame": 70,
+      "time_s": 2.3333,
+      "mad": 83.12,
+      "hist_dist": 0.856,
+      "score": 5.892
+    },
+    {
+      "frame": 87,
+      "time_s": 2.9,
+      "mad": 66.1,
+      "hist_dist": 0.9,
+      "score": 5.343
+    },
+    {
+      "frame": 102,
+      "time_s": 3.4,
+      "mad": 49.01,
+      "hist_dist": 0.772,
+      "score": 4.275
+    },
+    {
+      "frame": 119,
+      "time_s": 3.9667,
+      "mad": 46.8,
+      "hist_dist": 0.551,
+      "score": 3.524
+    },
+    {
+      "frame": 130,
+      "time_s": 4.3333,
+      "mad": 44.45,
+      "hist_dist": 0.605,
+      "score": 3.593
+    },
+    {
+      "frame": 149,
+      "time_s": 4.9667,
+      "mad": 41.96,
+      "hist_dist": 0.691,
+      "score": 3.75
+    },
+    {
+      "frame": 168,
+      "time_s": 5.6,
+      "mad": 53.42,
+      "hist_dist": 0.833,
+      "score": 4.635
+    },
+    {
+      "frame": 185,
+      "time_s": 6.1667,
+      "mad": 84.59,
+      "hist_dist": 0.819,
+      "score": 5.842
+    },
+    {
+      "frame": 199,
+      "time_s": 6.6333,
+      "mad": 55.07,
+      "hist_dist": 0.641,
+      "score": 4.125
+    }
+  ],
+  "post_drop_cuts": [
+    2.0333,
+    2.7333,
+    3.2333,
+    3.9667,
+    4.4333,
+    5.1333,
+    5.8667,
+    6.6,
+    7.3
+  ],
+  "act1_text_cues": [
+    {
+      "text": "do it alone.",
+      "start_s": 0.1667,
+      "end_s": 2.0333
+    },
+    {
+      "text": "do it scared.",
+      "start_s": 0.6,
+      "end_s": 2.0333
+    },
+    {
+      "text": "do it imperfectly.",
+      "start_s": 1.1,
+      "end_s": 2.0333
+    }
+  ],
+  "act2_text_cue": {
+    "text": "do it anyway.",
+    "start_s": 2.0333,
+    "end_s": 8.1333
+  },
+  "shots": [
+    {
+      "id": 0,
+      "act": 1,
+      "name": "Act 1 \u2014 Opening Writing (Quiet Struggle)",
+      "start_s": 0.0,
+      "end_s": 2.0333,
+      "duration_s": 2.0333,
+      "start_frame": 0,
+      "end_frame": 61
+    },
+    {
+      "id": 1,
+      "act": 2,
+      "name": "Shot 1 (DROP) \u2014 MacBook Wide: supernovaguide.com Home + Hand on Trackpad",
+      "start_s": 2.0333,
+      "end_s": 2.7333,
+      "duration_s": 0.7,
+      "start_frame": 61,
+      "end_frame": 82,
+      "audio_peak_delta_ms": -6.7
+    },
+    {
+      "id": 2,
+      "act": 2,
+      "name": "Shot 2 \u2014 Rainbow RGB Mechanical Keyboard (Segment A)",
+      "start_s": 2.7333,
+      "end_s": 3.2333,
+      "duration_s": 0.5,
+      "start_frame": 82,
+      "end_frame": 97,
+      "audio_peak_delta_ms": -9.2
+    },
+    {
+      "id": 3,
+      "act": 2,
+      "name": "Shot 3 \u2014 Live Full-Bleed 3D Planetarium Panoramic Sweep",
+      "start_s": 3.2333,
+      "end_s": 3.9667,
+      "duration_s": 0.7334,
+      "start_frame": 97,
+      "end_frame": 119,
+      "audio_peak_delta_ms": 8.3
+    },
+    {
+      "id": 4,
+      "act": 2,
+      "name": "Shot 4 \u2014 Real Orion Night-Sky Timelapse (2.5x Speed)",
+      "start_s": 3.9667,
+      "end_s": 4.4333,
+      "duration_s": 0.4666,
+      "start_frame": 119,
+      "end_frame": 133,
+      "audio_peak_delta_ms": 9.2
+    },
+    {
+      "id": 5,
+      "act": 2,
+      "name": "Shot 5 \u2014 MacBook Tight: Live Olympiad Problems Scrolling",
+      "start_s": 4.4333,
+      "end_s": 5.1333,
+      "duration_s": 0.7,
+      "start_frame": 133,
+      "end_frame": 154,
+      "audio_peak_delta_ms": -4.2
+    },
+    {
+      "id": 6,
+      "act": 2,
+      "name": "Shot 6 \u2014 Sleek Dark GeoGebra Astrophysics Vector Diagrams",
+      "start_s": 5.1333,
+      "end_s": 5.8667,
+      "duration_s": 0.7334,
+      "start_frame": 154,
+      "end_frame": 176,
+      "audio_peak_delta_ms": -11.7
+    },
+    {
+      "id": 7,
+      "act": 2,
+      "name": "Shot 7 \u2014 Rainbow RGB Mechanical Keyboard (Segment B)",
+      "start_s": 5.8667,
+      "end_s": 6.6,
+      "duration_s": 0.7333,
+      "start_frame": 176,
+      "end_frame": 198,
+      "audio_peak_delta_ms": -13.3
+    },
+    {
+      "id": 8,
+      "act": 2,
+      "name": "Shot 8 \u2014 MacBook Wide: Live 3D Planetarium on Laptop Glass",
+      "start_s": 6.6,
+      "end_s": 7.3,
+      "duration_s": 0.7,
+      "start_frame": 198,
+      "end_frame": 219,
+      "audio_peak_delta_ms": 15.0
+    },
+    {
+      "id": 9,
+      "act": 2,
+      "name": "Shot 9 (HERO END) \u2014 Orion Night-Sky + supernovaguide.com",
+      "start_s": 7.3,
+      "end_s": 8.1333,
+      "duration_s": 0.8333,
+      "start_frame": 219,
+      "end_frame": 244,
+      "audio_peak_delta_ms": 0.0
+    }
+  ]
+}
