@@ -81,6 +81,7 @@ export const usaaao_2018 = [
 (d) 29,000 \\(\\text{\\AA}\\) <br>
 (e) 58,000 \\(\\text{\\AA}\\)`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Wien's Displacement Law \\(\\lambda_{\\max} = b / T\\).</p>
+<img src="assets/img/figures/usaaao_fr/q3_usaaao_2018_sol.svg" alt="USAAAO 2018 Q3 Solution — Wien's Law Peak Wavelength at 10,000 K" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>Using Wien's constant \\(b \\approx 2.8978 \\times 10^7\\text{ \\AA}\\cdot\\text{K} \\approx 2.9 \\times 10^7\\text{ \\AA}\\cdot\\text{K}\\):</p>
 <p>$$ \\lambda_{\\max} = \\frac{2.9 \\times 10^7\\text{ \\AA}\\cdot\\text{K}}{10{,}000\\text{ K}} = 2{,}900\\text{ \\AA} $$</p>
@@ -105,6 +106,7 @@ export const usaaao_2018 = [
 (d) \\(180^\\circ\\) <br>
 (e) \\(360^\\circ\\)`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Zenith transit condition (\\(\\delta = \\phi\\)) and coordinate singularity of horizon azimuth at altitude \\(h = 90^\\circ\\).</p>
+<img src="assets/img/figures/usaaao_fr/q4_usaaao_2018_sol.svg" alt="USAAAO 2018 Q4 Solution — Azimuth Singularity of Capella at the Zenith" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>Capella (\\(\\alpha\\) Aurigae) has declination \\(\\delta \\approx +45^\\circ 59'\\) (\\(+45^\\circ 58'\\) at B1950/standard catalog precision). For an observer at latitude \\(\\phi = +45^\\circ 58'\\), at upper culmination Capella reaches altitude:</p>
 <p>$$ h_{\\max} = 90^\\circ - |\\phi - \\delta| = 90^\\circ $$</p>
@@ -130,6 +132,7 @@ export const usaaao_2018 = [
 (d) Never happens <br>
 (e) \\(53^\\circ 41'\\)`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Never-rising condition for a southern star observed from northern latitudes (\\(\\phi \\ge 90^\\circ + \\delta\\)).</p>
+<img src="assets/img/figures/usaaao_fr/q5_usaaao_2018_sol.svg" alt="USAAAO 2018 Q5 Solution — Latitude Where Antares Never Rises" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>At northern latitude \\(\\phi\\), a star with negative declination \\(\\delta < 0\\) reaches maximum altitude \\(h_{\\max} = 90^\\circ - \\phi + \\delta\\). It fails to rise above the geometric horizon when \\(h_{\\max} \\le 0^\\circ\\):</p>
 <p>$$ \\phi \\ge 90^\\circ + \\delta = 90^\\circ - 26^\\circ 19' = 89^\\circ 60' - 26^\\circ 19' = 63^\\circ 41'\\text{ N} $$</p>
@@ -152,8 +155,10 @@ export const usaaao_2018 = [
 (b) \\(15^\\circ - 30^\\circ\\) <br>
 (c) \\(30^\\circ - 45^\\circ\\) <br>
 (d) \\(45^\\circ - 60^\\circ\\) <br>
-(e) \\(60^\\circ - 75^\\circ\\)`,
+(e) \\(60^\\circ - 75^\\circ\\)
+<img src="assets/img/figures/usaaao_fr/q6_usaaao_2018_desc.svg" alt="USAAAO 2018 Q6 Setup — Summer Solstice Northern Culmination" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Relating meridian culmination altitude, zenith distance, observer latitude, and solstice solar declination (\\(\\delta_\\odot = +23^\\circ 27'\\)).</p>
+<img src="assets/img/figures/usaaao_fr/q6_usaaao_2018_sol.svg" alt="USAAAO 2018 Q6 Solution — Observer Latitude from Solstice Culmination" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>On the northern summer solstice, the Sun's declination is \\(\\delta_\\odot = +23^\\circ 27'\\). Culminating at altitude \\(h = 72^\\circ 50'\\) to the <strong>north</strong> of the zenith gives a zenith distance of:</p>
 <p>$$ z = 90^\\circ - h = 90^\\circ - 72^\\circ 50' = 17^\\circ 10' $$</p>
@@ -181,6 +186,7 @@ export const usaaao_2018 = [
 (d) 6 pm - 10 pm <br>
 (e) 10 pm - 12 am`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Converting a sidereal time interval after \\(0^{\\text{h}}\\) UT into Universal Time (mean solar time).</p>
+<img src="assets/img/figures/usaaao_fr/q7_usaaao_2018_sol.svg" alt="USAAAO 2018 Q7 Solution — Upper Culmination Time of Pollux at Greenwich" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>At upper culmination, the Local Sidereal Time at Greenwich (GMST) equals Pollux's Right Ascension: \\(s = \\alpha = 7^{\\text{h}}42^{\\text{m}}16^{\\text{s}}\\). Since the Greenwich Mean Sidereal Time at \\(0^{\\text{h}}\\) UT is \\(s_0 = 9^{\\text{h}}17^{\\text{m}}48^{\\text{s}}\\), the sidereal time elapsed after \\(0^{\\text{h}}\\) UT is:</p>
 <p>$$ \\Delta s = (\\alpha - s_0) \\bmod 24^{\\text{h}} = (7^{\\text{h}}42^{\\text{m}}16^{\\text{s}} + 24^{\\text{h}}) - 9^{\\text{h}}17^{\\text{m}}48^{\\text{s}} = 22^{\\text{h}}24^{\\text{m}}28^{\\text{s}} $$</p>
@@ -256,8 +262,10 @@ export const usaaao_2018 = [
 (b) Crescent <br>
 (c) Quarter <br>
 (d) Gibbous <br>
-(e) Full`,
+(e) Full
+<img src="assets/img/figures/usaaao_fr/q10_usaaao_2018_desc.svg" alt="USAAAO 2018 Q10 Setup — Venus at Greatest Elongation" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Phase angle geometry of an inferior planet at greatest elongation (dichotomy).</p>
+<img src="assets/img/figures/usaaao_fr/q10_usaaao_2018_sol.svg" alt="USAAAO 2018 Q10 Solution — Venus Quarter Phase at Greatest Elongation" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>Assuming circular coplanar orbits, at greatest elongation the Earth–Venus line of sight is tangent to Venus's orbit, so \\(\\angle\\text{Sun–Venus–Earth} = 90^\\circ\\) (phase angle \\(\\alpha = 90^\\circ\\)). The illuminated fraction of Venus's disk is:</p>
 <p>$$ k = \\frac{1 + \\cos\\alpha}{2} = \\frac{1 + \\cos 90^\\circ}{2} = \\frac{1}{2} $$</p>
@@ -361,6 +369,7 @@ export const usaaao_2018 = [
 (d) The core becomes iron-rich <br>
 (e) Hydrogen burning ends in the core`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: The Kraft break (~\\(1.3\\text{--}1.6\\,M_\\odot\\), spectral type ~F5) separating slow-rotating stars with convective envelopes from fast-rotating stars with radiative envelopes.</p>
+<img src="assets/img/figures/usaaao_fr/q14_usaaao_2018_sol.svg" alt="USAAAO 2018 Q14 Solution — Internal Structure Transition at the Kraft Break" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>At the <strong>Kraft break</strong> (\\(M \\approx 1.3\\text{--}1.6\\,M_\\odot\\)), the <strong>dominant internal energy transport structure flips</strong>:</p>
 <ul>
@@ -434,6 +443,7 @@ export const usaaao_2018 = [
 (d) Lower left <br>
 (e) Middle`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Axes orientation on a standard H–R diagram.</p>
+<img src="assets/img/figures/usaaao_fr/q17_usaaao_2018_sol.svg" alt="USAAAO 2018 Q17 Solution — Hertzsprung–Russell Diagram Axes & Red Dwarfs" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>On a standard H–R diagram, surface temperature increases to the <em>left</em> (hot O/B stars on left, cool K/M stars on right) and luminosity increases <em>upward</em> (bright stars at top, dim stars at bottom). Therefore, cool and dim stars (such as M-type red dwarfs) occupy the <strong>lower right</strong> corner.</p>
 <p><strong>Answer: (b)</strong></p>`
@@ -528,6 +538,7 @@ export const usaaao_2018 = [
 (d) 3–4 <br>
 (e) 4–5`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Adding unresolved fluxes of binary star components on the logarithmic Pogson magnitude scale.</p>
+<img src="assets/img/figures/usaaao_fr/q21_usaaao_2018_sol.svg" alt="USAAAO 2018 Q21 Solution — Combined Magnitude of Binary α Piscium" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>Total flux is the linear sum \\(F_{\\text{tot}} = F_1 + F_2\\), where \\(F_i / F_0 = 10^{-0.4 m_i}\\). Thus the combined apparent magnitude is:</p>
 <p>$$ m_{\\text{tot}} = -2.5\\log_{10}\\left(10^{-0.4(4.3)} + 10^{-0.4(5.2)}\\right) = 4.3 - 2.5\\log_{10}\\left(1 + 10^{-0.4(0.9)}\\right) $$</p>
@@ -600,6 +611,7 @@ export const usaaao_2018 = [
 (d) 0.706 solar radii <br>
 (e) 0.713 solar radii`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Transit photometry depth relation \\(\\Delta F / F = (R_p / R_*)^2\\).</p>
+<img src="assets/img/figures/usaaao_fr/q24_usaaao_2018_sol.svg" alt="USAAAO 2018 Q24 Solution — Exoplanet Radius from 2% Transit Depth" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>The fractional transit depth is \\(\\Delta F = 1 - 0.98 = 0.02\\). Ignoring limb darkening:</p>
 <p>$$ \\left(\\frac{R_p}{R_*}\\right)^2 = 0.02 \\implies R_p = R_*\\sqrt{0.02} = (0.72\\,R_\\odot)(0.14142) \\approx 0.1018\\,R_\\odot \\approx 0.102\\,R_\\odot $$</p>
@@ -693,6 +705,7 @@ export const usaaao_2018 = [
 (d) 1.7 arcsec <br>
 (e) 6.9 arcsec`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Rayleigh diffraction criterion \\(\\theta = 1.22\\lambda / D\\).</p>
+<img src="assets/img/figures/usaaao_fr/q28_usaaao_2018_sol.svg" alt="USAAAO 2018 Q28 Solution — Airy Diffraction Limit of a 20 cm Telescope" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>With \\(\\lambda = 5500\\text{ \\AA} = 5.5 \\times 10^{-7}\\text{ m}\\) and aperture \\(D = 0.20\\text{ m}\\):</p>
 <p>$$ \\theta = 1.22\\frac{\\lambda}{D} = 1.22\\frac{5.5 \\times 10^{-7}\\text{ m}}{0.20\\text{ m}} = 3.355 \\times 10^{-6}\\text{ rad} $$</p>
