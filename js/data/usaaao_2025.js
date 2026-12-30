@@ -62,6 +62,7 @@ export const usaaao_2025 = [
 (d) \\( (1 - \\alpha t)^2 \\) <br>
 (e) \\( 1 - e^{-\\alpha t} \\)`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Coupling the Stefan-Boltzmann radiative power law with volumetric thermal energy storage, followed by separable differential integration.</p>
+<img src="assets/img/figures/usaaao_fr/q2_3_usaaao_2025_sol.svg" alt="USAAAO 2025 Q2–3 Solution — Radiative Cooling Power Law (1 + αt)^(-1/3)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p><strong>Part 2:</strong> Let \\(c_V\\) be the constant volumetric heat capacity. The total internal thermal energy of the spherical planet of volume \\(V = \\frac{4}{3}\\pi R^3\\) is:</p>
 <p>$$ E_{\\text{th}} = \\frac{4}{3}\\pi R^3 c_V T $$</p>
@@ -160,8 +161,10 @@ Consider a highly eccentric planet with a semi-latus rectum that is nearly a hun
 (b) \\(0^\\circ\\) <br>
 (c) \\(23.5^\\circ\\) <br>
 (d) \\(47^\\circ\\) <br>
-(e) \\(14.5^\\circ\\)`,
+(e) \\(14.5^\\circ\\)
+<img src="assets/img/figures/usaaao_fr/q6_usaaao_2025_desc.svg" alt="USAAAO 2025 Q6 — Galileo&#x27;s Ecliptic Satellite Ring Setup" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Superposition of the obliquity of the ecliptic (\\(\\varepsilon\\)) and maximum diurnal geocentric parallax (\\(p_{\\max}\\)) for near-Earth satellites.</p>
+<img src="assets/img/figures/usaaao_fr/q6_usaaao_2025_sol.svg" alt="USAAAO 2025 Q6 Solution — Obliquity (23.5°) + Diurnal Parallax (14.5°) = 38°" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>Two distinct geometric effects shift the apparent declination of the reference satellite at a given Right Ascension:</p>
 <ol>
@@ -191,6 +194,7 @@ Consider a highly eccentric planet with a semi-latus rectum that is nearly a hun
 (d) 12250 km <br>
 (e) 15250 km`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Great-circle geodesic distance on a sphere using the spherical law of cosines.</p>
+<img src="assets/img/figures/usaaao_fr/q7_usaaao_2025_sol.svg" alt="USAAAO 2025 Q7 Solution — Boston to Mumbai Polar Geodesic (12,247 km)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>Convert the geographic coordinates of both cities to decimal degrees:</p>
 <ul>
@@ -230,6 +234,7 @@ Consider a highly eccentric planet with a semi-latus rectum that is nearly a hun
 (d) Both P and Q <br>
 (e) Both Q and R`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Quantum natural broadening, Lorentzian (homogeneous) vs. Gaussian (inhomogeneous) wing profiles, and thermal Doppler linewidth scaling.</p>
+<img src="assets/img/figures/usaaao_fr/q8_usaaao_2025_sol.svg" alt="USAAAO 2025 Q8 Solution — Lorentzian Wings vs. Gaussian Core (Same FWHM)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <ul>
     <li><strong>Statement P is False:</strong> Even at \\(T = 0\\text{ K}\\) (where thermal Doppler and pressure broadening vanish), excited atomic states have a finite spontaneous-emission lifetime \\(\\Delta t\\), which by the Heisenberg uncertainty principle (\\(\\Delta E \\Delta t \\ge \\hbar/2\\)) produces a non-zero <em>natural linewidth</em>.</li>
@@ -387,6 +392,7 @@ Assume the mass-luminosity relationship \\(L \\propto M^{3.5}\\) for main-sequen
 <img src="assets/img/USAAAO_2025/Q14-16_USAAAO_2025.jpeg" class="problem-diagram" onclick="window.openImageModal(this)" alt="USAAAO 2025 Q16 Rotating Cylindrical Space Station Diagram"><br>
 (a) Right back in your hand &nbsp; (b) In front of you &nbsp; (c) Behind you &nbsp; (d) To your right &nbsp; (e) To your left`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Centripetal acceleration and non-inertial Coriolis kinematics in a rotating cylindrical reference frame.</p>
+<img src="assets/img/figures/usaaao_fr/q14_16_usaaao_2025_sol.svg" alt="USAAAO 2025 Q14–16 Solution — Spin Gravity &amp; Coriolis Ball Deflection" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p><strong>Part 14:</strong> Setting the centripetal acceleration at radius \\(R = 50\\text{ m}\\) equal to \\(g = 9.81\\text{ m/s}^2\\):</p>
 <p>$$ \\omega^2 R = \\left(\\frac{2\\pi}{T}\\right)^2 R = g \\implies T = 2\\pi\\sqrt{\\frac{R}{g}} = 2\\pi\\sqrt{\\frac{50}{9.81}} \\approx 14.185\\text{ s} \\approx 14.2\\text{ s} $$</p>
@@ -419,6 +425,7 @@ Let \\(R_A\\) and \\(R_B\\) be the core radii estimated by Alice and Bob. Which 
 (d) \\( R^2 / (T_s^4 T_c^2) \\) <br>
 (e) \\( T_s^4 T_c^2 / R \\)`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Thermal equilibrium in stellar interiors; comparing direct blackbody core emission against spherical Fourier heat conduction.</p>
+<img src="assets/img/figures/usaaao_fr/q17_usaaao_2025_sol.svg" alt="USAAAO 2025 Q17 Solution — Radiative vs. Conductive Core Radius Models" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>In thermal equilibrium, the net power leaving the star's surface of radius \\(R\\) is fixed by the Stefan-Boltzmann Law:</p>
 <p>$$ L = 4\\pi R^2 \\sigma T_s^4 $$</p>
@@ -451,8 +458,10 @@ Let \\(R_A\\) and \\(R_B\\) be the core radii estimated by Alice and Bob. Which 
 (b) \\((10^\\circ\\text{ N}, 20^\\circ\\text{ N})\\) <br>
 (c) \\((20^\\circ\\text{ N}, 30^\\circ\\text{ N})\\) <br>
 (d) \\((30^\\circ\\text{ N}, 40^\\circ\\text{ N})\\) <br>
-(e) \\((40^\\circ\\text{ N}, 50^\\circ\\text{ N})\\)`,
+(e) \\((40^\\circ\\text{ N}, 50^\\circ\\text{ N})\\)
+<img src="assets/img/figures/usaaao_fr/q18_usaaao_2025_desc.svg" alt="USAAAO 2025 Q18 — Sunrise &amp; Sunset Shadow Angle (105°) Setup" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Horizon spherical trigonometry; relating the sunrise/sunset azimuth amplitude to solar declination and observer latitude.</p>
+<img src="assets/img/figures/usaaao_fr/q18_usaaao_2025_sol.svg" alt="USAAAO 2025 Q18 Solution — Sunrise/Sunset Azimuth Bound (φ ≥ 49.2°)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>At sunrise and sunset, the Sun's altitude is \\(h = 0^\\circ\\). Applying the spherical law of cosines to the navigational triangle:</p>
 <p>$$ \\sin\\delta = \\sin\\phi\\sin h + \\cos\\phi\\cos h\\cos A = \\cos\\phi\\cos A $$</p>
@@ -519,6 +528,7 @@ Let \\(R_A\\) and \\(R_B\\) be the core radii estimated by Alice and Bob. Which 
 (d) \\(50^\\circ\\text{ W}\\) <br>
 (e) \\(53^\\circ 15'\\text{ W}\\)`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Timekeeping and celestial navigation; using the Equation of Time (\\(\\text{EoT} = t_{\\text{solar}} - t_{\\text{mean}}\\)) on the equinox to determine geographic longitude.</p>
+<img src="assets/img/figures/usaaao_fr/q20_usaaao_2025_sol.svg" alt="USAAAO 2025 Q20 Solution — Equinox Sunrise, EoT (+8 min) &amp; Longitude (43° W)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>Because Christopher departs just before dawn on the summer solstice, his 1st sunrise at sea occurs on the summer solstice, and his 91st sunrise at sea occurs \\(90\\text{ days}\\) later (one-quarter of a tropical year), which is the <strong>autumnal equinox</strong>.</p>
 <p>On the autumnal equinox (\\(\\delta_\\odot = 0^\\circ\\)), sunrise occurs at exactly \\(t_{\\text{solar}} = 6:00\\text{ AM}\\) Local Apparent Solar Time at any non-polar latitude. Using the Equation of Time on the autumnal equinox (\\(\\text{EoT} = +8\\text{ min}\\)):</p>
@@ -545,8 +555,10 @@ Let \\(R_A\\) and \\(R_B\\) be the core radii estimated by Alice and Bob. Which 
 (b) \\(-25^\\circ < \\phi < 25^\\circ\\) <br>
 (c) \\(-35^\\circ < \\phi < 35^\\circ\\) <br>
 (d) \\(-45^\\circ < \\phi < 45^\\circ\\) <br>
-(e) \\(-55^\\circ < \\phi < 55^\\circ\\)`,
+(e) \\(-55^\\circ < \\phi < 55^\\circ\\)
+<img src="assets/img/figures/usaaao_fr/q21_usaaao_2025_desc.svg" alt="USAAAO 2025 Q21 — Rigel &amp; Betelgeuse Celestial Sphere Setup" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Spherical geometry of vertical circles; two stars appear vertically aligned (sharing the same azimuth) when the great circle connecting them passes through the observer's zenith.</p>
+<img src="assets/img/figures/usaaao_fr/q21_usaaao_2025_sol.svg" alt="USAAAO 2025 Q21 Solution — Rigel–Betelgeuse Great Circle &amp; Vertex (±56.3°)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>For the great circle through Rigel and Betelgeuse to pass through the zenith at some point during Earth's diurnal rotation, the observer's latitude \\(|\\phi|\\) must not exceed the maximum declination \\(\\delta_{\\max} = i\\) (inclination to the celestial equator) of that great circle.</p>
 <p>We convert the coordinates to degrees:</p>
@@ -579,8 +591,10 @@ Let \\(R_A\\) and \\(R_B\\) be the core radii estimated by Alice and Bob. Which 
 (b) \\(3^{\\text{h}}5^{\\text{m}}\\) <br>
 (c) \\(3^{\\text{h}}20^{\\text{m}}\\) <br>
 (d) \\(3^{\\text{h}}40^{\\text{m}}\\) <br>
-(e) \\(12^{\\text{h}}\\)`,
+(e) \\(12^{\\text{h}}\\)
+<img src="assets/img/figures/usaaao_fr/q22_usaaao_2025_desc.svg" alt="USAAAO 2025 Q22 — Coplanar Earth &amp; Venus Circular Orbit Setup" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Inferior planet greatest elongation geometry and equatorial diurnal setting time.</p>
+<img src="assets/img/figures/usaaao_fr/q22_usaaao_2025_sol.svg" alt="USAAAO 2025 Q22 Solution — Greatest Elongation Right Triangle (46.30° → 3h 05m)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>For an inferior planet in a circular coplanar orbit of radius \\(r_V = 0.723\\text{ AU}\\) viewed from Earth at \\(r_\\oplus = 1.000\\text{ AU}\\), the greatest eastern elongation \\(\\varepsilon_{\\max}\\) occurs when the line of sight is tangent to Venus's orbit:</p>
 <p>$$ \\sin\\varepsilon_{\\max} = \\frac{r_V}{r_\\oplus} = 0.723 \\implies \\varepsilon_{\\max} = \\arcsin(0.723) \\approx 46.30^\\circ $$</p>
@@ -658,6 +672,7 @@ Let \\(R_A\\) and \\(R_B\\) be the core radii estimated by Alice and Bob. Which 
 (d) 4500 K <br>
 (e) 5000 K`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Focal-plane plate scale geometry combined with the Stefan-Boltzmann relation for angular diameter and bolometric flux (note that the parallax \\(p = 50\\text{ mas}\\) is a distractor since surface flux depends only on angular diameter and apparent magnitude).</p>
+<img src="assets/img/figures/usaaao_fr/q25_usaaao_2025_sol.svg" alt="USAAAO 2025 Q25 Solution — CCD Angular Diameter &amp; Distance Cancellation" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p><strong>1. Angular Diameter (\\(\\theta\\)):</strong></p>
 <p>From the focal length \\(f = 1000\\text{ mm} = 1.0\\text{ m}\\) and image diameter \\(D = 0.1\\ \\mu\\text{m} = 10^{-7}\\text{ m}\\), the angular diameter of the star is:</p>
