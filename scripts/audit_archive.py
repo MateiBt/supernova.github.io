@@ -404,6 +404,18 @@ def classify_figure_bucket(problem: dict, imgs: list[dict], source_kind: str) ->
         label = "Existing user-diagram / GeoGebra figure" if has_user else "Existing official exam figure / chart / photo"
         return "A", f"{label} ({len(intact_imgs)} intact asset(s))"
 
+    # Explicitly verified pure-trivia / definition / algebraic plug-in MCQs (no diagram needed)
+    explicit_bucket_d = {
+        "p1_usaaao_nao_2014",
+        "p2_usaaao_nao_2014",
+        "p5_usaaao_nao_2014",
+        "p7_usaaao_nao_2014",
+        "p11_usaaao_nao_2014",
+        "p15_usaaao_nao_2014",
+    }
+    if problem.get("uniqueId") in explicit_bucket_d:
+        return "D", "Pure text / conceptual / factual MCQ (diagram adds zero pedagogical value)"
+
     text = f"{problem.get('title', '')} {problem.get('description', '')} {problem.get('solutionHtml', '')}"
     plain = re.sub(r"<[^>]+>", " ", text).lower()
     mod = str(problem.get("module") or "").upper()
