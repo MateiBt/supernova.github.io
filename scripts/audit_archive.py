@@ -404,6 +404,43 @@ def classify_figure_bucket(problem: dict, imgs: list[dict], source_kind: str) ->
         label = "Existing user-diagram / GeoGebra figure" if has_user else "Existing official exam figure / chart / photo"
         return "A", f"{label} ({len(intact_imgs)} intact asset(s))"
 
+    # Explicitly verified pure-trivia / definition / algebraic plug-in MCQs (no diagram needed)
+    explicit_bucket_d = {
+        # USAAAO NAO 2014 (6 pure recall/trivia items)
+        "p1_usaaao_nao_2014",
+        "p2_usaaao_nao_2014",
+        "p5_usaaao_nao_2014",
+        "p7_usaaao_nao_2014",
+        "p11_usaaao_nao_2014",
+        "p15_usaaao_nao_2014",
+        # USAAAO First Round 2024 (7 pure conceptual/algebraic MCQs)
+        "q2_usaaao_2024",
+        "q5_usaaao_2024",
+        "q21_usaaao_2024",
+        "q22_usaaao_2024",
+        "q24_usaaao_2024",
+        "q25_usaaao_2024",
+        "q27_usaaao_2024",
+        # USAAAO First Round 2025 (8 pure conceptual/algebraic MCQs)
+        "q9_usaaao_2025",
+        "q19_usaaao_2025",
+        "q23_usaaao_2025",
+        "q24_usaaao_2025",
+        "q27_usaaao_2025",
+        "q28_usaaao_2025",
+        "q29_usaaao_2025",
+        "q30_usaaao_2025",
+        # USAAAO First Round 2026 (6 pure conceptual/algebraic MCQs)
+        "q2_usaaao_2026",
+        "q7_usaaao_2026",
+        "q15_usaaao_2026",
+        "q18_usaaao_2026",
+        "q20_usaaao_2026",
+        "q30_usaaao_2026",
+    }
+    if problem.get("uniqueId") in explicit_bucket_d:
+        return "D", "Pure text / conceptual / factual MCQ (diagram adds zero pedagogical value)"
+
     text = f"{problem.get('title', '')} {problem.get('description', '')} {problem.get('solutionHtml', '')}"
     plain = re.sub(r"<[^>]+>", " ", text).lower()
     mod = str(problem.get("module") or "").upper()

@@ -1,0 +1,2868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ep. 2 · Stolen Astronomy: Jocelyn Bell Burnell (1967) — 3D WebGL Renderer</title>
+  <link rel="stylesheet" href="./vendor/fonts/fonts.css" />
+  <script src="./vendor/three.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #040610;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #F5F7FA;
+      -webkit-font-smoothing: antialiased;
+    }
+    body.preview-mode {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px;
+      background: #020308;
+    }
+    #stage {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      background: #040610;
+      overflow: hidden;
+    }
+    body.preview-mode #stage {
+      width: min(94vw, calc(88vh * 9 / 16));
+      height: min(88vh, calc(94vw * 16 / 9));
+      border-radius: 16px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.85);
+    }
+    #gl-canvas {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      display: block;
+    }
+
+    /* Subtle cinema vignette keeping center 3D pulsar blazing & high-contrast */
+    #vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 76% 56% at 50% 48%, rgba(4, 6, 16, 0) 42%, rgba(4, 6, 16, 0.50) 100%),
+        linear-gradient(180deg, rgba(4, 6, 16, 0.62) 0%, rgba(4, 6, 16, 0.12) 20%, rgba(4, 6, 16, 0) 34%, rgba(4, 6, 16, 0) 70%, rgba(4, 6, 16, 0.68) 89%, rgba(4, 6, 16, 0.90) 100%);
+    }
+
+    /* Screen-flash / pulsar lens-flare pulse overlay */
+    #flash-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at 50% 48%, rgba(165, 245, 255, 0.72) 0%, rgba(53, 230, 255, 0.24) 45%, rgba(4, 6, 16, 0) 80%);
+      mix-blend-mode: screen;
+    }
+
+    /* =====================================================================
+       STRICT IN-VIDEO SAFE ZONE: x = 90..910 (820px), y = 400..1460
+       ===================================================================== */
+    #hud-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    /* Compact Era / Chapter Top Pill: y = 404..450, x = 90..910 */
+    #era-bar {
+      position: absolute;
+      left: 90px;
+      top: 404px;
+      width: 820px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      opacity: 0;
+    }
+    .era-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(7, 11, 24, 0.86);
+      border: 1.5px solid rgba(255, 207, 92, 0.45);
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55);
+      font-family: 'Space Mono', monospace;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #FFCF5C;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .era-pill.cyan {
+      border-color: rgba(53, 230, 255, 0.58);
+      color: #4AEBFF;
+    }
+    .era-pill.crimson {
+      border-color: rgba(255, 92, 119, 0.68);
+      background: rgba(34, 8, 16, 0.88);
+      color: #FF6B85;
+    }
+    .era-pill.muted {
+      border-color: rgba(245, 247, 250, 0.25);
+      color: rgba(245, 247, 250, 0.88);
+    }
+    .era-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 10px currentColor;
+    }
+
+    /* Beat 1 Hook Upper Headline: y = 440..570, x = 90..910 (fades cleanly at t = 3.0s) */
+    #hook-headline {
+      position: absolute;
+      left: 90px;
+      top: 440px;
+      width: 820px;
+      text-align: center;
+      opacity: 0;
+    }
+    .hook-line-1 {
+      font-family: 'Bricolage Grotesque', 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: 44px;
+      line-height: 1.08;
+      letter-spacing: -0.015em;
+      color: #FFFFFF;
+      text-shadow: 0 5px 26px rgba(0, 0, 0, 0.96), 0 0 28px rgba(53, 230, 255, 0.32);
+    }
+    .hook-line-2 {
+      margin-top: 10px;
+      display: inline-block;
+      padding: 8px 20px;
+      border-radius: 12px;
+      background: rgba(16, 12, 6, 0.82);
+      border: 1.5px solid rgba(255, 207, 92, 0.72);
+      font-family: 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: 24px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #FFCF5C;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.92);
+      box-shadow: 0 6px 28px rgba(255, 196, 64, 0.26);
+    }
+
+    /* Beat 2 Strip-Chart Magnifier Tag & Crimson "NOISE?" Stamp */
+    #scruff-hud {
+      position: absolute;
+      left: 90px;
+      top: 468px;
+      width: 820px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+    }
+    .scruff-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 22px;
+      border-radius: 14px;
+      background: rgba(5, 16, 30, 0.90);
+      border: 1.5px solid rgba(53, 230, 255, 0.72);
+      box-shadow: 0 0 30px rgba(53, 230, 255, 0.28), 0 10px 28px rgba(0, 0, 0, 0.68);
+      font-family: 'Space Mono', monospace;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #6AF0FF;
+    }
+    .scruff-sub {
+      font-family: 'Space Mono', monospace;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      color: rgba(245, 247, 250, 0.74);
+      text-transform: uppercase;
+      background: rgba(6, 10, 22, 0.80);
+      padding: 4px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    #noise-stamp {
+      position: absolute;
+      left: 440px;
+      top: 668px;
+      width: 380px;
+      opacity: 0;
+      transform-origin: center center;
+      transform: rotate(-9deg) scale(1.3);
+    }
+    .noise-stamp-box {
+      padding: 12px 20px;
+      border-radius: 10px;
+      background: rgba(36, 7, 15, 0.93);
+      border: 3px solid #FF5C77;
+      box-shadow: 0 0 34px rgba(255, 92, 119, 0.50), inset 0 0 18px rgba(255, 92, 119, 0.24), 0 12px 28px rgba(0, 0, 0, 0.76);
+      text-align: center;
+    }
+    .noise-stamp-main {
+      font-family: 'Bricolage Grotesque', 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: 40px;
+      letter-spacing: 0.06em;
+      color: #FF758F;
+      text-shadow: 0 0 16px rgba(255, 92, 119, 0.55);
+      line-height: 1.02;
+    }
+    .noise-stamp-sub {
+      margin-top: 5px;
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      color: rgba(255, 210, 220, 0.90);
+    }
+
+    /* Beat 3 Sidereal Clock HUD: y = 464..606, x = 90..910 */
+    #sidereal-hud {
+      position: absolute;
+      left: 90px;
+      top: 464px;
+      width: 820px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+    }
+    .clock-panel {
+      width: 780px;
+      padding: 14px 20px;
+      border-radius: 16px;
+      background: rgba(5, 13, 28, 0.90);
+      border: 1.5px solid rgba(53, 230, 255, 0.58);
+      box-shadow: 0 0 32px rgba(53, 230, 255, 0.24), 0 12px 30px rgba(0, 0, 0, 0.70);
+    }
+    .clock-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .clock-title {
+      font-family: 'Space Mono', monospace;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      color: rgba(245, 247, 250, 0.75);
+      text-transform: uppercase;
+    }
+    .clock-delta {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(53, 230, 255, 0.15);
+      border: 1px solid rgba(53, 230, 255, 0.55);
+      font-family: 'Space Mono', monospace;
+      font-size: 14px;
+      font-weight: 700;
+      color: #6AF0FF;
+    }
+    .clock-days {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .day-cell {
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      text-align: center;
+      transition: none;
+    }
+    .day-cell.active {
+      background: rgba(53, 230, 255, 0.16);
+      border-color: #35E6FF;
+      box-shadow: 0 0 22px rgba(53, 230, 255, 0.32);
+    }
+    .day-lbl {
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: rgba(245, 247, 250, 0.62);
+    }
+    .day-cell.active .day-lbl { color: #9FF6FF; }
+    .day-time {
+      margin-top: 2px;
+      font-family: 'Space Mono', monospace;
+      font-size: 27px;
+      font-weight: 700;
+      color: rgba(245, 247, 250, 0.52);
+    }
+    .day-cell.active .day-time {
+      color: #FFFFFF;
+      text-shadow: 0 0 18px rgba(53, 230, 255, 0.72);
+    }
+
+    /* Beat 4 LGM-1 -> PSR B1919+21 Telemetry HUD: y = 468..576, x = 90..910 */
+    #lgm-hud {
+      position: absolute;
+      left: 90px;
+      top: 468px;
+      width: 820px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+    }
+    .lgm-card {
+      padding: 12px 26px;
+      border-radius: 15px;
+      background: rgba(6, 14, 28, 0.90);
+      border: 1.5px solid rgba(53, 230, 255, 0.65);
+      box-shadow: 0 0 34px rgba(53, 230, 255, 0.28), 0 12px 30px rgba(0, 0, 0, 0.72);
+      text-align: center;
+    }
+    .lgm-card.gold {
+      border-color: rgba(255, 207, 92, 0.72);
+      background: rgba(22, 16, 6, 0.90);
+      box-shadow: 0 0 34px rgba(255, 207, 92, 0.26), 0 12px 30px rgba(0, 0, 0, 0.72);
+    }
+    .lgm-kicker {
+      font-family: 'Space Mono', monospace;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: rgba(245, 247, 250, 0.72);
+      text-transform: uppercase;
+    }
+    .lgm-main {
+      margin-top: 3px;
+      font-family: 'Space Mono', monospace;
+      font-size: 27px;
+      font-weight: 700;
+      color: #6AF0FF;
+      text-shadow: 0 0 18px rgba(53, 230, 255, 0.55);
+      letter-spacing: 0.03em;
+    }
+    .lgm-card.gold .lgm-main {
+      color: #FFDF7D;
+      text-shadow: 0 0 18px rgba(255, 207, 92, 0.55);
+    }
+
+    /* Beat 6 Breakthrough Prize Gold Badge: y = 462..574, x = 90..910 */
+    #prize-badge {
+      position: absolute;
+      left: 90px;
+      top: 462px;
+      width: 820px;
+      text-align: center;
+      opacity: 0;
+    }
+    .prize-card {
+      display: inline-block;
+      padding: 15px 28px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(30, 21, 5, 0.92) 0%, rgba(14, 10, 4, 0.94) 100%);
+      border: 2px solid #FFCF5C;
+      box-shadow: 0 0 42px rgba(255, 207, 92, 0.36), 0 14px 36px rgba(0, 0, 0, 0.78);
+    }
+    .prize-kicker {
+      font-family: 'Space Mono', monospace;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      color: rgba(255, 230, 165, 0.85);
+      text-transform: uppercase;
+    }
+    .prize-main {
+      margin-top: 4px;
+      font-family: 'Bricolage Grotesque', 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: 32px;
+      line-height: 1.12;
+      color: #FFE082;
+      text-shadow: 0 0 22px rgba(255, 207, 92, 0.45), 0 2px 14px rgba(0, 0, 0, 0.92);
+    }
+
+    /* Lower Context Callout Pill: strictly y = 1188..1314, x = 90..910 (above subtitles at y=1345..1435) */
+    #lower-callout {
+      position: absolute;
+      left: 90px;
+      top: 1188px;
+      width: 820px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+    }
+    .callout-card {
+      max-width: 810px;
+      padding: 12px 24px;
+      border-radius: 15px;
+      background: rgba(7, 11, 24, 0.90);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.74);
+      text-align: center;
+    }
+    .callout-card.cyan {
+      border-color: rgba(53, 230, 255, 0.72);
+      background: rgba(5, 16, 30, 0.92);
+      box-shadow: 0 0 28px rgba(53, 230, 255, 0.28), 0 12px 32px rgba(0, 0, 0, 0.74);
+    }
+    .callout-card.crimson {
+      border-color: rgba(255, 92, 119, 0.82);
+      background: rgba(34, 6, 14, 0.92);
+      box-shadow: 0 0 32px rgba(255, 92, 119, 0.35), 0 12px 32px rgba(0, 0, 0, 0.76);
+    }
+    .callout-card.gold {
+      border-color: rgba(255, 207, 92, 0.80);
+      background: rgba(24, 18, 6, 0.92);
+      box-shadow: 0 0 32px rgba(255, 207, 92, 0.32), 0 12px 32px rgba(0, 0, 0, 0.74);
+    }
+    .callout-kicker {
+      font-family: 'Space Mono', monospace;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(245, 247, 250, 0.72);
+      margin-bottom: 4px;
+    }
+    .callout-main {
+      font-family: 'Bricolage Grotesque', 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: 30px;
+      line-height: 1.14;
+      color: #FFFFFF;
+      letter-spacing: -0.01em;
+    }
+    .callout-card.cyan .callout-main { color: #7DF2FF; }
+    .callout-card.crimson .callout-main { color: #FF758F; }
+    .callout-card.gold .callout-main { color: #FFDF7D; }
+    .callout-sub {
+      margin-top: 4px;
+      font-family: 'Space Mono', monospace;
+      font-size: 15px;
+      font-weight: 700;
+      color: rgba(245, 247, 250, 0.88);
+      letter-spacing: 0.03em;
+    }
+
+    /* Beat 6 Final Mic-Drop Finale Typography: strictly inside y = 515..1240, x = 90..910 */
+    #finale-card {
+      position: absolute;
+      left: 90px;
+      top: 525px;
+      width: 820px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 18px;
+      opacity: 0;
+    }
+    .finale-panel {
+      width: 800px;
+      padding: 36px 34px 32px;
+      border-radius: 24px;
+      background: radial-gradient(ellipse at 50% 30%, rgba(16, 18, 34, 0.82) 0%, rgba(6, 8, 18, 0.90) 100%);
+      border: 1.5px solid rgba(255, 207, 92, 0.48);
+      box-shadow: 0 0 56px rgba(255, 207, 92, 0.24), 0 24px 64px rgba(0, 0, 0, 0.84);
+    }
+    .finale-line-1 {
+      font-family: 'Bricolage Grotesque', 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: 48px;
+      line-height: 1.12;
+      letter-spacing: -0.015em;
+      color: #FFFFFF;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.95);
+    }
+    .finale-line-2 {
+      margin-top: 14px;
+      font-family: 'Bricolage Grotesque', 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: 50px;
+      line-height: 1.12;
+      letter-spacing: -0.015em;
+      color: #FFCF5C;
+      text-shadow: 0 0 32px rgba(255, 207, 92, 0.60), 0 4px 24px rgba(0, 0, 0, 0.96);
+    }
+    .finale-divider {
+      width: 180px;
+      height: 2px;
+      margin: 26px auto 20px;
+      background: linear-gradient(90deg, rgba(255, 207, 92, 0) 0%, rgba(255, 207, 92, 0.85) 50%, rgba(255, 207, 92, 0) 100%);
+    }
+    .finale-series {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 22px;
+      border-radius: 999px;
+      background: rgba(255, 207, 92, 0.12);
+      border: 1.5px solid rgba(255, 207, 92, 0.52);
+      font-family: 'Space Mono', monospace;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      color: #FFE49E;
+      text-transform: uppercase;
+    }
+    .finale-credit {
+      margin-top: 12px;
+      font-family: 'Inter', sans-serif;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: rgba(245, 247, 250, 0.72);
+      text-transform: uppercase;
+    }
+
+    /* Quiet Brand Watermark at y = 1445px (strictly <= 1460px, clear of subtitles y<=1435!) */
+    #brand-footer {
+      position: absolute;
+      left: 90px;
+      top: 1445px;
+      width: 820px;
+      text-align: center;
+      font-family: 'Space Mono', monospace;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: rgba(245, 247, 250, 0.50);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+      opacity: 0;
+    }
+
+    /* =====================================================================
+       DEDICATED COVER OVERLAY: STRICTLY x = 110..890 (780px), y = 470..1400
+       Exact Series Visual Match to Ep. 1 (payne_story_cover.png)
+       ===================================================================== */
+    #cover-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: none;
+    }
+    body.cover-mode #cover-overlay {
+      display: block;
+    }
+    body.cover-mode #hud-layer {
+      display: none !important;
+    }
+    #cover-headline {
+      position: absolute;
+      left: 110px;
+      top: 504px;
+      width: 780px;
+      text-align: center;
+      font-family: 'Bricolage Grotesque', 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: 64px;
+      line-height: 1.07;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+      text-shadow:
+        0 6px 32px rgba(0, 0, 0, 0.98),
+        0 2px 10px rgba(0, 0, 0, 0.95),
+        0 0 38px rgba(53, 230, 255, 0.36);
+    }
+    #cover-gold-pill-wrap {
+      position: absolute;
+      left: 110px;
+      top: 1274px;
+      width: 780px;
+      display: flex;
+      justify-content: center;
+    }
+    #cover-gold-pill {
+      display: inline-block;
+      padding: 16px 30px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(36, 24, 6, 0.92) 0%, rgba(18, 12, 4, 0.94) 100%);
+      border: 2.5px solid #FFCF5C;
+      box-shadow:
+        0 0 38px rgba(255, 207, 92, 0.45),
+        0 10px 30px rgba(0, 0, 0, 0.85),
+        inset 0 1px 0 rgba(255, 240, 185, 0.35);
+      font-family: 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: 29px;
+      letter-spacing: 0.035em;
+      text-transform: uppercase;
+      color: #FFDF7D;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.92);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="gl-canvas" width="1080" height="1920"></canvas>
+    <div id="vignette"></div>
+    <div id="flash-layer"></div>
+
+    <!-- In-Video Safe-Zone HUD (strictly x = 90..910, y = 400..1460) -->
+    <div id="hud-layer">
+      <div id="era-bar">
+        <div class="era-pill cyan" id="era-pill-left"><span class="era-dot"></span><span id="era-left-text">1967 · CAMBRIDGE, UK</span></div>
+        <div class="era-pill muted" id="era-pill-right"><span id="era-right-text">PSR B1919+21</span></div>
+      </div>
+
+      <div id="hook-headline">
+        <div class="hook-line-1">SHE FOUND DEAD SPINNING STARS.</div>
+        <div class="hook-line-2">HER ADVISOR TOOK THE NOBEL PRIZE.</div>
+      </div>
+
+      <div id="scruff-hud">
+        <div class="scruff-pill"><span>“SCRUFF” · 1/4 INCH</span></div>
+        <div class="scruff-sub">CAMBRIDGE 81.5 MHz RADIO CHART · 400 FT OF PAPER</div>
+      </div>
+
+      <div id="noise-stamp">
+        <div class="noise-stamp-box">
+          <div class="noise-stamp-main">“NOISE?”</div>
+          <div class="noise-stamp-sub">— DISMISSED BY HER ADVISOR</div>
+        </div>
+      </div>
+
+      <div id="sidereal-hud">
+        <div class="clock-panel">
+          <div class="clock-header">
+            <span class="clock-title">TRANSIT ARRIVAL TIME · VULPECULA</span>
+            <span class="clock-delta" id="sidereal-delta">−4 MIN / NIGHT</span>
+          </div>
+          <div class="clock-days">
+            <div class="day-cell active" id="day-cell-1">
+              <div class="day-lbl">DAY 1</div>
+              <div class="day-time">00:00</div>
+            </div>
+            <div class="day-cell" id="day-cell-2">
+              <div class="day-lbl">DAY 2</div>
+              <div class="day-time">23:56</div>
+            </div>
+            <div class="day-cell" id="day-cell-3">
+              <div class="day-lbl">DAY 3</div>
+              <div class="day-time">23:52</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="lgm-hud">
+        <div class="lgm-card" id="lgm-card">
+          <div class="lgm-kicker" id="lgm-kicker">CAMBRIDGE RADIO LOG · 1967</div>
+          <div class="lgm-main" id="lgm-main">LGM-1 (“LITTLE GREEN MEN”) · P = 1.33730 s</div>
+        </div>
+      </div>
+
+      <div id="prize-badge">
+        <div class="prize-card">
+          <div class="prize-kicker">SPECIAL BREAKTHROUGH PRIZE IN FUNDAMENTAL PHYSICS</div>
+          <div class="prize-main">2018 BREAKTHROUGH PRIZE · $3,000,000</div>
+        </div>
+      </div>
+
+      <div id="lower-callout">
+        <div class="callout-card" id="callout-card">
+          <div class="callout-kicker" id="callout-kicker"></div>
+          <div class="callout-main" id="callout-main"></div>
+          <div class="callout-sub" id="callout-sub"></div>
+        </div>
+      </div>
+
+      <div id="finale-card">
+        <div class="finale-panel">
+          <div class="finale-line-1">HE TOOK THE TROPHY.</div>
+          <div class="finale-line-2">SHE CHANGED ASTRONOMY.</div>
+          <div class="finale-divider"></div>
+          <div class="finale-series">EP. 2 · STOLEN ASTRONOMY</div>
+          <div class="finale-credit">JOCELYN BELL BURNELL · 1967</div>
+        </div>
+      </div>
+
+      <div id="brand-footer">supernovaguide.com</div>
+    </div>
+
+    <!-- Dedicated Cover Overlay (strictly x = 110..890, y = 470..1400) -->
+    <div id="cover-overlay">
+      <div id="cover-headline">HE CALLED<br/>IT NOISE.</div>
+      <div id="cover-gold-pill-wrap">
+        <div id="cover-gold-pill">THEN TOOK THE NOBEL PRIZE.</div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  const WIDTH = 1080;
+  const HEIGHT = 1920;
+  const params = new URLSearchParams(window.location.search);
+  const IS_COVER = params.get('mode') === 'cover';
+  const IS_RENDER = params.get('render') === '1' || IS_COVER;
+  if (IS_COVER) document.body.classList.add('cover-mode');
+  if (!IS_RENDER) document.body.classList.add('preview-mode');
+
+  // ---------------------------------------------------------------------------
+  // Deterministic Math & Procedural Noise Utilities
+  // ---------------------------------------------------------------------------
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smoothstep = (e0, e1, x) => {
+    const t = clamp((x - e0) / (e1 - e0), 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+  const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+  const easeInOutCubic = (t) => {
+    t = clamp(t, 0, 1);
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  };
+  const easeOutBack = (t) => {
+    t = clamp(t, 0, 1);
+    const c1 = 1.70158;
+    const c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  };
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function hash3(x, y, z) {
+    let h = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453123;
+    return (h - Math.floor(h)) * 2.0 - 1.0;
+  }
+  const fade = (t) => t * t * t * (t * (t * 6 - 15) + 10);
+  function noise3(x, y, z) {
+    const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z);
+    const fx = x - ix, fy = y - iy, fz = z - iz;
+    const u = fade(fx), v = fade(fy), w = fade(fz);
+    const n000 = hash3(ix, iy, iz),     n100 = hash3(ix + 1, iy, iz);
+    const n010 = hash3(ix, iy + 1, iz), n110 = hash3(ix + 1, iy + 1, iz);
+    const n001 = hash3(ix, iy, iz + 1), n101 = hash3(ix + 1, iy, iz + 1);
+    const n011 = hash3(ix, iy + 1, iz + 1), n111 = hash3(ix + 1, iy + 1, iz + 1);
+    const nx00 = lerp(n000, n100, u), nx10 = lerp(n010, n110, u);
+    const nx01 = lerp(n001, n101, u), nx11 = lerp(n011, n111, u);
+    return lerp(lerp(nx00, nx10, v), lerp(nx01, nx11, v), w);
+  }
+  function fbm3(x, y, z, octaves = 4) {
+    let val = 0, amp = 0.5, freq = 1.0;
+    for (let i = 0; i < octaves; i++) {
+      val += amp * noise3(x * freq, y * freq, z * freq);
+      freq *= 2.04;
+      amp *= 0.5;
+    }
+    return val;
+  }
+  function ridged3(x, y, z, octaves = 3) {
+    let val = 0, amp = 0.55, freq = 1.0;
+    for (let i = 0; i < octaves; i++) {
+      const n = 1.0 - Math.abs(noise3(x * freq, y * freq, z * freq));
+      val += amp * n * n;
+      freq *= 2.08;
+      amp *= 0.48;
+    }
+    return val;
+  }
+
+  function makeCanvas(w, h) {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    return c;
+  }
+  function makeTex(canvas, isSRGB = true, repeatX = true) {
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.wrapS = repeatX ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
+    tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.encoding = isSRGB ? THREE.sRGBEncoding : THREE.LinearEncoding;
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Procedural High-Res PBR Textures
+  // ---------------------------------------------------------------------------
+
+  // 1. Blazing Electric-Cyan Neutron Star Crust Texture (1024x512 seamless)
+  function buildPulsarCrustTex() {
+    const w = 1024, h = 512;
+    const c = makeCanvas(w, h);
+    const ctx = c.getContext('2d');
+    const img = ctx.createImageData(w, h);
+    const d = img.data;
+    for (let y = 0; y < h; y++) {
+      const theta = (y / h) * Math.PI;
+      const sinT = Math.sin(theta), cosT = Math.cos(theta);
+      for (let x = 0; x < w; x++) {
+        const phi = (x / w) * Math.PI * 2;
+        const nx = sinT * Math.cos(phi), ny = cosT, nz = sinT * Math.sin(phi);
+        const qx = fbm3(nx * 4.2 + 1.2, ny * 4.2, nz * 4.2 - 1.9, 3);
+        const qy = fbm3(nx * 4.2 - 2.1, ny * 4.2 + 1.5, nz * 4.2, 3);
+        const swirl = fbm3((nx + qx * 0.36) * 8.5, (ny + qy * 0.36) * 8.5, nz * 8.5, 4);
+        const arcs = ridged3((nx + qx * 0.30) * 6.0, (ny + qy * 0.30) * 6.0, nz * 6.0, 3);
+        const polarHot = Math.pow(Math.abs(ny), 5.0) * 0.45;
+        const t = clamp(0.46 + swirl * 0.42 + (arcs - 0.48) * 0.56 + polarHot, 0, 1);
+
+        let r, g, b;
+        if (t < 0.35) {
+          const u = t / 0.35;
+          r = lerp(18, 45, u); g = lerp(85, 195, u); b = lerp(165, 255, u);
+        } else if (t < 0.72) {
+          const u = (t - 0.35) / 0.37;
+          r = lerp(45, 178, u); g = lerp(195, 248, u); b = 255;
+        } else {
+          const u = (t - 0.72) / 0.28;
+          r = lerp(178, 255, u); g = lerp(248, 255, u); b = 255;
+        }
+        const idx = (y * w + x) * 4;
+        d[idx] = clamp(r, 0, 255);
+        d[idx + 1] = clamp(g, 0, 255);
+        d[idx + 2] = clamp(b, 0, 255);
+        d[idx + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    return makeTex(c, true, true);
+  }
+
+  // 2. Soft Radial Corona Glow Sprite Texture (512x512)
+  function buildGlowSpriteTex(r0, g0, b0, r1, g1, b1) {
+    const s = 512;
+    const c = makeCanvas(s, s);
+    const ctx = c.getContext('2d');
+    const grad = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+    grad.addColorStop(0.00, `rgba(${r0},${g0},${b0},1.0)`);
+    grad.addColorStop(0.22, `rgba(${r0},${g0},${b0},0.65)`);
+    grad.addColorStop(0.50, `rgba(${r1},${g1},${b1},0.22)`);
+    grad.addColorStop(0.78, `rgba(${r1},${g1},${b1},0.05)`);
+    grad.addColorStop(1.00, `rgba(${r1},${g1},${b1},0.0)`);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, s, s);
+    return makeTex(c, true, false);
+  }
+
+  // 3. Procedural 1024x512 Realistic 3D Earth PBR Albedo + Specular + Cloud Maps
+  function buildEarthTextures() {
+    const w = 1024, h = 512;
+    const cAlb = makeCanvas(w, h), cCloud = makeCanvas(w, h);
+    const ctxA = cAlb.getContext('2d'), ctxC = cCloud.getContext('2d');
+    const imgA = ctxA.createImageData(w, h), imgC = ctxC.createImageData(w, h);
+    const dA = imgA.data, dC = imgC.data;
+
+    // Stylized recognizable Earth continent blobs in lat/lon so Europe/UK, Africa, Americas read clearly!
+    const continents = [
+      // UK & Western Europe
+      { lat: 53, lon: -2, rx: 11, ry: 8, w: 0.72 },
+      { lat: 49, lon: 14, rx: 22, ry: 14, w: 0.85 },
+      { lat: 60, lon: 22, rx: 20, ry: 12, w: 0.75 },
+      // Africa
+      { lat: 14, lon: 18, rx: 26, ry: 24, w: 0.95 },
+      { lat: -15, lon: 24, rx: 16, ry: 20, w: 0.88 },
+      // Asia
+      { lat: 54, lon: 75, rx: 48, ry: 22, w: 0.95 },
+      { lat: 30, lon: 98, rx: 32, ry: 20, w: 0.92 },
+      { lat: 21, lon: 78, rx: 14, ry: 14, w: 0.75 },
+      // North America
+      { lat: 46, lon: -100, rx: 36, ry: 20, w: 0.95 },
+      { lat: 24, lon: -102, rx: 12, ry: 11, w: 0.72 },
+      // Greenland
+      { lat: 73, lon: -42, rx: 15, ry: 9, w: 0.86 },
+      // South America
+      { lat: -14, lon: -58, rx: 18, ry: 26, w: 0.92 },
+      // Australia
+      { lat: -25, lon: 134, rx: 18, ry: 12, w: 0.86 },
+    ];
+
+    for (let y = 0; y < h; y++) {
+      const lat = 90 - (y / h) * 180; // +90 north to -90 south
+      const theta = (y / h) * Math.PI;
+      const sinT = Math.sin(theta), cosT = Math.cos(theta);
+      for (let x = 0; x < w; x++) {
+        const lon = (x / w) * 360 - 180; // -180 to +180
+        const phi = (x / w) * Math.PI * 2;
+        const nx = sinT * Math.cos(phi), ny = cosT, nz = sinT * Math.sin(phi);
+
+        let landScore = 0;
+        for (let k = 0; k < continents.length; k++) {
+          const ct = continents[k];
+          let dlon = lon - ct.lon;
+          if (dlon > 180) dlon -= 360;
+          if (dlon < -180) dlon += 360;
+          const dlat = lat - ct.lat;
+          const d2 = (dlon * dlon) / (ct.rx * ct.rx) + (dlat * dlat) / (ct.ry * ct.ry);
+          if (d2 < 3.2) {
+            landScore = Math.max(landScore, ct.w * Math.exp(-d2 * 1.15));
+          }
+        }
+        const nF = fbm3(nx * 5.2 + 2.1, ny * 5.2 - 1.3, nz * 5.2, 4);
+        const coast = landScore + nF * 0.28;
+        const isPolarIce = Math.abs(lat) > 74 + nF * 7.0;
+
+        let r, g, b;
+        if (isPolarIce) {
+          r = 220; g = 236; b = 248;
+        } else if (coast > 0.44) {
+          const elev = clamp((coast - 0.44) / 0.48, 0, 1);
+          const arid = smoothstep(10, 32, Math.abs(lat)) * (1.0 - smoothstep(32, 48, Math.abs(lat)));
+          const forestR = lerp(34, 78, elev);
+          const forestG = lerp(96, 134, elev);
+          const forestB = lerp(58, 66, elev);
+          const desertR = lerp(155, 192, elev);
+          const desertG = lerp(138, 166, elev);
+          const desertB = lerp(92, 114, elev);
+          r = lerp(forestR, desertR, arid * 0.65);
+          g = lerp(forestG, desertG, arid * 0.65);
+          b = lerp(forestB, desertB, arid * 0.65);
+          if (elev > 0.72) {
+            const snow = smoothstep(0.72, 0.96, elev);
+            r = lerp(r, 215, snow); g = lerp(g, 224, snow); b = lerp(b, 234, snow);
+          }
+        } else {
+          const shelf = smoothstep(0.32, 0.44, coast);
+          r = lerp(10, 24, shelf);
+          g = lerp(34, 92, shelf);
+          b = lerp(84, 152, shelf);
+        }
+
+        const idx = (y * w + x) * 4;
+        dA[idx] = clamp(r, 0, 255);
+        dA[idx + 1] = clamp(g, 0, 255);
+        dA[idx + 2] = clamp(b, 0, 255);
+        dA[idx + 3] = 255;
+
+        // Swirling cloud wisps
+        const cw = fbm3(nx * 6.5 + nF * 1.4, ny * 6.5, nz * 6.5 - nF * 1.4, 4);
+        const cloudAlpha = smoothstep(0.10, 0.50, cw) * 195;
+        dC[idx] = 235; dC[idx + 1] = 246; dC[idx + 2] = 255;
+        dC[idx + 3] = clamp(cloudAlpha, 0, 255);
+      }
+    }
+    ctxA.putImageData(imgA, 0, 0);
+    ctxC.putImageData(imgC, 0, 0);
+    return {
+      map: makeTex(cAlb, true, true),
+      clouds: makeTex(cCloud, true, true),
+    };
+  }
+
+  // 4. 1967 Cambridge 81.5 MHz Radio Strip-Chart Glass Ribbon Texture (2048x512)
+  function buildStripChartTex() {
+    const w = 2048, h = 512;
+    const c = makeCanvas(w, h);
+    const ctx = c.getContext('2d');
+
+    // Translucent dark observatory cyan-glass backing
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#071426');
+    bg.addColorStop(0.5, '#0B1E38');
+    bg.addColorStop(1, '#061120');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Classic 1967 strip-chart calibration grid
+    ctx.strokeStyle = 'rgba(53, 230, 255, 0.14)';
+    ctx.lineWidth = 1.5;
+    for (let x = 0; x < w; x += 64) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    }
+    for (let y = 32; y < h; y += 48) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+
+    // Major time ticks every 256px
+    ctx.strokeStyle = 'rgba(53, 230, 255, 0.34)';
+    ctx.lineWidth = 2.5;
+    for (let x = 0; x < w; x += 256) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    }
+
+    // Archival top & bottom chart edge border + header markings
+    ctx.strokeStyle = 'rgba(106, 240, 255, 0.72)';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(4, 14, w - 8, h - 28);
+
+    ctx.fillStyle = 'rgba(155, 240, 255, 0.62)';
+    ctx.font = '700 20px "Space Mono", monospace';
+    ctx.fillText('MRAO CAMBRIDGE · 81.5 MHz · RA 19h 19m  DEC +21° 47′', 34, 52);
+    ctx.fillText('PEN RECORDER CHART · NOV 1967 · 1/4 INCH ANOMALY', 1220, 52);
+
+    // Draw the continuous baseline radio noise + the iconic tight 1/4-inch "SCRUFF" burst at x = 960..1110!
+    const rng = mulberry32(19671128);
+    const baseY = 338;
+
+    // Soft glow under pen trace
+    const drawTrace = (strokeStyle, lineWidth) => {
+      ctx.strokeStyle = strokeStyle;
+      ctx.lineWidth = lineWidth;
+      ctx.beginPath();
+      for (let x = 16; x < w - 16; x += 2) {
+        let y = baseY + (rng() - 0.5) * 24 + Math.sin(x * 0.035) * 7;
+        // Tight quarter-inch "SCRUFF" spike cluster right around x = 960..1120!
+        if (x >= 952 && x <= 1126) {
+          const u = (x - 952) / (1126 - 952);
+          const env = Math.sin(Math.PI * u);
+          // 9 ultra-regular narrow spikes inside the scruff cluster!
+          const spikePhase = ((x - 952) % 19) / 19.0;
+          const spike = Math.exp(-Math.pow((spikePhase - 0.5) / 0.14, 2.0));
+          y -= (46 + 178 * spike) * (0.45 + 0.55 * env) + (rng() - 0.5) * 22;
+        }
+        if (x === 16) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    };
+
+    // Re-seed identically for glow + crisp core stroke
+    const rngCopy = mulberry32(19671128);
+    const pts = [];
+    for (let x = 16; x < w - 16; x += 2) {
+      let y = baseY + (rngCopy() - 0.5) * 24 + Math.sin(x * 0.035) * 7;
+      if (x >= 952 && x <= 1126) {
+        const u = (x - 952) / (1126 - 952);
+        const env = Math.sin(Math.PI * u);
+        const spikePhase = ((x - 952) % 19) / 19.0;
+        const spike = Math.exp(-Math.pow((spikePhase - 0.5) / 0.14, 2.0));
+        y -= (48 + 188 * spike) * (0.45 + 0.55 * env) + (rngCopy() - 0.5) * 18;
+      }
+      pts.push([x, y]);
+    }
+
+    const strokePts = (style, lw) => {
+      ctx.strokeStyle = style;
+      ctx.lineWidth = lw;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      for (let i = 0; i < pts.length; i++) {
+        if (i === 0) ctx.moveTo(pts[i][0], pts[i][1]);
+        else ctx.lineTo(pts[i][0], pts[i][1]);
+      }
+      ctx.stroke();
+    };
+
+    strokePts('rgba(53, 230, 255, 0.28)', 14);
+    strokePts('rgba(106, 244, 255, 0.65)', 6.5);
+    strokePts('#EEFCFF', 2.8);
+
+    // Highlight bracket around the 1/4-inch "SCRUFF" region
+    ctx.strokeStyle = 'rgba(255, 207, 92, 0.85)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(944, 96, 192, 294);
+    ctx.fillStyle = '#FFDF7D';
+    ctx.font = '700 20px "Space Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('1/4 INCH', 1040, 86);
+
+    return makeTex(c, true, false);
+  }
+
+  // 5. 1974 Nobel Prize in Physics Citation Plate Texture (1024x1280)
+  function buildNobel1974Tex() {
+    const w = 1024, h = 1280;
+    const c = makeCanvas(w, h);
+    const ctx = c.getContext('2d');
+
+    // Deep archival midnight slate glass plate with royal gold trim
+    const bg = ctx.createLinearGradient(0, 0, w, h);
+    bg.addColorStop(0, '#0D1426');
+    bg.addColorStop(0.5, '#131D34');
+    bg.addColorStop(1, '#090E1C');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Double archival medallion frame
+    ctx.strokeStyle = 'rgba(255, 207, 92, 0.72)';
+    ctx.lineWidth = 5;
+    ctx.strokeRect(42, 42, w - 84, h - 84);
+    ctx.strokeStyle = 'rgba(255, 207, 92, 0.28)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(58, 58, w - 116, h - 116);
+
+    // Embossed Nobel Gold Medallion Crest at top
+    const cx = w / 2, cy = 205;
+    const mg = ctx.createRadialGradient(cx - 25, cy - 30, 12, cx, cy, 108);
+    mg.addColorStop(0.0, '#FFF4C2');
+    mg.addColorStop(0.45, '#E8B84B');
+    mg.addColorStop(0.85, '#9E6E14');
+    mg.addColorStop(1.0, '#5E3D07');
+    ctx.fillStyle = mg;
+    ctx.beginPath(); ctx.arc(cx, cy, 104, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#FFF0B8';
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(cx, cy, 90, 0, Math.PI * 2); ctx.stroke();
+
+    ctx.fillStyle = '#2B1B04';
+    ctx.textAlign = 'center';
+    ctx.font = '800 44px "Space Mono", monospace';
+    ctx.fillText('1974', cx, cy + 8);
+    ctx.font = '700 18px "Space Mono", monospace';
+    ctx.fillText('NOBEL', cx, cy + 36);
+
+    // Header Title
+    ctx.fillStyle = '#FFDF84';
+    ctx.font = '700 24px "Space Mono", monospace';
+    ctx.fillText('ROYAL SWEDISH ACADEMY OF SCIENCES', cx, 362);
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '800 54px "Bricolage Grotesque", "Inter", sans-serif';
+    ctx.fillText('1974 NOBEL PRIZE', cx, 434);
+    ctx.fillStyle = '#FFCF5C';
+    ctx.font = '800 40px "Bricolage Grotesque", "Inter", sans-serif';
+    ctx.fillText('IN PHYSICS', cx, 488);
+
+    ctx.strokeStyle = 'rgba(255, 207, 92, 0.35)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(150, 520); ctx.lineTo(w - 150, 520); ctx.stroke();
+
+    ctx.fillStyle = 'rgba(245, 247, 250, 0.76)';
+    ctx.font = '600 24px "Inter", sans-serif';
+    ctx.fillText('“FOR THEIR DECISIVE ROLE IN THE', cx, 570);
+    ctx.fillStyle = '#7DF2FF';
+    ctx.font = '800 32px "Space Mono", monospace';
+    ctx.fillText('DISCOVERY OF PULSARS”', cx, 616);
+
+    // Laureate Slots
+    const drawSlot = (y, name, role, awarded) => {
+      ctx.fillStyle = awarded ? 'rgba(255, 207, 92, 0.10)' : 'rgba(255, 65, 95, 0.14)';
+      ctx.fillRect(108, y, w - 216, 134);
+      ctx.strokeStyle = awarded ? 'rgba(255, 207, 92, 0.55)' : 'rgba(255, 92, 119, 0.88)';
+      ctx.lineWidth = awarded ? 2.5 : 4;
+      if (!awarded) ctx.setLineDash([14, 10]);
+      ctx.strokeRect(108, y, w - 216, 134);
+      ctx.setLineDash([]);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = awarded ? '#FFFFFF' : '#FF8DA1';
+      ctx.font = '800 36px "Bricolage Grotesque", "Inter", sans-serif';
+      ctx.fillText(name, 144, y + 60);
+
+      ctx.fillStyle = awarded ? 'rgba(245, 247, 250, 0.68)' : 'rgba(255, 195, 205, 0.88)';
+      ctx.font = '700 20px "Space Mono", monospace';
+      ctx.fillText(role, 144, y + 100);
+
+      // Right status badge
+      ctx.textAlign = 'right';
+      ctx.fillStyle = awarded ? '#FFCF5C' : '#FF5C77';
+      ctx.font = '800 24px "Space Mono", monospace';
+      ctx.fillText(awarded ? 'AWARDED' : 'OMITTED', w - 142, y + 76);
+    };
+
+    drawSlot(668, 'MARTIN RYLE', 'RADIO ASTROPHYSICS · CAMBRIDGE', true);
+    drawSlot(828, 'ANTONY HEWISH', 'PH.D. ADVISOR · CAMBRIDGE', true);
+    drawSlot(988, 'JOCELYN BELL', 'DISCOVERER OF PULSARS · 1967', false);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(245, 247, 250, 0.58)';
+    ctx.font = '700 20px "Space Mono", monospace';
+    ctx.fillText('STOCKHOLM · DECEMBER 10, 1974', cx, 1184);
+
+    return makeTex(c, true, false);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Custom SwiftShader-Safe WebGL Shaders (Zero UnrealBloomPass)
+  // ---------------------------------------------------------------------------
+  function makeFresnelMaterial(hexColor, power = 2.6, intensity = 1.6, side = THREE.FrontSide) {
+    return new THREE.ShaderMaterial({
+      uniforms: {
+        uColor: { value: new THREE.Color(hexColor) },
+        uPower: { value: power },
+        uIntensity: { value: intensity },
+        uOpacity: { value: 1.0 },
+      },
+      vertexShader: `
+        varying vec3 vNormalW;
+        varying vec3 vViewDir;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vNormalW = normalize(mat3(modelMatrix) * normal);
+          vViewDir = normalize(cameraPosition - wp.xyz);
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uColor;
+        uniform float uPower;
+        uniform float uIntensity;
+        uniform float uOpacity;
+        varying vec3 vNormalW;
+        varying vec3 vViewDir;
+        void main() {
+          float ndv = abs(dot(normalize(vNormalW), normalize(vViewDir)));
+          float fres = pow(clamp(1.0 - ndv, 0.0, 1.0), uPower) * uIntensity;
+          gl_FragColor = vec4(uColor * fres, fres * uOpacity);
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side,
+    });
+  }
+
+  function makeStarPointsMaterial(sizeScale = 1.0, perspFactor = 115.0, maxPx = 26.0) {
+    return new THREE.ShaderMaterial({
+      uniforms: {
+        uScale: { value: sizeScale },
+        uPersp: { value: perspFactor },
+        uMaxPx: { value: maxPx },
+        uOpacity: { value: 1.0 },
+      },
+      vertexShader: `
+        attribute float aSize;
+        attribute vec3 aColor;
+        varying vec3 vColor;
+        uniform float uScale;
+        uniform float uPersp;
+        uniform float uMaxPx;
+        void main() {
+          vColor = aColor;
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          gl_PointSize = clamp(aSize * uScale * (uPersp / max(-mv.z, 0.5)), 1.5, uMaxPx);
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: `
+        varying vec3 vColor;
+        uniform float uOpacity;
+        void main() {
+          vec2 uv = gl_PointCoord - vec2(0.5);
+          float d = length(uv) * 2.0;
+          if (d > 1.0) discard;
+          float core = exp(-d * d * 9.0);
+          float halo = pow(clamp(1.0 - d, 0.0, 1.0), 2.4) * 0.55;
+          float a = clamp(core + halo, 0.0, 1.0) * uOpacity;
+          gl_FragColor = vec4(vColor * (1.0 + core * 0.85), a);
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+  }
+
+  // Hyper-Luminous Electric-Cyan/White Neutron Star Surface Shader
+  function makePulsarCoreMaterial(crustTex) {
+    return new THREE.ShaderMaterial({
+      uniforms: {
+        uMap: { value: crustTex },
+        uTime: { value: 0.0 },
+        uGoldShift: { value: 0.0 },
+        uCoolDim: { value: 0.0 },
+        uPulseFlash: { value: 0.0 },
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        varying vec3 vNormalW;
+        varying vec3 vViewDir;
+        varying vec3 vLocalPos;
+        void main() {
+          vUv = uv;
+          vLocalPos = normalize(position);
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vNormalW = normalize(mat3(modelMatrix) * normal);
+          vViewDir = normalize(cameraPosition - wp.xyz);
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform sampler2D uMap;
+        uniform float uTime;
+        uniform float uGoldShift;
+        uniform float uCoolDim;
+        uniform float uPulseFlash;
+        varying vec2 vUv;
+        varying vec3 vNormalW;
+        varying vec3 vViewDir;
+        varying vec3 vLocalPos;
+        void main() {
+          vec2 uv1 = vec2(fract(vUv.x + uTime * 0.055), vUv.y);
+          vec2 uv2 = vec2(fract(vUv.x - uTime * 0.032 + 0.41), clamp(vUv.y + sin(vUv.x * 14.0 + uTime * 1.4) * 0.01, 0.01, 0.99));
+          vec3 c1 = texture2D(uMap, uv1).rgb;
+          vec3 c2 = texture2D(uMap, uv2).rgb;
+          vec3 base = mix(c1, c2, 0.40);
+
+          float ndv = clamp(dot(normalize(vNormalW), normalize(vViewDir)), 0.0, 1.0);
+          float rim = pow(1.0 - ndv, 2.3);
+          float poleCap = pow(abs(vLocalPos.y), 6.0);
+
+          vec3 col = base * (0.68 + 0.85 * pow(ndv, 0.48));
+          // White-hot magnetic polar caps & electric cyan rim glow
+          col += vec3(0.42, 0.88, 1.15) * poleCap * 1.35;
+          col += vec3(0.24, 0.85, 1.10) * rim * 0.95;
+          col += vec3(0.55, 0.95, 1.05) * pow(ndv, 2.6) * (0.45 + 0.55 * uPulseFlash);
+
+          // Beat 6 Golden Vindication radiance blend
+          vec3 goldCol = vec3(col.r * 1.35 + 0.25, col.g * 0.98 + 0.14, col.b * 0.52);
+          col = mix(col, goldCol, uGoldShift * 0.78);
+
+          // Beat 5 steel-blue chiaroscuro dimming
+          float lum = dot(col, vec3(0.299, 0.587, 0.114));
+          vec3 steel = vec3(lum * 0.12, lum * 0.24, lum * 0.46) + vec3(0.02, 0.06, 0.14) * rim;
+          col = mix(col, steel, uCoolDim);
+
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+    });
+  }
+
+  // Volumetric Relativistic Plasma Lighthouse Cone Shader (SwiftShader-safe!)
+  function makeVolumetricBeamMaterial(hexCore, hexEdge, baseAlpha = 0.72) {
+    return new THREE.ShaderMaterial({
+      uniforms: {
+        uCoreColor: { value: new THREE.Color(hexCore) },
+        uEdgeColor: { value: new THREE.Color(hexEdge) },
+        uTime: { value: 0.0 },
+        uOpacity: { value: baseAlpha },
+        uGoldShift: { value: 0.0 },
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        varying vec3 vNormalW;
+        varying vec3 vViewDir;
+        void main() {
+          vUv = uv;
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vNormalW = normalize(mat3(modelMatrix) * normal);
+          vViewDir = normalize(cameraPosition - wp.xyz);
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uCoreColor;
+        uniform vec3 uEdgeColor;
+        uniform float uTime;
+        uniform float uOpacity;
+        uniform float uGoldShift;
+        varying vec2 vUv;
+        varying vec3 vNormalW;
+        varying vec3 vViewDir;
+        void main() {
+          // vUv.y = 0 at narrow polar base, 1 at far wide outer tip
+          float ndv = abs(dot(normalize(vNormalW), normalize(vViewDir)));
+          float softEdge = pow(clamp(ndv, 0.0, 1.0), 1.45);
+          float axialFade = smoothstep(0.0, 0.08, vUv.y) * pow(clamp(1.0 - vUv.y, 0.0, 1.0), 1.35);
+
+          // Helical relativistic synchrotron plasma filaments streaming outward!
+          float streak1 = 0.72 + 0.28 * sin(vUv.x * 25.1327 + vUv.y * 10.0 - uTime * 9.5);
+          float streak2 = 0.78 + 0.22 * sin(vUv.x * 12.5664 - vUv.y * 16.0 - uTime * 13.0);
+          float plasma = streak1 * streak2;
+
+          vec3 col = mix(uEdgeColor, uCoreColor, pow(clamp(1.0 - vUv.y, 0.0, 1.0), 1.6) * softEdge);
+          vec3 goldBeam = mix(vec3(1.0, 0.78, 0.30), vec3(1.0, 0.96, 0.80), softEdge);
+          col = mix(col, goldBeam, uGoldShift * 0.65);
+
+          float a = softEdge * axialFade * plasma * uOpacity;
+          gl_FragColor = vec4(col * (1.15 + 0.5 * (1.0 - vUv.y)), a);
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+    });
+  }
+
+  // Animated Dipole Magnetic Field Arc Shader
+  function makeDipoleArcMaterial() {
+    return new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: { value: 0.0 },
+        uOpacity: { value: 0.42 },
+        uGoldShift: { value: 0.0 },
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform float uOpacity;
+        uniform float uGoldShift;
+        varying vec2 vUv;
+        void main() {
+          float pulse = 0.55 + 0.45 * pow(0.5 + 0.5 * sin(vUv.x * 12.566 - uTime * 5.2), 3.0);
+          float ends = smoothstep(0.0, 0.12, vUv.x) * smoothstep(1.0, 0.88, vUv.x);
+          vec3 cyanCol = mix(vec3(0.18, 0.65, 1.0), vec3(0.75, 0.98, 1.0), pulse);
+          vec3 goldCol = mix(vec3(0.95, 0.68, 0.22), vec3(1.0, 0.95, 0.72), pulse);
+          vec3 col = mix(cyanCol, goldCol, uGoldShift * 0.72);
+          gl_FragColor = vec4(col, ends * (0.35 + 0.65 * pulse) * uOpacity);
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+  }
+
+  // Redline Omission Strike Shader (Beat 5)
+  function makeRedlineShader() {
+    return new THREE.ShaderMaterial({
+      uniforms: {
+        uProgress: { value: 0.0 },
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform float uProgress;
+        varying vec2 vUv;
+        void main() {
+          float mask = smoothstep(uProgress + 0.02, uProgress - 0.04, vUv.x);
+          if (mask < 0.01) discard;
+          float yCore = 1.0 - abs(vUv.y - 0.5) * 2.0;
+          float glow = pow(clamp(yCore, 0.0, 1.0), 1.4);
+          vec3 col = mix(vec3(1.0, 0.18, 0.34), vec3(1.0, 0.72, 0.78), pow(yCore, 3.0));
+          gl_FragColor = vec4(col * 1.4, mask * glow);
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Scene, Camera & 3-Point Cinema Lighting
+  // ---------------------------------------------------------------------------
+  const canvas = document.getElementById('gl-canvas');
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: true,
+    alpha: false,
+    preserveDrawingBuffer: true,
+    powerPreference: 'high-performance',
+  });
+  renderer.setSize(WIDTH, HEIGHT, false);
+  renderer.setPixelRatio(1);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.18;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(42, WIDTH / HEIGHT, 0.05, 180);
+  camera.position.set(0, 0.05, 8.2);
+
+  // Lighting
+  const ambientLight = new THREE.AmbientLight(0x88AACC, 0.75);
+  scene.add(ambientLight);
+  const keyLight = new THREE.DirectionalLight(0xFFF5E6, 1.65);
+  keyLight.position.set(5.5, 4.0, 6.5);
+  scene.add(keyLight);
+  const rimLight = new THREE.DirectionalLight(0x35E6FF, 0.95);
+  rimLight.position.set(-5.0, -2.5, -4.0);
+  scene.add(rimLight);
+
+  // Deep Space Gradient Sky Dome (#040610 -> #0A1228)
+  const skyDomeMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uTint: { value: new THREE.Color(0x0A1530) },
+      uCyanGlow: { value: 0.55 },
+      uGoldGlow: { value: 0.0 },
+    },
+    vertexShader: `
+      varying vec3 vDir;
+      void main() {
+        vDir = normalize(position);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uTint;
+      uniform float uCyanGlow;
+      uniform float uGoldGlow;
+      varying vec3 vDir;
+      void main() {
+        float y = clamp(vDir.y * 0.5 + 0.5, 0.0, 1.0);
+        vec3 topCol = vec3(0.015, 0.024, 0.062);
+        vec3 midCol = uTint;
+        vec3 botCol = vec3(0.012, 0.020, 0.052);
+        vec3 col = mix(botCol, midCol, smoothstep(0.06, 0.54, y));
+        col = mix(col, topCol, smoothstep(0.54, 0.95, y));
+        float centerGlow = pow(clamp(dot(normalize(vDir), normalize(vec3(0.0, 0.02, -1.0))), 0.0, 1.0), 3.8);
+        col += vec3(0.03, 0.11, 0.22) * centerGlow * uCyanGlow;
+        col += vec3(0.14, 0.10, 0.03) * centerGlow * uGoldGlow;
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `,
+    side: THREE.BackSide,
+    depthWrite: false,
+  });
+  scene.add(new THREE.Mesh(new THREE.SphereGeometry(90, 32, 24), skyDomeMat));
+
+  // 3D Parallax Starfield Backdrop (3,000 crisp multi-color deep-space stars)
+  const bgStarsGroup = new THREE.Group();
+  (() => {
+    const rng = mulberry32(196711);
+    const count = 3000;
+    const pos = new Float32Array(count * 3);
+    const col = new Float32Array(count * 3);
+    const sz = new Float32Array(count);
+    const pal = [
+      new THREE.Color('#FFFFFF'),
+      new THREE.Color('#BCEEFF'),
+      new THREE.Color('#6AF0FF'),
+      new THREE.Color('#FFE8BA'),
+      new THREE.Color('#9CC8FF'),
+    ];
+    for (let i = 0; i < count; i++) {
+      const r = 18 + rng() * 56;
+      const th = Math.acos(2 * rng() - 1);
+      const ph = rng() * Math.PI * 2;
+      pos[i * 3]     = r * Math.sin(th) * Math.cos(ph);
+      pos[i * 3 + 1] = r * Math.cos(th);
+      pos[i * 3 + 2] = r * Math.sin(th) * Math.sin(ph);
+      const c = pal[Math.floor(rng() * pal.length)];
+      const b = 0.55 + rng() * 0.45;
+      col[i * 3] = c.r * b; col[i * 3 + 1] = c.g * b; col[i * 3 + 2] = c.b * b;
+      sz[i] = 1.0 + Math.pow(rng(), 2.6) * 4.2;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute('aColor', new THREE.BufferAttribute(col, 3));
+    geo.setAttribute('aSize', new THREE.BufferAttribute(sz, 1));
+    bgStarsGroup.add(new THREE.Points(geo, makeStarPointsMaterial(1.05, 118.0, 22.0)));
+  })();
+  scene.add(bgStarsGroup);
+
+  // Shared procedural textures
+  const pulsarCrustTex = buildPulsarCrustTex();
+  const cyanGlowTex = buildGlowSpriteTex(170, 248, 255, 32, 195, 255);
+  const goldGlowTex = buildGlowSpriteTex(255, 242, 185, 255, 185, 52);
+  const whiteFlareTex = buildGlowSpriteTex(255, 255, 255, 110, 235, 255);
+  const earthMaps = buildEarthTextures();
+  const stripChartTex = buildStripChartTex();
+  const nobel1974Tex = buildNobel1974Tex();
+
+  // ---------------------------------------------------------------------------
+  // 3D OBJECT 1: BLAZING 3D NEUTRON STAR / PULSAR + TWIN VOLUMETRIC BEAMS + DIPOLE ARCS
+  // ---------------------------------------------------------------------------
+  const pulsarGroup = new THREE.Group();
+  // Tilt overall spin axis slightly for dramatic diagonal composition
+  pulsarGroup.rotation.z = -0.26;
+  pulsarGroup.rotation.x = 0.22;
+
+  const pulsarSpinPivot = new THREE.Group();
+  pulsarGroup.add(pulsarSpinPivot);
+
+  // Magnetic axis tilted 28 deg from spin axis!
+  const magneticAxisGroup = new THREE.Group();
+  magneticAxisGroup.rotation.z = 0.49; // ~28.1 deg magnetic obliquity!
+  pulsarSpinPivot.add(magneticAxisGroup);
+
+  // Neutron Star Blazing Core Sphere
+  const pulsarCoreMat = makePulsarCoreMaterial(pulsarCrustTex);
+  const pulsarCoreMesh = new THREE.Mesh(new THREE.SphereGeometry(0.68, 64, 48), pulsarCoreMat);
+  magneticAxisGroup.add(pulsarCoreMesh);
+
+  // Inner & Outer Additive Fresnel Magnetosphere Shells
+  const pulsarInnerFresnel = makeFresnelMaterial(0x88F6FF, 2.2, 1.9, THREE.FrontSide);
+  magneticAxisGroup.add(new THREE.Mesh(new THREE.SphereGeometry(0.73, 48, 32), pulsarInnerFresnel));
+  const pulsarOuterFresnel = makeFresnelMaterial(0x28D6FF, 3.0, 1.35, THREE.BackSide);
+  magneticAxisGroup.add(new THREE.Mesh(new THREE.SphereGeometry(0.92, 48, 32), pulsarOuterFresnel));
+
+  // Luminous Corona Halo Sprite + Horizontal Anamorphic Flare (attached to pulsarGroup so always faces camera)
+  const pulsarCoronaMat = new THREE.SpriteMaterial({
+    map: cyanGlowTex,
+    color: 0x9AF6FF,
+    transparent: true,
+    opacity: 0.92,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const pulsarCorona = new THREE.Sprite(pulsarCoronaMat);
+  pulsarCorona.scale.set(4.1, 4.1, 1);
+  pulsarGroup.add(pulsarCorona);
+
+  const pulsarFlareMat = new THREE.SpriteMaterial({
+    map: whiteFlareTex,
+    color: 0xD8FCFF,
+    transparent: true,
+    opacity: 0.56,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const pulsarFlare = new THREE.Sprite(pulsarFlareMat);
+  pulsarFlare.scale.set(6.4, 0.52, 1);
+  pulsarGroup.add(pulsarFlare);
+
+  // Twin Volumetric Plasma Lighthouse Beams (North +Y and South -Y magnetic poles!)
+  const beamCoreMat = makeVolumetricBeamMaterial(0xFFFFFF, 0x7DF2FF, 0.92);
+  const beamMidMat = makeVolumetricBeamMaterial(0x98F8FF, 0x26CFFF, 0.62);
+  const beamWideMat = makeVolumetricBeamMaterial(0x4EE8FF, 0x1866FF, 0.30);
+
+  function buildJetPole(dirSign) {
+    const pole = new THREE.Group();
+    const layers = [
+      { rBase: 0.11, rTip: 0.52, len: 5.6, mat: beamCoreMat },
+      { rBase: 0.18, rTip: 0.96, len: 6.4, mat: beamMidMat },
+      { rBase: 0.25, rTip: 1.55, len: 7.2, mat: beamWideMat },
+    ];
+    for (const L of layers) {
+      // CylinderGeometry(radiusTop, radiusBottom, height, radialSegments, heightSegments, openEnded)
+      // For +Y beam: bottom (narrow) at y = 0.52, top (wide) at y = 0.52 + len
+      // Note: In Three.js CylinderGeometry, vUv.y = 0 at bottom, 1 at top!
+      const geo = new THREE.CylinderGeometry(L.rTip, L.rBase, L.len, 32, 1, true);
+      geo.translate(0, L.len / 2 + 0.50, 0);
+      const mesh = new THREE.Mesh(geo, L.mat);
+      if (dirSign < 0) mesh.rotation.x = Math.PI;
+      pole.add(mesh);
+    }
+    // Blazing polar hotspot sprite right where jet erupts from surface
+    const capSprite = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: whiteFlareTex,
+        color: 0xD2FBFF,
+        transparent: true,
+        opacity: 0.92,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      })
+    );
+    capSprite.position.set(0, dirSign * 0.68, 0);
+    capSprite.scale.set(1.25, 1.25, 1);
+    pole.add(capSprite);
+    return pole;
+  }
+  const northJet = buildJetPole(1);
+  const southJet = buildJetPole(-1);
+  magneticAxisGroup.add(northJet, southJet);
+
+  // 12 Glowing 3D Dipole Magnetic Field Arcs: r(theta) = R_max * sin^2(theta)
+  const dipoleArcMat = makeDipoleArcMaterial();
+  const dipoleGroup = new THREE.Group();
+  (() => {
+    const shells = [
+      { rMax: 1.95, count: 6, radius: 0.013 },
+      { rMax: 2.75, count: 6, radius: 0.010 },
+    ];
+    shells.forEach((sh, sIdx) => {
+      for (let i = 0; i < sh.count; i++) {
+        const az = (i / sh.count) * Math.PI * 2 + sIdx * (Math.PI / sh.count);
+        const pts = [];
+        const steps = 44;
+        for (let k = 0; k <= steps; k++) {
+          const theta = lerp(0.18, Math.PI - 0.18, k / steps);
+          const r = Math.max(0.66, sh.rMax * Math.sin(theta) * Math.sin(theta));
+          const x = r * Math.sin(theta) * Math.cos(az);
+          const y = r * Math.cos(theta);
+          const z = r * Math.sin(theta) * Math.sin(az);
+          pts.push(new THREE.Vector3(x, y, z));
+        }
+        const curve = new THREE.CatmullRomCurve3(pts);
+        const tubeGeo = new THREE.TubeGeometry(curve, 44, sh.radius, 6, false);
+        dipoleGroup.add(new THREE.Mesh(tubeGeo, dipoleArcMat));
+      }
+    });
+  })();
+  magneticAxisGroup.add(dipoleGroup);
+  scene.add(pulsarGroup);
+
+  // ---------------------------------------------------------------------------
+  // 3D OBJECT 2: BEAT 2 — 1967 RADIO STRIP-CHART RIBBON + 3D MAGNIFYING RING
+  // ---------------------------------------------------------------------------
+  const stripChartGroup = new THREE.Group();
+  const chartMat = new THREE.MeshBasicMaterial({
+    map: stripChartTex,
+    transparent: true,
+    opacity: 0.96,
+    side: THREE.DoubleSide,
+  });
+  // Gently curved wide 3D glass ribbon
+  const chartGeo = new THREE.PlaneGeometry(7.6, 2.05, 48, 8);
+  const cPos = chartGeo.attributes.position;
+  for (let i = 0; i < cPos.count; i++) {
+    const x = cPos.getX(i);
+    cPos.setZ(i, -0.075 * x * x * 0.45);
+  }
+  chartGeo.computeVertexNormals();
+  const chartMesh = new THREE.Mesh(chartGeo, chartMat);
+  stripChartGroup.add(chartMesh);
+
+  // Translucent cyan edge frame rails above/below ribbon
+  const railMat = new THREE.MeshBasicMaterial({
+    color: 0x35E6FF,
+    transparent: true,
+    opacity: 0.72,
+    blending: THREE.AdditiveBlending,
+  });
+  [-1.03, 1.03].forEach((ry) => {
+    const pts = [];
+    for (let k = 0; k <= 32; k++) {
+      const x = lerp(-3.8, 3.8, k / 32);
+      pts.push(new THREE.Vector3(x, ry, -0.075 * x * x * 0.45 + 0.01));
+    }
+    const rCurve = new THREE.CatmullRomCurve3(pts);
+    stripChartGroup.add(new THREE.Mesh(new THREE.TubeGeometry(rCurve, 32, 0.015, 6, false), railMat));
+  });
+
+  // Illuminated 3D Cyan Magnifying Reticle Ring locking onto the "SCRUFF" burst!
+  const reticleGroup = new THREE.Group();
+  const reticleOuter = new THREE.Mesh(
+    new THREE.TorusGeometry(0.68, 0.026, 16, 64),
+    new THREE.MeshBasicMaterial({ color: 0x6AF0FF, transparent: true, opacity: 0.95 })
+  );
+  const reticleInner = new THREE.Mesh(
+    new THREE.TorusGeometry(0.58, 0.010, 12, 64),
+    new THREE.MeshBasicMaterial({ color: 0xFFCF5C, transparent: true, opacity: 0.85 })
+  );
+  const reticleLens = new THREE.Mesh(
+    new THREE.CircleGeometry(0.65, 48),
+    new THREE.MeshBasicMaterial({
+      color: 0x35E6FF,
+      transparent: true,
+      opacity: 0.14,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    })
+  );
+  reticleGroup.add(reticleOuter, reticleInner, reticleLens);
+  // Four precision crosshair ticks
+  [0, Math.PI / 2, Math.PI, 1.5 * Math.PI].forEach((ang) => {
+    const tick = new THREE.Mesh(
+      new THREE.BoxGeometry(0.025, 0.16, 0.02),
+      new THREE.MeshBasicMaterial({ color: 0xFFCF5C })
+    );
+    tick.position.set(Math.cos(ang) * 0.72, Math.sin(ang) * 0.72, 0.02);
+    tick.rotation.z = ang + Math.PI / 2;
+    reticleGroup.add(tick);
+  });
+  reticleGroup.position.set(0.06, 0.12, 0.24);
+  stripChartGroup.add(reticleGroup);
+
+  stripChartGroup.visible = false;
+  scene.add(stripChartGroup);
+
+  // ---------------------------------------------------------------------------
+  // 3D OBJECT 3: BEAT 3 — 3D EARTH + CELESTIAL SPHERE + SIDEREAL RADIO VECTOR
+  // ---------------------------------------------------------------------------
+  const siderealGroup = new THREE.Group();
+
+  const earthGroup = new THREE.Group();
+  earthGroup.rotation.z = 0.409; // Earth's real 23.44 deg obliquity!
+  const earthSpinPivot = new THREE.Group();
+  earthGroup.add(earthSpinPivot);
+
+  const earthMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(1.12, 64, 48),
+    new THREE.MeshStandardMaterial({
+      map: earthMaps.map,
+      roughness: 0.62,
+      metalness: 0.12,
+    })
+  );
+  earthSpinPivot.add(earthMesh);
+
+  const cloudsMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(1.145, 48, 36),
+    new THREE.MeshStandardMaterial({
+      map: earthMaps.clouds,
+      transparent: true,
+      opacity: 0.72,
+      roughness: 0.9,
+      depthWrite: false,
+    })
+  );
+  earthSpinPivot.add(cloudsMesh);
+
+  // Atmospheric Rayleigh Blue Fresnel Rim
+  const earthAtmo = new THREE.Mesh(
+    new THREE.SphereGeometry(1.22, 48, 36),
+    makeFresnelMaterial(0x45C8FF, 2.8, 1.55, THREE.FrontSide)
+  );
+  earthGroup.add(earthAtmo);
+
+  // Cambridge UK glowing gold beacon pin on Earth's surface (lat 52.2°N, lon 0.1°E)
+  (() => {
+    const latR = 52.2 * Math.PI / 180;
+    const lonR = 0.1 * Math.PI / 180;
+    // Match Three.js SphereGeometry UV orientation (lon 0 is +X or -Z; let's check equirectangular mapping!)
+    // In Three.js SphereGeometry: phi = u * 2*PI, x = -r*cos(phi)*sin(theta), z = r*sin(phi)*sin(theta)
+    // Our buildEarthTextures puts lon=-180 at u=0, lon=0 at u=0.5 (phi=PI -> x=+r*sin(theta), z=0)
+    const theta = (90 - 52.2) * Math.PI / 180;
+    const phi = ((0.1 + 180) / 360) * Math.PI * 2;
+    const r = 1.135;
+    const bx = -r * Math.cos(phi) * Math.sin(theta);
+    const by =  r * Math.cos(theta);
+    const bz =  r * Math.sin(phi) * Math.sin(theta);
+    const beacon = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: goldGlowTex,
+        color: 0xFFDF7D,
+        transparent: true,
+        opacity: 0.95,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      })
+    );
+    beacon.position.set(bx, by, bz);
+    beacon.scale.set(0.32, 0.32, 1);
+    earthSpinPivot.add(beacon);
+  })();
+  siderealGroup.add(earthGroup);
+
+  // Crisp Glowing 3D Celestial Sphere Rings around Earth
+  const celSphereGroup = new THREE.Group();
+  const celRingMat1 = new THREE.MeshBasicMaterial({
+    color: 0x35E6FF,
+    transparent: true,
+    opacity: 0.44,
+    blending: THREE.AdditiveBlending,
+  });
+  const celRingMat2 = new THREE.MeshBasicMaterial({
+    color: 0x7DF2FF,
+    transparent: true,
+    opacity: 0.24,
+    blending: THREE.AdditiveBlending,
+  });
+  const eqRing = new THREE.Mesh(new THREE.TorusGeometry(2.38, 0.014, 12, 96), celRingMat1);
+  eqRing.rotation.x = Math.PI / 2;
+  celSphereGroup.add(eqRing);
+
+  const mer1 = new THREE.Mesh(new THREE.TorusGeometry(2.38, 0.009, 10, 96), celRingMat2);
+  celSphereGroup.add(mer1);
+  const mer2 = new THREE.Mesh(new THREE.TorusGeometry(2.38, 0.009, 10, 96), celRingMat2);
+  mer2.rotation.y = Math.PI / 2;
+  celSphereGroup.add(mer2);
+
+  // Hour-angle tick notches around the celestial equator ring
+  for (let h = 0; h < 24; h++) {
+    const a = (h / 24) * Math.PI * 2;
+    const isMajor = (h % 6 === 0);
+    const tick = new THREE.Mesh(
+      new THREE.BoxGeometry(isMajor ? 0.028 : 0.014, 0.014, isMajor ? 0.16 : 0.08),
+      new THREE.MeshBasicMaterial({ color: isMajor ? 0xFFCF5C : 0x35E6FF, transparent: true, opacity: 0.85 })
+    );
+    tick.position.set(Math.cos(a) * 2.38, 0, Math.sin(a) * 2.38);
+    tick.rotation.y = -a + Math.PI / 2;
+    celSphereGroup.add(tick);
+  }
+  celSphereGroup.rotation.x = 0.26;
+  celSphereGroup.rotation.z = -0.14;
+  siderealGroup.add(celSphereGroup);
+
+  // Distant Fixed Pulsar Star on Celestial Sphere (Vulpecula) + Luminous Cyan Radio Vector Beam!
+  const targetStarPos = new THREE.Vector3(1.62, 1.32, 0.68);
+  const targetStarSprite = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: cyanGlowTex,
+      color: 0x9FF8FF,
+      transparent: true,
+      opacity: 1.0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    })
+  );
+  targetStarSprite.position.copy(targetStarPos);
+  targetStarSprite.scale.set(0.95, 0.95, 1);
+  siderealGroup.add(targetStarSprite);
+
+  const targetRing = new THREE.Mesh(
+    new THREE.TorusGeometry(0.24, 0.012, 12, 48),
+    new THREE.MeshBasicMaterial({ color: 0xFFCF5C, transparent: true, opacity: 0.92 })
+  );
+  targetRing.position.copy(targetStarPos);
+  siderealGroup.add(targetRing);
+
+  // Luminous Radio Lock Vector from Earth straight out to the fixed distant star!
+  const radioVecStart = targetStarPos.clone().normalize().multiplyScalar(1.12);
+  const radioVecCurve = new THREE.LineCurve3(radioVecStart, targetStarPos);
+  const radioVecMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0.0 },
+      uOpacity: { value: 1.0 },
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      uniform float uOpacity;
+      varying vec2 vUv;
+      void main() {
+        // Incoming cosmic radio pulses traveling from distant star (vUv.x=1) -> Earth (vUv.x=0)!
+        float wave = pow(0.5 + 0.5 * sin(vUv.x * 24.0 + uTime * 9.5), 4.0);
+        vec3 col = mix(vec3(0.22, 0.88, 1.0), vec3(1.0, 0.92, 0.55), wave * 0.65);
+        gl_FragColor = vec4(col * (1.0 + wave * 0.9), (0.38 + 0.62 * wave) * uOpacity);
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  const radioVecMesh = new THREE.Mesh(new THREE.TubeGeometry(radioVecCurve, 32, 0.022, 8, false), radioVecMat);
+  siderealGroup.add(radioVecMesh);
+
+  siderealGroup.visible = false;
+  scene.add(siderealGroup);
+
+  // ---------------------------------------------------------------------------
+  // 3D OBJECT 4: BEAT 4 & COVER — ICONIC 3D JOY DIVISION / CP 1919 STACKED WAVEFORM!
+  // ---------------------------------------------------------------------------
+  const cp1919Group = new THREE.Group();
+  const cpRows = [];
+  (() => {
+    const numRows = 22;
+    const numPts = 112;
+    const rowWidth = 6.2;
+    const depthSpan = 2.75;
+    const rng = mulberry32(191921);
+
+    for (let r = 0; r < numRows; r++) {
+      const uRow = r / (numRows - 1); // 0 = back, 1 = front
+      const z = lerp(-depthSpan * 0.5, depthSpan * 0.5, uRow);
+      const yBase = lerp(0.55, -0.82, uRow);
+
+      // Build deterministic multi-subpulse profile inspired by real CP 1919 consecutive pulses!
+      const p1Center = -0.18 + (rng() - 0.5) * 0.20;
+      const p2Center = 0.08 + (rng() - 0.5) * 0.22;
+      const p3Center = 0.34 + (rng() - 0.5) * 0.18;
+      const a1 = 0.34 + rng() * 0.52;
+      const a2 = 0.42 + rng() * 0.64;
+      const a3 = 0.22 + rng() * 0.44;
+      const w1 = 0.09 + rng() * 0.05;
+      const w2 = 0.08 + rng() * 0.05;
+      const w3 = 0.09 + rng() * 0.06;
+
+      const baseHeights = new Float32Array(numPts);
+      for (let i = 0; i < numPts; i++) {
+        const xn = (i / (numPts - 1)) * 2 - 1; // -1..+1
+        const edgeMask = smoothstep(0.95, 0.52, Math.abs(xn));
+        const g1 = a1 * Math.exp(-Math.pow((xn - p1Center) / w1, 2.0));
+        const g2 = a2 * Math.exp(-Math.pow((xn - p2Center) / w2, 2.0));
+        const g3 = a3 * Math.exp(-Math.pow((xn - p3Center) / w3, 2.0));
+        const ripple = (rng() - 0.5) * 0.032;
+        baseHeights[i] = Math.max(0.0, (g1 + g2 + g3) * edgeMask + ripple * edgeMask);
+      }
+
+      // Dark occluding silhouette curtain below each line so front rows cleanly hide back rows!
+      const curtainGeo = new THREE.BufferGeometry();
+      const curtainPos = new Float32Array(numPts * 2 * 3);
+      const indices = [];
+      for (let i = 0; i < numPts; i++) {
+        const x = lerp(-rowWidth * 0.5, rowWidth * 0.5, i / (numPts - 1));
+        curtainPos[i * 6]     = x;
+        curtainPos[i * 6 + 1] = yBase + baseHeights[i];
+        curtainPos[i * 6 + 2] = z - 0.005;
+        curtainPos[i * 6 + 3] = x;
+        curtainPos[i * 6 + 4] = yBase - 0.24;
+        curtainPos[i * 6 + 5] = z - 0.005;
+        if (i < numPts - 1) {
+          const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+          indices.push(a, b, c, b, d, c);
+        }
+      }
+      curtainGeo.setAttribute('position', new THREE.BufferAttribute(curtainPos, 3));
+      curtainGeo.setIndex(indices);
+      const curtainMat = new THREE.MeshBasicMaterial({
+        color: 0x050916,
+        transparent: true,
+        opacity: 0.94,
+        side: THREE.DoubleSide,
+      });
+      const curtainMesh = new THREE.Mesh(curtainGeo, curtainMat);
+      cp1919Group.add(curtainMesh);
+
+      // Glowing crisp luminous cyan 3D ridge ribbon along the top edge!
+      const ribbonGeo = new THREE.BufferGeometry();
+      const ribbonPos = new Float32Array(numPts * 2 * 3);
+      const rIndices = [];
+      const halfThick = 0.015;
+      for (let i = 0; i < numPts; i++) {
+        const x = lerp(-rowWidth * 0.5, rowWidth * 0.5, i / (numPts - 1));
+        const y = yBase + baseHeights[i];
+        ribbonPos[i * 6]     = x;
+        ribbonPos[i * 6 + 1] = y + halfThick;
+        ribbonPos[i * 6 + 2] = z + 0.006;
+        ribbonPos[i * 6 + 3] = x;
+        ribbonPos[i * 6 + 4] = y - halfThick;
+        ribbonPos[i * 6 + 5] = z + 0.006;
+        if (i < numPts - 1) {
+          const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+          rIndices.push(a, b, c, b, d, c);
+        }
+      }
+      ribbonGeo.setAttribute('position', new THREE.BufferAttribute(ribbonPos, 3));
+      ribbonGeo.setIndex(rIndices);
+
+      const ridgeColor = new THREE.Color().lerpColors(
+        new THREE.Color(0x1E9BFF),
+        new THREE.Color(0x88F9FF),
+        uRow
+      );
+      const ribbonMat = new THREE.MeshBasicMaterial({
+        color: ridgeColor,
+        transparent: true,
+        opacity: 0.92,
+        side: THREE.DoubleSide,
+      });
+      const ribbonMesh = new THREE.Mesh(ribbonGeo, ribbonMat);
+      cp1919Group.add(ribbonMesh);
+
+      cpRows.push({
+        uRow,
+        yBase,
+        baseHeights,
+        curtainGeo,
+        curtainMat,
+        ribbonGeo,
+        ribbonMat,
+        baseColor: ridgeColor.clone(),
+        numPts,
+        rowWidth,
+        halfThick,
+      });
+    }
+  })();
+  cp1919Group.visible = false;
+  scene.add(cp1919Group);
+
+  function updateCP1919(pulsePhase, ampBoost = 1.0, opacity = 1.0) {
+    // pulsePhase in [0, 1): travelling wave crest races from back row (0) -> front row (1)!
+    for (let r = 0; r < cpRows.length; r++) {
+      const row = cpRows[r];
+      const dist = Math.abs(((row.uRow - pulsePhase) + 1.5) % 1.0 - 0.5);
+      const waveBoost = Math.exp(-Math.pow(dist / 0.14, 2.0));
+      const scaleH = ampBoost * (0.86 + 0.52 * waveBoost);
+
+      const cPos = row.curtainGeo.attributes.position.array;
+      const rPos = row.ribbonGeo.attributes.position.array;
+      for (let i = 0; i < row.numPts; i++) {
+        const y = row.yBase + row.baseHeights[i] * scaleH;
+        cPos[i * 6 + 1] = y;
+        rPos[i * 6 + 1] = y + row.halfThick * (1.0 + waveBoost * 0.55);
+        rPos[i * 6 + 4] = y - row.halfThick * (1.0 + waveBoost * 0.55);
+      }
+      row.curtainGeo.attributes.position.needsUpdate = true;
+      row.ribbonGeo.attributes.position.needsUpdate = true;
+      row.ribbonMat.color.copy(row.baseColor).lerp(new THREE.Color(0xFFFFFF), waveBoost * 0.65);
+      row.ribbonMat.opacity = clamp((0.72 + 0.28 * waveBoost) * opacity, 0, 1);
+      row.curtainMat.opacity = 0.94 * opacity;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // 3D OBJECT 5: BEAT 5 — 1974 NOBEL PRIZE CITATION PLATE + REDLINE + SHATTER SHARDS
+  // ---------------------------------------------------------------------------
+  const nobelPlateGroup = new THREE.Group();
+  const plateW = 3.25, plateH = 4.06;
+  const nobelPlateMat = new THREE.MeshStandardMaterial({
+    map: nobel1974Tex,
+    roughness: 0.34,
+    metalness: 0.18,
+    transparent: true,
+    opacity: 0.98,
+  });
+  const nobelPlateMesh = new THREE.Mesh(new THREE.BoxGeometry(plateW, plateH, 0.08), [
+    new THREE.MeshStandardMaterial({ color: 0xB8943A, metalness: 0.7, roughness: 0.3 }),
+    new THREE.MeshStandardMaterial({ color: 0xB8943A, metalness: 0.7, roughness: 0.3 }),
+    new THREE.MeshStandardMaterial({ color: 0xB8943A, metalness: 0.7, roughness: 0.3 }),
+    new THREE.MeshStandardMaterial({ color: 0xB8943A, metalness: 0.7, roughness: 0.3 }),
+    nobelPlateMat,
+    new THREE.MeshStandardMaterial({ color: 0x0B1222, roughness: 0.5 }),
+  ]);
+  nobelPlateGroup.add(nobelPlateMesh);
+
+  // Glowing crimson omission redline slash right across Jocelyn Bell's missing slot!
+  const redlineMat = makeRedlineShader();
+  const redlineMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.68, 0.11), redlineMat);
+  // Jocelyn Bell slot is around y = 988..1122 of 1280px -> normalized y = (0.5 - 1055/1280) * plateH = -1.32
+  redlineMesh.position.set(0.0, -1.31, 0.056);
+  nobelPlateGroup.add(redlineMesh);
+
+  nobelPlateGroup.visible = false;
+  scene.add(nobelPlateGroup);
+
+  // 52 Spinning 3D Golden Shatter Shards for Beat 6 ("won three million dollars")!
+  const shatterData = (() => {
+    const group = new THREE.Group();
+    const rng = mulberry32(201809);
+    const shards = [];
+    const shardMat = new THREE.MeshStandardMaterial({
+      color: 0xFFE28A,
+      emissive: 0xFFAE28,
+      emissiveIntensity: 0.88,
+      metalness: 0.78,
+      roughness: 0.22,
+      transparent: true,
+      opacity: 1.0,
+      side: THREE.DoubleSide,
+    });
+    for (let i = 0; i < 52; i++) {
+      const geo = new THREE.BufferGeometry();
+      const s = 0.14 + rng() * 0.24;
+      const verts = new Float32Array([
+        0, s, 0,
+        -s * (0.6 + rng() * 0.5), -s * 0.5, 0,
+        s * (0.6 + rng() * 0.5), -s * 0.4, 0,
+      ]);
+      geo.setAttribute('position', new THREE.BufferAttribute(verts, 3));
+      geo.computeVertexNormals();
+      const mesh = new THREE.Mesh(geo, shardMat.clone());
+      const x0 = (rng() - 0.5) * 2.4;
+      const y0 = (rng() - 0.5) * 3.0;
+      const dir = new THREE.Vector3(x0 + (rng() - 0.5) * 0.8, y0 + (rng() - 0.5) * 0.8, 0.6 + rng() * 1.6).normalize();
+      shards.push({
+        mesh,
+        p0: new THREE.Vector3(x0, y0, 0),
+        vel: dir.multiplyScalar(2.4 + rng() * 4.2),
+        rotVel: new THREE.Vector3((rng() - 0.5) * 8, (rng() - 0.5) * 8, (rng() - 0.5) * 8),
+      });
+      group.add(mesh);
+    }
+    group.visible = false;
+    scene.add(group);
+    return { group, shards };
+  })();
+
+  function updateShatter(prog, origin) {
+    if (prog <= 0.001 || prog >= 0.999) {
+      shatterData.group.visible = false;
+      return;
+    }
+    shatterData.group.visible = true;
+    const e = easeOutCubic(prog);
+    const alpha = 1.0 - smoothstep(0.45, 0.98, prog);
+    for (const sh of shatterData.shards) {
+      sh.mesh.position.set(
+        origin.x + sh.p0.x + sh.vel.x * e,
+        origin.y + sh.p0.y + sh.vel.y * e,
+        origin.z + sh.vel.z * e
+      );
+      sh.mesh.rotation.set(sh.rotVel.x * e, sh.rotVel.y * e, sh.rotVel.z * e);
+      sh.mesh.material.opacity = alpha;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // 3D OBJECT 6: BEAT 6 — GOLDEN SCHOLARSHIP STARLIGHT STREAM PARTICLES
+  // ---------------------------------------------------------------------------
+  const scholarParticles = (() => {
+    const count = 1100;
+    const rng = mulberry32(2018300);
+    const pos = new Float32Array(count * 3);
+    const col = new Float32Array(count * 3);
+    const sz = new Float32Array(count);
+    const dirs = [];
+    const speeds = new Float32Array(count);
+    const delays = new Float32Array(count);
+    const isStarNode = new Uint8Array(count);
+    const pal = [
+      new THREE.Color('#FFF4C4'),
+      new THREE.Color('#FFCF5C'),
+      new THREE.Color('#FFB83A'),
+      new THREE.Color('#82F4FF'),
+    ];
+    for (let i = 0; i < count; i++) {
+      const th = Math.acos(2 * rng() - 1);
+      const ph = rng() * Math.PI * 2;
+      dirs.push(new THREE.Vector3(Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph) * 0.55));
+      const isNode = i < 48; // 48 radiant "young scholar stars" blooming brightly at outer endpoints!
+      isStarNode[i] = isNode ? 1 : 0;
+      speeds[i] = isNode ? (1.9 + rng() * 2.1) : (1.2 + rng() * 3.8);
+      delays[i] = isNode ? (rng() * 0.35) : (rng() * 0.55);
+      const c = isNode ? pal[i % 2] : pal[Math.floor(rng() * pal.length)];
+      col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+      sz[i] = isNode ? (5.5 + rng() * 4.5) : (1.4 + rng() * 2.8);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute('aColor', new THREE.BufferAttribute(col, 3));
+    geo.setAttribute('aSize', new THREE.BufferAttribute(sz, 1));
+    const mat = makeStarPointsMaterial(1.15, 115.0, 32.0);
+    const pts = new THREE.Points(geo, mat);
+    pts.visible = false;
+    scene.add(pts);
+    return { pts, geo, mat, count, dirs, speeds, delays, isStarNode };
+  })();
+
+  function updateScholarParticles(prog, origin) {
+    if (prog <= 0.005) {
+      scholarParticles.pts.visible = false;
+      return;
+    }
+    scholarParticles.pts.visible = true;
+    scholarParticles.mat.uniforms.uOpacity.value = smoothstep(0.0, 0.25, prog) * 0.95;
+    const arr = scholarParticles.geo.attributes.position.array;
+    for (let i = 0; i < scholarParticles.count; i++) {
+      const localP = clamp((prog - scholarParticles.delays[i]) / 0.85, 0, 1.8);
+      const d = scholarParticles.dirs[i];
+      const rad = easeOutCubic(Math.min(localP, 1.0)) * scholarParticles.speeds[i] + Math.max(0, localP - 1.0) * 0.35;
+      const swirlAng = localP * (scholarParticles.isStarNode[i] ? 0.35 : 0.72);
+      const cs = Math.cos(swirlAng), sn = Math.sin(swirlAng);
+      const dx = d.x * cs - d.y * sn;
+      const dy = d.x * sn + d.y * cs;
+      arr[i * 3]     = origin.x + dx * rad;
+      arr[i * 3 + 1] = origin.y + dy * rad;
+      arr[i * 3 + 2] = origin.z + d.z * rad;
+    }
+    scholarParticles.geo.attributes.position.needsUpdate = true;
+  }
+
+  // ---------------------------------------------------------------------------
+  // HUD Element References & Helpers
+  // ---------------------------------------------------------------------------
+  const flashEl = document.getElementById('flash-layer');
+  const eraBar = document.getElementById('era-bar');
+  const eraPillLeft = document.getElementById('era-pill-left');
+  const eraLeftText = document.getElementById('era-left-text');
+  const eraPillRight = document.getElementById('era-pill-right');
+  const eraRightText = document.getElementById('era-right-text');
+
+  const hookHeadline = document.getElementById('hook-headline');
+  const scruffHud = document.getElementById('scruff-hud');
+  const noiseStamp = document.getElementById('noise-stamp');
+  const siderealHud = document.getElementById('sidereal-hud');
+  const dayCell1 = document.getElementById('day-cell-1');
+  const dayCell2 = document.getElementById('day-cell-2');
+  const dayCell3 = document.getElementById('day-cell-3');
+  const lgmHud = document.getElementById('lgm-hud');
+  const lgmCard = document.getElementById('lgm-card');
+  const lgmKicker = document.getElementById('lgm-kicker');
+  const lgmMain = document.getElementById('lgm-main');
+  const prizeBadge = document.getElementById('prize-badge');
+
+  const lowerCallout = document.getElementById('lower-callout');
+  const calloutCard = document.getElementById('callout-card');
+  const calloutKicker = document.getElementById('callout-kicker');
+  const calloutMain = document.getElementById('callout-main');
+  const calloutSub = document.getElementById('callout-sub');
+
+  const finaleCard = document.getElementById('finale-card');
+  const brandFooter = document.getElementById('brand-footer');
+
+  function setEra(opacity, leftCls, leftTxt, rightCls, rightTxt) {
+    eraBar.style.opacity = String(clamp(opacity, 0, 1));
+    eraPillLeft.className = 'era-pill' + (leftCls ? ' ' + leftCls : '');
+    eraLeftText.textContent = leftTxt;
+    eraPillRight.className = 'era-pill' + (rightCls ? ' ' + rightCls : '');
+    eraRightText.textContent = rightTxt;
+  }
+
+  function setCallout(opacity, theme, kicker, mainTxt, subTxt) {
+    lowerCallout.style.opacity = String(clamp(opacity, 0, 1));
+    calloutCard.className = 'callout-card' + (theme ? ' ' + theme : '');
+    calloutKicker.textContent = kicker || '';
+    calloutMain.textContent = mainTxt || '';
+    calloutSub.textContent = subTxt || '';
+  }
+
+  const DEFAULT_CUES = {
+    cue_1967: 0.05,
+    cue_advisor_nobel: 4.5,
+    cue_jocelyn_bell: 7.4,
+    cue_radio_smudge: 8.8,
+    cue_dismissed_noise: 10.6,
+    cue_noise_word: 11.4,
+    cue_then_noticed: 12.2,
+    cue_four_minutes: 13.8,
+    cue_four_minutes_end: 15.8,
+    cue_earth_spin: 16.2,
+    cue_pulsing: 19.1,
+    cue_joked_aliens: 21.8,
+    cue_aliens_word: 22.9,
+    cue_proved_pulsar: 23.6,
+    cue_pulsar_word: 25.1,
+    cue_1974: 26.2,
+    cue_skipped_name: 27.6,
+    cue_skipped_word: 27.6,
+    cue_nobell_prize: 29.2,
+    cue_years_later: 31.8,
+    cue_three_million: 33.1,
+    cue_three_word: 33.4,
+    cue_every_cent: 35.1,
+    cue_took_trophy: 37.3,
+    cue_changed_astro: 38.6,
+    pulsar_phase0_sec: 0.25,
+    pulsar_period_sec: 1.3373,
+    sidereal_tick_times: [13.8, 14.4, 15.0, 15.6],
+    total_duration: 40.5,
+  };
+
+  // Helper: compute exact lighthouse sweep pulse intensity synced to 1.3373s audio radio blips!
+  function getPulsarSweep(t, phase0, period) {
+    // At t = phase0 + k * period, spinAngle = 0 -> front tilted jet points straight toward +Z (camera)!
+    const cycles = (t - phase0) / period;
+    const phaseFrac = ((cycles % 1.0) + 1.0) % 1.0; // 0 right at blip!
+    // Spin angle around Y so north pole (tilted +X by +0.49 around Z -> rotated Y by -PI/2 puts it toward +Z!)
+    const spinY = -Math.PI * 0.5 + cycles * Math.PI * 2.0;
+    // Narrow bright lighthouse flash right at phaseFrac ~ 0 (or 1)
+    const dist = Math.min(phaseFrac, 1.0 - phaseFrac);
+    const beamHit = Math.exp(-Math.pow(dist / 0.085, 2.0));
+    return { spinY, phaseFrac, beamHit };
+  }
+
+  // ---------------------------------------------------------------------------
+  // DETERMINISTIC FRAME RENDERER (Called by Playwright at exact 30 FPS)
+  // ---------------------------------------------------------------------------
+  window.renderFrame = function renderFrame(t, timeline) {
+    const c = (timeline && timeline.cues) ? Object.assign({}, DEFAULT_CUES, timeline.cues) : DEFAULT_CUES;
+    const period = c.pulsar_period_sec || 1.3373;
+    const phase0 = c.pulsar_phase0_sec || 0.25;
+    const sweep = getPulsarSweep(t, phase0, period);
+
+    // Reset per-frame visibility & HUD states
+    pulsarGroup.visible = true;
+    stripChartGroup.visible = false;
+    siderealGroup.visible = false;
+    cp1919Group.visible = false;
+    nobelPlateGroup.visible = false;
+    shatterData.group.visible = false;
+    scholarParticles.pts.visible = false;
+
+    flashEl.style.opacity = '0';
+    eraBar.style.opacity = '0';
+    hookHeadline.style.opacity = '0';
+    scruffHud.style.opacity = '0';
+    noiseStamp.style.opacity = '0';
+    siderealHud.style.opacity = '0';
+    lgmHud.style.opacity = '0';
+    prizeBadge.style.opacity = '0';
+    lowerCallout.style.opacity = '0';
+    finaleCard.style.opacity = '0';
+    brandFooter.style.opacity = '0';
+
+    // Default Pulsar & Sky parameters
+    bgStarsGroup.rotation.y = t * 0.012;
+    bgStarsGroup.rotation.x = Math.sin(t * 0.05) * 0.04;
+    skyDomeMat.uniforms.uTint.value.set('#0A1530');
+    skyDomeMat.uniforms.uCyanGlow.value = 0.58;
+    skyDomeMat.uniforms.uGoldGlow.value = 0.0;
+
+    pulsarSpinPivot.rotation.y = sweep.spinY;
+    pulsarCoreMat.uniforms.uTime.value = t;
+    pulsarCoreMat.uniforms.uGoldShift.value = 0.0;
+    pulsarCoreMat.uniforms.uCoolDim.value = 0.0;
+    pulsarCoreMat.uniforms.uPulseFlash.value = sweep.beamHit;
+
+    beamCoreMat.uniforms.uTime.value = t;
+    beamMidMat.uniforms.uTime.value = t;
+    beamWideMat.uniforms.uTime.value = t;
+    beamCoreMat.uniforms.uGoldShift.value = 0.0;
+    beamMidMat.uniforms.uGoldShift.value = 0.0;
+    beamWideMat.uniforms.uGoldShift.value = 0.0;
+    beamCoreMat.uniforms.uOpacity.value = 0.92;
+    beamMidMat.uniforms.uOpacity.value = 0.62;
+    beamWideMat.uniforms.uOpacity.value = 0.30;
+
+    dipoleArcMat.uniforms.uTime.value = t;
+    dipoleArcMat.uniforms.uOpacity.value = 0.44;
+    dipoleArcMat.uniforms.uGoldShift.value = 0.0;
+
+    pulsarInnerFresnel.uniforms.uColor.value.set('#88F6FF');
+    pulsarOuterFresnel.uniforms.uColor.value.set('#28D6FF');
+    pulsarInnerFresnel.uniforms.uOpacity.value = 1.0;
+    pulsarOuterFresnel.uniforms.uOpacity.value = 1.0;
+
+    pulsarCoronaMat.map = cyanGlowTex;
+    pulsarCoronaMat.color.set('#9AF6FF');
+    pulsarCoronaMat.opacity = 0.88 + sweep.beamHit * 0.12;
+    pulsarCorona.scale.setScalar(3.9 + sweep.beamHit * 0.75);
+
+    pulsarFlareMat.color.set('#D8FCFF');
+    pulsarFlareMat.opacity = 0.44 + sweep.beamHit * 0.48;
+    pulsarFlare.scale.set(5.8 + sweep.beamHit * 3.2, 0.44 + sweep.beamHit * 0.34, 1);
+
+    // Beat boundaries derived directly from timeline.json
+    const tB2 = c.cue_jocelyn_bell - 0.22;
+    const tB3 = c.cue_then_noticed - 0.22;
+    const tB4 = c.cue_pulsing - 0.18;
+    const tB5 = c.cue_1974 - 0.18;
+    const tB6 = c.cue_years_later - 0.12;
+
+    // -------------------------------------------------------------------------
+    // BEAT 1: BLAZING 3D SPINNING PULSAR HOOK (0.00s -> tB2)
+    // -------------------------------------------------------------------------
+    if (t < tB2) {
+      // 100% BRIGHT AT t = 0.00s!
+      const drift = clamp(t / Math.max(tB2, 0.1), 0, 1);
+      pulsarGroup.position.set(0.0, lerp(-0.08, -0.02, drift), 0.0);
+      pulsarGroup.scale.setScalar(lerp(0.96, 0.90, drift));
+      pulsarGroup.rotation.set(0.22, 0.0, -0.26);
+
+      camera.position.set(Math.sin(t * 0.35) * 0.18, 0.04, lerp(8.15, 8.45, drift));
+      camera.lookAt(0.0, -0.04, 0.0);
+
+      // Subtle luminous lens-flare pulse every 1.3373s when lighthouse jet sweeps camera!
+      flashEl.style.background = 'radial-gradient(circle at 50% 51%, rgba(200,250,255,0.72) 0%, rgba(53,230,255,0.26) 44%, rgba(4,6,16,0) 76%)';
+      flashEl.style.opacity = String(sweep.beamHit * 0.34);
+
+      // Bold Upper Headline (100% bright at t=0.00s, fades cleanly at t=3.0s)
+      const hookFade = 1.0 - smoothstep(2.55, 3.05, t);
+      hookHeadline.style.opacity = String(hookFade);
+
+      const eraIn = smoothstep(3.00, 3.55, t);
+      setEra(eraIn, 'cyan', '1967 · CAMBRIDGE, UK', 'muted', 'PSR B1919+21');
+
+      if (t >= c.cue_advisor_nobel - 0.15) {
+        const op = smoothstep(c.cue_advisor_nobel - 0.15, c.cue_advisor_nobel + 0.35, t);
+        setCallout(op, 'gold', '1967 DISCOVERY · 1974 PRIZE', 'HER ADVISOR TOOK THE NOBEL', 'THE FIRST PULSAR EVER DETECTED');
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // BEAT 2: THE QUARTER-INCH "SCRUFF" (tB2 -> tB3)
+    // -------------------------------------------------------------------------
+    else if (t < tB3) {
+      const local = t - tB2;
+      const enter = easeOutCubic(clamp(local / 0.75, 0, 1));
+      const pan = easeInOutCubic(clamp(local / Math.max(tB3 - tB2, 0.1), 0, 1));
+
+      // Pulsar glides softly into deep upper background as glowing witness
+      pulsarGroup.position.set(0.0, 1.62, -3.9);
+      pulsarGroup.scale.setScalar(0.46);
+      pulsarCoronaMat.opacity = 0.30;
+      pulsarFlareMat.opacity = 0.14;
+      beamCoreMat.uniforms.uOpacity.value = 0.36;
+      beamMidMat.uniforms.uOpacity.value = 0.22;
+      beamWideMat.uniforms.uOpacity.value = 0.10;
+      dipoleArcMat.uniforms.uOpacity.value = 0.22;
+
+      // 3D Glass-and-Cyan 1967 Radio Strip-Chart Ribbon sweeps smoothly across center!
+      stripChartGroup.visible = true;
+      stripChartGroup.position.set(lerp(1.4, -0.10, enter) + lerp(0.18, -0.12, pan), -0.06, lerp(-0.6, 0.85, enter));
+      stripChartGroup.rotation.set(0.10, lerp(0.24, -0.08, pan), -0.02);
+      stripChartGroup.scale.setScalar(lerp(0.68, 0.76, enter));
+
+      // Magnifying reticle locks smoothly onto the tight "SCRUFF" cluster!
+      const lockP = easeOutBack(clamp((t - (c.cue_radio_smudge - 0.25)) / 0.65, 0, 1));
+      reticleGroup.visible = lockP > 0.02;
+      reticleGroup.scale.setScalar(Math.max(0.01, lerp(1.65, 1.0, lockP)));
+      reticleGroup.rotation.z = t * 0.42;
+
+      camera.position.set(lerp(-0.18, 0.10, pan), 0.02, 8.20);
+      camera.lookAt(0.0, -0.06, 0.4);
+
+      setEra(1.0, 'cyan', 'NOV 1967 · CAMBRIDGE', 'muted', '81.5 MHz RADIO ARRAY');
+      scruffHud.style.opacity = String(smoothstep(0.15, 0.65, local));
+
+      // On "dismissed as noise": stark muted crimson stamp slams cleanly onto chart!
+      const tNoise = c.cue_dismissed_noise;
+      const stampP = clamp((t - (tNoise - 0.05)) / 0.24, 0, 1);
+      if (stampP > 0.01) {
+        noiseStamp.style.opacity = String(stampP);
+        const sScale = lerp(1.45, 1.0, easeOutBack(stampP));
+        noiseStamp.style.transform = `rotate(-9deg) scale(${sScale.toFixed(3)})`;
+      }
+
+      if (t >= tNoise - 0.10) {
+        setCallout(
+          smoothstep(tNoise - 0.10, tNoise + 0.30, t),
+          'crimson',
+          'ADVISOR VERDICT · 1967',
+          'DISMISSED AS “NOISE”',
+          'ASSUMED TO BE MAN-MADE RADIO INTERFERENCE'
+        );
+      } else {
+        setCallout(
+          smoothstep(0.20, 0.65, local),
+          'cyan',
+          'JOCELYN BELL · GRADUATE STUDENT',
+          '1/4 INCH OF “SCRUFF”',
+          'SPOTTED BY HAND ACROSS 400 FEET OF CHART PAPER'
+        );
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // BEAT 3: THE 4-MINUTE SIDEREAL CLOCK PROOF (tB3 -> tB4)
+    // -------------------------------------------------------------------------
+    else if (t < tB4) {
+      const local = t - tB3;
+      const enter = easeOutCubic(clamp(local / 0.85, 0, 1));
+
+      pulsarGroup.visible = false;
+      siderealGroup.visible = true;
+
+      // Position 3D Earth + Celestial Sphere cleanly between top Clock HUD (y<=606) and lower callout (y>=1188)
+      siderealGroup.position.set(-0.22, 0.08, 0.25);
+      siderealGroup.scale.setScalar(lerp(0.58, 0.72, enter));
+
+      // Rotate Earth briskly across consecutive sidereal rotations; keep UK visible facing viewer on entry
+      earthSpinPivot.rotation.y = -1.35 + local * 0.68;
+      cloudsMesh.rotation.y = local * 0.12;
+      celSphereGroup.rotation.y = local * 0.08;
+      targetRing.lookAt(camera.position);
+      radioVecMat.uniforms.uTime.value = t;
+
+      // Pulse target star subtly on each sidereal clock tick
+      const ticks = c.sidereal_tick_times || [c.cue_four_minutes, c.cue_four_minutes + 0.55, c.cue_four_minutes + 1.1, c.cue_four_minutes + 1.65];
+      let tickFlash = 0;
+      for (const tt of ticks) {
+        tickFlash = Math.max(tickFlash, Math.exp(-Math.pow((t - tt) / 0.11, 2.0)));
+      }
+      targetStarSprite.scale.setScalar(0.92 + tickFlash * 0.52);
+
+      camera.position.set(lerp(0.24, -0.14, clamp(local / Math.max(tB4 - tB3, 0.1), 0, 1)), 0.16, 8.45);
+      camera.lookAt(-0.10, 0.02, 0.20);
+
+      setEra(1.0, 'cyan', 'SIDEREAL PROOF', 'muted', 'EARTH VS. FIXED STARS');
+      siderealHud.style.opacity = String(smoothstep(0.10, 0.55, local));
+
+      // Step active night cleanly across DAY 1 (00:00) -> DAY 2 (23:56) -> DAY 3 (23:52) synced to audio ticks!
+      const t2 = ticks[1] || (c.cue_four_minutes + 0.55);
+      const t3 = ticks[2] || (c.cue_four_minutes + 1.15);
+      const activeDay = (t < t2) ? 1 : (t < t3 ? 2 : 3);
+      dayCell1.className = 'day-cell' + (activeDay === 1 ? ' active' : '');
+      dayCell2.className = 'day-cell' + (activeDay === 2 ? ' active' : '');
+      dayCell3.className = 'day-cell' + (activeDay === 3 ? ' active' : '');
+
+      setCallout(
+        smoothstep(0.18, 0.65, local),
+        'cyan',
+        '23h 56m · SIDEREAL DAY',
+        '4 MIN EARLIER = DEEP SPACE',
+        'LOCKED TO THE STARS — NOT A LOCAL EARTH SIGNAL'
+      );
+    }
+
+    // -------------------------------------------------------------------------
+    // BEAT 4: LGM-1 TO PULSAR REVEAL (tB4 -> tB5)
+    // -------------------------------------------------------------------------
+    else if (t < tB5) {
+      const local = t - tB4;
+      const tReveal = c.cue_proved_pulsar;
+      const morph = easeInOutCubic(clamp((t - (tReveal - 0.10)) / 1.15, 0, 1));
+
+      // Phase 4A: Iconic 3D Joy Division / CP 1919 Stacked Cyan Waveform cleanly BELOW LGM-1 HUD!
+      // Phase 4B: Camera dives through waveform straight back onto blazing 3D Neutron Star!
+      cp1919Group.visible = morph < 0.96;
+      cp1919Group.position.set(0.0, lerp(-0.36, -0.68, morph), lerp(0.95, 3.8, morph));
+      cp1919Group.rotation.set(lerp(0.30, 0.44, morph), Math.sin(t * 0.45) * 0.06, 0.0);
+      cp1919Group.scale.setScalar(lerp(0.76, 1.12, morph));
+      updateCP1919(sweep.phaseFrac, 0.92 + sweep.beamHit * 0.22, 1.0 - smoothstep(0.35, 0.94, morph));
+
+      // Blazing 3D Spinning Neutron Star looms behind the waveform, then takes center stage on "pulsar"!
+      pulsarGroup.visible = true;
+      pulsarGroup.position.set(0.0, lerp(0.68, -0.02, morph), lerp(-2.8, 0.25, morph));
+      pulsarGroup.scale.setScalar(lerp(0.54, 0.98, morph));
+      pulsarGroup.rotation.set(0.24, 0.0, -0.28);
+      pulsarCoronaMat.opacity = lerp(0.52, 0.96, morph);
+      pulsarFlareMat.opacity = lerp(0.28, 0.60, morph) + sweep.beamHit * 0.40;
+
+      camera.position.set(Math.sin(t * 0.5) * 0.16, 0.06, lerp(8.30, 7.65, morph));
+      camera.lookAt(0.0, -0.02, 0.0);
+
+      // Crisp lens-flare flash synced to EVERY 1.3373s radio heartbeat blip!
+      flashEl.style.background = 'radial-gradient(circle at 50% 50%, rgba(190,250,255,0.78) 0%, rgba(53,230,255,0.28) 46%, rgba(4,6,16,0) 78%)';
+      flashEl.style.opacity = String(sweep.beamHit * lerp(0.32, 0.48, morph));
+
+      lgmHud.style.opacity = String(smoothstep(0.08, 0.45, local));
+
+      if (morph < 0.45) {
+        setEra(1.0, 'cyan', 'PULSE PERIOD · 1.33730 s', 'muted', 'CP 1919 WAVEFORM');
+        lgmCard.className = 'lgm-card';
+        lgmKicker.textContent = 'CAMBRIDGE RADIO TELEMETRY · 1967';
+        lgmMain.textContent = 'LGM-1 (“LITTLE GREEN MEN”) · P = 1.33730 s';
+        setCallout(
+          smoothstep(0.15, 0.55, local),
+          'cyan',
+          'CLOCKWORK RADIO PULSES',
+          'TOO REGULAR TO BE NATURAL?',
+          'JOCELYN BELL FOUND 3 MORE ACROSS THE SKY'
+        );
+      } else {
+        setEra(1.0, 'gold', 'DISCOVERY CONFIRMED', 'cyan', 'NEUTRON STAR');
+        lgmCard.className = 'lgm-card gold';
+        lgmKicker.textContent = 'FIRST PULSAR IDENTIFIED · FEB 1968';
+        lgmMain.textContent = 'PSR B1919+21 · PULSAR';
+        setCallout(
+          1.0,
+          'cyan',
+          '~20 KM WIDE · 1.4 SOLAR MASSES',
+          'SPINNING DEAD NEUTRON STAR',
+          'TWIN RADIO JETS SWEEPING EVERY 1.3373 SECONDS'
+        );
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // BEAT 5: 1974 "NO-BELL" PRIZE (tB5 -> tB6)
+    // -------------------------------------------------------------------------
+    else if (t < tB6) {
+      const local = t - tB5;
+      const enter = easeOutCubic(clamp(local / 0.80, 0, 1));
+      const coolIn = smoothstep(0.0, 0.70, local);
+
+      // Dramatic cool steel-blue chiaroscuro pulsar backdrop behind Nobel citation plate
+      pulsarGroup.position.set(0.0, 0.25, -3.2);
+      pulsarGroup.scale.setScalar(1.04);
+      pulsarCoreMat.uniforms.uCoolDim.value = coolIn * 0.94;
+      pulsarCoronaMat.color.set('#3A689C');
+      pulsarCoronaMat.opacity = lerp(0.65, 0.22, coolIn);
+      pulsarFlareMat.opacity = 0.08;
+      beamCoreMat.uniforms.uOpacity.value = 0.16;
+      beamMidMat.uniforms.uOpacity.value = 0.10;
+      beamWideMat.uniforms.uOpacity.value = 0.05;
+      dipoleArcMat.uniforms.uOpacity.value = 0.10;
+      skyDomeMat.uniforms.uTint.value.set('#070E1E');
+      skyDomeMat.uniforms.uCyanGlow.value = 0.12;
+
+      // Floating Translucent 3D 1974 Nobel Prize Citation Plate scaled cleanly to fit strictly
+      // inside y = 480..1150px -> ZERO overlap with top era-bar (y<=448) or lower callout (y>=1188)!
+      nobelPlateGroup.visible = true;
+      nobelPlateGroup.position.set(0.0, lerp(-0.55, 0.44, enter), lerp(-0.8, 0.50, enter));
+      nobelPlateGroup.rotation.set(0.025, lerp(-0.26, 0.04, enter) + Math.sin(t * 0.7) * 0.022, -0.010);
+      nobelPlateGroup.scale.setScalar(0.59);
+
+      // On "skipped her name": glowing redline draws across Jocelyn Bell's missing slot + thud camera shake!
+      const tSkip = c.cue_skipped_word || c.cue_skipped_name;
+      const slashProg = easeOutCubic(clamp((t - (tSkip - 0.06)) / 0.52, 0, 1));
+      redlineMat.uniforms.uProgress.value = slashProg;
+
+      let shakeX = 0, shakeY = 0;
+      if (t >= tSkip && t < tSkip + 0.34) {
+        const dec = Math.exp(-(t - tSkip) / 0.09);
+        shakeX = Math.sin((t - tSkip) * 84) * 0.075 * dec;
+        shakeY = Math.cos((t - tSkip) * 92) * 0.055 * dec;
+      }
+      camera.position.set(shakeX, 0.05 + shakeY, 8.25);
+      camera.lookAt(0.0, 0.02, 0.35);
+
+      const thudFlash = Math.exp(-Math.pow((t - tSkip) / 0.15, 2.0)) * 0.42;
+      flashEl.style.background = 'radial-gradient(circle at 50% 56%, rgba(255,75,105,0.72) 0%, rgba(160,18,40,0.22) 48%, rgba(4,6,16,0) 80%)';
+      flashEl.style.opacity = String(thudFlash);
+
+      setEra(1.0, 'crimson', '1974 · STOCKHOLM', 'muted', 'NOBEL PRIZE IN PHYSICS');
+
+      if (t >= c.cue_nobell_prize - 0.15) {
+        setCallout(
+          smoothstep(c.cue_nobell_prize - 0.15, c.cue_nobell_prize + 0.25, t),
+          'crimson',
+          'HISTORICAL PROTEST · 1974',
+          '“THE NO-BELL PRIZE”',
+          'ASTRONOMERS CONDEMNED LEAVING HER OFF THE CITATION'
+        );
+      } else {
+        setCallout(
+          smoothstep(0.20, 0.65, local),
+          'crimson',
+          '1974 NOBEL CITATION',
+          'JOCELYN BELL — OMITTED',
+          'AWARDED TO RYLE & HEWISH FOR HER PULSAR DISCOVERY'
+        );
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // BEAT 6: THE $3M VINDICATION & MIC-DROP FINALE (tB6 -> END)
+    // -------------------------------------------------------------------------
+    else {
+      const tThree = c.cue_three_word || c.cue_three_million;
+      const tDonate = c.cue_every_cent;
+      const tFinale = c.cue_took_trophy;
+
+      // 1) Shatter the 1974 exclusion plate right on "three million dollars"!
+      const shatterProg = clamp((t - (tThree - 0.12)) / 1.45, 0, 1);
+      if (t < tThree - 0.04) {
+        nobelPlateGroup.visible = true;
+        nobelPlateGroup.position.set(0.0, 0.44, 0.50);
+        nobelPlateGroup.rotation.set(0.025, 0.04, -0.010);
+        nobelPlateGroup.scale.setScalar(0.59);
+        redlineMat.uniforms.uProgress.value = 1.0;
+      }
+      updateShatter(shatterProg, new THREE.Vector3(0.0, 0.44, 0.50));
+
+      const goldFlash = Math.exp(-Math.pow((t - tThree) / 0.30, 2.0)) * 0.62;
+      flashEl.style.background = 'radial-gradient(circle at 50% 48%, rgba(255,242,180,0.86) 0%, rgba(255,207,92,0.34) 46%, rgba(4,6,16,0) 82%)';
+      flashEl.style.opacity = String(goldFlash);
+
+      const riseProg = easeOutCubic(clamp((t - (tThree - 0.20)) / 1.25, 0, 1));
+      const finaleIn = smoothstep(tFinale - 0.18, tFinale + 0.45, t);
+
+      // Blazing 3D Spinning Pulsar rises in radiant Warm Gold + Starlight!
+      pulsarGroup.visible = true;
+      pulsarGroup.position.set(0.0, lerp(0.20, -0.10, riseProg) - finaleIn * 0.22, lerp(-2.6, -0.15, riseProg) - finaleIn * 0.72);
+      pulsarGroup.scale.setScalar(lerp(1.02, 0.94, riseProg));
+      pulsarCoreMat.uniforms.uCoolDim.value = Math.max(0, 1.0 - riseProg * 1.45);
+      pulsarCoreMat.uniforms.uGoldShift.value = 0.95 * riseProg;
+      pulsarInnerFresnel.uniforms.uColor.value.set(riseProg > 0.30 ? '#FFE285' : '#88F6FF');
+      pulsarOuterFresnel.uniforms.uColor.value.set(riseProg > 0.30 ? '#FFB83A' : '#28D6FF');
+      beamCoreMat.uniforms.uGoldShift.value = 0.85 * riseProg;
+      beamMidMat.uniforms.uGoldShift.value = 0.82 * riseProg;
+      beamWideMat.uniforms.uGoldShift.value = 0.78 * riseProg;
+      beamCoreMat.uniforms.uOpacity.value = lerp(0.22, 0.88, riseProg);
+      beamMidMat.uniforms.uOpacity.value = lerp(0.12, 0.58, riseProg);
+      beamWideMat.uniforms.uOpacity.value = lerp(0.06, 0.28, riseProg);
+      dipoleArcMat.uniforms.uGoldShift.value = 0.88 * riseProg;
+      dipoleArcMat.uniforms.uOpacity.value = lerp(0.12, 0.42, riseProg);
+
+      pulsarCoronaMat.map = riseProg > 0.30 ? goldGlowTex : cyanGlowTex;
+      pulsarCoronaMat.color.set(riseProg > 0.30 ? '#FFE69A' : '#9AF6FF');
+      pulsarCoronaMat.opacity = lerp(0.28, 0.95, riseProg);
+      pulsarFlareMat.color.set('#FFE8AA');
+      pulsarFlareMat.opacity = lerp(0.12, 0.56, riseProg) + sweep.beamHit * 0.25;
+      skyDomeMat.uniforms.uTint.value.set('#141A34');
+      skyDomeMat.uniforms.uCyanGlow.value = 0.18;
+      skyDomeMat.uniforms.uGoldGlow.value = 0.72 * riseProg;
+
+      // 2) On "gave every cent to students": 1,100 golden light particles radiate into glowing young stars!
+      const donateProg = clamp((t - (tDonate - 0.15)) / 2.2, 0, 1.6);
+      updateScholarParticles(donateProg, new THREE.Vector3(0.0, -0.10, -0.15));
+
+      camera.position.set(Math.sin(t * 0.28) * 0.12, 0.02, lerp(8.25, 8.65, riseProg));
+      camera.lookAt(0.0, -0.02, 0.0);
+
+      // Phase 6A & 6B: Breakthrough Prize Badge + Scholarship Callout (fade out cleanly for Finale Card)
+      const preFinaleFade = 1.0 - smoothstep(tFinale - 0.25, tFinale + 0.15, t);
+      if (preFinaleFade > 0.01) {
+        const badgeIn = smoothstep(tThree - 0.10, tThree + 0.35, t);
+        prizeBadge.style.opacity = String(badgeIn * preFinaleFade);
+        setEra(riseProg * preFinaleFade, '', '2018 · VINDICATION', 'cyan', 'FUNDAMENTAL PHYSICS');
+
+        if (t >= tDonate - 0.12) {
+          setCallout(
+            smoothstep(tDonate - 0.12, tDonate + 0.28, t) * preFinaleFade,
+            'gold',
+            'BELL BURNELL GRADUATE SCHOLARSHIP FUND',
+            '100% DONATED → PHYSICS SCHOLARSHIPS',
+            'FUNDING UNDERREPRESENTED STUDENTS IN PHYSICS'
+          );
+        } else {
+          setCallout(
+            badgeIn * preFinaleFade,
+            'gold',
+            '50 YEARS AFTER HER DISCOVERY',
+            '$3,000,000 BREAKTHROUGH PRIZE',
+            'HONORING HER DISCOVERY OF RADIO PULSARS'
+          );
+        }
+      }
+
+      // Phase 6C: Crisp Centered Mic-Drop Finale Typography strictly inside y = 515..1240px!
+      if (finaleIn > 0.01) {
+        finaleCard.style.opacity = String(finaleIn);
+        brandFooter.style.opacity = String(finaleIn * 0.92);
+      }
+    }
+
+    renderer.render(scene, camera);
+  };
+
+  // ---------------------------------------------------------------------------
+  // DEDICATED ULTRA-BRIGHT 1080x1920 COVER RENDERER (Strict y=470..1400 safe zone)
+  // Visual Series Match to Ep. 1 (payne_story_cover.png)!
+  // ---------------------------------------------------------------------------
+  window.renderCover = function renderCover() {
+    document.body.classList.add('cover-mode');
+
+    skyDomeMat.uniforms.uTint.value.set('#0B1838');
+    skyDomeMat.uniforms.uCyanGlow.value = 0.72;
+    skyDomeMat.uniforms.uGoldGlow.value = 0.18;
+    bgStarsGroup.rotation.set(0.08, 0.42, 0.0);
+
+    stripChartGroup.visible = false;
+    siderealGroup.visible = false;
+    nobelPlateGroup.visible = false;
+    shatterData.group.visible = false;
+    scholarParticles.pts.visible = false;
+    flashEl.style.opacity = '0';
+
+    camera.position.set(0.0, 0.02, 8.35);
+    camera.lookAt(0.0, -0.02, 0.0);
+
+    // Ultra-bright 3D spinning electric-cyan Pulsar firing TWIN DIAGONAL volumetric plasma lighthouse jets!
+    // Positioned cleanly in upper-center BELOW headline (y=504..640px) and ABOVE waveform!
+    pulsarGroup.visible = true;
+    pulsarGroup.position.set(-0.26, 0.18, -0.20);
+    pulsarGroup.scale.setScalar(0.80);
+    // Align spin + magnetic obliquity so twin jets blaze dramatically from upper-right to lower-left (clear of headline!)
+    pulsarGroup.rotation.set(0.18, 0.0, -0.22);
+    pulsarSpinPivot.rotation.y = -2.85;
+
+    pulsarCoreMat.uniforms.uTime.value = 1.4;
+    pulsarCoreMat.uniforms.uGoldShift.value = 0.0;
+    pulsarCoreMat.uniforms.uCoolDim.value = 0.0;
+    pulsarCoreMat.uniforms.uPulseFlash.value = 0.65;
+
+    pulsarInnerFresnel.uniforms.uColor.value.set('#88F6FF');
+    pulsarOuterFresnel.uniforms.uColor.value.set('#28D6FF');
+
+    beamCoreMat.uniforms.uTime.value = 1.4;
+    beamMidMat.uniforms.uTime.value = 1.4;
+    beamWideMat.uniforms.uTime.value = 1.4;
+    beamCoreMat.uniforms.uGoldShift.value = 0.0;
+    beamMidMat.uniforms.uGoldShift.value = 0.0;
+    beamWideMat.uniforms.uGoldShift.value = 0.0;
+    beamCoreMat.uniforms.uOpacity.value = 0.96;
+    beamMidMat.uniforms.uOpacity.value = 0.72;
+    beamWideMat.uniforms.uOpacity.value = 0.38;
+    dipoleArcMat.uniforms.uTime.value = 1.4;
+    dipoleArcMat.uniforms.uGoldShift.value = 0.0;
+    dipoleArcMat.uniforms.uOpacity.value = 0.44;
+
+    pulsarCoronaMat.map = cyanGlowTex;
+    pulsarCoronaMat.color.set('#A6F8FF');
+    pulsarCoronaMat.opacity = 0.96;
+    pulsarCorona.scale.setScalar(4.3);
+    pulsarFlareMat.color.set('#DDFCFF');
+    pulsarFlareMat.opacity = 0.60;
+    pulsarFlare.scale.set(6.8, 0.50, 1);
+
+    // Iconic CP 1919 glowing cyan stacked pulse waveform spanning cleanly edge-to-edge along lower half!
+    cp1919Group.visible = true;
+    cp1919Group.position.set(0.0, -1.24, 0.72);
+    cp1919Group.rotation.set(0.32, 0.0, 0.0);
+    cp1919Group.scale.setScalar(0.84);
+    updateCP1919(0.62, 0.88, 0.90);
+
+    renderer.render(scene, camera);
+  };
+
+  if (IS_COVER) {
+    window.renderCover();
+  } else if (!IS_RENDER) {
+    let t0 = performance.now();
+    function loop(now) {
+      const dt = ((now - t0) / 1000) % DEFAULT_CUES.total_duration;
+      window.renderFrame(dt, null);
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  } else {
+    window.renderFrame(0.0, null);
+  }
+
+  window.__SCENE_READY__ = true;
+})();
+</script>
+</body>
+</html>

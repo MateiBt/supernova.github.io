@@ -576,6 +576,41 @@ window.handleProblemSolved = async function(uniqueId) {
     window.applyFilters(false);
 };
 
+function ensureSvgDiagramStyles() {
+    if (document.getElementById('sn-svg-diagram-styles')) return;
+    const style = document.createElement('style');
+    style.id = 'sn-svg-diagram-styles';
+    style.textContent = `
+        img.user-diagram[src$=".svg"],
+        .problem-text img[src$=".svg"],
+        .solution-box img[src$=".svg"] {
+            display: block !important;
+            width: 100% !important;
+            max-width: 780px !important;
+            height: auto !important;
+            aspect-ratio: auto !important;
+            object-fit: contain !important;
+            background: #FFFFFF !important;
+            padding: 8px !important;
+            box-sizing: border-box !important;
+            border: 1px solid rgba(255, 255, 255, 0.14) !important;
+            border-radius: 12px !important;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.32) !important;
+            margin: 18px auto !important;
+        }
+        #imageModal img.svg-modal-img {
+            background: #FFFFFF !important;
+            padding: 12px !important;
+            box-sizing: border-box !important;
+            width: min(90vw, 1080px) !important;
+            height: auto !important;
+            max-height: 90vh !important;
+            aspect-ratio: auto !important;
+        }
+    `;
+    document.head.appendChild(style);
+}
+
 window.openImageModal = function(element) {
     const modal = document.getElementById("imageModal");
     const modalImg = document.getElementById("img01");
@@ -586,8 +621,9 @@ window.openImageModal = function(element) {
     modalImg.src = element.src;
     modalImg.alt = element.alt || "Enlarged diagram";
     const isSvg = /\.svg(?:$|[?#])/i.test(element.src || "");
-    modalImg.style.background = isSvg ? "#FFFFFF" : "";
-    modalImg.style.padding = isSvg ? "10px" : "";
+    modalImg.classList.toggle("svg-modal-img", isSvg);
+    modalImg.style.background = "";
+    modalImg.style.padding = "";
 };
 
 window.closeImageModal = function() {
@@ -602,6 +638,7 @@ document.addEventListener('keydown', function(event) {
 });
 
 function init() {
+    ensureSvgDiagramStyles();
     syncPracticeSidebar();
     mountRoundFilter();
 

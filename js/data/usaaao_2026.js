@@ -85,6 +85,7 @@ Define \\(\\vec{a}(t) = \\frac{d\\vec{v}}{dt}\\). Which of the following stateme
 (d) The enclosed mass within radius \\(r\\) grows approximately linearly with \\(r\\) <br>
 (e) The galaxy cannot contain a central supermassive black hole`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Galactic rotation curves and dark matter halo mass profiles derived from Newtonian gravitation.</p>
+<img src="assets/img/figures/usaaao_fr/q3_usaaao_2026_sol.svg" alt="USAAAO 2026 Q3 Solution — Flat Rotation Curve &amp; Linear Enclosed Mass M(r) ∝ r" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>For a star on a circular orbit of radius \\(r\\) with orbital speed \\(v(r)\\), the centripetal acceleration is provided by the gravitational attraction of the total mass \\(M(r)\\) enclosed within radius \\(r\\):</p>
 <p>$$ \\frac{G M(r)}{r^2} = \\frac{v(r)^2}{r} $$</p>
@@ -222,6 +223,7 @@ Define \\(\\vec{a}(t) = \\frac{d\\vec{v}}{dt}\\). Which of the following stateme
 (d) Linearly decreasing <br>
 (e) Decreasing and concave up`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Differential analysis of black hole mass-energy loss (\\(dE/dt = -P\\)) to determine the signs of the first and second time derivatives of \\(M(t)\\).</p>
+<img src="assets/img/figures/usaaao_fr/q8_usaaao_2026_sol.svg" alt="USAAAO 2026 Q8 Solution — Black Hole Evaporation Curve M(t) (Concave Down)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>From mass-energy equivalence \\(E = Mc^2\\) and \\(P = k M^{-2}\\) (where \\(k > 0\\)):</p>
 <p>$$ \\frac{dE}{dt} = c^2 \\frac{dM}{dt} = -P = -\\frac{k}{M^2} \\implies \\frac{dM}{dt} = -\\frac{k}{c^2 M^2} < 0 $$</p>
@@ -348,6 +350,7 @@ Define \\(\\vec{a}(t) = \\frac{d\\vec{v}}{dt}\\). Which of the following stateme
 <strong>(e)</strong><br>
 <img src="assets/img/USAAAO_2026/Q12_e_USAAAO_2026.jpeg" class="problem-diagram" onclick="window.openImageModal(this)" alt="USAAAO 2026 Q12 Light Curve Option (e)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Exoplanet transit photometry; calculating bolometric magnitude depth from the planet-to-star radius ratio and transit duration from orbital speed.</p>
+<img src="assets/img/figures/usaaao_fr/q12_usaaao_2026_sol.svg" alt="USAAAO 2026 Q12 Solution — Jupiter Central Transit Depth (0.0115 mag) &amp; Duration (±16.3 h)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p><strong>1. Transit Depth (\\(\\Delta m\\)):</strong></p>
 <p>With \\(R_J \\approx 7.149 \\times 10^7\\text{ m}\\) and \\(R_\\odot \\approx 6.957 \\times 10^8\\text{ m}\\), the fractional flux decrease during totality is:</p>
@@ -380,8 +383,10 @@ Define \\(\\vec{a}(t) = \\frac{d\\vec{v}}{dt}\\). Which of the following stateme
 (b) \\(15^\\circ 45'\\) <br>
 (c) \\(22^\\circ 26'\\) <br>
 (d) \\(26^\\circ 56'\\) <br>
-(e) \\(29^\\circ 03'\\)`,
+(e) \\(29^\\circ 03'\\)
+<img src="assets/img/figures/usaaao_fr/q13_usaaao_2026_desc.svg" alt="USAAAO 2026 Q13 — Algol &amp; Annual Solar Ecliptic Path Setup" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Spherical coordinate transformation from equatorial coordinates \\((\\alpha, \\delta)\\) to ecliptic coordinates \\((\\lambda, \\beta)\\). Since the Sun travels along the ecliptic (\\(\\beta_\\odot = 0^\\circ\\)), the minimum angular separation between a star and the Sun is the star's ecliptic latitude \\(|\\beta|\\).</p>
+<img src="assets/img/figures/usaaao_fr/q13_usaaao_2026_sol.svg" alt="USAAAO 2026 Q13 Solution — Spherical Triangle (NCP–NEP–Algol) &amp; Ecliptic Latitude β" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>First, convert Algol's equatorial coordinates into degrees:</p>
 <ul>
@@ -416,6 +421,7 @@ Define \\(\\vec{a}(t) = \\frac{d\\vec{v}}{dt}\\). Which of the following stateme
 (d) Increases significantly, remains approximately constant <br>
 (e) Increases significantly, increases significantly`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Radiative transfer in optically thin (volumetric emission) versus optically thick (surface blackbody emission) media.</p>
+<img src="assets/img/figures/usaaao_fr/q14_usaaao_2026_sol.svg" alt="USAAAO 2026 Q14 Solution — Optically Thin vs. Optically Thick Cloud Expansion" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <ul>
     <li><strong>Optically Thin Case (\\(\\tau \\ll 1\\)):</strong> Nearly every photon emitted anywhere within the interior of the cloud escapes into space without being reabsorbed. Consequently, the total power radiated is simply the sum of the power emitted by all \\(N\\) individual particles: \\(P_{\\text{thin}} = N \\langle \\epsilon \\rangle\\). Since both \\(N\\) and the average emissivity per particle remain constant during the expansion, \\(P_{\\text{thin}}\\) <strong>remains approximately constant</strong>.</li>
@@ -510,6 +516,7 @@ Define \\(\\vec{a}(t) = \\frac{d\\vec{v}}{dt}\\). Which of the following stateme
 (d) II and III <br>
 (e) I and II`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: The Virial Theorem and the negative heat capacity of self-gravitating bound systems.</p>
+<img src="assets/img/figures/usaaao_fr/q17_usaaao_2026_sol.svg" alt="USAAAO 2026 Q17 Solution — Virial Theorem &amp; Negative Heat Capacity" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <ul>
     <li><strong>Statement (I) is False:</strong> The passage of the black hole does not alter the internal nuclear structure or surface temperatures \\(T_{\\text{eff}}\\) of individual stars, so their peak blackbody wavelengths \\(\\lambda_{\\text{max}}\\) remain unchanged.</li>
@@ -563,6 +570,7 @@ Find \\(\\rho_c\\) in terms of the total mass, \\(M\\), and the radius of the st
 (d) \\(\\frac{21M}{16\\pi R^3}\\) <br>
 (e) \\(\\frac{6M}{5\\pi R^3}\\)`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Conservation of mass in spherical stellar structure (integrating concentric spherical shells).</p>
+<img src="assets/img/figures/usaaao_fr/q19_usaaao_2026_sol.svg" alt="USAAAO 2026 Q19 Solution — Stellar Density &amp; Shell Mass Integral" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>The total mass \\(M\\) of a spherically symmetric star of radius \\(R\\) is obtained by integrating the mass continuity equation over the volume:</p>
 <p>$$ M = \\int_0^R 4\\pi r^2 \\rho(r)\\,dr = 4\\pi \\rho_c \\int_0^R \\left(r^2 - \\frac{r^5}{R^3}\\right)dr $$</p>
@@ -701,8 +709,10 @@ If the alien astronomers measure the redshift of the Milky Way supernova to be \
 (b) 0.4 <br>
 (c) 1.3 <br>
 (d) 1.7 <br>
-(e) 2.7`,
+(e) 2.7
+<img src="assets/img/figures/usaaao_fr/q24_usaaao_2026_desc.svg" alt="USAAAO 2026 Q24 — Collinear Galaxy Supernova Chain Setup" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Multiplicative composition of cosmological scale factors \\(1 + z = a_{\\text{obs}}/a_{\\text{emit}}\\) along a shared light cone.</p>
+<img src="assets/img/figures/usaaao_fr/q24_usaaao_2026_sol.svg" alt="USAAAO 2026 Q24 Solution — Multiplicative Scale Factor Chain (1.5 × 1.8 = 2.7)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>Let \\(t_1\\) be the cosmic time when the Honeyhive supernova explodes, and \\(t_2\\) be the time when its light reaches the Milky Way (Earth) and the Milky Way supernova simultaneously explodes. Since Earth measures \\(z_{H \\to MW} = 0.5\\):</p>
 <p>$$ \\frac{a(t_2)}{a(t_1)} = 1 + z_{H \\to MW} = 1.5 $$</p>
@@ -734,6 +744,7 @@ Order these lines from the shortest to longest wavelength.<br><br>
 (d) Lyman-\\(\\alpha\\), Balmer-\\(\\alpha\\), H-I <br>
 (e) Balmer-\\(\\alpha\\), Lyman-\\(\\alpha\\), H-I`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Atomic transitions of hydrogen and the inverse relationship between transition energy \\(\\Delta E\\) and photon wavelength \\(\\lambda = hc/\\Delta E\\).</p>
+<img src="assets/img/figures/usaaao_fr/q25_usaaao_2026_sol.svg" alt="USAAAO 2026 Q25 Solution — Hydrogen Transitions &amp; Log-Wavelength Ladder" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <ul>
     <li><strong>Lyman-\\(\\alpha\\) (\\(n=2 \\to 1\\)):</strong> \\(\\Delta E = 10.2\\text{ eV} \\implies \\lambda \\approx 121.6\\text{ nm}\\) (Ultraviolet, shortest wavelength).</li>
@@ -761,6 +772,7 @@ Order these lines from the shortest to longest wavelength.<br><br>
 (d) 1.414 <br>
 (e) 2.000`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Eclipsing binary light curves; relating the ratio of primary and secondary eclipse flux drops to effective surface temperatures via the Stefan-Boltzmann Law.</p>
+<img src="assets/img/figures/usaaao_fr/q26_usaaao_2026_sol.svg" alt="USAAAO 2026 Q26 Solution — Eclipsing Binary Eclipse Depths &amp; Temperature Ratio" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>Because Star X is larger and completely occults Star Y during one eclipse, during the other eclipse Star Y transits across Star X and blocks an identical cross-sectional area \\(A_{\\text{ecl}} = \\pi R_Y^2\\). By the Stefan-Boltzmann Law, the flux per unit area is \\(\\sigma T^4\\), so the ratio of flux lost during the two eclipses is:</p>
 <p>$$ \\frac{\\Delta F_X}{\\Delta F_Y} = \\frac{\\pi R_Y^2 \\sigma T_X^4}{\\pi R_Y^2 \\sigma T_Y^4} = \\left(\\frac{T_X}{T_Y}\\right)^4 $$</p>
@@ -790,6 +802,7 @@ Order these lines from the shortest to longest wavelength.<br><br>
 (d) 5:2 <br>
 (e) 3:1`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Orbital resonance within the asteroid belt (Kirkwood Gaps). The gaps occur at specific semi-major axes where the orbital period of an asteroid forms a simple integer ratio with the orbital period of Jupiter, causing periodic gravitational perturbations that clear the region.</p>
+<img src="assets/img/figures/usaaao_fr/q27_usaaao_2026_sol.svg" alt="USAAAO 2026 Q27 Solution — Kirkwood Gap Resonance Map (5:2 at 2.82 AU)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>From Kepler's Third Law, \\(T \\propto a^{3/2}\\). For an asteroid in an orbital resonance \\(p:q\\) with Jupiter (where \\(p\\) is the number of asteroid orbits for every \\(q\\) Jupiter orbits), the periods are related by:</p>
 <p>$$ \\frac{T_{ast}}{T_J} = \\frac{q}{p} \\implies a_{ast} = a_J \\left( \\frac{q}{p} \\right)^{2/3} $$</p>
@@ -851,6 +864,7 @@ The figure has labeled regions: "A", "B", "C", and "D".<br>
 (d) \\(1 \\times 10^8\\) <br>
 (e) \\(4 \\times 10^8\\)`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Blackbody photon number flux scaling (\\(\\Phi_{\\gamma} \\propto T^3\\)) and geometric interception of collimated solar radiation (\\(\\pi R_\\oplus^2\\)) versus isotropic background radiation (\\(4\\pi R_\\oplus^2\\)).</p>
+<img src="assets/img/figures/usaaao_fr/q29_usaaao_2026_sol.svg" alt="USAAAO 2026 Q29 Solution — Collimated Solar vs. Isotropic CMB Photon Rate" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>By Wien's Law, the peak photon energy scales as \\(E_{\\text{ph}} = hc/\\lambda_{\\text{max}} \\propto T\\). Since blackbody energy flux scales as \\(F = \\sigma T^4\\), the photon flux scales as \\(F / E_{\\text{ph}} \\propto T^3\\).</p>
 <ul>

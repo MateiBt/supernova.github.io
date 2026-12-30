@@ -18,6 +18,7 @@ export const usaaao_nao_2015 = [
         title: "Radius of a Hot Blue Star from Magnitude, Distance & Temperature (Short Q1)",
         description: `<p><span class="nao-points-tag">[Short Q1 · 2 points]</span> A blue star with effective temperature \\(T_{\\text{eff}} = 10{,}000\\text{ K}\\) and apparent magnitude \\(m = 5\\) is located \\(150\\text{ pc}\\) from Earth. Find the radius of the star.</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Distance modulus, Pogson luminosity ratio relative to the Sun, and the Stefan–Boltzmann law \\(L = 4\\pi R^2\\sigma T_{\\text{eff}}^4\\).</p>
+<img src="assets/img/figures/usaaao_nao/p1_usaaao_nao_2015_sol.svg" alt="USAAAO NAO 2015 Q1 — H–R Iso-Radius Determination of R = 4.63 R_sun" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Absolute Magnitude and Luminosity</strong></p>
 <p>Using the distance modulus \\(m - M = 5\\log_{10}(d / 10\\text{ pc})\\) with \\(d = 150\\text{ pc}\\):</p>
 <p>$$ M = m - 5\\log_{10}\\!\\left(\\frac{150}{10}\\right) = 5 - 5\\log_{10}(15) = 5 - 5.880 = -0.880 $$</p>
@@ -42,6 +43,7 @@ export const usaaao_nao_2015 = [
         title: "Hot-Jupiter Mass from a 3-Day Radial Velocity Curve (Short Q2)",
         description: `<p><span class="nao-points-tag">[Short Q2 · 2 points]</span> The radial velocity curve of a nearby Solar-mass star shows that it has a planet orbiting it with a period of \\(3\\text{ days}\\). This planet causes its host star to have a radial velocity semi-amplitude of \\(50\\text{ m/s}\\). Assuming that this planet's orbit is perfectly inclined (edge-on) to Earth, and has \\(0\\) eccentricity, what is the mass of this planet, in Jupiter masses?</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Kepler's third law and center-of-mass momentum conservation for an edge-on circular exoplanet orbit.</p>
+<img src="assets/img/figures/usaaao_nao/p2_usaaao_nao_2015_sol.svg" alt="USAAAO NAO 2015 Q2 — 3-Day Radial Velocity Curve &amp;amp; Barycentric Reflex" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Planet Semi-Major Axis and Orbital Speed</strong></p>
 <p>For \\(M_* = 1\\,M_\\odot \\gg m_p\\) and \\(P = 3\\text{ days} = 2.592 \\times 10^5\\text{ s} = 8.214 \\times 10^{-3}\\text{ yr}\\), Kepler's third law gives:</p>
 <p>$$ a_p = P_{\\text{yr}}^{2/3}\\text{ AU} = (8.214 \\times 10^{-3})^{2/3}\\text{ AU} = 0.04071\\text{ AU} = 6.090 \\times 10^9\\text{ m} $$</p>
@@ -67,6 +69,7 @@ export const usaaao_nao_2015 = [
         title: "Comparing Angular Momentum of the Sun and Jupiter (Short Q3)",
         description: `<p><span class="nao-points-tag">[Short Q3 · 2 points]</span> The Sun has a rotation period of \\(24.5\\text{ days}\\). Jupiter has a mass of \\(9.54 \\times 10^{-4}\\) solar masses, and a semimajor axis of \\(5.2\\text{ AU}\\). Which object has more total angular momentum?</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Rigid-body rotational angular momentum of the Sun vs. Keplerian orbital angular momentum of Jupiter.</p>
+<img src="assets/img/figures/usaaao_nao/p3_usaaao_nao_2015_sol.svg" alt="USAAAO NAO 2015 Q3 — Angular Momentum: Sun Spin vs. Jupiter Orbit" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Rotational Angular Momentum of the Sun</strong></p>
 <p>Even taking the upper-bound uniform-sphere moment of inertia \\(I = \\frac{2}{5}M_\\odot R_\\odot^2\\) (the Sun's actual centrally condensed \\(I\\) is \\(\\sim 5.7\\times\\) smaller), with \\(P_\\odot = 24.5\\text{ d} = 2.117 \\times 10^6\\text{ s}\\):</p>
 <p>$$ L_\\odot = \\frac{2}{5}M_\\odot R_\\odot^2\\frac{2\\pi}{P_\\odot} = \\frac{2}{5}(1.9885 \\times 10^{30})(6.957 \\times 10^8)^2\\left(\\frac{2\\pi}{2.117 \\times 10^6}\\right) = 1.14 \\times 10^{42}\\text{ kg m}^2/\\text{s} $$</p>
@@ -91,6 +94,7 @@ export const usaaao_nao_2015 = [
         title: "Star Cluster Distance & Age from the Main-Sequence Turnoff (Short Q4)",
         description: `<p><span class="nao-points-tag">[Short Q4 · 3 points]</span> What is the distance to a star cluster whose stars at the main sequence turn-off point have an apparent magnitude of \\(m = 10\\) and an effective temperature of \\(T_{\\text{eff}} \\approx 6000\\text{ K}\\)? How old is this cluster?</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Main-sequence turnoff stars with \\(T_{\\text{eff}} \\approx 6000\\text{ K}\\) are Sun-like (spectral type G0–G2V), calibrating both absolute magnitude (\\(M \\approx M_\\odot\\)) and cluster age (\\(\\tau \\approx \\tau_\\odot\\)).</p>
+<img src="assets/img/figures/usaaao_nao/p4_usaaao_nao_2015_sol.svg" alt="USAAAO NAO 2015 Q4 — Cluster CMD &amp;amp; 6000 K Main-Sequence Turnoff" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Distance to the Star Cluster</strong></p>
 <p>Main-sequence stars with \\(T_{\\text{eff}} \\approx 6000\\text{ K}\\) closely resemble the Sun (\\(T_{\\text{eff},\\odot} = 5778\\text{ K}\\), \\(M_{V,\\odot} = 4.83\\)). Adopting \\(M \\approx 4.83\\) (neglecting extinction):</p>
 <p>$$ m - M = 5\\log_{10}\\!\\left(\\frac{d}{10\\text{ pc}}\\right) \\implies d = 10\\cdot 10^{(10 - 4.83)/5}\\text{ pc} = 10\\cdot 10^{1.034}\\text{ pc} \\approx \\mathbf{108\\text{ pc}} $$</p>
@@ -113,6 +117,7 @@ export const usaaao_nao_2015 = [
         title: "Future Cooling Time of an Einstein–de Sitter Universe (Short Q5)",
         description: `<p><span class="nao-points-tag">[Short Q5 · 3 points]</span> Assuming that the universe currently is well described by a density parameter \\(\\Omega_0 = 1\\), there is no dark energy, and the current temperature of the universe is \\(2.73\\text{ K}\\), compute how long from the present it will take for the universe to cool down by \\(0.2\\text{ K}\\). Remember that the temperature of the universe is inversely proportional to its radius (the scale factor).</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Einstein–de Sitter (flat matter-dominated, \\(\\Omega_{m0} = 1, \\Omega_\\Lambda = 0\\)) expansion law \\(a(t) = (t/t_0)^{2/3}\\) and \\(t_0 = \\frac{2}{3H_0}\\). <em>(Note: This question was marked "not graded" on the official 2015 solution sheet because \\(H_0\\) was not specified in the prompt; we derive the complete analytical and numerical solution below.)</em></p>
+<img src="assets/img/figures/usaaao_nao/p5_usaaao_nao_2015_sol.svg" alt="USAAAO NAO 2015 Q5 — Einstein–de Sitter CMB Cooling Curve" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Scale Factor and Age Relation in an Einstein–de Sitter Universe</strong></p>
 <p>For a flat, matter-only universe (\\(\\Omega_{m0} = 1, \\Omega_\\Lambda = 0\\)), the Friedmann equation \\(\\left(\\frac{\\dot{a}}{a}\\right)^2 = H_0^2 a^{-3}\\) integrates directly to:</p>
 <p>$$ a(t) = \\left(\\frac{t}{t_0}\\right)^{2/3}, \\qquad t_0 = \\frac{2}{3 H_0} $$</p>
@@ -142,6 +147,7 @@ export const usaaao_nao_2015 = [
         title: "Luminosity & MK Spectral Classification from Parallax and Temperature (Short Q6)",
         description: `<p><span class="nao-points-tag">[Short Q6 · 3 points]</span> A star has apparent magnitude \\(m = 8\\), parallax \\(p = 0.003''\\), and effective temperature \\(T_{\\text{eff}} \\approx 6000\\text{ K}\\). What is the luminosity of the star? What is the likely spectral type of this star? Justify your answer.</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Trigonometric parallax distance, absolute magnitude &amp; luminosity calculation, and Morgan–Keenan (MK) spectral + luminosity class assignment on the H–R diagram.</p>
+<img src="assets/img/figures/usaaao_nao/p6_usaaao_nao_2015_sol.svg" alt="USAAAO NAO 2015 Q6 — MK Luminosity Class Placement (G0 III)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Distance, Absolute Magnitude, and Luminosity</strong></p>
 <p>From the parallax \\(p = 0.003''\\), the distance is \\(d = \\frac{1}{p} = 333.3\\text{ pc}\\). Computing the absolute magnitude:</p>
 <p>$$ M = m - 5\\log_{10}\\!\\left(\\frac{d}{10\\text{ pc}}\\right) = 8 - 5\\log_{10}(33.33) = 8 - 7.614 = +0.386 $$</p>
@@ -169,6 +175,7 @@ export const usaaao_nao_2015 = [
         title: "CMB Blackbody Temperature Evolution with Redshift (Short Q7)",
         description: `<p><span class="nao-points-tag">[Short Q7 · 3 points]</span> Assuming that the cosmic microwave background radiation has the spectrum of a blackbody throughout the evolution of the universe, determine how its temperature changes with redshift. In particular, find the temperature of the CMB at the epoch \\(z \\approx 10\\), knowing that the current temperature of the CMB is \\(2.73\\text{ K}\\).</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Cosmological wavelength stretching \\(\\lambda_{\\text{obs}} = (1+z)\\lambda_{\\text{emit}}\\) combined with Wien's displacement law (or Planck spectrum invariance).</p>
+<img src="assets/img/figures/usaaao_nao/p7_usaaao_nao_2015_sol.svg" alt="USAAAO NAO 2015 Q7 — CMB Planck Spectrum Evolution T(z) = T₀(1+z)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Temperature–Redshift Scaling Law</strong></p>
 <p>As the universe expands from redshift \\(z\\) to today, the wavelength of every CMB photon stretches by the factor \\((1 + z)\\):</p>
 <p>$$ 1 + z = \\frac{\\lambda_0}{\\lambda(z)} $$</p>
@@ -190,8 +197,10 @@ export const usaaao_nao_2015 = [
         icon: "fire",
         difficultyText: "5.0 / 10.0",
         title: "Derivation of Planetary Blackbody Equilibrium Temperature (Short Q8)",
-        description: `<p><span class="nao-points-tag">[Short Q8 · 3 points]</span> Derive an expression for the blackbody temperature of a planet with radius \\(r\\) and albedo \\(a\\), orbiting its sun at a certain distance \\(D\\). The star has a temperature \\(T_*\\) and radius \\(R\\). You must show your derivation for credit, not just the final expression.</p>`,
+        description: `<p><span class="nao-points-tag">[Short Q8 · 3 points]</span> Derive an expression for the blackbody temperature of a planet with radius \\(r\\) and albedo \\(a\\), orbiting its sun at a certain distance \\(D\\). The star has a temperature \\(T_*\\) and radius \\(R\\). You must show your derivation for credit, not just the final expression.</p>
+<img src="assets/img/figures/usaaao_nao/p8_usaaao_nao_2015_desc.svg" alt="USAAAO NAO 2015 Q8 — Star–Planet Radiative Setup" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Radiative energy balance between absorbed stellar flux across the planet's cross section (\\(\\pi r^2\\)) and isotropic thermal re-radiation across its full surface area (\\(4\\pi r^2\\)).</p>
+<img src="assets/img/figures/usaaao_nao/p8_usaaao_nao_2015_sol.svg" alt="USAAAO NAO 2015 Q8 — Radiative Energy Balance Derivation" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Stellar Power Absorbed by the Planet</strong></p>
 <p>Modeling the host star as a blackbody of radius \\(R\\) and effective temperature \\(T_*\\), its total luminosity is \\(L_* = 4\\pi R^2 \\sigma T_*^4\\). At orbital distance \\(D\\), the incident stellar flux is:</p>
 <p>$$ F(D) = \\frac{L_*}{4\\pi D^2} = \\sigma T_*^4 \\left(\\frac{R}{D}\\right)^2 $$</p>
@@ -221,6 +230,7 @@ export const usaaao_nao_2015 = [
         title: "CCD Pixel Plate Scale on an f/10 Telescope (Short Q9)",
         description: `<p><span class="nao-points-tag">[Short Q9 · 3 points]</span> A \\(2048 \\times 3072\\) pixel CCD camera with \\(7.2\\text{ micron}\\) pixels is attached to an \\(f/10\\) telescope with a \\(0.256\\text{ m}\\) primary mirror. What is the angular resolution (plate scale) of the CCD, in arcseconds/pixel?</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Focal length from focal ratio (\\(F = N\\,D\\)) and small-angle detector plate scale \\(s = (p/F) \\times 206{,}265''/\\text{rad}\\).</p>
+<img src="assets/img/figures/usaaao_nao/p9_usaaao_nao_2015_sol.svg" alt="USAAAO NAO 2015 Q9 — Telescope Focal Plane &amp;amp; CCD Plate Scale" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Telescope Focal Length</strong></p>
 <p>For an \\(f/10\\) telescope with aperture \\(D = 0.256\\text{ m}\\):</p>
 <p>$$ F = 10 \\times 0.256\\text{ m} = 2.56\\text{ m} $$</p>
@@ -241,8 +251,10 @@ export const usaaao_nao_2015 = [
         icon: "fire",
         difficultyText: "7.4 / 10.0",
         title: "Hohmann Transfer from Low Earth Orbit to Saturn Orbit (Short Q10)",
-        description: `<p><span class="nao-points-tag">[Short Q10 · 4 points]</span> An interplanetary spacecraft bound for Saturn (\\(a = 9.6\\text{ AU}\\)) is launched into a \\(300\\text{ km}\\), non-inclined parking orbit around the Earth. If the spacecraft takes a Hohmann transfer to Saturn, what is the \\(\\Delta v\\) required for trans-Saturn injection, and what is the required \\(\\Delta v\\) for insertion into a \\(100{,}000\\text{ km}\\) circular orbit around Saturn? On what side of each planet should the burns occur? (Assume Saturn is in the same orbital plane as the Earth, and neglect the gravitational deflection of the ship's path after injection and before orbital insertion.)</p>`,
+        description: `<p><span class="nao-points-tag">[Short Q10 · 4 points]</span> An interplanetary spacecraft bound for Saturn (\\(a = 9.6\\text{ AU}\\)) is launched into a \\(300\\text{ km}\\), non-inclined parking orbit around the Earth. If the spacecraft takes a Hohmann transfer to Saturn, what is the \\(\\Delta v\\) required for trans-Saturn injection, and what is the required \\(\\Delta v\\) for insertion into a \\(100{,}000\\text{ km}\\) circular orbit around Saturn? On what side of each planet should the burns occur? (Assume Saturn is in the same orbital plane as the Earth, and neglect the gravitational deflection of the ship's path after injection and before orbital insertion.)</p>
+<img src="assets/img/figures/usaaao_nao/p10_usaaao_nao_2015_desc.svg" alt="USAAAO NAO 2015 Q10 — LEO-to-Saturn Transfer Setup" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Heliocentric Hohmann transfer ellipse speeds, hyperbolic excess velocities \\(v_\\infty\\), and patched-conics planetary departure/capture burns (with comparison to the zero-gravity-well model used in the 2015 key).</p>
+<img src="assets/img/figures/usaaao_nao/p10_usaaao_nao_2015_sol.svg" alt="USAAAO NAO 2015 Q10 — Patched-Conics Earth-to-Saturn Transfer" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Heliocentric Hohmann Transfer Velocities</strong></p>
 <p>The Hohmann transfer ellipse between Earth (\\(r_1 = 1.0\\text{ AU}\\)) and Saturn (\\(r_2 = 9.6\\text{ AU}\\)) has semimajor axis \\(a_{\\text{tr}} = \\frac{r_1 + r_2}{2} = 5.3\\text{ AU}\\). Using \\(G M_\\odot = 1.3271 \\times 10^{20}\\text{ m}^3/\\text{s}^2\\):</p>
 <ul>
@@ -279,8 +291,10 @@ $$ \\mathbf{\\Delta v_2 = v_{\\text{arr}} - v_{c,S} = 28.08 - 19.48 = 8.60\\text
         icon: "fire",
         difficultyText: "7.0 / 10.0",
         title: "Parallax Distance Using an Eccentric Exoplanet's Latus Rectum (Short Q11)",
-        description: `<p><span class="nao-points-tag">[Short Q11 · 4 points]</span> Planet A orbits around Star A of mass \\(M = 0.54\\,M_\\odot\\) with a period of \\(P = 6\\text{ Earth years}\\). Astronomers on this planet want to measure the distance of a distant Star B which happens to lie along the semimajor axis of Planet A's orbit, on the side of perihelion. They choose to do so using parallax, by noting the position of Star B with respect to the background stars at two different points in the orbit. These two points, X and Y, are located such that XY is perpendicular to the semimajor axis, and intersects it at the focus, i.e., where Star A is located. Astronomers measure the angle that Star B appears to change from X to Y as \\(\\theta = 0.05''\\). If Planet A is \\(0.537\\text{ AU}\\) from Star A at perihelion, what is the distance to Star B in parsecs?</p>`,
+        description: `<p><span class="nao-points-tag">[Short Q11 · 4 points]</span> Planet A orbits around Star A of mass \\(M = 0.54\\,M_\\odot\\) with a period of \\(P = 6\\text{ Earth years}\\). Astronomers on this planet want to measure the distance of a distant Star B which happens to lie along the semimajor axis of Planet A's orbit, on the side of perihelion. They choose to do so using parallax, by noting the position of Star B with respect to the background stars at two different points in the orbit. These two points, X and Y, are located such that XY is perpendicular to the semimajor axis, and intersects it at the focus, i.e., where Star A is located. Astronomers measure the angle that Star B appears to change from X to Y as \\(\\theta = 0.05''\\). If Planet A is \\(0.537\\text{ AU}\\) from Star A at perihelion, what is the distance to Star B in parsecs?</p>
+<img src="assets/img/figures/usaaao_nao/p11_usaaao_nao_2015_desc.svg" alt="USAAAO NAO 2015 Q11 — Eccentric Orbit Latus-Rectum Parallax Setup" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Kepler's third law for non-solar stellar mass, ellipse eccentricity and latus rectum chord length \\(XY = 2a(1-e^2)\\), and baseline parallax geometry.</p>
+<img src="assets/img/figures/usaaao_nao/p11_usaaao_nao_2015_sol.svg" alt="USAAAO NAO 2015 Q11 — Exact Latus Rectum Baseline (XY = 1.934 AU)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Semi-Major Axis and Eccentricity of Planet A's Orbit</strong></p>
 <p>By Kepler's third law in astronomical units, years, and solar masses, \\(a^3 = M P^2\\):</p>
 <p>$$ a = (0.54 \\times 6^2)^{1/3}\\text{ AU} = (19.44)^{1/3}\\text{ AU} = 2.6888\\text{ AU} $$</p>
@@ -310,8 +324,10 @@ $$ \\mathbf{\\Delta v_2 = v_{\\text{arr}} - v_{c,S} = 28.08 - 19.48 = 8.60\\text
         icon: "fire",
         difficultyText: "6.6 / 10.0",
         title: "Time from Vernal Equinox to Solar Right Ascension 4 Hours (Short Q12)",
-        description: `<p><span class="nao-points-tag">[Short Q12 · 4 points]</span> On the vernal equinox, the Sun has a right ascension of \\(0\\text{ hours}\\) and a declination of \\(0^\\circ\\). Starting from the equinox, calculate the number of days, to the nearest tenth, that it takes for the Sun to have a right ascension of \\(4\\text{ hours}\\). Assume a perfectly circular orbit and that the Earth is inclined \\(23.5^\\circ\\) to the ecliptic plane.</p>`,
+        description: `<p><span class="nao-points-tag">[Short Q12 · 4 points]</span> On the vernal equinox, the Sun has a right ascension of \\(0\\text{ hours}\\) and a declination of \\(0^\\circ\\). Starting from the equinox, calculate the number of days, to the nearest tenth, that it takes for the Sun to have a right ascension of \\(4\\text{ hours}\\). Assume a perfectly circular orbit and that the Earth is inclined \\(23.5^\\circ\\) to the ecliptic plane.</p>
+<img src="assets/img/figures/usaaao_nao/p12_usaaao_nao_2015_desc.svg" alt="USAAAO NAO 2015 Q12 — Celestial Equator &amp;amp; Ecliptic Setup" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Right-spherical-triangle conversion between solar right ascension \\(\\alpha\\) and ecliptic longitude \\(\\lambda\\) (\\(\\tan\\alpha = \\cos\\varepsilon\\tan\\lambda\\)), paired with uniform angular motion along a circular orbit.</p>
+<img src="assets/img/figures/usaaao_nao/p12_usaaao_nao_2015_sol.svg" alt="USAAAO NAO 2015 Q12 — Right Spherical Triangle (α = 60° → λ = 62.1°)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Relate Ecliptic Longitude \\(\\lambda\\) to Right Ascension \\(\\alpha\\)</strong></p>
 <p>Because Earth's orbit is circular, the Sun moves along the <em>ecliptic</em> at a strictly constant angular rate \\(360^\\circ / 365.24\\text{ days}\\) — not at constant right ascension along the celestial equator! Consider the right spherical triangle formed by the vernal equinox \\(\\Upsilon\\), the Sun's position on the ecliptic (arc \\(\\lambda\\) from \\(\\Upsilon\\)), and the foot of the Sun's hour circle on the celestial equator (arc \\(\\alpha\\) from \\(\\Upsilon\\)), with angle \\(\\varepsilon = 23.5^\\circ\\) at \\(\\Upsilon\\) and a \\(90^\\circ\\) angle on the equator.</p>
 <p>By Napier's rules for right spherical triangles:</p>
@@ -335,8 +351,10 @@ $$ \\mathbf{\\Delta v_2 = v_{\\text{arr}} - v_{c,S} = 28.08 - 19.48 = 8.60\\text
         icon: "fire",
         difficultyText: "7.2 / 10.0",
         title: "Rigel & Betelgeuse: Separation, Position Angle & Camera Focal Length (Short Q13)",
-        description: `<p><span class="nao-points-tag">[Short Q13 · 6 points]</span> Rigel has equatorial coordinates \\(\\text{RA} = 05^{\\text{h}}\\,14^{\\text{m}}\\,32.3^{\\text{s}}\\), \\(\\text{Dec} = -08^\\circ\\,12'\\,06''\\), and Betelgeuse has coordinates \\(\\text{RA} = 05^{\\text{h}}\\,55^{\\text{m}}\\,10.3^{\\text{s}}\\), \\(\\text{Dec} = +07^\\circ\\,24'\\,25''\\). What is the angular separation between the two stars, and the position angle of Rigel relative to Betelgeuse? If a photographer wants to take a photo containing both stars, what is the maximum focal length they can use?</p>`,
+        description: `<p><span class="nao-points-tag">[Short Q13 · 6 points]</span> Rigel has equatorial coordinates \\(\\text{RA} = 05^{\\text{h}}\\,14^{\\text{m}}\\,32.3^{\\text{s}}\\), \\(\\text{Dec} = -08^\\circ\\,12'\\,06''\\), and Betelgeuse has coordinates \\(\\text{RA} = 05^{\\text{h}}\\,55^{\\text{m}}\\,10.3^{\\text{s}}\\), \\(\\text{Dec} = +07^\\circ\\,24'\\,25''\\). What is the angular separation between the two stars, and the position angle of Rigel relative to Betelgeuse? If a photographer wants to take a photo containing both stars, what is the maximum focal length they can use?</p>
+<img src="assets/img/figures/usaaao_nao/p13_usaaao_nao_2015_desc.svg" alt="USAAAO NAO 2015 Q13 — Rigel &amp;amp; Betelgeuse Equatorial Coordinates" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Spherical law of cosines and spherical law of sines/cotangent formula for position angle, plus camera field-of-view focal length calculation.</p>
+<img src="assets/img/figures/usaaao_nao/p13_usaaao_nao_2015_sol.svg" alt="USAAAO NAO 2015 Q13 — Spherical Triangle △PBR, PA = 213.2° &amp;amp; Camera FOV" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Convert Coordinates to Decimal Degrees</strong></p>
 <ul>
 <li><strong>Rigel (\\(R\\)):</strong> \\(\\alpha_R = (5 + 14/60 + 32.3/3600) \\times 15^\\circ = 78.6346^\\circ\\), \\(\\delta_R = -(8 + 12/60 + 6/3600) = -8.2017^\\circ\\).</li>
@@ -385,6 +403,7 @@ $$ \\mathbf{\\Delta v_2 = v_{\\text{arr}} - v_{c,S} = 28.08 - 19.48 = 8.60\\text
 <p class="nao-subpart"><strong>(e) [3 pt]</strong> What is the angular size of the stars' orbit? Can the telescope distinguish the two stars? What is the minimum separation the telescope can distinguish at the distance of this system? Assume the telescope observes at a wavelength of \\(550\\text{ nm}\\).</p>
 <p class="nao-subpart"><strong>(f) [6 pt]</strong> Does the available data indicate any other objects in the system? If so, provide mass, semimajor axis, and a likely type. Justify your identification.</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Double-lined eclipsing spectroscopic binary analysis (contact timings, Wien temperatures, Doppler RV curves, Kepler's laws) plus hierarchical triple-system detection of an unseen \\(\\sim 16\\,M_\\odot\\) black hole from long-period systemic RV modulation.</p>
+<img src="assets/img/figures/usaaao_nao/p14_usaaao_nao_2015_sol.svg" alt="USAAAO NAO 2015 Long Q — Hierarchical Triple (Binary + 16 M_sun BH)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Part (a): Ratio of Radii and Luminosities</strong></p>
 <p>For a central edge-on eclipse (\\(i \\approx 90^\\circ\\)), the total transit duration is \\(T_{\\text{tot}} = 4\\text{ h } 46\\text{ min} = 286\\text{ min} = \\frac{2(R_1 + R_2)}{v_{\\text{rel}}}\\), and the flat maximum-depth duration is \\(T_{\\text{flat}} = 4\\text{ h } 7\\text{ min} = 247\\text{ min} = \\frac{2(R_1 - R_2)}{v_{\\text{rel}}}\\). Therefore:</p>
 <p>$$ \\frac{R_1}{R_2} = \\frac{T_{\\text{tot}} + T_{\\text{flat}}}{T_{\\text{tot}} - T_{\\text{flat}}} = \\frac{286 + 247}{286 - 247} = \\frac{533}{39} = \\mathbf{13.67} $$</p>

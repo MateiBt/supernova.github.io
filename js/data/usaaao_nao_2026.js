@@ -19,6 +19,7 @@ export const usaaao_nao_2026 = [
         description: `<p><span class="nao-points-tag">[Problem 1 · 10 points]</span> <em>A "Gravitational Atom"</em></p>
 <p>Bohr's semiclassical model of the hydrogen atom assumed that the ground state angular momentum of the electron is \\(\\hbar = h/(2\\pi)\\). While this model is incorrect, the Bohr radius does give the correct lengthscale of the hydrogen atom. By analogy to the Bohr model, consider a bound system consisting of a neutron and an electron interacting purely gravitationally. If the orbital angular momentum is \\(\\hbar\\), what would be the radius of this "atom"?</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Semiclassical Bohr angular-momentum quantization applied to Newtonian gravity, highlighting the extreme weakness of gravity compared to electromagnetism.</p>
+<img src="assets/img/figures/usaaao_nao/p1_usaaao_nao_2026_sol.svg" alt="USAAAO NAO 2026 P1 Solution — Gravitational Bohr Radius vs. Cosmic Length Scales (40 Orders of Magnitude)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Centripetal Balance with Quantized Angular Momentum</strong></p>
 <p>Because \\(m_e \\ll m_n\\) (\\(m_n / m_e \\approx 1839\\)), the neutron remains essentially stationary at the center of mass. Setting the gravitational attraction equal to the electron's centripetal force and substituting \\(v = \\frac{\\hbar}{m_e r}\\) from \\(L = m_e v r = \\hbar\\):</p>
 <p>$$ \\frac{G m_n m_e}{r^2} = \\frac{m_e v^2}{r} = \\frac{\\hbar^2}{m_e r^3} $$</p>
@@ -48,8 +49,10 @@ export const usaaao_nao_2026 = [
 <p class="nao-subpart"><strong>(b) (5 points)</strong> Compute the altitude \\(h\\) of star A at \\(10{:}00\\text{ PM}\\). Give your answer in degrees.</p>
 <p class="nao-subpart"><strong>(c) (3 points)</strong> How much clock time will pass after \\(10{:}00\\text{ PM}\\) until star A reaches upper culmination? Express your answer in hours, minutes, and seconds.</p>
 <p>Suppose star B has declination \\(\\delta = +30.0^\\circ\\).</p>
-<p class="nao-subpart"><strong>(d) (5 points)</strong> For star B, compute the total clock-time duration during which the star is above the horizon during one sidereal day. Express your final answer in hours and minutes of clock time.</p>`,
+<p class="nao-subpart"><strong>(d) (5 points)</strong> For star B, compute the total clock-time duration during which the star is above the horizon during one sidereal day. Express your final answer in hours and minutes of clock time.</p>
+<img src="assets/img/figures/usaaao_nao/p2_usaaao_nao_2026_desc.svg" alt="USAAAO NAO 2026 P2 — Celestial Sphere Setup at Latitude φ = +42° N" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Hour angle \\(H = \\text{LST} - \\alpha\\), spherical altitude transformation, sidereal-to-mean-solar clock conversion, and semi-diurnal arc formula \\(\\cos H_0 = -\\tan\\phi\\tan\\delta\\).</p>
+<img src="assets/img/figures/usaaao_nao/p2_usaaao_nao_2026_sol.svg" alt="USAAAO NAO 2026 P2 Solution — Astronomical Triangle P–Z–A &amp; Star B Diurnal Arc" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Part (a): Hour Angle \\(H\\) and Sky Side of Star A</strong></p>
 <p>$$ H = \\text{LST} - \\alpha = 5^{\\text{h}} 10^{\\text{m}} - 6^{\\text{h}} 40^{\\text{m}} = \\mathbf{-1^{\\text{h}} 30^{\\text{m}}} = \\mathbf{-22.5^\\circ} $$</p>
 <p>Because \\(H < 0\\), star A has not yet crossed the meridian and lies <strong>east of the meridian</strong>.</p>
@@ -179,6 +182,7 @@ $$ H_0 = \\arccos(-0.5198) = 121.32^\\circ = \\frac{121.32^\\circ}{15^\\circ/\\t
 <p class="nao-subpart"><strong>(b) (6 points)</strong> Assuming that the water in the geysers starts from rest at the top of the subsurface ocean, calculate the pressure necessary to accelerate the water to \\(v = 400\\text{ m/s}\\) at the surface of Enceladus, where there is no ambient pressure. Assume that viscous losses are negligible and the geyser material has a constant density of \\(1000\\text{ kg/m}^3\\), ignoring any phase changes.</p>
 <p class="nao-subpart"><strong>(c) (4 points)</strong> Estimate the hydrostatic pressure due to the weight of the icy shell at the top of the subsurface ocean. Is that pressure sufficient to explain the speed of the geysers?</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Surface escape velocity \\(\\sqrt{2gR}\\) vs. Saturnian orbital/escape speed (origin of Saturn's E ring), Bernoulli's equation for cryovolcanic plumes, and overburden hydrostatic pressure.</p>
+<img src="assets/img/figures/usaaao_nao/p5_usaaao_nao_2026_sol.svg" alt="USAAAO NAO 2026 P5 Solution — Enceladus Subsurface Ocean Plume, Escape Hierarchy &amp; Pressure Gap" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Part (a): Escape from Enceladus vs. Escape from Saturn</strong></p>
 <p>Since \\(g = GM_E/R^2\\), the escape velocity from Enceladus's surface is:</p>
 <p>$$ v_{\\text{esc},E} = \\sqrt{\\frac{2GM_E}{R}} = \\sqrt{2gR} = \\sqrt{2(0.11\\text{ m/s}^2)(2.50 \\times 10^5\\text{ m})} = \\mathbf{235\\text{ m/s}} \\quad (\\approx 230\\text{ m/s}) $$</p>
@@ -284,8 +288,10 @@ $$ m_v - M_v = 5\\log_{10}\\!\\left(\\frac{d}{10\\text{ pc}}\\right) \\implies d
 <tr><td>\\(\\alpha\\) Crucis</td><td>Acrux</td><td>\\(12^{\\text{h}}\\,26^{\\text{m}}\\,36^{\\text{s}}\\)</td><td>\\(-63^\\circ\\,06'\\)</td><td>0.76</td><td>321 ly</td></tr>
 <tr><td>\\(\\beta\\) Crucis</td><td>Mimosa</td><td>\\(12^{\\text{h}}\\,47^{\\text{m}}\\,43^{\\text{s}}\\)</td><td>\\(-59^\\circ\\,41'\\)</td><td>1.25</td><td>352 ly</td></tr>
 </tbody>
-</table></div>`,
+</table></div>
+<img src="assets/img/figures/usaaao_nao/p7_usaaao_nao_2026_desc.svg" alt="USAAAO NAO 2026 P7 — Kirara&#x27;s Interstellar Crux Itinerary &amp; Acrux–Mimosa Triangle" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Tsiolkovsky rocket equation, Oberth/prograde patched-conic escape from a star+planet system, Keplerian free-fall time scaling (\\(t_{\\text{ff}} \\propto R^{3/2}\\)), and 3D stellar distance via spherical + planar laws of cosines.</p>
+<img src="assets/img/figures/usaaao_nao/p7_usaaao_nao_2026_sol.svg" alt="USAAAO NAO 2026 P7 Solution — Patched-Conic Ginan Escape &amp; Exact Acrux–Mimosa 3D Geometry" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Part (a): Required Propellant Mass via Tsiolkovsky Rocket Equation</strong></p>
 <p>With \\(\\Delta v = 20.6\\text{ km/s}\\), \\(v_e = 10.0\\text{ km/s}\\), and dry mass \\(m_f = 1.20 \\times 10^5\\text{ kg}\\):</p>
 <p>$$ m_0 = m_f \\exp\\!\\left(\\frac{\\Delta v}{v_e}\\right) = (1.20 \\times 10^5\\text{ kg})\\,e^{2.06} = 9.415 \\times 10^5\\text{ kg} $$</p>
@@ -352,8 +358,10 @@ $$ (\\text{Official key using rounded } \\theta = 4.4^\\circ, d_K = 20.8\\text{ 
 <p>An asteroid (rest mass \\(5m\\)) travels directly toward spaceship A (rest mass \\(m\\)) at speed \\(0.5c\\) in A's frame. From A's perspective, the asteroid and spaceship B are diametrically opposite each other, and both move in the \\(+x\\) direction. Let \\(F_0\\) be the frame in which A is initially at rest at the origin.</p>
 <p class="nao-subpart"><strong>(d) (5 points)</strong> In \\(F_0\\), what are the combined initial momentum \\(p_i\\) and initial total energy \\(E_i\\) of the asteroid and spaceship A?</p>
 <p class="nao-subpart"><strong>(e) (11 points)</strong> Spaceship A and the asteroid undergo a completely inelastic collision with no mass or energy escaping. Following the collision, what are the rest mass \\(M\\) and velocity \\(v_0\\) of the resulting object in \\(F_0\\)?</p>
-<p class="nao-subpart"><strong>(f) (5 points)</strong> Switching to spaceship B's reference frame, what are the rest mass \\(M'\\) and velocity \\(v_0'\\) of the resulting object? Is it moving toward or away from spaceship B? <em>(Relativistic velocity addition: \\(v' = \\frac{v + u}{1 + vu/c^2}\\).)</em></p>`,
+<p class="nao-subpart"><strong>(f) (5 points)</strong> Switching to spaceship B's reference frame, what are the rest mass \\(M'\\) and velocity \\(v_0'\\) of the resulting object? Is it moving toward or away from spaceship B? <em>(Relativistic velocity addition: \\(v' = \\frac{v + u}{1 + vu/c^2}\\).)</em></p>
+<img src="assets/img/figures/usaaao_nao/p8_usaaao_nao_2026_desc.svg" alt="USAAAO NAO 2026 P8 — Relativistic Laser Warning &amp; Asteroid–Ship A Collision Setup" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Galilean vs. Lorentz invariance, time dilation + light-travel-time derivation of the relativistic Doppler shift, relativistic power transformation (\\(P'/P = (1-\\beta)/(1+\\beta)\\)), and invariant-mass conservation in relativistic inelastic collisions.</p>
+<img src="assets/img/figures/usaaao_nao/p8_usaaao_nao_2026_sol.svg" alt="USAAAO NAO 2026 P8 Solution — Exact Minkowski Spacetime Diagram (β = 0.4) &amp; Relativistic Doppler Shift" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Part (a): Galilean Transformations</strong></p>
 <p>In Newtonian mechanics, time is absolute and positions shift linearly by \\(vt\\):</p>
 <p>$$ \\mathbf{x' = x - vt}, \\qquad \\mathbf{t' = t} $$</p>

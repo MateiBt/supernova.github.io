@@ -75,6 +75,7 @@ export const usaaao_nao_2014 = [
 (C) Waxing Gibbous<br>
 (D) Waxing Crescent</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Linking lunar upper meridian transit (culmination) time to solar elongation and phase.</p>
+<img src="assets/img/figures/usaaao_nao/p3_usaaao_nao_2014_sol.svg" alt="USAAAO NAO 2014 Q3 — Lunar Phase from 8 pm Culmination" class="user-diagram" onclick="window.openImageModal(this)">
 <p>At mean solar noon (\\(12\\text{ pm}\\)), the Sun culminates on the local meridian. Because the Moon culminates \\(8\\text{ hours}\\) <em>after</em> the Sun (at \\(8\\text{ pm}\\)), its right ascension exceeds the Sun's by \\(\\Delta\\alpha \\approx 8^{\\text{h}} = 120^\\circ\\) east of the Sun.</p>
 <ul>
 <li>New Moon culminates at \\(12\\text{ pm}\\) (\\(0^\\circ\\)).</li>
@@ -103,6 +104,7 @@ export const usaaao_nao_2014 = [
 (C) Main sequence star, Red-giant branch, Helium Flash, White dwarf, Planetary nebula<br>
 (D) Main sequence star, Helium Flash, Red-giant branch, White dwarf, Planetary nebula</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Standard post-main-sequence evolution of a low-mass (\\(1\\,M_\\odot\\)) star.</p>
+<img src="assets/img/figures/usaaao_nao/p4_usaaao_nao_2014_sol.svg" alt="USAAAO NAO 2014 Q4 — 1 M_sun Stellar Evolution Track on H–R Diagram" class="user-diagram" onclick="window.openImageModal(this)">
 <p>A \\(1\\,M_\\odot\\) star first burns core hydrogen on the <strong>Main sequence</strong>. Upon core H exhaustion, hydrogen shell burning drives expansion up the <strong>Red-giant branch</strong> (RGB) while the degenerate helium core contracts and heats. At the tip of the RGB (\\(T_c \\approx 10^8\\text{ K}\\)), core helium ignites explosively in the <strong>Helium Flash</strong>. After core He burning (horizontal branch) and AGB thermal pulses, the outer envelope is ejected as a <strong>Planetary nebula</strong>, leaving behind the bare cooling carbon–oxygen <strong>White dwarf</strong>.</p>
 <p><strong>Answer: (A)</strong></p>`
     },
@@ -147,6 +149,7 @@ export const usaaao_nao_2014 = [
 (C) The Moon would shield the telescope from the intense solar radiation<br>
 (D) It allows for ground control to communicate easily with the telescope</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Dynamics of halo orbits around the Sun–Earth \\(L_2\\) gravitational equilibrium point.</p>
+<img src="assets/img/figures/usaaao_nao/p6_usaaao_nao_2014_sol.svg" alt="USAAAO NAO 2014 Q6 — Sun–Earth L2 Halo Orbit for JWST" class="user-diagram" onclick="window.openImageModal(this)">
 <p>At the Sun–Earth \\(L_2\\) point (\\(\\sim 1.5 \\times 10^6\\text{ km}\\) beyond Earth), the combined gravitational pull of the Sun and Earth keeps a spacecraft co-rotating with Earth's 1-year orbital period, so a halo orbit around \\(L_2\\) requires <strong>very little propellant (energy) for station-keeping</strong> (and keeps the Sun, Earth, and Moon all on one side so JWST's sunshield can passively cool its IR instruments). Note that JWST intentionally avoids Earth's shadow (eliminating (B)) so its solar panels stay powered and thermal gradients stay stable.</p>
 <p><strong>Answer: (A)</strong></p>`
     },
@@ -191,6 +194,7 @@ export const usaaao_nao_2014 = [
 (C) \\(100\\times\\)<br>
 (D) \\(200\\times\\)</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Telescope objective focal length \\(F = N D\\) and angular magnification \\(M = F/f_e\\).</p>
+<img src="assets/img/figures/usaaao_nao/p8_usaaao_nao_2014_sol.svg" alt="USAAAO NAO 2014 Q8 — Telescope Angular Magnification (102×)" class="user-diagram" onclick="window.openImageModal(this)">
 <p>The aperture diameter is \\(D = 8 \\times 25.4\\text{ mm} = 203.2\\text{ mm}\\). With focal ratio \\(f/6\\), the objective focal length is:</p>
 <p>$$ F = 6 \\times 203.2\\text{ mm} = 1219.2\\text{ mm} $$</p>
 <p>Dividing by the eyepiece focal length \\(f_e = 12\\text{ mm}\\):</p>
@@ -216,6 +220,7 @@ export const usaaao_nao_2014 = [
 (C) \\(8.0\\)<br>
 (D) \\(9.0\\)</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Light-gathering power scales with aperture area (\\(\\propto D^2\\)) converted into magnitudes via Pogson's formula.</p>
+<img src="assets/img/figures/usaaao_nao/p9_usaaao_nao_2014_sol.svg" alt="USAAAO NAO 2014 Q9 — Limiting Magnitude Gain vs. Aperture" class="user-diagram" onclick="window.openImageModal(this)">
 <p>The ratio of light collected by the telescope to the dark-adapted eye is the ratio of their circular aperture areas:</p>
 <p>$$ \\frac{F_{\\text{tel}}}{F_{\\text{eye}}} = \\left(\\frac{D_{\\text{tel}}}{D_{\\text{eye}}}\\right)^2 = \\left(\\frac{200\\text{ mm}}{5\\text{ mm}}\\right)^2 = 40^2 = 1600 $$</p>
 <p>Converting this factor into a limiting-magnitude gain:</p>
@@ -241,6 +246,7 @@ export const usaaao_nao_2014 = [
 (C) It can be made more compact than an Alt-az mount<br>
 (D) It is less complex than the Alt-az mount</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Polar alignment of an equatorial mount aligns its Right Ascension axis with Earth's spin axis.</p>
+<img src="assets/img/figures/usaaao_nao/p10_usaaao_nao_2014_sol.svg" alt="USAAAO NAO 2014 Q10 — Equatorial vs. Alt-Azimuth Mount Tracking" class="user-diagram" onclick="window.openImageModal(this)">
 <p>Because an equatorial mount's polar (RA) axis is aligned parallel to Earth's rotation axis, tracking any celestial object against Earth's diurnal rotation requires driving only a <strong>single axis at a constant sidereal rate</strong> (and prevents field rotation during long-exposure astrophotography). By contrast, an alt-az mount is simpler and more compact mechanically, but must slew continuously in both altitude and azimuth at varying rates while introducing field rotation.</p>
 <p><strong>Answer: (B)</strong></p>`
     },
@@ -287,6 +293,7 @@ export const usaaao_nao_2014 = [
 (C) \\(\\theta\\) Aurigae (\\(5^{\\text{h}}\\,59^{\\text{m}} / +37^\\circ\\,12'\\))<br>
 (D) \\(\\gamma\\) Draconis (\\(17^{\\text{h}}\\,56^{\\text{m}} / +51^\\circ\\,26'\\))</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Circumpolar condition \\(\\delta > 90^\\circ - \\phi\\) for a Northern Hemisphere observer.</p>
+<img src="assets/img/figures/usaaao_nao/p12_usaaao_nao_2014_sol.svg" alt="USAAAO NAO 2014 Q12 — Circumpolar Cap at φ = 44°25&amp;#x27; N (Romania)" class="user-diagram" onclick="window.openImageModal(this)">
 <p>In the Northern Hemisphere at latitude \\(\\phi = 44^\\circ\\,25'\\text{ N}\\), a star remains permanently above the horizon (never sets at lower culmination) if and only if its declination satisfies:</p>
 <p>$$ \\delta > 90^\\circ - \\phi = 90^\\circ - 44^\\circ\\,25' = +45^\\circ\\,35' $$</p>
 <p>Comparing the four choices, only <strong>\\(\\gamma\\) Draconis (Eltanin)</strong> with \\(\\delta = +51^\\circ\\,26' > +45^\\circ\\,35'\\) satisfies this criterion.</p>
@@ -311,6 +318,7 @@ export const usaaao_nao_2014 = [
 (C) \\(2061\\)<br>
 (D) \\(2096\\)</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Semi-major axis from apsidal distances and Kepler's third law \\(P = a^{3/2}\\).</p>
+<img src="assets/img/figures/usaaao_nao/p13_usaaao_nao_2014_sol.svg" alt="USAAAO NAO 2014 Q13 — Halley&amp;#x27;s Comet Exact Orbit (e = 0.967)" class="user-diagram" onclick="window.openImageModal(this)">
 <p>The semi-major axis of Halley's Comet is:</p>
 <p>$$ a = \\frac{r_p + r_a}{2} = \\frac{0.586 + 35.1}{2} = 17.843\\text{ AU} $$</p>
 <p>By Kepler's third law (in AU and years):</p>
@@ -337,6 +345,7 @@ export const usaaao_nao_2014 = [
 (C) \\(77.1\\text{ km/s}\\)<br>
 (D) \\(92.8\\text{ km/s}\\)</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: A parabolic orbit has zero total orbital energy (\\(E = 0\\)), so its speed equals the local escape velocity \\(v_{\\text{esc}} = \\sqrt{2GM_\\odot/r}\\).</p>
+<img src="assets/img/figures/usaaao_nao/p14_usaaao_nao_2014_sol.svg" alt="USAAAO NAO 2014 Q14 — Parabolic Meteor Grazing 1 AU (42.1 km/s)" class="user-diagram" onclick="window.openImageModal(this)">
 <p>The meteor reaches its maximum heliocentric speed at perihelion (\\(r_p = 1\\text{ AU} = 1.4960 \\times 10^{11}\\text{ m}\\)), where the parabolic (escape) speed is \\(\\sqrt{2}\\) times Earth's circular orbital speed:</p>
 <p>$$ v_{\\max} = \\sqrt{\\frac{2 G M_\\odot}{r_p}} = \\sqrt{\\frac{2(6.6743 \\times 10^{-11})(1.9885 \\times 10^{30})}{1.4960 \\times 10^{11}}} = \\mathbf{42.1\\text{ km/s}} $$</p>
 <p><strong>Answer: (A)</strong></p>`
@@ -385,6 +394,7 @@ export const usaaao_nao_2014 = [
 (C) \\(9^{\\text{h}}\\,04^{\\text{m}}\\)<br>
 (D) \\(9^{\\text{h}}\\,25^{\\text{m}}\\)</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Semi-diurnal hour angle at the winter solstice (\\(\\delta_\\odot = -23.4^\\circ\\)), \\(\\cos H_0 = -\\tan\\phi\\tan\\delta_\\odot\\).</p>
+<img src="assets/img/figures/usaaao_nao/p16_usaaao_nao_2014_sol.svg" alt="USAAAO NAO 2014 Q16 — Winter Solstice Diurnal Arc in Romania" class="user-diagram" onclick="window.openImageModal(this)">
 <p>In the Northern Hemisphere, the shortest day occurs at the December solstice when the Sun reaches its minimum declination \\(\\delta_\\odot = -23.4^\\circ\\). For latitude \\(\\phi = 44^\\circ\\,25' = 44.4167^\\circ\\):</p>
 <p>$$ \\cos H_0 = -\\tan\\phi\\tan\\delta_\\odot = -\\tan(44.4167^\\circ)\\tan(-23.4^\\circ) = +(0.97984)(0.43274) = 0.42402 $$</p>
 <p>Solving for the semi-diurnal hour angle \\(H_0\\) and doubling to obtain the full daylight duration:</p>
@@ -407,7 +417,8 @@ export const usaaao_nao_2014 = [
         title: "Hohmann Transfer to Mars: Flight Time & Launch Elongation Angle (Section B · Long Q1)",
         description: `<p><span class="nao-points-tag">[Section B · Long Q1 · 12 points]</span> One way to send a spacecraft to Mars would be to employ an elliptical orbit with Earth at its perihelion and Mars at its aphelion. You may assume that Mars revolves around the Sun in a circular orbit of radius \\(1.52\\text{ AU}\\).</p>
 <p class="nao-subpart"><strong>(a) [4 pt]</strong> How long does it take for the spacecraft to reach Mars?</p>
-<p class="nao-subpart"><strong>(b) [8 pt]</strong> Assuming that the spacecraft is launched in the prograde direction, what elongation angle of Mars should it be launched at to ensure that the spaceship reaches its destination? <em>(A prograde direction is in the same direction as that of the orbits of the planets. The elongation angle of Mars is the angle between the Sun and Mars as seen from the Earth.)</em></p>`,
+<p class="nao-subpart"><strong>(b) [8 pt]</strong> Assuming that the spacecraft is launched in the prograde direction, what elongation angle of Mars should it be launched at to ensure that the spaceship reaches its destination? <em>(A prograde direction is in the same direction as that of the orbits of the planets. The elongation angle of Mars is the angle between the Sun and Mars as seen from the Earth.)</em></p>
+<img src="assets/img/figures/usaaao_nao/p17_usaaao_nao_2014_desc.svg" alt="USAAAO NAO 2014 Long Q1 — Earth–Mars Hohmann Transfer Setup" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Kepler's third law for a Hohmann transfer half-orbit, phase-angle synchronization with Mars' circular motion, and the planar law of cosines to convert heliocentric phase angle into Earth-centered elongation.</p>
 <p><strong>Part (a): Transfer Flight Time to Mars</strong></p>
 <p>With perihelion at Earth (\\(r_e = 1.00\\text{ AU}\\)) and aphelion at Mars (\\(r_m = 1.52\\text{ AU}\\)), the semi-major axis of the Hohmann transfer ellipse is:</p>
@@ -415,31 +426,7 @@ export const usaaao_nao_2014 = [
 <p>By Kepler's third law, the full orbital period of the transfer ellipse is \\(T = a^{3/2} = (1.26)^{3/2} = 1.4143\\text{ yr}\\). Since the spacecraft travels from perihelion to aphelion (exactly half an orbit), the transit time is:</p>
 <p>$$ t_{\\text{flight}} = \\frac{1}{2}T = \\mathbf{0.707\\text{ years}} \\quad (\\approx \\mathbf{258\\text{ days}}) $$</p>
 <p><strong>Part (b): Launch Elongation Angle of Mars</strong></p>
-<div style="text-align: center; margin: 16px 0;">
-<svg viewBox="0 0 460 280" width="100%" style="max-width: 440px; background: #101115; border: 1px solid rgba(255,255,255,0.12); border-radius: 10px;" xmlns="http://www.w3.org/2000/svg">
-  <circle cx="220" cy="145" r="70" fill="none" stroke="#35E6FF" stroke-width="1.3" stroke-dasharray="4,4"/>
-  <circle cx="220" cy="145" r="106" fill="none" stroke="#FFC1CC" stroke-width="1.5"/>
-  <ellipse cx="220" cy="163" rx="86" ry="88" fill="none" stroke="#B39CD0" stroke-width="2" stroke-dasharray="6,3"/>
-  <circle cx="220" cy="145" r="7" fill="#FFCF5C"/>
-  <text x="232" y="150" fill="#FFCF5C" font-family="sans-serif" font-size="12">Sun</text>
-  <circle cx="220" cy="75" r="5" fill="#35E6FF"/>
-  <text x="228" y="69" fill="#35E6FF" font-family="sans-serif" font-size="12" font-weight="bold">E (Launch)</text>
-  <circle cx="146" cy="69" r="5" fill="#FFC1CC"/>
-  <text x="72" y="64" fill="#FFC1CC" font-family="sans-serif" font-size="12" font-weight="bold">M (Launch)</text>
-  <circle cx="220" cy="251" r="5" fill="#FFC1CC"/>
-  <text x="230" y="256" fill="#FFC1CC" font-family="sans-serif" font-size="12">M' (Arrival)</text>
-  <line x1="220" y1="145" x2="220" y2="75" stroke="#35E6FF" stroke-width="1.6"/>
-  <line x1="220" y1="145" x2="146" y2="69" stroke="#FFC1CC" stroke-width="1.6"/>
-  <line x1="220" y1="75" x2="146" y2="69" stroke="#e2e8f0" stroke-width="1.6" stroke-dasharray="3,2"/>
-  <line x1="220" y1="145" x2="220" y2="251" stroke="rgba(255,255,255,0.25)" stroke-width="1" stroke-dasharray="3,3"/>
-  <text x="224" y="114" fill="#35E6FF" font-family="sans-serif" font-size="11">r_e = 1 AU</text>
-  <text x="148" y="120" fill="#FFC1CC" font-family="sans-serif" font-size="11">r_m = 1.52 AU</text>
-  <text x="172" y="63" fill="#e2e8f0" font-family="sans-serif" font-size="11">ME</text>
-  <text x="195" y="106" fill="#FFCF5C" font-family="sans-serif" font-size="11">44.2°</text>
-  <text x="194" y="88" fill="#B39CD0" font-family="sans-serif" font-size="12" font-weight="bold">φ</text>
-  <text x="192" y="190" fill="#94a3b8" font-family="sans-serif" font-size="11">θ = 135.8°</text>
-</svg>
-</div>
+<img src="assets/img/figures/usaaao_nao/p17_usaaao_nao_2014_sol.svg" alt="USAAAO NAO 2014 Long Q1 — Exact Launch Phase &amp;amp; Elongation Geometry" class="user-diagram" onclick="window.openImageModal(this)">
 <p>First find Mars' orbital period by Kepler's third law:</p>
 <p>$$ T_{\\text{Mars}} = (1.52)^{3/2} = 1.8740\\text{ yr} $$</p>
 <p>While the spacecraft travels \\(180^\\circ\\) around the Sun from launch point \\(E\\) to arrival point \\(M'\\) over \\(t_{\\text{flight}} = 0.7072\\text{ yr}\\), Mars moves prograde through heliocentric angle:</p>
@@ -469,44 +456,7 @@ export const usaaao_nao_2014 = [
 <p class="nao-subpart"><strong>(c) [6 pt]</strong> Write an expression (in terms of \\(\\delta\\) and \\(\\phi\\)) for the maximum azimuth of a circumpolar star that cannot reach \\(180^\\circ\\). <em>(The azimuth of a star is its angle from North.)</em></p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Diurnal circle geometry around the North Celestial Pole (NCP), lower culmination above the northern horizon, and tangency of a vertical circle to the diurnal circle (greatest elongation).</p>
 <p><strong>Part (a): Celestial Sphere Diagram of a Circumpolar Star</strong></p>
-<div style="text-align: center; margin: 16px 0;">
-<svg viewBox="0 0 560 290" width="100%" style="max-width: 540px; background: #101115; border: 1px solid rgba(255,255,255,0.12); border-radius: 10px;" xmlns="http://www.w3.org/2000/svg">
-  <circle cx="155" cy="148" r="105" fill="none" stroke="#64748b" stroke-width="1.4"/>
-  <ellipse cx="155" cy="148" rx="105" ry="26" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4,3"/>
-  <circle cx="155" cy="43" r="4" fill="#FFCF5C"/>
-  <text x="140" y="32" fill="#FFCF5C" font-family="sans-serif" font-size="12" font-weight="bold">Z (Zenith)</text>
-  <circle cx="222" cy="67" r="4" fill="#35E6FF"/>
-  <text x="230" y="64" fill="#35E6FF" font-family="sans-serif" font-size="12" font-weight="bold">NCP</text>
-  <ellipse cx="212" cy="80" rx="22" ry="34" transform="rotate(-48 212 80)" fill="rgba(179,156,208,0.14)" stroke="#B39CD0" stroke-width="2"/>
-  <text x="256" y="152" fill="#e2e8f0" font-family="sans-serif" font-size="12" font-weight="bold">N</text>
-  <text x="36" y="152" fill="#e2e8f0" font-family="sans-serif" font-size="12" font-weight="bold">S</text>
-  <text x="150" y="186" fill="#e2e8f0" font-family="sans-serif" font-size="11">E</text>
-  <text x="150" y="116" fill="#94a3b8" font-family="sans-serif" font-size="11">W</text>
-  <text x="172" y="47" fill="#35E6FF" font-family="sans-serif" font-size="11">90°−φ</text>
-  <text x="232" y="96" fill="#B39CD0" font-family="sans-serif" font-size="11">90°−δ</text>
-  <text x="242" y="122" fill="#94a3b8" font-family="sans-serif" font-size="11">φ</text>
-  <text x="34" y="274" fill="#cbd5e1" font-family="sans-serif" font-size="11">(a) Diurnal circle (CCW around NCP, never sets)</text>
-
-  <line x1="295" y1="20" x2="295" y2="275" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
-
-  <text x="315" y="30" fill="#FFCF5C" font-family="sans-serif" font-size="12" font-weight="bold">(c) Right Spherical Triangle △ZNP</text>
-  <path d="M 390 60 Q 435 72 478 105" fill="none" stroke="#35E6FF" stroke-width="2"/>
-  <path d="M 390 60 Q 382 125 398 182" fill="none" stroke="#FFCF5C" stroke-width="2"/>
-  <path d="M 478 105 Q 445 152 398 182" fill="none" stroke="#B39CD0" stroke-width="2"/>
-  <circle cx="390" cy="60" r="4" fill="#FFCF5C"/>
-  <circle cx="478" cy="105" r="4" fill="#35E6FF"/>
-  <circle cx="398" cy="182" r="4" fill="#FFC1CC"/>
-  <rect x="396" y="169" width="11" height="11" transform="rotate(-14 396 169)" fill="none" stroke="#FFC1CC" stroke-width="1.5"/>
-  <text x="374" y="54" fill="#FFCF5C" font-family="sans-serif" font-size="12" font-weight="bold">Z</text>
-  <text x="485" y="108" fill="#35E6FF" font-family="sans-serif" font-size="12" font-weight="bold">N (NCP)</text>
-  <text x="378" y="200" fill="#FFC1CC" font-family="sans-serif" font-size="12" font-weight="bold">P (Star at max A)</text>
-  <text x="430" y="70" fill="#35E6FF" font-family="sans-serif" font-size="11">90° − φ</text>
-  <text x="444" y="156" fill="#B39CD0" font-family="sans-serif" font-size="11">90° − δ</text>
-  <text x="396" y="102" fill="#FFCF5C" font-family="sans-serif" font-size="12" font-weight="bold">A_max</text>
-  <text x="315" y="242" fill="#cbd5e1" font-family="sans-serif" font-size="11">Vertical circle ZP tangent to diurnal circle</text>
-  <text x="315" y="258" fill="#cbd5e1" font-family="sans-serif" font-size="11">at P ⇒ ∠ZPN = 90° (when δ &gt; φ)</text>
-</svg>
-</div>
+<img src="assets/img/figures/usaaao_nao/p18_usaaao_nao_2014_sol.svg" alt="USAAAO NAO 2014 Long Q2 — Circumpolar Diurnal Circle &amp;amp; Max Azimuth" class="user-diagram" onclick="window.openImageModal(this)">
 <p>The star traces a small circle (diurnal circle) of angular radius \\(90^\\circ - \\delta\\) counter-clockwise around the North Celestial Pole (NCP), which sits at altitude \\(\\phi\\) directly above the North horizon (and at angular distance \\(90^\\circ - \\phi\\) from the Zenith \\(Z\\)).</p>
 <p><strong>Part (b): Condition for a Star to Be Circumpolar</strong></p>
 <p>The star reaches its lowest altitude above the northern horizon at lower culmination, where its altitude is \\(h_{\\min} = \\phi - (90^\\circ - \\delta)\\) (equivalently, the sum of polar distance and zenith-to-pole arc must be less than \\(90^\\circ\\): \\((90^\\circ - \\phi) + (90^\\circ - \\delta) < 90^\\circ\\)). Requiring \\(h_{\\min} > 0^\\circ\\) gives:</p>
@@ -538,6 +488,7 @@ export const usaaao_nao_2014 = [
 <p>It is possible to arrive at this result through classical means. By modeling the universe as having infinite extent and uniform density, expanding linearly with velocity \\(v = H_0 x\\), derive the above expression.</p>
 <p class="nao-subpart"><strong>(b) [4 pt]</strong> The density of ordinary (baryonic) matter in the universe is determined to be about \\(3.8 \\times 10^{-28}\\text{ kg m}^{-3}\\). Hence, provide a justification for the existence of dark matter. <em>(Latest estimates of the Hubble constant suggest a value of \\(2.20 \\times 10^{-18}\\text{ s}^{-1}\\).)</em></p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Newtonian shell theorem applied to a uniformly expanding cosmic sphere (zero total mechanical energy for critical expansion) and comparing \\(\\rho_b\\) against \\(\\rho_c\\).</p>
+<img src="assets/img/figures/usaaao_nao/p19_usaaao_nao_2014_sol.svg" alt="USAAAO NAO 2014 Long Q3 — Newtonian Critical Density &amp;amp; Dark Matter" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Part (a): Classical Derivation of \\(\\rho_c\\)</strong></p>
 <p>Consider a test galaxy of mass \\(m\\) located on the surface of a comoving sphere of radius \\(x\\) centered on an arbitrary observer in a homogeneous, isotropic universe of uniform density \\(\\rho\\). By Newton's shell theorem (and Birkhoff's theorem in GR), all spherically symmetric shells outside radius \\(x\\) exert zero net gravitational force on \\(m\\), while the interior sphere of mass \\(M(\\lt x) = \\frac{4}{3}\\pi x^3 \\rho\\) acts as a point mass at the center.</p>
 <p>With Hubble recession velocity \\(v = H_0 x\\), the kinetic and gravitational potential energies of the test particle are:</p>

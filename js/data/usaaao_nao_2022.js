@@ -22,6 +22,7 @@ export const usaaao_nao_2022 = [
 <p>The \\(\\text{Ly-}\\alpha\\) spectral line is produced when an electron transitions from the \\(n = 2\\) to the \\(n = 1\\) energy level. Astronomers observe that the wavelength of the \\(\\text{Ly-}\\alpha\\) line in a distant receding galaxy's emission spectrum is \\(\\Delta\\lambda = 7.13\\text{ nm}\\) greater than the value measured in a lab.</p>
 <p>Calculate the object's approximate distance from us in \\(\\text{Mpc}\\) (assuming Hubble's constant \\(H_0 = 70\\text{ km/s/Mpc}\\)).</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Bohr hydrogen transition wavelength (\\(\\text{Ly-}\\alpha\\)), cosmological/Doppler redshift \\(z = \\Delta\\lambda / \\lambda_0\\), and Hubble's Law \\(v_r = H_0 d\\).</p>
+<img src="assets/img/figures/usaaao_nao/p1_usaaao_nao_2022_sol.svg" alt="USAAAO NAO 2022 P1 Solution — Hydrogen Ly-α Transition &amp; Hubble Redshift Distance" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Laboratory Wavelength of the \\(\\text{Ly-}\\alpha\\) Line</strong></p>
 <p>The photon energy emitted in the \\(n = 2 \\to n = 1\\) transition is:</p>
 <p>$$ \\Delta E = E_2 - E_1 = (-13.606\\text{ eV})\\left(\\frac{1}{2^2} - \\frac{1}{1^2}\\right) = \\frac{3}{4}(13.606\\text{ eV}) = 10.2045\\text{ eV} = 1.6349 \\times 10^{-18}\\text{ J} $$</p>
@@ -56,6 +57,7 @@ export const usaaao_nao_2022 = [
 </ul>
 <p>Consider an eclipsing binary system with a period of \\(70\\text{ years}\\) and a total semi-major axis of \\(36\\text{ AU}\\). In this system, the semi-major axis of star 1 is two times larger than the semi-major axis of star 2. Estimate the mass function of the binary system in terms of solar masses.</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Kepler's Third Law in solar units, center-of-mass semi-major axis ratios, and edge-on inclination (\\(i \\approx 90^\\circ\\)) for eclipsing binaries.</p>
+<img src="assets/img/figures/usaaao_nao/p2_usaaao_nao_2022_sol.svg" alt="USAAAO NAO 2022 P2 Solution — Edge-On Barycentric Binary Orbits &amp; Mass Function" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Total System Mass from Kepler's Third Law</strong></p>
 <p>Working in solar masses, astronomical units, and years:</p>
 <p>$$ \\frac{T^2}{a^3} = \\frac{1}{M_{\\text{total}}} \\implies M_{\\text{total}} = M_1 + M_2 = \\frac{a^3}{T^2} = \\frac{36^3}{70^2} = \\frac{46{,}656}{4900} \\approx 9.52\\,M_\\odot \\quad (\\text{official key: } 9.5\\,M_\\odot) $$</p>
@@ -81,6 +83,7 @@ export const usaaao_nao_2022 = [
         title: "Exoplanet Radius from Transit Photometry (Short Q3)",
         description: `<p><span class="nao-points-tag">[Short Q3 · 10 points]</span> Consider a star A (apparent magnitude \\(m_A = 10.9\\), radius \\(R_A = 0.42\\,R_\\odot\\)). A periodic transiting event is observed to decrease the collected flux by \\(0.07\\%\\). If this event was caused by a transiting exoplanet around star A, what would be the radius of that exoplanet in Earth radii?</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Fractional flux drop (transit depth) equals the projected planet-to-star area ratio \\((R_p / R_\\star)^2\\); the apparent magnitude \\(m_A\\) is extraneous information.</p>
+<img src="assets/img/figures/usaaao_nao/p3_usaaao_nao_2022_sol.svg" alt="USAAAO NAO 2022 P3 Solution — Transit Area Ratio &amp; 0.07% Photometric Light Curve" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Transit Depth Relation</strong></p>
 <p>Assuming uniform stellar surface brightness across the disk, the fractional flux decrease \\(\\delta\\) during a full transit is:</p>
 <p>$$ \\delta = \\frac{\\Delta F}{F} = \\frac{\\pi R_p^2}{\\pi R_A^2} = \\left(\\frac{R_p}{R_A}\\right)^2 \\implies R_p = \\sqrt{\\delta}\\,R_A $$</p>
@@ -102,8 +105,10 @@ export const usaaao_nao_2022 = [
         icon: "fire",
         difficultyText: "5.2 / 10.0",
         title: "Posidonius's Measurement of Earth's Radius via Canopus (Short Q4)",
-        description: `<p><span class="nao-points-tag">[Short Q4 · 10 points]</span> Posidonius from the first century BC estimated the circumference of the Earth by observing the rising and setting of the star Canopus. We will retrace his calculations in this problem. He observed Canopus on but never above the horizon at Rhodes. On the other hand, Canopus rose to a maximum of about \\(7.5^\\circ\\) above the horizon at Alexandria. Assume Rhodes and Alexandria have the same longitude and the distance between the two cities is \\(800\\text{ km}\\). Given only this information, estimate the radius of the Earth. How far off is it from the actual value of \\(6400\\text{ km}\\)? Justify your answer.</p>`,
+        description: `<p><span class="nao-points-tag">[Short Q4 · 10 points]</span> Posidonius from the first century BC estimated the circumference of the Earth by observing the rising and setting of the star Canopus. We will retrace his calculations in this problem. He observed Canopus on but never above the horizon at Rhodes. On the other hand, Canopus rose to a maximum of about \\(7.5^\\circ\\) above the horizon at Alexandria. Assume Rhodes and Alexandria have the same longitude and the distance between the two cities is \\(800\\text{ km}\\). Given only this information, estimate the radius of the Earth. How far off is it from the actual value of \\(6400\\text{ km}\\)? Justify your answer.</p>
+<img src="assets/img/figures/usaaao_nao/p4_usaaao_nao_2022_desc.svg" alt="USAAAO NAO 2022 P4 — Posidonius&#x27;s Meridian Observation of Canopus" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Meridian culmination altitude depends linearly on observer latitude (\\(h_{\\max} = 90^\\circ - |\\phi - \\delta|\\)), enabling arc-length determination of Earth's radius.</p>
+<img src="assets/img/figures/usaaao_nao/p4_usaaao_nao_2022_sol.svg" alt="USAAAO NAO 2022 P4 Solution — Exact Central-Angle Proof &amp; Earth Radius" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Latitude Difference from Maximum Altitude</strong></p>
 <p>For a southern star of declination \\(\\delta\\) observed from northern latitudes \\(\\phi > \\delta\\), its upper culmination altitude above the southern horizon is \\(h_{\\max} = 90^\\circ - \\phi + \\delta\\). Therefore, the difference in maximum culmination altitude between two locations on the same meridian equals their latitude separation:</p>
 <p>$$ \\Delta\\phi = \\phi_{\\text{Rhodes}} - \\phi_{\\text{Alexandria}} = h_{\\max,\\text{Alexandria}} - h_{\\max,\\text{Rhodes}} = 7.5^\\circ - 0^\\circ = 7.5^\\circ $$</p>
@@ -133,6 +138,7 @@ export const usaaao_nao_2022 = [
 <p class="nao-subpart"><strong>(b)</strong> Rewrite the expression for the total energy \\(E\\) in terms of the orbital angular momentum \\(L\\), both from part (a).</p>
 <p>Use \\(e\\) for the elementary electric charge magnitude and assume that \\(m_p\\) is incomparably greater than \\(m_e\\) (\\(m_p \\gg m_e\\)).</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Circular inverse-square (Coulomb) central-force dynamics, Virial theorem for circular orbits, and elimination of orbital radius in favor of angular momentum (foundation of the Bohr model).</p>
+<img src="assets/img/figures/usaaao_nao/p5_usaaao_nao_2022_sol.svg" alt="USAAAO NAO 2022 P5 Solution — Circular Coulomb Orbit, Virial Energy &amp; E(L) Scaling" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Part (a): Total Energy \\(E\\) and Orbital Angular Momentum \\(L\\)</strong></p>
 <p>Since \\(m_p \\gg m_e\\), the proton remains stationary at the center of mass and the electron moves in a circle of radius \\(r\\) with speed \\(v\\). The electrostatic potential energy is:</p>
 <p>$$ V = -\\frac{e^2}{4\\pi\\varepsilon_0 r} $$</p>
@@ -178,8 +184,10 @@ export const usaaao_nao_2022 = [
 <p class="nao-subpart"><strong>(a) (2 points)</strong> What is the interval between eclipses of Io as measured in December 1671, and what is it in June 1672?</p>
 <p class="nao-subpart"><strong>(b) (7 points)</strong> These orbital periods are slightly different. Rømer hypothesized that this is evidence that light has a finite speed. Explain why he thought this.</p>
 <p class="nao-subpart"><strong>(c) (15 points)</strong> Calculate the speed of light from these observations, and what you know about the orbits of Earth and Jupiter. Explain any simplifying assumptions that you make. How close is this speed of light to the correct value? <em>(Hint: at second quadrature Earth is moving directly away from Jupiter, and at first quadrature Earth is moving directly towards Jupiter.)</em></p>
-<p class="nao-subpart"><strong>(d) (6 points)</strong> In 1672, Rømer did not have an accurate measurement of the distance from the Earth to the Sun. Write the speed of light as he would have had to write it, in terms of the unknown Earth–Sun distance \\(a\\). <em>(Be careful: Rømer also did not know the gravitational constant or the mass of the Sun!)</em></p>`,
+<p class="nao-subpart"><strong>(d) (6 points)</strong> In 1672, Rømer did not have an accurate measurement of the distance from the Earth to the Sun. Write the speed of light as he would have had to write it, in terms of the unknown Earth–Sun distance \\(a\\). <em>(Be careful: Rømer also did not know the gravitational constant or the mass of the Sun!)</em></p>
+<img src="assets/img/figures/usaaao_nao/p6_usaaao_nao_2022_desc.svg" alt="USAAAO NAO 2022 P6 — Rømer&#x27;s 1671–1672 Quadrature Timing of Io&#x27;s Eclipses" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Rømer light-travel-time delay (classical Doppler shift of periodic eclipses at planetary quadratures) and astronomical-unit scaling without \\(G\\) or \\(M_\\odot\\).</p>
+<img src="assets/img/figures/usaaao_nao/p6_usaaao_nao_2022_sol.svg" alt="USAAAO NAO 2022 P6 Solution — Rømer Observed Io Eclipse Period &amp; Light-Time Delay" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Part (a): Observed Intervals Between Consecutive Eclipses</strong></p>
 <p>Subtracting successive timestamps in December 1671:</p>
 <ul>
@@ -241,8 +249,10 @@ export const usaaao_nao_2022 = [
 <li>the maximum speed of the conglomerate,</li>
 <li>its minimum distance from the center of the Earth,</li>
 <li>the angle traversed by the orbital radius from the moment of the collision until the moment when the conglomerate approaches the center of the Earth to minimum distance.</li>
-</ol>`,
+</ol>
+<img src="assets/img/figures/usaaao_nao/p7_usaaao_nao_2022_desc.svg" alt="USAAAO NAO 2022 P7 — Radial Meteorite Inelastic Impact with Circular Space Station" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Completely inelastic orbital collision (linear momentum conservation during impact), followed by Keplerian conservation of specific angular momentum \\(L\\) and specific mechanical energy \\(E\\) for elliptic and parabolic trajectories.</p>
+<img src="assets/img/figures/usaaao_nao/p7_usaaao_nao_2022_sol.svg" alt="USAAAO NAO 2022 P7 Solution — Post-Impact Elliptical (r_min=R/2) &amp; Parabolic Trajectories" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Part (a): Closed Orbit with Perigee \\(r_{\\min} = R/2\\)</strong></p>
 <p>Because the post-impact orbit is closed and has nonzero angular momentum (inherited from the orbiting station) while reaching \\(r_{\\min} = R/2 < R\\), the shape of the orbit is an <strong>ellipse</strong>.</p>
 <p>Before the collision, the space station moves tangentially with circular speed \\(v_0 = \\sqrt{\\frac{GM}{R}}\\), while the meteorite moves purely radially inward with speed \\(v\\). By conservation of linear momentum during the instantaneous collision, the radial and tangential velocity components of the conglomerate of mass \\(m_1 + m_2\\) immediately after impact are:</p>
@@ -300,8 +310,10 @@ export const usaaao_nao_2022 = [
 <p class="nao-subpart"><strong>(e) (5 points)</strong> The presence of the Coriolis force in the rotating reference frame destabilizes orbits around \\(L_1\\), \\(L_2\\), and \\(L_3\\) while stabilizing orbits around \\(L_4\\) and \\(L_5\\). Disregarding the Coriolis force for this part only, are orbits stable around \\(L_2\\) when there is no Coriolis force? Is this result generalizable? In other words, what can be said about the stability of orbits around an arbitrary, stationary point where there are no masses within the orbit and no fictitious forces involved?</p>
 <p class="nao-subpart"><strong>(f) (8 points)</strong> Suppose JWST orbits in the circle described in part (c) with a constant speed and an orbital radius of \\(500{,}000\\text{ km}\\). Suppose further that the jet propulsion of the JWST is programmed to counteract only the Coriolis force; the rest of JWST's motion is due to the natural gravitational dynamics at \\(L_2\\). Using the assumption that the first order expression derived in (d) still applies, if JWST has a mass of \\(6500\\text{ kg}\\), what is the average magnitude of the force over a long period of time? The following averages (calculated from \\(0\\) to \\(2\\pi\\)) might be helpful:</p>
 <p>$$ \\overline{|\\sin x|} = \\frac{2}{\\pi}, \\qquad \\overline{\\sin^2 x} = \\frac{1}{2}, \\qquad \\overline{|\\sin^3 x|} = \\frac{4}{3\\pi} $$</p>
-<p>For reference, the magnitude of the Coriolis force is given as \\(|\\mathbf{F}| = 2m|\\boldsymbol{\\omega} \\times \\mathbf{v}|\\).</p>`,
+<p>For reference, the magnitude of the Coriolis force is given as \\(|\\mathbf{F}| = 2m|\\boldsymbol{\\omega} \\times \\mathbf{v}|\\).</p>
+<img src="assets/img/figures/usaaao_nao/p8_usaaao_nao_2022_desc.svg" alt="USAAAO NAO 2022 P8 — Sun–Earth–L2 Collinear Geometry &amp; Earth Shadow Cone" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Restricted three-body equilibrium at the collinear Lagrange point \\(L_2\\), penumbral shadow-cone geometry, first-order tidal + centrifugal linearization (Hill's equations), gravitational Earnshaw theorem via Gauss's Law, and time-averaged Coriolis station-keeping thrust.</p>
+<img src="assets/img/figures/usaaao_nao/p8_usaaao_nao_2022_sol.svg" alt="USAAAO NAO 2022 P8 Solution — Effective Potential Saddle Along Sun–Earth Line &amp; L2 Stability" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Part (a): Operational Advantages of JWST's \\(L_2\\) Halo Orbit</strong></p>
 <ul>
 <li><strong>(i) Being at a Lagrangian point:</strong> \\(L_2\\) co-rotates with Earth around the Sun, keeping JWST at a nearly fixed position relative to both the Earth and the Sun so it requires very little station-keeping fuel (and keeps the Sun, Earth, and Moon on the same side behind its sunshield for stable thermal cooling and continuous communications).</li>

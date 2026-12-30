@@ -24,10 +24,19 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 FIGURES_DIR = REPO_ROOT / "assets" / "img" / "figures"
 ROT_DIR = FIGURES_DIR / "rotations"
 POTD_DIR = FIGURES_DIR / "potd"
+NAO_DIR = FIGURES_DIR / "usaaao_nao"
+FR_DIR = FIGURES_DIR / "usaaao_fr"
 DEFAULT_OUT_F1 = REPO_ROOT / "docs" / "contact_sheet_wave_f1.png"
 DEFAULT_OUT_F2A = REPO_ROOT / "docs" / "contact_sheet_wave_f2a.png"
 DEFAULT_OUT_F2B = REPO_ROOT / "docs" / "contact_sheet_wave_f2b.png"
 DEFAULT_OUT_F2C = REPO_ROOT / "docs" / "contact_sheet_new_potd_potw.png"
+DEFAULT_OUT_F3A_P1 = REPO_ROOT / "docs" / "contact_sheet_wave_f3a_part1.png"
+DEFAULT_OUT_F3A_P2 = REPO_ROOT / "docs" / "contact_sheet_wave_f3a_part2.png"
+DEFAULT_OUT_F3B_P1 = REPO_ROOT / "docs" / "contact_sheet_wave_f3b_part1.png"
+DEFAULT_OUT_F3B_P2 = REPO_ROOT / "docs" / "contact_sheet_wave_f3b_part2.png"
+DEFAULT_OUT_F3B_P3 = REPO_ROOT / "docs" / "contact_sheet_wave_f3b_part3.png"
+DEFAULT_OUT_F4A_P1 = REPO_ROOT / "docs" / "contact_sheet_wave_f4a_part1.png"
+DEFAULT_OUT_F4A_P2 = REPO_ROOT / "docs" / "contact_sheet_wave_f4a_part2.png"
 
 ROWS_F1 = [
     ("potm_2026_m1", "POTM 1 — Chimera Flash (AGB He-Shell)", "potm_2026_m1_desc.svg", "potm_2026_m1_sol.svg"),
@@ -135,6 +144,190 @@ ROWS_F2C = [
     ("potw_2027_w12", "Week 12 [potw_2027_w12] — Sedov–Taylor & Radiative SNR (T6)", "rotations/potw_2027_w12_desc.svg", "rotations/potw_2027_w12_sol.svg"),
 ]
 
+ROWS_F3A_P1 = [
+    ("p1_usaaao_nao_2020", "2020 P1 [p1_usaaao_nao_2020] — Mars Quadrature Dates in 2020", "p1_usaaao_nao_2020_desc.svg", "p1_usaaao_nao_2020_sol.svg"),
+    ("p2_usaaao_nao_2020", "2020 P2 [p2_usaaao_nao_2020] — Betelgeuse Isothermal Radial Pulsat...", None, "p2_usaaao_nao_2020_sol.svg"),
+    ("p3_usaaao_nao_2020", "2020 P3 [p3_usaaao_nao_2020] — Lyman-Break Galaxy Selection in the...", None, "p3_usaaao_nao_2020_sol.svg"),
+    ("p4_usaaao_nao_2020", "2020 P4 [p4_usaaao_nao_2020] — TRAPPIST-1d Radial Velocity Semi-Am...", None, "p4_usaaao_nao_2020_sol.svg"),
+    ("p5_usaaao_nao_2020", "2020 P5 [p5_usaaao_nao_2020] — Central Pressure & Metallic Hydroge...", None, "p5_usaaao_nao_2020_sol.svg"),
+    ("p6_usaaao_nao_2020", "2020 P6 [p6_usaaao_nao_2020] — Telescope Optics & Binary Star Reso...", "p6_usaaao_nao_2020_desc.svg", "p6_usaaao_nao_2020_sol.svg"),
+    ("p7_usaaao_nao_2020", "2020 P7 [p7_usaaao_nao_2020] — Exponential Galaxy Rotation Curve &...", None, "p7_usaaao_nao_2020_sol.svg"),
+    ("p9_usaaao_nao_2020", "2020 P9 [p9_usaaao_nao_2020] — Black Hole Effective Potential, ISC...", None, "p9_usaaao_nao_2020_sol.svg"),
+    ("p10_usaaao_nao_2020", "2020 P10 [p10_usaaao_nao_2020] — Interstellar Extinction, Ballestero...", None, "p10_usaaao_nao_2020_sol.svg"),
+    ("p11_usaaao_nao_2020", "2020 P11 [p11_usaaao_nao_2020] — Globular Cluster M15 Color-Magnitud...", "__BUCKET_A__:assets/img/USAAAO_NAO_2020/P11_fig1_USAAAO_NAO_2020.jpeg", "p11_usaaao_nao_2020_sol.svg"),
+    ("p12_usaaao_nao_2020", "2020 P12 [p12_usaaao_nao_2020] — Solar HMI Magnetograms, Hale Polari...", "__BUCKET_A__:assets/img/USAAAO_NAO_2020/P12_fig1_USAAAO_NAO_2020.jpeg", "p12_usaaao_nao_2020_sol.svg"),
+    ("p1_usaaao_nao_2021", "2021 P1 [p1_usaaao_nao_2021] — Jupiter's Intrinsic Temperature & I...", None, "p1_usaaao_nao_2021_sol.svg"),
+    ("p2_usaaao_nao_2021", "2021 P2 [p2_usaaao_nao_2021] — Solar Convection Zone Adiabatic Tem...", None, "p2_usaaao_nao_2021_sol.svg"),
+    ("p3_usaaao_nao_2021", "2021 P3 [p3_usaaao_nao_2021] — Distance Independence of Galaxy Sur...", None, "p3_usaaao_nao_2021_sol.svg"),
+    ("p4_usaaao_nao_2021", "2021 P4 [p4_usaaao_nao_2021] — Orbital Eccentricity from State Vec...", "p4_usaaao_nao_2021_desc.svg", "p4_usaaao_nao_2021_sol.svg"),
+    ("p5_usaaao_nao_2021", "2021 P5 [p5_usaaao_nao_2021] — Wait Time Until Winter Solstice Sun...", None, "p5_usaaao_nao_2021_sol.svg"),
+    ("p6_usaaao_nao_2021", "2021 P6 [p6_usaaao_nao_2021] — Relativistic Light Clock & Time Dil...", "__BUCKET_A__:assets/img/USAAAO_NAO_2021/P6_fig1_USAAAO_NAO_2021.jpeg", "p6_usaaao_nao_2021_sol.svg"),
+    ("p7_usaaao_nao_2021", "2021 P7 [p7_usaaao_nao_2021] — Hohmann vs. Bi-Elliptic Transfer Or...", "__BUCKET_A__:assets/img/USAAAO_NAO_2021/P7_fig1_USAAAO_NAO_2021.jpeg", "p7_usaaao_nao_2021_sol.svg"),
+    ("p8_usaaao_nao_2021", "2021 P8 [p8_usaaao_nao_2021] — Radial Satellite Ejection from a Ci...", "p8_usaaao_nao_2021_desc.svg", "p8_usaaao_nao_2021_sol.svg"),
+    ("p9_usaaao_nao_2021", "2021 P9 [p9_usaaao_nao_2021] — Big Bang Nucleosynthesis, Deuterium...", None, "p9_usaaao_nao_2021_sol.svg"),
+    ("p10_usaaao_nao_2021", "2021 P10 [p10_usaaao_nao_2021] — The 2020 Great Conjunction: Multi-P...", "p10_usaaao_nao_2021_desc.svg", "p10_usaaao_nao_2021_sol.svg"),
+    ("p1_usaaao_nao_2022", "2022 P1 [p1_usaaao_nao_2022] — Lyman-Alpha Redshift and Hubble Dis...", None, "p1_usaaao_nao_2022_sol.svg"),
+    ("p2_usaaao_nao_2022", "2022 P2 [p2_usaaao_nao_2022] — Eclipsing Binary Mass Function", None, "p2_usaaao_nao_2022_sol.svg"),
+    ("p3_usaaao_nao_2022", "2022 P3 [p3_usaaao_nao_2022] — Exoplanet Radius from Transit Photo...", None, "p3_usaaao_nao_2022_sol.svg"),
+    ("p4_usaaao_nao_2022", "2022 P4 [p4_usaaao_nao_2022] — Posidonius's Measurement of Earth's...", "p4_usaaao_nao_2022_desc.svg", "p4_usaaao_nao_2022_sol.svg"),
+    ("p5_usaaao_nao_2022", "2022 P5 [p5_usaaao_nao_2022] — Classical Electron–Proton Coulomb O...", None, "p5_usaaao_nao_2022_sol.svg"),
+    ("p6_usaaao_nao_2022", "2022 P6 [p6_usaaao_nao_2022] — The Speed of Light: Ole Rømer and I...", "p6_usaaao_nao_2022_desc.svg", "p6_usaaao_nao_2022_sol.svg"),
+    ("p7_usaaao_nao_2022", "2022 P7 [p7_usaaao_nao_2022] — Meteorite–Space Station Inelastic C...", "p7_usaaao_nao_2022_desc.svg", "p7_usaaao_nao_2022_sol.svg"),
+    ("p8_usaaao_nao_2022", "2022 P8 [p8_usaaao_nao_2022] — The Curious Orbit of James Webb (JW...", "p8_usaaao_nao_2022_desc.svg", "p8_usaaao_nao_2022_sol.svg"),
+]
+
+ROWS_F3A_P2 = [
+    ("p1_usaaao_nao_2023", "2023 P1 [p1_usaaao_nao_2023] — White Dwarf Electron Degeneracy Den...", None, "p1_usaaao_nao_2023_sol.svg"),
+    ("p2_usaaao_nao_2023", "2023 P2 [p2_usaaao_nao_2023] — Large Magellanic Cloud Redshift & V...", None, "p2_usaaao_nao_2023_sol.svg"),
+    ("p3_usaaao_nao_2023", "2023 P3 [p3_usaaao_nao_2023] — Culmination Time of Vega & Equation...", None, "p3_usaaao_nao_2023_sol.svg"),
+    ("p4_usaaao_nao_2023", "2023 P4 [p4_usaaao_nao_2023] — Hyperfine Splitting & Classical Est...", "p4_usaaao_nao_2023_desc.svg", "p4_usaaao_nao_2023_sol.svg"),
+    ("p5_usaaao_nao_2023", "2023 P5 [p5_usaaao_nao_2023] — Quantum Tunneling and Proton–Proton...", "__BUCKET_A__:assets/img/USAAAO_NAO_2023/P5_fig1_USAAAO_NAO_2023.jpeg", "p5_usaaao_nao_2023_sol.svg"),
+    ("p6_usaaao_nao_2023", "2023 P6 [p6_usaaao_nao_2023] — Into the Wilds: Miniature Solar Sys...", None, "p6_usaaao_nao_2023_sol.svg"),
+    ("p8_usaaao_nao_2023", "2023 P8 [p8_usaaao_nao_2023] — Interstellar Comet 'Scratcher Crab'...", "__BUCKET_A__:assets/img/USAAAO_NAO_2023/P8_fig1_USAAAO_NAO_2023.jpeg", "p8_usaaao_nao_2023_sol.svg"),
+    ("p1_usaaao_nao_2024", "2024 P1 [p1_usaaao_nao_2024] — Boomerang Nebula: Adiabatic Cooling...", None, "p1_usaaao_nao_2024_sol.svg"),
+    ("p2_usaaao_nao_2024", "2024 P2 [p2_usaaao_nao_2024] — Gegenschein: Zodiacal Dust Surface...", "p2_usaaao_nao_2024_desc.svg", "p2_usaaao_nao_2024_sol.svg"),
+    ("p5_usaaao_nao_2024", "2024 P5 [p5_usaaao_nao_2024] — Neutrino Decoupling & Piecewise Rad...", None, "p5_usaaao_nao_2024_sol.svg"),
+    ("p6_usaaao_nao_2024", "2024 P6 [p6_usaaao_nao_2024] — Spiff's Adventures: Limb Darkening...", None, "p6_usaaao_nao_2024_sol.svg"),
+    ("p7_usaaao_nao_2024", "2024 P7 [p7_usaaao_nao_2024] — TESS (Terrestrial Earth Stalking Sa...", "__BUCKET_A__:assets/img/USAAAO_NAO_2024/P7_fig1_USAAAO_NAO_2024.jpeg", "p7_usaaao_nao_2024_sol.svg"),
+    ("p1_usaaao_nao_2025", "2025 P1 [p1_usaaao_nao_2025] — Tracking a Boötes Exoplanet via Kep...", "__BUCKET_A__:assets/img/USAAAO_NAO_2025/P1_fig1_USAAAO_NAO_2025.jpeg", "p1_usaaao_nao_2025_sol.svg"),
+    ("p2_usaaao_nao_2025", "2025 P2 [p2_usaaao_nao_2025] — The Eye as a Camera: Naked-Eye Limi...", None, "p2_usaaao_nao_2025_sol.svg"),
+    ("p3_usaaao_nao_2025", "2025 P3 [p3_usaaao_nao_2025] — Solar Sailing from the Solar Surfac...", "p3_usaaao_nao_2025_desc.svg", "p3_usaaao_nao_2025_sol.svg"),
+    ("p4_usaaao_nao_2025", "2025 P4 [p4_usaaao_nao_2025] — Gravitational Waves & Binary Neutro...", "p4_usaaao_nao_2025_desc.svg", "p4_usaaao_nao_2025_sol.svg"),
+    ("p6_usaaao_nao_2025", "2025 P6 [p6_usaaao_nao_2025] — Globular Star Cluster: Virial Contr...", "__BUCKET_A__:assets/img/USAAAO_NAO_2025/P6_fig1_USAAAO_NAO_2025.jpeg", "p6_usaaao_nao_2025_sol.svg"),
+    ("p1_usaaao_nao_2026", "2026 P1 [p1_usaaao_nao_2026] — A 'Gravitational Atom': Bohr Radius...", None, "p1_usaaao_nao_2026_sol.svg"),
+    ("p2_usaaao_nao_2026", "2026 P2 [p2_usaaao_nao_2026] — Celestial Sphere: Night at the Obse...", "p2_usaaao_nao_2026_desc.svg", "p2_usaaao_nao_2026_sol.svg"),
+    ("p5_usaaao_nao_2026", "2026 P5 [p5_usaaao_nao_2026] — Enceladus Geysers: Escape Velocity...", "__BUCKET_A__:assets/img/USAAAO_NAO_2026/P5_fig1_USAAAO_NAO_2026.jpeg", "p5_usaaao_nao_2026_sol.svg"),
+    ("p7_usaaao_nao_2026", "2026 P7 [p7_usaaao_nao_2026] — Interstellar Flight Across Crux: Ro...", "p7_usaaao_nao_2026_desc.svg", "p7_usaaao_nao_2026_sol.svg"),
+    ("p8_usaaao_nao_2026", "2026 P8 [p8_usaaao_nao_2026] — Watch Out! Special Relativity, Dopp...", "p8_usaaao_nao_2026_desc.svg", "p8_usaaao_nao_2026_sol.svg"),
+]
+
+ROWS_F3B_P1 = [
+    ("p3_usaaao_nao_2014", "2014 P3 [p3_usaaao_nao_2014] — Lunar Phase from Meridian Culminati...", None, "p3_usaaao_nao_2014_sol.svg"),
+    ("p4_usaaao_nao_2014", "2014 P4 [p4_usaaao_nao_2014] — Evolutionary Sequence of a Solar-Ma...", None, "p4_usaaao_nao_2014_sol.svg"),
+    ("p6_usaaao_nao_2014", "2014 P6 [p6_usaaao_nao_2014] — Advantage of the Sun–Earth L2 Orbit...", None, "p6_usaaao_nao_2014_sol.svg"),
+    ("p8_usaaao_nao_2014", "2014 P8 [p8_usaaao_nao_2014] — Magnifying Power of an 8-inch f/6 D...", None, "p8_usaaao_nao_2014_sol.svg"),
+    ("p9_usaaao_nao_2014", "2014 P9 [p9_usaaao_nao_2014] — Limiting Magnitude Gain of a 200 mm...", None, "p9_usaaao_nao_2014_sol.svg"),
+    ("p10_usaaao_nao_2014", "2014 P10 [p10_usaaao_nao_2014] — Equatorial vs. Alt-Azimuth Telescop...", None, "p10_usaaao_nao_2014_sol.svg"),
+    ("p12_usaaao_nao_2014", "2014 P12 [p12_usaaao_nao_2014] — Circumpolar Star Criterion from Rom...", None, "p12_usaaao_nao_2014_sol.svg"),
+    ("p13_usaaao_nao_2014", "2014 P13 [p13_usaaao_nao_2014] — Next Perihelion Return of Halley's...", None, "p13_usaaao_nao_2014_sol.svg"),
+    ("p14_usaaao_nao_2014", "2014 P14 [p14_usaaao_nao_2014] — Maximum Heliocentric Speed of a Par...", None, "p14_usaaao_nao_2014_sol.svg"),
+    ("p16_usaaao_nao_2014", "2014 P16 [p16_usaaao_nao_2014] — Shortest Daylight Duration in Roman...", None, "p16_usaaao_nao_2014_sol.svg"),
+    ("p17_usaaao_nao_2014", "2014 P17 [p17_usaaao_nao_2014] — Hohmann Transfer to Mars: Flight Ti...", "p17_usaaao_nao_2014_desc.svg", "p17_usaaao_nao_2014_sol.svg"),
+    ("p18_usaaao_nao_2014", "2014 P18 [p18_usaaao_nao_2014] — Circumpolar Stars: Horizon Conditio...", None, "p18_usaaao_nao_2014_sol.svg"),
+    ("p19_usaaao_nao_2014", "2014 P19 [p19_usaaao_nao_2014] — Newtonian Derivation of Critical De...", None, "p19_usaaao_nao_2014_sol.svg"),
+    ("p1_usaaao_nao_2015", "2015 P1 [p1_usaaao_nao_2015] — Radius of a Hot Blue Star from Magn...", None, "p1_usaaao_nao_2015_sol.svg"),
+    ("p2_usaaao_nao_2015", "2015 P2 [p2_usaaao_nao_2015] — Hot-Jupiter Mass from a 3-Day Radia...", None, "p2_usaaao_nao_2015_sol.svg"),
+    ("p3_usaaao_nao_2015", "2015 P3 [p3_usaaao_nao_2015] — Comparing Angular Momentum of the S...", None, "p3_usaaao_nao_2015_sol.svg"),
+    ("p4_usaaao_nao_2015", "2015 P4 [p4_usaaao_nao_2015] — Star Cluster Distance & Age from th...", None, "p4_usaaao_nao_2015_sol.svg"),
+    ("p5_usaaao_nao_2015", "2015 P5 [p5_usaaao_nao_2015] — Future Cooling Time of an Einstein–...", None, "p5_usaaao_nao_2015_sol.svg"),
+    ("p6_usaaao_nao_2015", "2015 P6 [p6_usaaao_nao_2015] — Luminosity & MK Spectral Classifica...", None, "p6_usaaao_nao_2015_sol.svg"),
+    ("p7_usaaao_nao_2015", "2015 P7 [p7_usaaao_nao_2015] — CMB Blackbody Temperature Evolution...", None, "p7_usaaao_nao_2015_sol.svg"),
+    ("p8_usaaao_nao_2015", "2015 P8 [p8_usaaao_nao_2015] — Derivation of Planetary Blackbody E...", "p8_usaaao_nao_2015_desc.svg", "p8_usaaao_nao_2015_sol.svg"),
+    ("p9_usaaao_nao_2015", "2015 P9 [p9_usaaao_nao_2015] — CCD Pixel Plate Scale on an f/10 Te...", None, "p9_usaaao_nao_2015_sol.svg"),
+    ("p10_usaaao_nao_2015", "2015 P10 [p10_usaaao_nao_2015] — Hohmann Transfer from Low Earth Orb...", "p10_usaaao_nao_2015_desc.svg", "p10_usaaao_nao_2015_sol.svg"),
+    ("p11_usaaao_nao_2015", "2015 P11 [p11_usaaao_nao_2015] — Parallax Distance Using an Eccentri...", "p11_usaaao_nao_2015_desc.svg", "p11_usaaao_nao_2015_sol.svg"),
+    ("p12_usaaao_nao_2015", "2015 P12 [p12_usaaao_nao_2015] — Time from Vernal Equinox to Solar R...", "p12_usaaao_nao_2015_desc.svg", "p12_usaaao_nao_2015_sol.svg"),
+    ("p13_usaaao_nao_2015", "2015 P13 [p13_usaaao_nao_2015] — Rigel & Betelgeuse: Separation, Pos...", "p13_usaaao_nao_2015_desc.svg", "p13_usaaao_nao_2015_sol.svg"),
+    ("p14_usaaao_nao_2015", "2015 P14 [p14_usaaao_nao_2015] — Eclipsing Spectroscopic Binary Orbi...", "__BUCKET_A__:assets/img/USAAAO_NAO_2015/P14_fig1_USAAAO_NAO_2015.jpeg", "p14_usaaao_nao_2015_sol.svg"),
+]
+
+ROWS_F3B_P2 = [
+    ("p1_usaaao_nao_2016", "2016 P1 [p1_usaaao_nao_2016] — Long-Period Comet Aphelion Distance...", None, "p1_usaaao_nao_2016_sol.svg"),
+    ("p2_usaaao_nao_2016", "2016 P2 [p2_usaaao_nao_2016] — E-ELT Direct-Imaging Distance Limit...", None, "p2_usaaao_nao_2016_sol.svg"),
+    ("p3_usaaao_nao_2016", "2016 P3 [p3_usaaao_nao_2016] — Exoplanet Eccentricity from an Asym...", None, "p3_usaaao_nao_2016_sol.svg"),
+    ("p4_usaaao_nao_2016", "2016 P4 [p4_usaaao_nao_2016] — Kirchhoff's Laws: Emission-Line vs....", None, "p4_usaaao_nao_2016_sol.svg"),
+    ("p5_usaaao_nao_2016", "2016 P5 [p5_usaaao_nao_2016] — Vector Proof of the Equilateral Lag...", "p5_usaaao_nao_2016_desc.svg", "p5_usaaao_nao_2016_sol.svg"),
+    ("p6_usaaao_nao_2016", "2016 P6 [p6_usaaao_nao_2016] — Apparent L-Band Magnitude of the Su...", None, "p6_usaaao_nao_2016_sol.svg"),
+    ("p7_usaaao_nao_2016", "2016 P7 [p7_usaaao_nao_2016] — Individual Apparent Magnitudes of A...", None, "p7_usaaao_nao_2016_sol.svg"),
+    ("p8_usaaao_nao_2016", "2016 P8 [p8_usaaao_nao_2016] — Relativistic Time Dilation of Cosmi...", None, "p8_usaaao_nao_2016_sol.svg"),
+    ("p9_usaaao_nao_2016", "2016 P9 [p9_usaaao_nao_2016] — UBV Photometry, Interstellar Extinc...", None, "p9_usaaao_nao_2016_sol.svg"),
+    ("p10_usaaao_nao_2016", "2016 P10 [p10_usaaao_nao_2016] — Eclipsing Binary Stellar Radius Rat...", "p10_usaaao_nao_2016_desc.svg", "p10_usaaao_nao_2016_sol.svg"),
+    ("p11_usaaao_nao_2016", "2016 P11 [p11_usaaao_nao_2016] — Non-Eclipsed Apparent Magnitude of...", None, "p11_usaaao_nao_2016_sol.svg"),
+    ("p12_usaaao_nao_2016", "2016 P12 [p12_usaaao_nao_2016] — Exoplanet Radius & Error Propagatio...", None, "p12_usaaao_nao_2016_sol.svg"),
+    ("p13_usaaao_nao_2016", "2016 P13 [p13_usaaao_nao_2016] — Positional Astronomy from Jakarta:...", "p13_usaaao_nao_2016_desc.svg", "p13_usaaao_nao_2016_sol.svg"),
+    ("p14_usaaao_nao_2016", "2016 P14 [p14_usaaao_nao_2016] — Cosmic Microwave Background, Matter...", None, "p14_usaaao_nao_2016_sol.svg"),
+    ("p1_usaaao_nao_2017", "2017 P1 [p1_usaaao_nao_2017] — Central Pressure of a Constant-Dens...", None, "p1_usaaao_nao_2017_sol.svg"),
+    ("p2_usaaao_nao_2017", "2017 P2 [p2_usaaao_nao_2017] — Solar Spin vs. Jupiter's Orbital An...", None, "p2_usaaao_nao_2017_sol.svg"),
+    ("p3_usaaao_nao_2017", "2017 P3 [p3_usaaao_nao_2017] — Relativistic Quasar Jet Arrival Tim...", "__BUCKET_A__:assets/img/USAAAO_NAO_2017/P3_fig1_USAAAO_NAO_2017.jpeg", "p3_usaaao_nao_2017_sol.svg"),
+    ("p4_usaaao_nao_2017", "2017 P4 [p4_usaaao_nao_2017] — Cosmological Redshift in a Piecewis...", "p4_usaaao_nao_2017_desc.svg", "p4_usaaao_nao_2017_sol.svg"),
+    ("p5_usaaao_nao_2017", "2017 P5 [p5_usaaao_nao_2017] — Eddington Luminosity & Astrophysica...", None, "p5_usaaao_nao_2017_sol.svg"),
+    ("p6_usaaao_nao_2017", "2017 P6 [p6_usaaao_nao_2017] — Equatorial-to-Horizontal Coordinate...", "p6_usaaao_nao_2017_desc.svg", "p6_usaaao_nao_2017_sol.svg"),
+    ("p7_usaaao_nao_2017", "2017 P7 [p7_usaaao_nao_2017] — Protoplanetary Disk Alpha-Viscosity...", "p7_usaaao_nao_2017_desc.svg", "p7_usaaao_nao_2017_sol.svg"),
+    ("p8_usaaao_nao_2017", "2017 P8 [p8_usaaao_nao_2017] — Mass-Transfer Gas Stream Apsides in...", "__BUCKET_A__:assets/img/USAAAO_NAO_2017/P8_fig1_USAAAO_NAO_2017.jpeg", "p8_usaaao_nao_2017_sol.svg"),
+]
+
+ROWS_F3B_P3 = [
+    ("p1_usaaao_nao_2018", "2018 P1 [p1_usaaao_nao_2018] — Radial Velocity Semi-Amplitude of a...", None, "p1_usaaao_nao_2018_sol.svg"),
+    ("p2_usaaao_nao_2018", "2018 P2 [p2_usaaao_nao_2018] — Orbital Eccentricity of Hypothesize...", None, "p2_usaaao_nao_2018_sol.svg"),
+    ("p3_usaaao_nao_2018", "2018 P3 [p3_usaaao_nao_2018] — Main-Sequence Lifetimes Across Stel...", None, "p3_usaaao_nao_2018_sol.svg"),
+    ("p4_usaaao_nao_2018", "2018 P4 [p4_usaaao_nao_2018] — VLA Radio Baseline vs. Optical Tele...", None, "p4_usaaao_nao_2018_sol.svg"),
+    ("p5_usaaao_nao_2018", "2018 P5 [p5_usaaao_nao_2018] — Telescope Focal Ratio from Magnific...", None, "p5_usaaao_nao_2018_sol.svg"),
+    ("p6_usaaao_nao_2018", "2018 P6 [p6_usaaao_nao_2018] — Human Body Blackbody Power & Peak W...", None, "p6_usaaao_nao_2018_sol.svg"),
+    ("p7_usaaao_nao_2018", "2018 P7 [p7_usaaao_nao_2018] — Vernal Equinox Noon Shadow Latitude...", "p7_usaaao_nao_2018_desc.svg", "p7_usaaao_nao_2018_sol.svg"),
+    ("p8_usaaao_nao_2018", "2018 P8 [p8_usaaao_nao_2018] — Proton–Deuterium Fusion Energy in t...", None, "p8_usaaao_nao_2018_sol.svg"),
+    ("p9_usaaao_nao_2018", "2018 P9 [p9_usaaao_nao_2018] — Solar Wind Ram-Pressure Force on th...", None, "p9_usaaao_nao_2018_sol.svg"),
+    ("p10_usaaao_nao_2018", "2018 P10 [p10_usaaao_nao_2018] — Total Solar Power Intercepted by Ma...", None, "p10_usaaao_nao_2018_sol.svg"),
+    ("p11_usaaao_nao_2018", "2018 P11 [p11_usaaao_nao_2018] — Virialization Luminosity of a Colla...", None, "p11_usaaao_nao_2018_sol.svg"),
+    ("p12_usaaao_nao_2018", "2018 P12 [p12_usaaao_nao_2018] — WASP-14b: Transit Photometry, Mean...", "__BUCKET_A__:assets/img/USAAAO_NAO_2018/P12_fig1_USAAAO_NAO_2018.jpeg", "p12_usaaao_nao_2018_sol.svg"),
+    ("p13_usaaao_nao_2018", "2018 P13 [p13_usaaao_nao_2018] — Sualocin & Rotanev: 3D Interstellar...", "p13_usaaao_nao_2018_desc.svg", "p13_usaaao_nao_2018_sol.svg"),
+    ("p14_usaaao_nao_2018", "2018 P14 [p14_usaaao_nao_2018] — Cosmic Nucleosynthesis Energy Budge...", None, "p14_usaaao_nao_2018_sol.svg"),
+    ("p1_usaaao_nao_2019", "2019 P1 [p1_usaaao_nao_2019] — Baryonic Matter Density at Big Bang...", None, "p1_usaaao_nao_2019_sol.svg"),
+    ("p2_usaaao_nao_2019", "2019 P2 [p2_usaaao_nao_2019] — Supermoon Total Lunar Eclipse Durat...", "p2_usaaao_nao_2019_desc.svg", "p2_usaaao_nao_2019_sol.svg"),
+    ("p3_usaaao_nao_2019", "2019 P3 [p3_usaaao_nao_2019] — Rising & Setting Symmetry of Two St...", "p3_usaaao_nao_2019_desc.svg", "p3_usaaao_nao_2019_sol.svg"),
+    ("p4_usaaao_nao_2019", "2019 P4 [p4_usaaao_nao_2019] — Hydrostatic Pressure Gradient for a...", None, "p4_usaaao_nao_2019_sol.svg"),
+    ("p5_usaaao_nao_2019", "2019 P5 [p5_usaaao_nao_2019] — Hoover Dam Star Map: Axial Precessi...", "__BUCKET_A__:assets/img/USAAAO_NAO_2019/P5_fig1_USAAAO_NAO_2019.jpeg", "p5_usaaao_nao_2019_sol.svg"),
+    ("p6_usaaao_nao_2019", "2019 P6 [p6_usaaao_nao_2019] — Spitzer Full-Phase Light Curve of H...", "__BUCKET_A__:assets/img/USAAAO_NAO_2019/P6_fig1_USAAAO_NAO_2019.jpeg", "p6_usaaao_nao_2019_sol.svg"),
+    ("p7_usaaao_nao_2019", "2019 P7 [p7_usaaao_nao_2019] — Polytropic Mass–Radius Scaling, Haw...", None, "p7_usaaao_nao_2019_sol.svg"),
+    ("p8_usaaao_nao_2019", "2019 P8 [p8_usaaao_nao_2019] — Varying-G Cosmology: Present Age &...", None, "p8_usaaao_nao_2019_sol.svg"),
+    ("p9_usaaao_nao_2019", "2019 P9 [p9_usaaao_nao_2019] — Great-Circle Flight from Boston to...", "p9_usaaao_nao_2019_desc.svg", "p9_usaaao_nao_2019_sol.svg"),
+    ("p10_usaaao_nao_2019", "2019 P10 [p10_usaaao_nao_2019] — Gyromagnetic Ratio & Magnetic Momen...", "__BUCKET_A__:assets/img/USAAAO_NAO_2019/P10_fig1_USAAAO_NAO_2019.jpeg", "p10_usaaao_nao_2019_sol.svg"),
+    ("p11_usaaao_nao_2019", "2019 P11 [p11_usaaao_nao_2019] — Cygnus X-1 / HDE 226868: Binary Orb...", "__BUCKET_A__:assets/img/USAAAO_NAO_2019/P11_fig1_USAAAO_NAO_2019.jpeg", "p11_usaaao_nao_2019_sol.svg"),
+]
+
+ROWS_F4A_P1 = [
+    ("q1_usaaao_2024", "2024 Q1 [q1_usaaao_2024] — MIThenge Corridor Solar Alignment", "q1_usaaao_2024_desc.svg", "q1_usaaao_2024_sol.svg"),
+    ("q3_usaaao_2024", "2024 Q3 [q3_usaaao_2024] — Geometric Transit Probability of Earth", None, "q3_usaaao_2024_sol.svg"),
+    ("q7_usaaao_2024", "2024 Q7 [q7_usaaao_2024] — Rocket Periapsis from Orbital Area", None, "q7_usaaao_2024_sol.svg"),
+    ("q9_usaaao_2024", "2024 Q9 [q9_usaaao_2024] — Parallax Volume on Mars vs. Earth", None, "q9_usaaao_2024_sol.svg"),
+    ("q10_usaaao_2024", "2024 Q10 [q10_usaaao_2024] — M52 on a Zero-Obliquity Planet", "q10_usaaao_2024_desc.svg", "q10_usaaao_2024_sol.svg"),
+    ("q11_12_usaaao_2024", "2024 Q11-12 [q11_12_usaaao_2024] — Zenith Passage & Deep Shaft", "q11_12_usaaao_2024_desc.svg", "q11_12_usaaao_2024_sol.svg"),
+    ("q13_usaaao_2024", "2024 Q13 [q13_usaaao_2024] — Binary Star Kinematics Snapshot", "__BUCKET_A__:assets/img/USAAAO_2024/Q13_USAAAO_2024.jpeg", "q13_usaaao_2024_sol.svg"),
+    ("q14_usaaao_2024", "2024 Q14 [q14_usaaao_2024] — Solar Differential Rotation Lap", None, "q14_usaaao_2024_sol.svg"),
+    ("q15_usaaao_2024", "2024 Q15 [q15_usaaao_2024] — Relativistic Proton Turning Point", None, "q15_usaaao_2024_sol.svg"),
+    ("q17_usaaao_2024", "2024 Q17 [q17_usaaao_2024] — ELT Direct Imaging Resolution", None, "q17_usaaao_2024_sol.svg"),
+    ("q18_19_usaaao_2024", "2024 Q18-19 [q18_19_usaaao_2024] — Sundial Shadow & Polar Gnomon", "q18_19_usaaao_2024_desc.svg", "q18_19_usaaao_2024_sol.svg"),
+    ("q23_usaaao_2024", "2024 Q23 [q23_usaaao_2024] — Peak Frequency vs. Wavelength (Void)", None, "q23_usaaao_2024_sol.svg"),
+    ("q26_usaaao_2024", "2024 Q26 [q26_usaaao_2024] — Telescope Focal Length for Moon FOV", None, "q26_usaaao_2024_sol.svg"),
+    ("q28_usaaao_2024", "2024 Q28 [q28_usaaao_2024] — Great-Circle Flight Navigation Error", "q28_usaaao_2024_desc.svg", "q28_usaaao_2024_sol.svg"),
+    ("q29_30_usaaao_2024", "2024 Q29-30 [q29_30_usaaao_2024] — LARES Altitude & Photometry", "q29_30_usaaao_2024_desc.svg", "q29_30_usaaao_2024_sol.svg"),
+]
+
+ROWS_F4A_P2 = [
+    ("q2_3_usaaao_2025", "2025 Q2-3 [q2_3_usaaao_2025] — Gas Giant Radiative Cooling", None, "q2_3_usaaao_2025_sol.svg"),
+    ("q6_usaaao_2025", "2025 Q6 [q6_usaaao_2025] — Galileo's Satellite Celestial Equator", "q6_usaaao_2025_desc.svg", "q6_usaaao_2025_sol.svg"),
+    ("q7_usaaao_2025", "2025 Q7 [q7_usaaao_2025] — Geodesic Distance: Boston to Mumbai", None, "q7_usaaao_2025_sol.svg"),
+    ("q8_usaaao_2025", "2025 Q8 [q8_usaaao_2025] — Spectral Line Broadening Mechanisms", None, "q8_usaaao_2025_sol.svg"),
+    ("q14_16_usaaao_2025", "2025 Q14-16 [q14_16_usaaao_2025] — Rotating Station Coriolis Dynamics", "__BUCKET_A__:assets/img/USAAAO_2025/Q14-16_USAAAO_2025.jpeg", "q14_16_usaaao_2025_sol.svg"),
+    ("q17_usaaao_2025", "2025 Q17 [q17_usaaao_2025] — Radiative vs. Conductive Core", None, "q17_usaaao_2025_sol.svg"),
+    ("q18_usaaao_2025", "2025 Q18 [q18_usaaao_2025] — Sunrise & Sunset Shadow Azimuths", "q18_usaaao_2025_desc.svg", "q18_usaaao_2025_sol.svg"),
+    ("q20_usaaao_2025", "2025 Q20 [q20_usaaao_2025] — Celestial Navigation & Eq. of Time", None, "q20_usaaao_2025_sol.svg"),
+    ("q21_usaaao_2025", "2025 Q21 [q21_usaaao_2025] — Vertical Alignment: Rigel & Betelgeuse", "q21_usaaao_2025_desc.svg", "q21_usaaao_2025_sol.svg"),
+    ("q22_usaaao_2025", "2025 Q22 [q22_usaaao_2025] — Maximum Evening Visibility of Venus", "q22_usaaao_2025_desc.svg", "q22_usaaao_2025_sol.svg"),
+    ("q25_usaaao_2025", "2025 Q25 [q25_usaaao_2025] — Stellar T_eff from CCD Image Size", None, "q25_usaaao_2025_sol.svg"),
+    ("q3_usaaao_2026", "2026 Q3 [q3_usaaao_2026] — Flat Galactic Rotation Curve", None, "q3_usaaao_2026_sol.svg"),
+    ("q8_usaaao_2026", "2026 Q8 [q8_usaaao_2026] — Black Hole Mass Evaporation Curve", None, "q8_usaaao_2026_sol.svg"),
+    ("q12_usaaao_2026", "2026 Q12 [q12_usaaao_2026] — Extraterrestrial Transit of Jupiter", "__BUCKET_A__:assets/img/USAAAO_2026/Q12_a_USAAAO_2026.jpeg", "q12_usaaao_2026_sol.svg"),
+    ("q13_usaaao_2026", "2026 Q13 [q13_usaaao_2026] — Min Separation: Algol & the Sun", "q13_usaaao_2026_desc.svg", "q13_usaaao_2026_sol.svg"),
+    ("q14_usaaao_2026", "2026 Q14 [q14_usaaao_2026] — Expanding Gas Cloud Optical Depth", None, "q14_usaaao_2026_sol.svg"),
+    ("q17_usaaao_2026", "2026 Q17 [q17_usaaao_2026] — Dynamical Friction & Virial Cluster", None, "q17_usaaao_2026_sol.svg"),
+    ("q19_usaaao_2026", "2026 Q19 [q19_usaaao_2026] — Stellar Density Profile Integration", None, "q19_usaaao_2026_sol.svg"),
+    ("q24_usaaao_2026", "2026 Q24 [q24_usaaao_2026] — Chained Supernova Redshifts", "q24_usaaao_2026_desc.svg", "q24_usaaao_2026_sol.svg"),
+    ("q25_usaaao_2026", "2026 Q25 [q25_usaaao_2026] — Hydrogen Spectral Lines Ordering", None, "q25_usaaao_2026_sol.svg"),
+    ("q26_usaaao_2026", "2026 Q26 [q26_usaaao_2026] — Eclipsing Binary Temperature Ratio", None, "q26_usaaao_2026_sol.svg"),
+    ("q27_usaaao_2026", "2026 Q27 [q27_usaaao_2026] — Kirkwood Gaps & Orbital Resonance", "__BUCKET_A__:assets/img/USAAAO_2026/Q27_USAAAO_2026.jpeg", "q27_usaaao_2026_sol.svg"),
+    ("q29_usaaao_2026", "2026 Q29 [q29_usaaao_2026] — Solar vs. CMB Photon Flux Ratio", None, "q29_usaaao_2026_sol.svg"),
+]
+
 
 def load_fonts():
     try:
@@ -203,7 +396,7 @@ def build_sheet(
             left_color = (110, 118, 132)
         elif left_spec.startswith("__BUCKET_A__:"):
             rel = left_spec.split(":", 1)[1]
-            left_hdr = f"{label}  |  Bucket A Preserved ({Path(rel).name})"
+            left_hdr = f"{label}  |  Bucket A ({Path(rel).name.split("_USAAAO")[0]})"
             left_color = (30, 122, 70)
         else:
             sp = svg_dir / left_spec
@@ -265,42 +458,16 @@ def build_sheet(
     return sheet
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description="Build Wave F1, F2A, F2B, or F2C visual contact sheet PNG.")
-    parser.add_argument("--wave", choices=["f1", "f2a", "f2b", "f2c"], default="f1")
-    parser.add_argument("--out", type=Path, default=None)
-    parser.add_argument("--slices-dir", type=Path, default=None, help="Optional dir for zoomed high-res QA slices.")
-    args = parser.parse_args()
-
-    if args.wave == "f1":
-        rows = ROWS_F1
-        svg_dir = ROT_DIR
-        out_path = args.out or DEFAULT_OUT_F1
-        title = "Wave F1 Contact Sheet — Flagship POTM (2) & POTW (10) Vector Figures (22 SVGs + 1 Bucket A Preserved)"
-        full_tile = (780, 440)
-        slice_rows = 4
-    elif args.wave == "f2a":
-        rows = ROWS_F2A
-        svg_dir = POTD_DIR
-        out_path = args.out or DEFAULT_OUT_F2A
-        title = "Wave F2A Contact Sheet — POTD Days 1–35 Vector Figures (52 SVGs + 1 Bucket A Preserved, Day 10 Bucket D Skipped)"
-        full_tile = (640, 330)
-        slice_rows = 5
-    elif args.wave == "f2b":
-        rows = ROWS_F2B
-        svg_dir = POTD_DIR
-        out_path = args.out or DEFAULT_OUT_F2B
-        title = "Wave F2B Contact Sheet — POTD Days 36–77 Vector Figures (60 SVGs: 18 Statement + 42 Solution)"
-        full_tile = (640, 330)
-        slice_rows = 5
-    else:
-        rows = ROWS_F2C
-        svg_dir = FIGURES_DIR
-        out_path = args.out or DEFAULT_OUT_F2C
-        title = "Wave F2C Contact Sheet — New POTDs (Days 78–80) & POTWs (Weeks 11–12) Vector Figures (10 SVGs)"
-        full_tile = (780, 440)
-        slice_rows = 5
-
+def render_wave_job(
+    wave_key: str,
+    rows,
+    svg_dir: Path,
+    out_path: Path,
+    title: str,
+    full_tile: tuple[int, int],
+    slice_rows: int,
+    slices_dir: Path | None,
+) -> None:
     svg_paths: list[Path] = []
     for _uid, _label, left_spec, right_spec in rows:
         if left_spec and not left_spec.startswith("__BUCKET_"):
@@ -316,20 +483,101 @@ def main() -> int:
         full_sheet.save(out_path, format="PNG", optimize=True)
         print(f"Saved contact sheet -> {out_path} ({full_sheet.width}x{full_sheet.height}, {out_path.stat().st_size / 1024:.0f} KB)")
 
-        if args.slices_dir is not None:
-            args.slices_dir.mkdir(parents=True, exist_ok=True)
+        if slices_dir is not None:
+            slices_dir.mkdir(parents=True, exist_ok=True)
             total_slices = (len(rows) + slice_rows - 1) // slice_rows
             for idx in range(0, len(rows), slice_rows):
                 chunk = rows[idx : idx + slice_rows]
                 s_num = idx // slice_rows + 1
                 sl = build_sheet(
                     chunk, svg_dir, png_map,
-                    f"Wave {args.wave.upper()} QA Slice {s_num}/{total_slices} (Rows {idx + 1}-{idx + len(chunk)})",
+                    f"Wave {wave_key.upper()} QA Slice {s_num}/{total_slices} (Rows {idx + 1}-{idx + len(chunk)})",
                     tile_w=780, tile_h=410,
                 )
-                sp_out = args.slices_dir / f"wave_{args.wave}_slice_{s_num}.png"
+                sp_out = slices_dir / f"wave_{wave_key}_slice_{s_num}.png"
                 sl.save(sp_out, format="PNG", optimize=True)
                 print(f"Saved QA slice -> {sp_out} ({sl.width}x{sl.height})")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Build Wave F1–F4A visual contact sheet PNG(s).")
+    parser.add_argument(
+        "--wave",
+        choices=["f1", "f2a", "f2b", "f2c", "f3a", "f3a_p1", "f3a_p2", "f3b", "f3b_p1", "f3b_p2", "f3b_p3", "f4a", "f4a_p1", "f4a_p2"],
+        default="f1",
+    )
+    parser.add_argument("--out", type=Path, default=None)
+    parser.add_argument("--slices-dir", type=Path, default=None, help="Optional dir for zoomed high-res QA slices.")
+    args = parser.parse_args()
+
+    if args.wave == "f1":
+        render_wave_job("f1", ROWS_F1, ROT_DIR, args.out or DEFAULT_OUT_F1,
+                        "Wave F1 Contact Sheet — Flagship POTM (2) & POTW (10) Vector Figures (22 SVGs + 1 Bucket A Preserved)",
+                        (780, 440), 4, args.slices_dir)
+    elif args.wave == "f2a":
+        render_wave_job("f2a", ROWS_F2A, POTD_DIR, args.out or DEFAULT_OUT_F2A,
+                        "Wave F2A Contact Sheet — POTD Days 1–35 Vector Figures (52 SVGs + 1 Bucket A Preserved, Day 10 Bucket D Skipped)",
+                        (640, 330), 5, args.slices_dir)
+    elif args.wave == "f2b":
+        render_wave_job("f2b", ROWS_F2B, POTD_DIR, args.out or DEFAULT_OUT_F2B,
+                        "Wave F2B Contact Sheet — POTD Days 36–77 Vector Figures (60 SVGs: 18 Statement + 42 Solution)",
+                        (640, 330), 5, args.slices_dir)
+    elif args.wave == "f2c":
+        render_wave_job("f2c", ROWS_F2C, FIGURES_DIR, args.out or DEFAULT_OUT_F2C,
+                        "Wave F2C Contact Sheet — New POTDs (Days 78–80) & POTWs (Weeks 11–12) Vector Figures (10 SVGs)",
+                        (780, 440), 5, args.slices_dir)
+    elif args.wave == "f3a_p1":
+        render_wave_job("f3a_p1", ROWS_F3A_P1, NAO_DIR, args.out or DEFAULT_OUT_F3A_P1,
+                        "Wave F3A Contact Sheet (Part 1/2) — USAAAO NAO 2020–2022 (38 SVGs: 9 Statement + 29 Solution; 4 Bucket A Preserved)",
+                        (660, 340), 5, args.slices_dir)
+    elif args.wave == "f3a_p2":
+        render_wave_job("f3a_p2", ROWS_F3A_P2, NAO_DIR, args.out or DEFAULT_OUT_F3A_P2,
+                        "Wave F3A Contact Sheet (Part 2/2) — USAAAO NAO / NAC 2023–2026 (29 SVGs: 7 Statement + 22 Solution; 6 Bucket A Preserved)",
+                        (660, 340), 5, args.slices_dir)
+    elif args.wave == "f3a":
+        render_wave_job("f3a_p1", ROWS_F3A_P1, NAO_DIR, DEFAULT_OUT_F3A_P1,
+                        "Wave F3A Contact Sheet (Part 1/2) — USAAAO NAO 2020–2022 (38 SVGs: 9 Statement + 29 Solution; 4 Bucket A Preserved)",
+                        (660, 340), 5, args.slices_dir)
+        render_wave_job("f3a_p2", ROWS_F3A_P2, NAO_DIR, DEFAULT_OUT_F3A_P2,
+                        "Wave F3A Contact Sheet (Part 2/2) — USAAAO NAO / NAC 2023–2026 (29 SVGs: 7 Statement + 22 Solution; 6 Bucket A Preserved)",
+                        (660, 340), 5, args.slices_dir)
+    elif args.wave == "f3b_p1":
+        render_wave_job("f3b_p1", ROWS_F3B_P1, NAO_DIR, args.out or DEFAULT_OUT_F3B_P1,
+                        "Wave F3B Contact Sheet (Part 1/3) — USAAAO NAO 2014–2015 (33 SVGs: 6 Statement + 27 Solution; 1 Bucket A Preserved; 6 Bucket D Skipped)",
+                        (660, 340), 5, args.slices_dir)
+    elif args.wave == "f3b_p2":
+        render_wave_job("f3b_p2", ROWS_F3B_P2, NAO_DIR, args.out or DEFAULT_OUT_F3B_P2,
+                        "Wave F3B Contact Sheet (Part 2/3) — USAAAO NAO 2016–2017 (28 SVGs: 6 Statement + 22 Solution; 2 Bucket A + 2017 P9 Preserved)",
+                        (660, 340), 5, args.slices_dir)
+    elif args.wave == "f3b_p3":
+        render_wave_job("f3b_p3", ROWS_F3B_P3, NAO_DIR, args.out or DEFAULT_OUT_F3B_P3,
+                        "Wave F3B Contact Sheet (Part 3/3) — USAAAO NAO 2018–2019 (30 SVGs: 5 Statement + 25 Solution; 5 Bucket A Preserved)",
+                        (660, 340), 5, args.slices_dir)
+    elif args.wave == "f3b":
+        render_wave_job("f3b_p1", ROWS_F3B_P1, NAO_DIR, DEFAULT_OUT_F3B_P1,
+                        "Wave F3B Contact Sheet (Part 1/3) — USAAAO NAO 2014–2015 (33 SVGs: 6 Statement + 27 Solution; 1 Bucket A Preserved; 6 Bucket D Skipped)",
+                        (660, 340), 5, args.slices_dir)
+        render_wave_job("f3b_p2", ROWS_F3B_P2, NAO_DIR, DEFAULT_OUT_F3B_P2,
+                        "Wave F3B Contact Sheet (Part 2/3) — USAAAO NAO 2016–2017 (28 SVGs: 6 Statement + 22 Solution; 2 Bucket A + 2017 P9 Preserved)",
+                        (660, 340), 5, args.slices_dir)
+        render_wave_job("f3b_p3", ROWS_F3B_P3, NAO_DIR, DEFAULT_OUT_F3B_P3,
+                        "Wave F3B Contact Sheet (Part 3/3) — USAAAO NAO 2018–2019 (30 SVGs: 5 Statement + 25 Solution; 5 Bucket A Preserved)",
+                        (660, 340), 5, args.slices_dir)
+    elif args.wave == "f4a_p1":
+        render_wave_job("f4a_p1", ROWS_F4A_P1, FR_DIR, args.out or DEFAULT_OUT_F4A_P1,
+                        "Wave F4A Contact Sheet (Part 1/2) — USAAAO First Round 2024 (21 SVGs: 6 Statement + 15 Solution; 1 Bucket A Ref + 7 Bucket D Skipped)",
+                        (660, 340), 5, args.slices_dir)
+    elif args.wave == "f4a_p2":
+        render_wave_job("f4a_p2", ROWS_F4A_P2, FR_DIR, args.out or DEFAULT_OUT_F4A_P2,
+                        "Wave F4A Contact Sheet (Part 2/2) — USAAAO First Round 2025–2026 (29 SVGs: 6 Statement + 23 Solution; 3 Bucket A Refs + 14 Bucket D Skipped)",
+                        (660, 340), 5, args.slices_dir)
+    else:
+        render_wave_job("f4a_p1", ROWS_F4A_P1, FR_DIR, DEFAULT_OUT_F4A_P1,
+                        "Wave F4A Contact Sheet (Part 1/2) — USAAAO First Round 2024 (21 SVGs: 6 Statement + 15 Solution; 1 Bucket A Ref + 7 Bucket D Skipped)",
+                        (660, 340), 5, args.slices_dir)
+        render_wave_job("f4a_p2", ROWS_F4A_P2, FR_DIR, DEFAULT_OUT_F4A_P2,
+                        "Wave F4A Contact Sheet (Part 2/2) — USAAAO First Round 2025–2026 (29 SVGs: 6 Statement + 23 Solution; 3 Bucket A Refs + 14 Bucket D Skipped)",
+                        (660, 340), 5, args.slices_dir)
 
     return 0
 

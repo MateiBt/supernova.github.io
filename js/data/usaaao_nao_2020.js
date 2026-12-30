@@ -17,8 +17,10 @@ export const usaaao_nao_2020 = [
         icon: "fire",
         difficultyText: "5.5 / 10.0",
         title: "Mars Quadrature Dates in 2020 (Short Q1)",
-        description: `<p><span class="nao-points-tag">[Short Q1 · 5 points]</span> The sidereal period of Mars is \\(687\\text{ days}\\), while the sidereal period of Earth is \\(365.26\\text{ days}\\). The most recent opposition of Mars occurred on July 27, 2018. Predict all dates in the year 2020 when Mars will be in quadrature. You may use the fact that the orbital radius of Mars is \\(1.52\\text{ AU}\\) and that Earth and Mars have circular orbits. Why might your answer be inaccurate?</p>`,
+        description: `<p><span class="nao-points-tag">[Short Q1 · 5 points]</span> The sidereal period of Mars is \\(687\\text{ days}\\), while the sidereal period of Earth is \\(365.26\\text{ days}\\). The most recent opposition of Mars occurred on July 27, 2018. Predict all dates in the year 2020 when Mars will be in quadrature. You may use the fact that the orbital radius of Mars is \\(1.52\\text{ AU}\\) and that Earth and Mars have circular orbits. Why might your answer be inaccurate?</p>
+<img src="assets/img/figures/usaaao_nao/p1_usaaao_nao_2020_desc.svg" alt="USAAAO NAO 2020 P1 — Circular Coplanar Earth–Mars Orbital Setup" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Synodic period of a superior planet, right-triangle quadrature geometry, and orbital perturbation sources.</p>
+<img src="assets/img/figures/usaaao_nao/p1_usaaao_nao_2020_sol.svg" alt="USAAAO NAO 2020 P1 Solution — Exact Mars Quadrature Right-Triangle Geometry" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Synodic Period &amp; 2020 Opposition Date</strong></p>
 <p>For superior planet Mars (\\(P_{\\text{Mars}} = 687\\text{ d}\\)) and Earth (\\(P_{\\text{Earth}} = 365.26\\text{ d}\\)), the synodic period is:</p>
 <p>$$ \\frac{1}{P_{\\text{syn}}} = \\frac{1}{P_{\\text{Earth}}} - \\frac{1}{P_{\\text{Mars}}} = \\frac{1}{365.26} - \\frac{1}{687} \\implies P_{\\text{syn}} = 779.93\\text{ days} \\approx 780\\text{ days} $$</p>
@@ -52,6 +54,7 @@ export const usaaao_nao_2020 = [
 <div class="nao-subpart"><strong>(a)</strong> Assuming contraction and expansion are isothermal, find the (new) radius of the star (in solar radii) needed to account for the dimming.</div>
 <div class="nao-subpart"><strong>(b)</strong> Assuming no mass loss, find the new angular rotation velocity of the star.</div>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Pogson's magnitude-flux relation, isothermal Stefan–Boltzmann scaling (\\(L \\propto R^2\\)), and conservation of rotational angular momentum (\\(I\\omega = \\text{const}\\)).</p>
+<img src="assets/img/figures/usaaao_nao/p2_usaaao_nao_2020_sol.svg" alt="USAAAO NAO 2020 P2 Solution — Betelgeuse Isothermal Contraction &amp; Angular-Momentum Spin-Up" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Part (a): New Stellar Radius</strong></p>
 <p>An increase in apparent magnitude of \\(\\Delta m = m_f - m_i = +1.05\\) corresponds to a luminosity ratio (at constant distance):</p>
 <p>$$ \\frac{L_f}{L_i} = 10^{-0.4\\,\\Delta m} = 10^{-0.4(1.05)} = 10^{-0.42} \\approx 0.3802 $$</p>
@@ -80,6 +83,7 @@ export const usaaao_nao_2020 = [
 <div class="nao-subpart"><strong>(a)</strong> At what range of redshifts would we begin to see galaxies "disappear" (break) from images in the \\(V\\) band?</div>
 <div class="nao-subpart"><strong>(b)</strong> What range of recessional velocities (\\(\\text{km/s}\\)) and distances (\\(\\text{Mpc}\\)) does this correspond to? Assume only Hubble expansion contributes to the radial velocity and redshift.</div>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Lyman-limit photoionization cutoff (\\(91.2\\text{ nm}\\)), photometric filter passband redshifting, relativistic Doppler velocity, and Hubble's law.</p>
+<img src="assets/img/figures/usaaao_nao/p3_usaaao_nao_2020_sol.svg" alt="USAAAO NAO 2020 P3 Solution — Lyman-Limit Dropout Sliding Across Johnson V Band" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Part (a): Lyman-Break Redshift Range in the V Band</strong></p>
 <p>The rest-frame Lyman limit corresponds to ionization from \\(n = 1\\) to \\(n = \\infty\\) (\\(E = 13.6\\text{ eV} = 2.179 \\times 10^{-18}\\text{ J}\\)):</p>
 <p>$$ \\lambda_L = \\frac{hc}{E} = \\frac{(6.626 \\times 10^{-34}\\text{ J}\\cdot\\text{s})(2.998 \\times 10^8\\text{ m/s})}{2.179 \\times 10^{-18}\\text{ J}} = 91.16\\text{ nm} \\approx 91.2\\text{ nm} $$</p>
@@ -112,6 +116,7 @@ export const usaaao_nao_2020 = [
         description: `<p><span class="nao-points-tag">[Short Q4 · 5 points]</span> TRAPPIST-1d is a temperate exoplanet that orbits the ultra-cool M dwarf star TRAPPIST-1 with a semi-major axis of \\(0.022\\text{ AU}\\). TRAPPIST-1 has a mass of \\(0.089\\ M_\\odot\\) and an effective temperature of \\(2511\\text{ K}\\). Through transit timing variations induced by other planets in the TRAPPIST-1 system, TRAPPIST-1d is estimated to have a mass of \\(0.297\\ M_\\oplus\\). Assuming that TRAPPIST-1d has a circular orbit (which is a good approximation because the measured eccentricity is only \\(0.008\\)), what is the radial velocity semi-amplitude of TRAPPIST-1 due to the orbital motion of TRAPPIST-1d, in \\(\\text{m/s}\\)?</p>
 <p><em>(Note: On the April 4, 2020 Version 2 sitting of this exam, the identical problem used \\(M_p = 0.420\\ M_\\oplus\\); both results are evaluated below.)</em></p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Circular-orbit Kepler's Third Law and barycentric momentum conservation for exoplanet radial velocity reflex motion.</p>
+<img src="assets/img/figures/usaaao_nao/p4_usaaao_nao_2020_sol.svg" alt="USAAAO NAO 2020 P4 Solution — TRAPPIST-1d Barycentric Reflex Orbit &amp; RV Curve" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Orbital Period &amp; Orbital Speed of TRAPPIST-1d</strong></p>
 <p>Since \\(M_p \\ll M_* = 0.089\\ M_\\odot\\) and \\(a = 0.022\\text{ AU}\\), Kepler's Third Law gives the orbital period:</p>
 <p>$$ T = \\sqrt{\\frac{a^3}{M_*/M_\\odot}}\\text{ yr} = \\sqrt{\\frac{(0.022)^3}{0.089}} \\times 365.25\\text{ days} = 3.995\\text{ days} \\approx 4.00\\text{ days} $$</p>
@@ -138,6 +143,7 @@ export const usaaao_nao_2020 = [
         title: "Central Pressure & Metallic Hydrogen in HD 209458b (Short Q5)",
         description: `<p><span class="nao-points-tag">[Short Q5 · 5 points]</span> HD 209458b is a hot Jupiter exoplanet with a mass of \\(0.69\\ M_J\\). However, HD 209458b has an anomalous radius of \\(1.38\\ R_J\\) that is inflated relative to Jupiter. Jupiter has an interior that is comprised of metallic hydrogen at pressures greater than \\(1\\text{ Mbar}\\). Estimate the pressure, in \\(\\text{Mbar}\\), at the center of HD 209458b, and determine whether or not the interior of HD 209458b will also be comprised of metallic hydrogen.</p>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Hydrostatic equilibrium inside a self-gravitating constant-density sphere (lower bound on central pressure).</p>
+<img src="assets/img/figures/usaaao_nao/p5_usaaao_nao_2020_sol.svg" alt="USAAAO NAO 2020 P5 Solution — Uniform-Density Hydrostatic Pressure Profile of HD 209458b" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Hydrostatic Equilibrium Equation</strong></p>
 <p>Assuming uniform mean density \\(\\rho = \\frac{3M}{4\\pi R^3}\\), the enclosed mass is \\(m(r) = \\frac{4}{3}\\pi r^3 \\rho = M(r/R)^3\\). Integrating hydrostatic equilibrium from the center (\\(r = 0, P = P_c\\)) to the surface (\\(r = R, P \\approx 0\\)):</p>
 <p>$$ \\frac{dP}{dr} = -\\frac{G m(r) \\rho}{r^2} = -\\frac{4}{3}\\pi G \\rho^2 r \\implies P_c = \\int_0^R \\frac{4}{3}\\pi G \\rho^2 r\\,dr = \\frac{2}{3}\\pi G \\rho^2 R^2 = \\frac{3 G M^2}{8\\pi R^4} $$</p>
@@ -162,12 +168,14 @@ export const usaaao_nao_2020 = [
         title: "Telescope Optics & Binary Star Resolvability (Medium Q1)",
         description: `<p><span class="nao-points-tag">[Medium Q1 · 15 points]</span> An astronomer used his \\(f/5\\) telescope with a diameter of \\(130\\text{ mm}\\) to observe a binary system. He is using an eyepiece with a field of view of \\(45^\\circ\\) and a focal length of \\(25\\text{ mm}\\). In this system, star A has a mass of \\(18.9\\ M_\\odot\\), and an apparent magnitude in the \\(V\\) filter of \\(9.14\\). Star B has a mass of \\(16.2\\ M_\\odot\\), and an apparent magnitude in the \\(V\\) filter of \\(9.60\\). The period of the system is \\(108\\text{ days}\\), and the distance between the binary stars and the Solar System is \\(2.29\\text{ kpc}\\). The binary system has an edge-on orbit relative to the Solar System.</p>
 <p>The limiting magnitude for the human eye is \\(6.0\\), and the diameter of the pupil is equal to \\(7.0\\text{ mm}\\). Also consider that visible light has a wavelength of \\(550\\text{ nm}\\).</p>
+<img src="assets/img/figures/usaaao_nao/p6_usaaao_nao_2020_desc.svg" alt="USAAAO NAO 2020 P6 — f/5 Telescope Optical Setup Observing Edge-On Binary" class="user-diagram" onclick="window.openImageModal(this)">
 <div class="nao-subpart"><strong>(a)</strong> What is the field of view of the telescope?</div>
 <div class="nao-subpart"><strong>(b)</strong> What is the limiting magnitude of the telescope?</div>
 <div class="nao-subpart"><strong>(c)</strong> What is the angular resolution of the telescope?</div>
 <div class="nao-subpart"><strong>(d)</strong> What is the angular separation between the stars?</div>
 <div class="nao-subpart"><strong>(e)</strong> Is the astronomer able to observe both stars as distinct points in the telescope? Answer as YES or NO.</div>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Visual telescope magnification, true FOV, light-gathering limiting magnitude, Rayleigh diffraction limit, and Kepler's Third Law for visual binary separation.</p>
+<img src="assets/img/figures/usaaao_nao/p6_usaaao_nao_2020_sol.svg" alt="USAAAO NAO 2020 P6 Solution — Diffraction Resolution vs. Unresolved Binary Scale" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Part (a): True Field of View</strong></p>
 <p>With aperture \\(D = 130\\text{ mm}\\) and focal ratio \\(f/5\\), the objective focal length is \\(f_{\\text{obj}} = 5 \\times 130\\text{ mm} = 650\\text{ mm}\\). The magnification is \\(M = f_{\\text{obj}} / f_{\\text{eye}} = 650 / 25 = 26\\times\\). Dividing the eyepiece apparent FOV by magnification:</p>
 <p>$$ \\text{FOV}_{\\text{tel}} = \\frac{\\text{AFOV}}{M} = \\frac{45^\\circ}{26} \\approx \\mathbf{1.73^\\circ} \\quad (\\approx 1.7^\\circ) $$</p>
@@ -205,6 +213,7 @@ export const usaaao_nao_2020 = [
 <div class="nao-subpart"><strong>(c)</strong> Determine how the (gravitational) mass per unit area must vary with distance from the center of the galaxy in order to yield the given rotation curve. Find the expressions only for regions very far from the galactic center.</div>
 <div class="nao-subpart"><strong>(d)</strong> An astronomer measures the absolute bolometric magnitude of the galaxy to be \\(-21.2\\). For comparison, the bolometric magnitude of the Sun is \\(4.75\\). Assume that the luminous mass per unit area follows a profile given by \\(\\sigma_L = \\frac{k}{r}\\) for \\(k = 2.55 \\times 10^8\\ M_\\odot/\\text{kpc}\\) and that all of the luminous mass is in the form of Sun-like stars. Approximate the percentage of the galaxy's mass that is dark matter, out to the maximum distance (radius) that is still visibly defined.</div>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Galactic kinematics, enclosed dynamical mass, solid-body inner rotation, asymptotic disk surface density, and luminous-to-total mass comparison.</p>
+<img src="assets/img/figures/usaaao_nao/p7_usaaao_nao_2020_sol.svg" alt="USAAAO NAO 2020 P7 Solution — Exponential Rotation Curve &amp; Dark Matter Fraction" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Part (a): Orbital Period &amp; Enclosed Mass at \\(r = 10\\text{ kpc}\\)</strong></p>
 <p>At \\(r = 10\\text{ kpc} = 3.086 \\times 10^{20}\\text{ m}\\), the circular orbital speed is:</p>
 <p>$$ V(10\\text{ kpc}) = 250\\left(1 - e^{-10/7.5}\\right) = 250(1 - e^{-4/3}) = 250(0.7364) = 184.1\\text{ km/s} $$</p>
@@ -287,6 +296,7 @@ export const usaaao_nao_2020 = [
 <div class="nao-subpart"><strong>(c)</strong> What is the radius, \\(R_{\\text{ISCO}}\\), of the innermost stable circular orbit (the smallest stable circular orbit) for a black hole of mass \\(M\\)? What is the numerical value of \\(R_{\\text{ISCO}}\\) for Sagittarius A*, which has mass \\(3.6 \\times 10^6\\ M_\\odot\\)?</div>
 <div class="nao-subpart"><strong>(d)</strong> Suppose we discovered a new star orbiting Sagittarius A*, S99, that has a periapsis of \\(10\\,R_{\\text{ISCO}}\\) and an apoapsis of \\(16\\text{ AU}\\). Find the magnitude of velocity of S99 at both periapsis and apoapsis.</div>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Schwarzschild effective potential, stability of circular orbits, Innermost Stable Circular Orbit (\\(R_{\\text{ISCO}} = 6GM/c^2\\)), and apsidal energy conservation.</p>
+<img src="assets/img/figures/usaaao_nao/p9_usaaao_nao_2020_sol.svg" alt="USAAAO NAO 2020 P9 Solution — Schwarzschild Effective Potential, ISCO &amp; Star S99" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Part (a): Validity of Kepler's Laws</strong></p>
 <ul>
     <li><strong>Kepler's Second Law (Equal Areas) STILL HOLDS:</strong> Because the force \\(\\vec{F}_s(r)\\) is purely radial (central force, zero torque \\(\\vec{\\tau} = \\vec{r}\\times\\vec{F}_s = 0\\)), angular momentum \\(L = mr^2\\dot{\\theta}\\) is strictly conserved, so the areal velocity \\(\\frac{dA}{dt} = \\frac{L}{2m}\\) remains constant.</li>
@@ -357,6 +367,7 @@ export const usaaao_nao_2020 = [
 </table>
 </div>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Interstellar extinction correction to photometric distance/magnitude/color, Ballesteros' \\(T_{\\text{eff}}(B-V)\\) formula, Wien's law, Stefan–Boltzmann luminosity, and bolometric correction.</p>
+<img src="assets/img/figures/usaaao_nao/p10_usaaao_nao_2020_sol.svg" alt="USAAAO NAO 2020 P10 Solution — Ballesteros Temperature Curve &amp; Four-Star H–R Placement" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Governing Equations:</strong></p>
 <ul>
     <li>Extinction-affected photometric distance &amp; de-reddened distance (following the problem's convention): \\(\\Delta^* = 1/p^*\\), \\(m^* = m + A_V \\implies m = m^* - A_V\\), \\(\\Delta = \\Delta^* \\cdot 10^{-0.2 A_V}\\), and \\(p = 1/\\Delta\\).</li>
@@ -418,6 +429,7 @@ where \\(A\\) is a constant and \\(M_1, M_2\\) are in units of solar masses. Ass
 <div class="nao-subpart"><strong>(e)</strong> M15 is one of the most densely packed globular clusters such that in a visual band (\\(\\lambda \\approx 5500\\text{ \\AA}\\)) image of M15 taken by a telescope with diameter of \\(10\\text{ cm}\\), the stars at the center of the cluster cannot be resolved. Estimate the minimum number of stars in this cluster. The angular diameter of M15 is \\(12.3\\text{ arcminutes}\\). Assume that the number density of stars is constant within the cluster.</div>
 <div class="nao-subpart"><strong>(f)</strong> Use your answers from parts (d) and (e) to estimate the mass of the lowest possible mass star in this cluster. For this part, assume that the mass of the most massive star in the cluster is \\(20\\ M_\\odot\\).</div>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Main-sequence turnoff age dating, photometric distance modulus, post-MS evolutionary timescale, Salpeter IMF normalization, and line-of-sight confusion-limit crowding.</p>
+<img src="assets/img/figures/usaaao_nao/p11_usaaao_nao_2020_sol.svg" alt="USAAAO NAO 2020 P11 Solution — M15 Cumulative Salpeter IMF &amp; Confusion Limit" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Part (a): Turnoff Age of M15</strong></p>
 <p>Reading from Figure 1:</p>
 <ul>
@@ -484,6 +496,7 @@ where \\(A\\) is a constant and \\(M_1, M_2\\) are in units of solar masses. Ass
 <div class="nao-subpart"><strong>(f)</strong> If an observer on Earth uses a huge \\(f/5\\) telescope with a focal length of \\(13\\text{ m}\\) to look at this sunspot, will it be possible to resolve it? Visible light is centered at \\(550\\text{ nm}\\).</div>
 <div class="nao-subpart"><strong>(g)</strong> The Sun generates its luminosity by converting Hydrogen into Helium in the proton–proton chain. In the most energetic branch of the chain, 4 protons fuse into a helium nucleus. Considering that only \\(10\\%\\) of the solar mass can be converted into energy <em>(i.e. \\(10\\%\\) of the Sun's hydrogen mass participates in core fusion)</em>, calculate the time that the Sun spends in the Main Sequence.</div>`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Solar rotation direction &amp; heliographic latitude from HMI magnetograms, Hale's magnetic polarity cycle transition (Cycle 24→25), spherical trigonometry, foreshortening, diffraction limit, and solar nuclear timescale.</p>
+<img src="assets/img/figures/usaaao_nao/p12_usaaao_nao_2020_sol.svg" alt="USAAAO NAO 2020 P12 Solution — Solar Disk Foreshortening &amp; Heliographic Sunspot Geometry" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Part (a): Solar Equator &amp; Sunspot Motion</strong></p>
 <p>Comparing the earlier (right) image to the later (left, +3 days) image, both sunspot groups drift diagonally upward-left across the tilted solar disk—defining the direction of solar rotation (parallel to the solar equator). Tracing 4 days earlier moves each sunspot backward along the parallel of latitude (downward-right), which matches <strong>Option III</strong>.</p>
 <p><strong>Part (b): Sunspot Latitude</strong></p>
