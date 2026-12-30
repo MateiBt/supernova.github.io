@@ -131,8 +131,10 @@ Assume that the direction of the orbit is counterclockwise.<br><br>
 (b) 3336 km, 1654 km <br>
 (c) 6672 km, 3336 km <br>
 (d) 3298 km, 1649 km <br>
-(e) 3298 km, 1668 km`,
+(e) 3298 km, 1668 km
+<img src="assets/img/figures/usaaao_fr/q4_usaaao_2022_desc.svg" alt="USAAAO 2022 Q4 — Spherical Earth Equator vs. 60° N Geodesic Setup" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Spherical trigonometry and great-circle geodesics on a sphere of radius \\(R_\\oplus = 6371\\text{ km}\\).</p>
+<img src="assets/img/figures/usaaao_fr/q4_usaaao_2022_sol.svg" alt="USAAAO 2022 Q4 Solution — Great-Circle Geodesic (1654 km) vs. 60° Parallel (1668 km)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Distance Along the Equator (\\(\\phi = 0^\\circ\\))</strong></p>
 <p>The Equator is itself a great circle. For an angular separation of \\(\\Delta\\lambda = 30^\\circ = \\frac{\\pi}{6}\\text{ rad}\\), the shortest surface distance is:</p>
 <p>$$ d_1 = R_\\oplus \\Delta\\lambda = 6371\\text{ km} \\times \\frac{\\pi}{6} \\approx 3335.85\\text{ km} \\approx 3336\\text{ km} $$</p>
@@ -198,6 +200,7 @@ Assume that the direction of the orbit is counterclockwise.<br><br>
 (d) \\(4.2 \\times 10^6\\text{ pc}\\) <br>
 (e) \\(5.8 \\times 10^6\\text{ pc}\\)`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Rayleigh diffraction limit \\(\\theta = 1.22 \\frac{\\lambda}{D}\\) and small-angle relationship between linear diameter and distance.</p>
+<img src="assets/img/figures/usaaao_fr/q6_usaaao_2022_sol.svg" alt="USAAAO 2022 Q6 Solution — f/9 Telescope Rayleigh Limit for Open Cluster (1.5 Mpc)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Determine Telescope Aperture Diameter</strong></p>
 <p>Given a focal length \\(f = 1.0\\text{ m}\\) and focal ratio \\(f/D = 9\\), the primary aperture diameter is:</p>
 <p>$$ D = \\frac{f}{9} = \\frac{1.0\\text{ m}}{9} \\approx 0.1111\\text{ m} $$</p>
@@ -283,6 +286,7 @@ Assume that the direction of the orbit is counterclockwise.<br><br>
 (d) \\(3.03 \\times 10^{36}\\text{ kg}\\) <br>
 (e) \\(5.96 \\times 10^{36}\\text{ kg}\\)`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Virial theorem \\(2K + U = 0\\) for a self-gravitating spherical stellar system with isotropic 3D velocity dispersion \\(\\langle v^2 \\rangle = 3\\sigma_r^2\\).</p>
+<img src="assets/img/figures/usaaao_fr/q9_usaaao_2022_sol.svg" alt="USAAAO 2022 Q9 Solution — Globular Cluster Isotropic Dispersion &amp; Virial Mass" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Calculate the Physical Radius of the Cluster</strong></p>
 <p>Converting the angular diameter \\(\\theta = 3.56'\\) to radians:</p>
 <p>$$ \\theta = \\frac{3.56}{60} \\times \\frac{\\pi}{180}\\text{ rad} \\approx 1.0356 \\times 10^{-3}\\text{ rad} $$</p>
@@ -374,6 +378,7 @@ What is the latitude of the place where the astronomer took the picture?<br><br>
 (d) 5, 2, 4, 1, 3 <br>
 (e) 3, 5, 1, 4, 2`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Post-main-sequence evolutionary track of a \\(1\\,M_\\odot\\) low-mass star on the Hertzsprung-Russell diagram.</p>
+<img src="assets/img/figures/usaaao_fr/q12_usaaao_2022_sol.svg" alt="USAAAO 2022 Q12 Solution — Solar-Mass H-R Evolutionary Track (5 → 3 → 1 → 4 → 2)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Chronological Sequence for a Solar-Mass Star:</strong></p>
 <ol>
     <li><strong>5. End of hydrogen fusion in the core:</strong> The Sun exhausts central hydrogen at the Terminal Age Main Sequence (TAMS), leaving an inert helium core surrounded by a hydrogen-burning shell.</li>
@@ -432,6 +437,7 @@ Using a \\(1\\text{-}\\sigma\\) detection threshold (and assuming 6-hour transit
 (d) II and III <br>
 (e) I, II, and III`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Reading photometric precision floors from observational scatter plots and comparing transit depth \\(\\delta = (R_p/R_*)^2\\) against instrumental noise in parts per million (ppm).</p>
+<img src="assets/img/figures/usaaao_fr/q14_usaaao_2022_sol.svg" alt="USAAAO 2022 Q14 Solution — Kepler CDPP 1-σ Noise Floor vs. Exoplanet Transit Depths" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Read the 6-Hour CDPP Noise Floor at \\(K_p = 13.5\\)</strong></p>
 <p>Inspecting Figure 6 at \\(K_p = 13.5\\), the lower envelope ("among the best targets for its magnitude with respect to noise") lies at a 6-hour rms CDPP of approximately:</p>
 <p>$$ \\sigma_{\\text{CDPP}} \\approx 40\\text{–}45\\text{ ppm} $$</p>
@@ -491,6 +497,7 @@ Using a \\(1\\text{-}\\sigma\\) detection threshold (and assuming 6-hour transit
 (d) 190 km/s <br>
 (e) 196 km/s`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Kepler's Third Law \\(a^3 = P^2\\) and the vis-viva equation at perihelion.</p>
+<img src="assets/img/figures/usaaao_fr/q16_usaaao_2022_sol.svg" alt="USAAAO 2022 Q16 Solution — Parker Solar Probe Orbit &amp; Perihelion Speed (190 km/s)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Find the Semi-Major Axis from the Orbital Period</strong></p>
 <p>Converting the orbital period \\(P = 89\\text{ days}\\) into years:</p>
 <p>$$ P = \\frac{89}{365.25}\\text{ yr} \\approx 0.24367\\text{ yr} $$</p>
@@ -528,6 +535,7 @@ Using a \\(1\\text{-}\\sigma\\) detection threshold (and assuming 6-hour transit
 (d) 0.95 <br>
 (e) 0.98`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Extracting orbital period and fractional flux depths from an eclipsing binary light curve to determine total dynamical mass via Kepler's Third Law and the stellar radius ratio \\(R_S / R_L\\).</p>
+<img src="assets/img/figures/usaaao_fr/q17_18_usaaao_2022_sol.svg" alt="USAAAO 2022 Q17–18 Solution — Eclipsing Binary Light Curve (P = 8.4 yr, R_S/R_L = 0.82)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Part 1 (Question 17 — Total System Mass):</strong></p>
 <p>From the light curve, the primary (deepest) eclipse occurs at \\(t_1 = 2014.8\\) and the secondary (shallower) eclipse occurs at \\(t_2 = 2019.0\\). For circular orbits, the interval between primary and secondary eclipses is half an orbital period:</p>
 <p>$$ \\frac{P}{2} = 2019.0 - 2014.8 = 4.2\\text{ years} \\implies P = 8.4\\text{ years} $$</p>
@@ -589,6 +597,7 @@ Using a \\(1\\text{-}\\sigma\\) detection threshold (and assuming 6-hour transit
 (d) 3.2 <br>
 (e) 4.2`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Inverse-fourth-power reflected flux scaling \\(F \\propto r^{-2}\\Delta^{-2} \\approx r^{-4}\\) for a distant outer Solar System body (\\(r \\gg 1\\text{ AU}\\)).</p>
+<img src="assets/img/figures/usaaao_fr/q20_usaaao_2022_sol.svg" alt="USAAAO 2022 Q20 Solution — Pluto Eccentric Orbit (e = 0.25) &amp; Magnitude Swing (2.2 mag)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Relate Observed Flux to Heliocentric Distance</strong></p>
 <p>The solar flux incident on Pluto at heliocentric distance \\(r\\) scales as \\(F_{\\text{inc}} \\propto r^{-2}\\). Since \\(a_{\\text{Pluto}} \\gg 1\\text{ AU}\\), Pluto's geocentric distance to Earth is approximately equal to its heliocentric distance (\\(\\Delta \\approx r\\)). Thus, the reflected flux received at Earth scales as:</p>
 <p>$$ F_{\\text{obs}} \\propto \\frac{1}{r^2 \\Delta^2} \\approx \\frac{1}{r^4} $$</p>
@@ -627,8 +636,10 @@ Using a \\(1\\text{-}\\sigma\\) detection threshold (and assuming 6-hour transit
 (b) \\(2 = 3 < 5 < 4 = 1\\) <br>
 (c) \\(2 < 3 = 4 < 5 < 1\\) <br>
 (d) \\(2 < 5 < 3 = 4 < 1\\) <br>
-(e) \\(2 < 3 < 5 < 4 < 1\\)`,
+(e) \\(2 < 3 < 5 < 4 < 1\\)
+<img src="assets/img/figures/usaaao_fr/q21_22_usaaao_2022_desc.svg" alt="USAAAO 2022 Q21–22 — Five Impulsive Burn Directions from Circular Orbit" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Perturbative orbital mechanics under impulsive velocity changes \\(\\Delta v = \\epsilon v_0\\) (\\(0 < \\epsilon \\ll 1\\)) from a circular orbit of radius \\(r_0\\) and speed \\(v_0 = \\sqrt{GM/r_0}\\).</p>
+<img src="assets/img/figures/usaaao_fr/q21_22_usaaao_2022_sol.svg" alt="USAAAO 2022 Q21–22 Solution — Perturbed Ellipses &amp; Exact Perigee/Apogee Ranking" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Analyze Semi-Major Axis \\(a\\) and Eccentricity \\(e\\) for Each Maneuver</strong></p>
 <p>Using the vis-viva relation \\(\\frac{r_0}{a} = 2 - \\left(\\frac{v}{v_0}\\right)^2\\) and specific angular momentum \\(h = |\\vec{r}_0 \\times \\vec{v}| = \\sqrt{GMa(1-e^2)}\\):</p>
 <ul>
@@ -726,8 +737,10 @@ Using a \\(1\\text{-}\\sigma\\) detection threshold (and assuming 6-hour transit
 (b) 20h 41min <br>
 (c) 12h 00min <br>
 (d) 14h 19min <br>
-(e) 18h 22min`,
+(e) 18h 22min
+<img src="assets/img/figures/usaaao_fr/q24_25_usaaao_2022_desc.svg" alt="USAAAO 2022 Q24–25 — Earth, Deneb &amp; Albireo 3D Astrometric Setup" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: 3D astrometric distance via spherical and Euclidean laws of cosines, and sidereal time relation \\(\\text{LST} = \\alpha + H\\).</p>
+<img src="assets/img/figures/usaaao_fr/q24_25_usaaao_2022_sol.svg" alt="USAAAO 2022 Q24–25 Solution — 3D Distance (317 pc) &amp; Equinox Solar Hour Angle (8h 41m)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Part 1 (Question 24 — 3D Distance Between Deneb and Albireo):</strong></p>
 <p>First, find the radial distances from Earth using \\(d(\\text{pc}) = \\frac{1000}{\\pi(\\text{mas})}\\):</p>
 <p>$$ d_1 = \\frac{1000}{2.29} \\approx 436.68\\text{ pc}, \\qquad d_2 = \\frac{1000}{7.51} \\approx 133.16\\text{ pc} $$</p>
@@ -811,6 +824,7 @@ Using a \\(1\\text{-}\\sigma\\) detection threshold (and assuming 6-hour transit
 (d) No, No <br>
 (e) Need more information`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Circumpolarity condition \\(\\delta > 90^\\circ - \\phi\\) in the Northern Hemisphere.</p>
+<img src="assets/img/figures/usaaao_fr/q28_usaaao_2022_sol.svg" alt="USAAAO 2022 Q28 Solution — Dubhe Circumpolarity at San Francisco vs. Miami" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Formulate the Minimum Latitude for Circumpolarity</strong></p>
 <p>A star in the Northern Hemisphere never sets (its lower culmination altitude \\(h_{\\min} = \\phi + \\delta - 90^\\circ > 0^\\circ\\)) if and only if:</p>
 <p>$$ \\phi > 90^\\circ - \\delta = 90^\\circ - 61.75^\\circ = 28.25^\\circ\\text{ N} $$</p>
@@ -863,8 +877,10 @@ Neglect atmospheric refraction.<br><br>
 (b) 3h 32min <br>
 (c) 4h 08min <br>
 (d) 5h 12min <br>
-(e) 6h 25min`,
+(e) 6h 25min
+<img src="assets/img/figures/usaaao_fr/q30_usaaao_2022_desc.svg" alt="USAAAO 2022 Q30 — San Francisco Solstice Diurnal Paths Setup" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Semi-diurnal arc and sunrise/sunset hour angle \\(\\cos H_0 = -\\tan\\phi \\tan\\delta\\) at the summer and winter solstices.</p>
+<img src="assets/img/figures/usaaao_fr/q30_usaaao_2022_sol.svg" alt="USAAAO 2022 Q30 Solution — San Francisco Solstice Daylight Curves (ΔT = 5h 13m)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: Compute the Sunset Hour Angle at Both Solstices</strong></p>
 <p>Neglecting refraction, the Sun sets when its altitude is \\(h = 0^\\circ\\), giving \\(\\cos H_0 = -\\tan\\phi \\tan\\delta\\).</p>
 <ul>

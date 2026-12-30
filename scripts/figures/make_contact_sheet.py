@@ -37,6 +37,8 @@ DEFAULT_OUT_F3B_P2 = REPO_ROOT / "docs" / "contact_sheet_wave_f3b_part2.png"
 DEFAULT_OUT_F3B_P3 = REPO_ROOT / "docs" / "contact_sheet_wave_f3b_part3.png"
 DEFAULT_OUT_F4A_P1 = REPO_ROOT / "docs" / "contact_sheet_wave_f4a_part1.png"
 DEFAULT_OUT_F4A_P2 = REPO_ROOT / "docs" / "contact_sheet_wave_f4a_part2.png"
+DEFAULT_OUT_F4B_P1 = REPO_ROOT / "docs" / "contact_sheet_wave_f4b_part1.png"
+DEFAULT_OUT_F4B_P2 = REPO_ROOT / "docs" / "contact_sheet_wave_f4b_part2.png"
 
 ROWS_F1 = [
     ("potm_2026_m1", "POTM 1 — Chimera Flash (AGB He-Shell)", "potm_2026_m1_desc.svg", "potm_2026_m1_sol.svg"),
@@ -328,6 +330,47 @@ ROWS_F4A_P2 = [
     ("q29_usaaao_2026", "2026 Q29 [q29_usaaao_2026] — Solar vs. CMB Photon Flux Ratio", None, "q29_usaaao_2026_sol.svg"),
 ]
 
+ROWS_F4B_P1 = [
+    ("q3_usaaao_2021", "2021 Q3 [q3_usaaao_2021] — HD 209458 Radial Velocity Semi-Amp", None, "q3_usaaao_2021_sol.svg"),
+    ("q7_usaaao_2021", "2021 Q7 [q7_usaaao_2021] — Comet NEOWISE Perihelion Distance", None, "q7_usaaao_2021_sol.svg"),
+    ("q9_usaaao_2021", "2021 Q9 [q9_usaaao_2021] — Open Cluster Virial Velocity", None, "q9_usaaao_2021_sol.svg"),
+    ("q10_usaaao_2021", "2021 Q10 [q10_usaaao_2021] — Zero-Obliquity Solar Analemma", None, "q10_usaaao_2021_sol.svg"),
+    ("q11_usaaao_2021", "2021 Q11 [q11_usaaao_2021] — Core-to-Surface Temp Ratios", None, "q11_usaaao_2021_sol.svg"),
+    ("q12_usaaao_2021", "2021 Q12 [q12_usaaao_2021] — Stellar Rotation from H-α Shift", None, "q12_usaaao_2021_sol.svg"),
+    ("q15_usaaao_2021", "2021 Q15 [q15_usaaao_2021] — Parabolic Interstellar Comet Speed", None, "q15_usaaao_2021_sol.svg"),
+    ("q16_usaaao_2021", "2021 Q16 [q16_usaaao_2021] — Chicago LST to Civil Time", None, "q16_usaaao_2021_sol.svg"),
+    ("q18_usaaao_2021", "2021 Q18 [q18_usaaao_2021] — TESS Transit Epoch & Uncertainty", None, "q18_usaaao_2021_sol.svg"),
+    ("q21_usaaao_2021", "2021 Q21 [q21_usaaao_2021] — Horizontal Sundial Shadow Area", "__BUCKET_A__:assets/img/USAAAO_2021/Q21_USAAAO_2021.jpeg", "q21_usaaao_2021_sol.svg"),
+    ("q22_usaaao_2021", "2021 Q22 [q22_usaaao_2021] — Eclipsed Star Flux Contribution", None, "q22_usaaao_2021_sol.svg"),
+    ("q23_usaaao_2021", "2021 Q23 [q23_usaaao_2021] — Distance With Linear Extinction", None, "q23_usaaao_2021_sol.svg"),
+    ("q27_usaaao_2021", "2021 Q27 [q27_usaaao_2021] — Accretion Disk Energy (Canceled)", None, "q27_usaaao_2021_sol.svg"),
+    ("q30_usaaao_2021", "2021 Q30 [q30_usaaao_2021] — Space-VLBI Baseline for NGC 253", None, "q30_usaaao_2021_sol.svg"),
+]
+
+ROWS_F4B_P2 = [
+    ("q4_usaaao_2022", "2022 Q4 [q4_usaaao_2022] — Terrestrial Great-Circle Geodesic", "q4_usaaao_2022_desc.svg", "q4_usaaao_2022_sol.svg"),
+    ("q6_usaaao_2022", "2022 Q6 [q6_usaaao_2022] — Open Cluster Diffraction Limit", None, "q6_usaaao_2022_sol.svg"),
+    ("q9_usaaao_2022", "2022 Q9 [q9_usaaao_2022] — Virial Mass of Globular Cluster", None, "q9_usaaao_2022_sol.svg"),
+    ("q12_usaaao_2022", "2022 Q12 [q12_usaaao_2022] — Solar Evolution HR Track Order", None, "q12_usaaao_2022_sol.svg"),
+    ("q14_usaaao_2022", "2022 Q14 [q14_usaaao_2022] — Kepler CDPP & Detectability", "__BUCKET_A__:assets/img/USAAAO_2022/Q14_USAAAO_2022.jpeg", "q14_usaaao_2022_sol.svg"),
+    ("q16_usaaao_2022", "2022 Q16 [q16_usaaao_2022] — Parker Solar Probe Perihelion", None, "q16_usaaao_2022_sol.svg"),
+    ("q17_18_usaaao_2022", "2022 Q17-18 [q17_18_usaaao_2022] — Eclipsing Binary Mass & Radii", "__BUCKET_A__:assets/img/USAAAO_2022/Q17_USAAAO_2022.jpeg", "q17_18_usaaao_2022_sol.svg"),
+    ("q20_usaaao_2022", "2022 Q20 [q20_usaaao_2022] — Pluto Max Magnitude Variation", None, "q20_usaaao_2022_sol.svg"),
+    ("q21_22_usaaao_2022", "2022 Q21-22 [q21_22_usaaao_2022] — Orbital Impulse Maneuvers", "q21_22_usaaao_2022_desc.svg", "q21_22_usaaao_2022_sol.svg"),
+    ("q24_25_usaaao_2022", "2022 Q24-25 [q24_25_usaaao_2022] — Deneb-Albireo 3D & Solar HA", "q24_25_usaaao_2022_desc.svg", "q24_25_usaaao_2022_sol.svg"),
+    ("q28_usaaao_2022", "2022 Q28 [q28_usaaao_2022] — Circumpolar Condition for Dubhe", None, "q28_usaaao_2022_sol.svg"),
+    ("q30_usaaao_2022", "2022 Q30 [q30_usaaao_2022] — San Francisco Solstice Daylight", "q30_usaaao_2022_desc.svg", "q30_usaaao_2022_sol.svg"),
+    ("q2_usaaao_2023", "2023 Q2 [q2_usaaao_2023] — Cluster Distance & Objective f", None, "q2_usaaao_2023_sol.svg"),
+    ("q13_usaaao_2023", "2023 Q13 [q13_usaaao_2023] — Exoplanet Radius from Transit", None, "q13_usaaao_2023_sol.svg"),
+    ("q15_usaaao_2023", "2023 Q15 [q15_usaaao_2023] — Light Sail Proper Time (α Cen)", None, "q15_usaaao_2023_sol.svg"),
+    ("q17_18_usaaao_2023", "2023 Q17-18 [q17_18_usaaao_2023] — Spherical Excess & Shadow Conics", "q17_18_usaaao_2023_desc.svg", "q17_18_usaaao_2023_sol.svg"),
+    ("q23_usaaao_2023", "2023 Q23 [q23_usaaao_2023] — High-Obliquity Polar Day", "q23_usaaao_2023_desc.svg", "q23_usaaao_2023_sol.svg"),
+    ("q24_usaaao_2023", "2023 Q24 [q24_usaaao_2023] — Parabolic Mirror Focal Ratio", "q24_usaaao_2023_desc.svg", "q24_usaaao_2023_sol.svg"),
+    ("q25_usaaao_2023", "2023 Q25 [q25_usaaao_2023] — Tropical & Frigid Zone Overlap", "q25_usaaao_2023_desc.svg", "q25_usaaao_2023_sol.svg"),
+    ("q28_usaaao_2023", "2023 Q28 [q28_usaaao_2023] — Confocal Aligned Orbits", "q28_usaaao_2023_desc.svg", "q28_usaaao_2023_sol.svg"),
+    ("q29_30_usaaao_2023", "2023 Q29-30 [q29_30_usaaao_2023] — Harvard Bridge Solar Azimuth", "__BUCKET_A__:assets/img/USAAAO_2023/Q29-30_USAAAO_2023.jpeg", "q29_30_usaaao_2023_sol.svg"),
+]
+
 
 def load_fonts():
     try:
@@ -500,10 +543,10 @@ def render_wave_job(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Build Wave F1–F4A visual contact sheet PNG(s).")
+    parser = argparse.ArgumentParser(description="Build Wave F1–F4B visual contact sheet PNG(s).")
     parser.add_argument(
         "--wave",
-        choices=["f1", "f2a", "f2b", "f2c", "f3a", "f3a_p1", "f3a_p2", "f3b", "f3b_p1", "f3b_p2", "f3b_p3", "f4a", "f4a_p1", "f4a_p2"],
+        choices=["f1", "f2a", "f2b", "f2c", "f3a", "f3a_p1", "f3a_p2", "f3b", "f3b_p1", "f3b_p2", "f3b_p3", "f4a", "f4a_p1", "f4a_p2", "f4b", "f4b_p1", "f4b_p2"],
         default="f1",
     )
     parser.add_argument("--out", type=Path, default=None)
@@ -571,12 +614,27 @@ def main() -> int:
         render_wave_job("f4a_p2", ROWS_F4A_P2, FR_DIR, args.out or DEFAULT_OUT_F4A_P2,
                         "Wave F4A Contact Sheet (Part 2/2) — USAAAO First Round 2025–2026 (29 SVGs: 6 Statement + 23 Solution; 3 Bucket A Refs + 14 Bucket D Skipped)",
                         (660, 340), 5, args.slices_dir)
-    else:
+    elif args.wave == "f4a":
         render_wave_job("f4a_p1", ROWS_F4A_P1, FR_DIR, DEFAULT_OUT_F4A_P1,
                         "Wave F4A Contact Sheet (Part 1/2) — USAAAO First Round 2024 (21 SVGs: 6 Statement + 15 Solution; 1 Bucket A Ref + 7 Bucket D Skipped)",
                         (660, 340), 5, args.slices_dir)
         render_wave_job("f4a_p2", ROWS_F4A_P2, FR_DIR, DEFAULT_OUT_F4A_P2,
                         "Wave F4A Contact Sheet (Part 2/2) — USAAAO First Round 2025–2026 (29 SVGs: 6 Statement + 23 Solution; 3 Bucket A Refs + 14 Bucket D Skipped)",
+                        (660, 340), 5, args.slices_dir)
+    elif args.wave == "f4b_p1":
+        render_wave_job("f4b_p1", ROWS_F4B_P1, FR_DIR, args.out or DEFAULT_OUT_F4B_P1,
+                        "Wave F4B Contact Sheet (Part 1/2) — USAAAO First Round 2021 (14 SVGs: 0 Statement + 14 Solution; 1 Bucket A Ref + 15 Bucket D Skipped)",
+                        (660, 340), 5, args.slices_dir)
+    elif args.wave == "f4b_p2":
+        render_wave_job("f4b_p2", ROWS_F4B_P2, FR_DIR, args.out or DEFAULT_OUT_F4B_P2,
+                        "Wave F4B Contact Sheet (Part 2/2) — USAAAO First Round 2022–2023 (30 SVGs: 9 Statement + 21 Solution; 3 Bucket A Refs + 18 Bucket D Skipped)",
+                        (660, 340), 5, args.slices_dir)
+    else:
+        render_wave_job("f4b_p1", ROWS_F4B_P1, FR_DIR, DEFAULT_OUT_F4B_P1,
+                        "Wave F4B Contact Sheet (Part 1/2) — USAAAO First Round 2021 (14 SVGs: 0 Statement + 14 Solution; 1 Bucket A Ref + 15 Bucket D Skipped)",
+                        (660, 340), 5, args.slices_dir)
+        render_wave_job("f4b_p2", ROWS_F4B_P2, FR_DIR, DEFAULT_OUT_F4B_P2,
+                        "Wave F4B Contact Sheet (Part 2/2) — USAAAO First Round 2022–2023 (30 SVGs: 9 Statement + 21 Solution; 3 Bucket A Refs + 18 Bucket D Skipped)",
                         (660, 340), 5, args.slices_dir)
 
     return 0
