@@ -16,8 +16,10 @@ export const usaaao_2024 = [
 (b) January 30 <br>
 (c) February 15 <br>
 (d) March 20 <br>
-(e) April 1`,
+(e) April 1
+<img src="assets/img/figures/usaaao_fr/q1_usaaao_2024_desc.svg" alt="USAAAO 2024 Q1 — MIThenge Corridor Compass Alignment Setup" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Horizon coordinate spherical trigonometry (MIThenge); determining solar declination from sunset azimuth at zero altitude.</p>
+<img src="assets/img/figures/usaaao_fr/q1_usaaao_2024_sol.svg" alt="USAAAO 2024 Q1 Solution — MIThenge Horizon Spherical Triangle" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>Because the corridor is horizontal (parallel to the surface of the Earth), the Sun is on the local horizon (altitude \\(h = 0^\\circ\\)) at azimuth \\(A = 245.81^\\circ\\). Applying the spherical law of cosines to the navigational triangle:</p>
 <p>$$ \\sin\\delta = \\sin\\phi\\sin h + \\cos\\phi\\cos h\\cos A = \\cos\\phi\\cos A $$</p>
@@ -75,6 +77,7 @@ Which of the following is true?<br><br>
 (d) 0.47% <br>
 (e) 0.15%`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Solid-angle geometric transit probability for a planet at semi-major axis \\(a\\) orbiting a star of radius \\(R_*\\).</p>
+<img src="assets/img/figures/usaaao_fr/q3_usaaao_2024_sol.svg" alt="USAAAO 2024 Q3 Solution — Solid-Angle Transit Probability Band" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>A distant observer sees Earth transit the solar disk if their line of sight lies within an angle \\(|\\beta| \\le \\arcsin\\left(\\frac{R_\\odot + R_\\oplus}{a}\\right) \\approx \\frac{R_\\odot}{a}\\) of the ecliptic plane. Integrating over the unit celestial sphere, the fraction of solid angle swept out by this band is:</p>
 <p>$$ P_{\\text{transit}} = \\frac{2\\pi \\int_{-R_\\odot/a}^{+R_\\odot/a} d(\\sin\\beta)}{4\\pi} = \\frac{R_\\odot}{a} $$</p>
@@ -194,6 +197,7 @@ Planet CJ has a circular orbit with a radius of \\(2d\\), while planet DDP moves
 (d) 39000 km <br>
 (e) 15000 km`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Orbital energy, the vis-viva equation, and the geometric properties of an ellipse.</p>
+<img src="assets/img/figures/usaaao_fr/q7_usaaao_2024_sol.svg" alt="USAAAO 2024 Q7 Solution — Exact Rocket Ellipse from Orbital Area" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Step 1: State Standard Parameters</strong></p>
 <ul>
     <li>\\( \\mu = GM_\\oplus \\approx 3.986 \\times 10^{14} \\text{ m}^3\\text{s}^{-2} \\)</li>
@@ -255,6 +259,7 @@ Planet CJ has a circular orbit with a radius of \\(2d\\), while planet DDP moves
 (d) 4 <br>
 (e) 8`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Trigonometric parallax distance horizon (\\(d_{\\max} = a / p_{\\min}\\)) and spherical volume scaling for uniform stellar density.</p>
+<img src="assets/img/figures/usaaao_fr/q9_usaaao_2024_sol.svg" alt="USAAAO 2024 Q9 Solution — Parallax Horizon &amp; Cubic Volume Scaling" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>For a fixed minimum measurable parallax angle \\(p_{\\min} = 0.01''\\), the maximum distance \\(d_{\\max}\\) to which stellar parallax can be resolved is directly proportional to the orbital baseline \\(a\\):</p>
 <p>$$ d_{\\max} = \\frac{a}{p_{\\min}} \\propto a $$</p>
@@ -278,8 +283,10 @@ Planet CJ has a circular orbit with a radius of \\(2d\\), while planet DDP moves
 (b) June 21st <br>
 (c) August 21st <br>
 (d) October 21st <br>
-(e) December 21st`,
+(e) December 21st
+<img src="assets/img/figures/usaaao_fr/q10_usaaao_2024_desc.svg" alt="USAAAO 2024 Q10 — Zero-Obliquity Planet &amp; M52 Observability Setup" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Coupled altitude constraints for target observability and astronomical twilight (\\(h_\\odot \\le -18^\\circ\\)) using spherical trigonometry.</p>
+<img src="assets/img/figures/usaaao_fr/q10_usaaao_2024_sol.svg" alt="USAAAO 2024 Q10 Solution — Coupled M52 &amp; Twilight Hour-Angle Windows" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p><strong>1. Hour Angle Window for M52 (\\(h_{\\text{M52}} \\ge 30^\\circ\\)):</strong></p>
 <p>With \\(\\phi = 42.20^\\circ\\) and \\(\\delta_{\\text{M52}} = 60^\\circ\\):</p>
@@ -310,8 +317,10 @@ Planet CJ has a circular orbit with a radius of \\(2d\\), while planet DDP moves
 <strong>11.</strong> Which of the following is Joe's latitude?<br>
 (a) \\(42^\\circ 22'\\text{ N}\\) &nbsp; (b) \\(19^\\circ 27'\\text{ N}\\) &nbsp; (c) \\(4^\\circ 43'\\text{ N}\\) &nbsp; (d) \\(14^\\circ 38'\\text{ S}\\) &nbsp; (e) \\(34^\\circ 36'\\text{ S}\\)<br><br>
 <strong>12.</strong> In the same scenario as the question above, what is the longest possible time interval that direct sunlight reaches anywhere in the bottom of the hole in a single day?<br>
-(a) 28 sec &nbsp; (b) 2 min 8 sec &nbsp; (c) 2 min 26 sec &nbsp; (d) 2 min 35 sec &nbsp; (e) 2 min 41 sec`,
+(a) 28 sec &nbsp; (b) 2 min 8 sec &nbsp; (c) 2 min 26 sec &nbsp; (d) 2 min 35 sec &nbsp; (e) 2 min 41 sec
+<img src="assets/img/figures/usaaao_fr/q11_12_usaaao_2024_desc.svg" alt="USAAAO 2024 Q11–12 — Deep Vertical Shaft Solar Zenith Setup" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Subsolar zenith passage declination and diurnal transit time of the finite solar disk across a narrow vertical collimator.</p>
+<img src="assets/img/figures/usaaao_fr/q11_12_usaaao_2024_sol.svg" alt="USAAAO 2024 Q11–12 Solution — Zenith Latitude &amp; Finite-Disk Transit" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p><strong>Part 11:</strong> Because the vertical shaft has an aspect ratio of \\(10^{-3}\\text{ rad}\\), the Sun is visible at the bottom only when it transits the local zenith at solar noon (\\(\\phi = \\delta_\\odot\\)). November 2nd and February 9th lie \\(\\Delta t \\approx 49.5\\text{ days}\\) from the December 21st southern solstice. Accounting for the solar declination:</p>
 <p>$$ \\sin\\phi = \\sin\\delta_\\odot \\approx -\\sin(23.44^\\circ)\\cos\\left(\\frac{360^\\circ}{365.25}\\times 49.5\\right) \\implies \\phi \\approx -14^\\circ 38' = 14^\\circ 38'\\text{ S} $$</p>
@@ -341,6 +350,7 @@ What could Samvit hypothesize to be the position and mass of the other star at t
 (d) At \\(\\left(-2\\sqrt{a^2-b^2}, -b\\right)\\) with mass \\(M_1\\)<br>
 (e) At \\(\\left(\\frac{M_2}{M_1}\\sqrt{a^2-b^2}, 0\\right)\\) with mass \\(M_2\\)`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Binary star systems orbit their common center of mass (barycenter). For a star orbiting the center of mass, the barycenter must be strictly located at one of the foci of its elliptical orbit.</p>
+<img src="assets/img/figures/usaaao_fr/q13_usaaao_2024_sol.svg" alt="USAAAO 2024 Q13 Solution — Binary Barycenter at Focus (-c, 0)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>The snapshot shows the absolute orbit of \\(M_1\\) as an ellipse centered at \\((0,0)\\) with semi-major axis \\(a\\) and semi-minor axis \\(b\\). The foci of this ellipse are located at \\((\\pm c, 0)\\), where \\(c = \\sqrt{a^2 - b^2}\\).</p>
 <p>Assume the center of mass is situated at the left focus, \\((-c, 0)\\). At the given instant, \\(M_1\\) is at \\((0, b)\\). Checking option (d), where \\(M_2 = M_1\\) and \\(\\vec{r}_2 = (-2c, -b)\\):</p>
@@ -366,6 +376,7 @@ What could Samvit hypothesize to be the position and mass of the other star at t
 (d) 41.7 days <br>
 (e) 126 days`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Differential rotation periods across parallels of heliographic latitude (\\(r(\\phi) = R_\\odot\\cos\\phi\\)) and synodic lap period.</p>
+<img src="assets/img/figures/usaaao_fr/q14_usaaao_2024_sol.svg" alt="USAAAO 2024 Q14 Solution — Solar Differential Rotation Synodic Lap" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>At the solar equator (\\(\\phi = 0^\\circ\\), radius \\(R_\\odot = 6.957 \\times 10^8\\text{ m}\\)), the rotational period is:</p>
 <p>$$ T_0 = \\frac{2\\pi R_\\odot}{v_0} = \\frac{2\\pi (6.957 \\times 10^8\\text{ m})}{2021\\text{ m/s}} \\approx 2.163 \\times 10^6\\text{ s} \\approx 25.03\\text{ days} $$</p>
@@ -393,6 +404,7 @@ What could Samvit hypothesize to be the position and mass of the other star at t
 (d) \\(3.8 \\times 10^{-18}\\text{ m}\\) <br>
 (e) \\(1.2 \\times 10^{-18}\\text{ m}\\)`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Relativistic kinetic energy (\\(K = (\\gamma - 1)m_p c^2\\)) equated to the electrostatic Coulomb potential barrier.</p>
+<img src="assets/img/figures/usaaao_fr/q15_usaaao_2024_sol.svg" alt="USAAAO 2024 Q15 Solution — Relativistic Proton Classical Turning Point" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>For proton B moving at \\(v = 0.9c\\), the Lorentz factor is:</p>
 <p>$$ \\gamma = \\frac{1}{\\sqrt{1 - (0.9)^2}} = \\frac{1}{\\sqrt{0.19}} \\approx 2.2942 $$</p>
@@ -445,6 +457,7 @@ What could Samvit hypothesize to be the position and mass of the other star at t
 (d) 412 pc <br>
 (e) 512 pc`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Diffraction-limited angular resolution (Rayleigh criterion) and parsec baseline definition.</p>
+<img src="assets/img/figures/usaaao_fr/q17_usaaao_2024_sol.svg" alt="USAAAO 2024 Q17 Solution — ELT Direct-Imaging Resolution Limit (312 pc)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>By the Rayleigh criterion, the minimum resolvable angular separation \\(\\theta\\) of a circular aperture of diameter \\(D = 39.3\\text{ m}\\) at wavelength \\(\\lambda = 500 \\times 10^{-9}\\text{ m}\\) is:</p>
 <p>$$ \\theta = 1.22 \\frac{\\lambda}{D} = 1.22 \\times \\frac{500 \\times 10^{-9}\\text{ m}}{39.3\\text{ m}} \\approx 1.552 \\times 10^{-8}\\text{ rad} $$</p>
@@ -469,8 +482,10 @@ What could Samvit hypothesize to be the position and mass of the other star at t
 <strong>18.</strong> Let \\(\\alpha_{12}\\) and \\(\\alpha_6\\) be the azimuths of the shadow lines drawn in the spring at 12pm and 6pm, and \\(\\beta_{12}\\) and \\(\\beta_6\\) be the azimuths of the shadow lines drawn in the summer at 12pm and 6pm. Which of the following statements is true? Ignore atmospheric effects and the equation of time.<br>
 (a) \\(\\alpha_{12} = \\beta_{12},\\ \\alpha_6 = \\beta_6\\) &nbsp; (b) \\(\\alpha_{12} > \\beta_{12},\\ \\alpha_6 = \\beta_6\\) &nbsp; (c) \\(\\alpha_{12} < \\beta_{12},\\ \\alpha_6 = \\beta_6\\) &nbsp; (d) \\(\\alpha_{12} = \\beta_{12},\\ \\alpha_6 > \\beta_6\\) &nbsp; (e) \\(\\alpha_{12} = \\beta_{12},\\ \\alpha_6 < \\beta_6\\)<br><br>
 <strong>19.</strong> In order for a single set of hour markings to accurately describe the time over the course of an entire year, the stick must be tilted so that the shadow at a fixed time of day always lies on the same line regardless of the date. Measured as an angle from the vertical, how much does the stick need to be tilted, and in which direction?<br>
-(a) \\(0^\\circ\\) (no tilt needed) &nbsp; (b) \\(40^\\circ\\) towards the North &nbsp; (c) \\(50^\\circ\\) towards the North &nbsp; (d) \\(40^\\circ\\) towards the South &nbsp; (e) \\(50^\\circ\\) towards the South`,
+(a) \\(0^\\circ\\) (no tilt needed) &nbsp; (b) \\(40^\\circ\\) towards the North &nbsp; (c) \\(50^\\circ\\) towards the North &nbsp; (d) \\(40^\\circ\\) towards the South &nbsp; (e) \\(50^\\circ\\) towards the South
+<img src="assets/img/figures/usaaao_fr/q18_19_usaaao_2024_desc.svg" alt="USAAAO 2024 Q18–19 — Horizontal Sundial Stick Setup (40° N)" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Horizontal sundial geometry; seasonal variation of solar azimuth at Hour Angle \\(H = 90^\\circ\\) and polar alignment of a sundial gnomon.</p>
+<img src="assets/img/figures/usaaao_fr/q18_19_usaaao_2024_sol.svg" alt="USAAAO 2024 Q18–19 Solution — Shadow Azimuth Shift &amp; Polar Gnomon" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p><strong>Part 18:</strong></p>
 <ul>
@@ -581,6 +596,7 @@ What could Samvit hypothesize to be the position and mass of the other star at t
 (d) \\(8 \\times 10^{14}\\text{ Hz}\\) <br>
 (e) \\(10 \\times 10^{14}\\text{ Hz}\\)`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Stefan-Boltzmann Law and Wien's Displacement Law in frequency space (\\(B_\\nu\\)) vs. wavelength space (\\(B_\\lambda\\)).</p>
+<img src="assets/img/figures/usaaao_fr/q23_usaaao_2024_sol.svg" alt="USAAAO 2024 Q23 Solution — B_ν vs. B_λ Peak Shift at T = 4086 K (Voided)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>From the Stefan-Boltzmann Law \\(L = 4\\pi R^2 \\sigma T^4\\), we find the surface temperature of Recentus relative to the Sun (\\(T_\\odot = 5778\\text{ K}\\)):</p>
 <p>$$ \\frac{L}{L_\\odot} = \\left(\\frac{R}{R_\\odot}\\right)^2 \\left(\\frac{T}{T_\\odot}\\right)^4 \\implies 4 = 16 \\left(\\frac{T}{T_\\odot}\\right)^4 \\implies T = \\frac{T_\\odot}{\\sqrt{2}} \\approx 4086\\text{ K} $$</p>
@@ -659,6 +675,7 @@ What could Samvit hypothesize to be the position and mass of the other star at t
 (d) 3000 mm <br>
 (e) 1000 mm`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Relating true field of view (TFOV), eyepiece apparent field of view (AFOV), and telescope magnification.</p>
+<img src="assets/img/figures/usaaao_fr/q26_usaaao_2024_sol.svg" alt="USAAAO 2024 Q26 Solution — Telescope Focal Length for Full-Moon FOV" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>The angular magnification \\(M\\) required for the \\(\\text{TFOV} = 0.5^\\circ\\) full Moon to fill an eyepiece with \\(\\text{AFOV} = 60^\\circ\\) is:</p>
 <p>$$ M = \\frac{\\text{AFOV}}{\\text{TFOV}} = \\frac{60^\\circ}{0.5^\\circ} = 120\\times $$</p>
@@ -707,8 +724,10 @@ What could Samvit hypothesize to be the position and mass of the other star at t
 (b) \\((48.46^\\circ\\text{ N}, 71.06^\\circ\\text{ W})\\) <br>
 (c) \\((45.46^\\circ\\text{ N}, 71.06^\\circ\\text{ W})\\) <br>
 (d) \\((41.46^\\circ\\text{ N}, 71.06^\\circ\\text{ W})\\) <br>
-(e) \\((39.46^\\circ\\text{ N}, 71.06^\\circ\\text{ W})\\)`,
+(e) \\((39.46^\\circ\\text{ N}, 71.06^\\circ\\text{ W})\\)
+<img src="assets/img/figures/usaaao_fr/q28_usaaao_2024_desc.svg" alt="USAAAO 2024 Q28 — Lubbock to 71.06° W Geodesic Flight Setup" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Spherical trigonometry on the terrestrial globe; applying the four-parts cotangent formula to a great-circle geodesic.</p>
+<img src="assets/img/figures/usaaao_fr/q28_usaaao_2024_sol.svg" alt="USAAAO 2024 Q28 Solution — Four-Parts Cotangent Geodesic Triangle" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>Consider the spherical triangle formed by the North Pole, Lubbock (\\(\\phi_1 = 33.58^\\circ\\text{ N}\\), colatitude \\(c_1 = 90^\\circ - \\phi_1\\)), and the destination (\\(\\phi_2\\), colatitude \\(c_2 = 90^\\circ - \\phi_2\\)). The longitude difference at the North Pole vertex is:</p>
 <p>$$ \\Delta\\lambda = 101.84^\\circ - 71.06^\\circ = 30.78^\\circ $$</p>
@@ -736,8 +755,10 @@ What could Samvit hypothesize to be the position and mass of the other star at t
 <strong>29.</strong> What is the highest altitude angle Austin can point his telescope if he wants to observe LARES when it is at its highest latitude?<br>
 (a) \\(9.4^\\circ\\) &nbsp; (b) \\(14.4^\\circ\\) &nbsp; (c) \\(18.4^\\circ\\) &nbsp; (d) \\(23.4^\\circ\\) &nbsp; (e) \\(33.4^\\circ\\)<br><br>
 <strong>30.</strong> <em>[VOIDED ON OFFICIAL EXAM]</em> Austin is now allowed to observe LARES at any declination. Assume that LARES is a uniform spherical ball that acts as a perfect blackbody (albedo \\(= 0\\)). What is the brightest apparent magnitude at which Austin can observe LARES? Use \\(m_\\odot = -26.74\\).<br>
-(a) 6.78 &nbsp; (b) 7.77 &nbsp; (c) 8.76 &nbsp; (d) 9.75 &nbsp; (e) 10.74`,
+(a) 6.78 &nbsp; (b) 7.77 &nbsp; (c) 8.76 &nbsp; (d) 9.75 &nbsp; (e) 10.74
+<img src="assets/img/figures/usaaao_fr/q29_30_usaaao_2024_desc.svg" alt="USAAAO 2024 Q29–30 — Boston Observing LARES Satellite Setup" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Topocentric satellite altitude via planar triangle trigonometry (Law of Cosines) and thermal/bolometric satellite photometry.</p>
+<img src="assets/img/figures/usaaao_fr/q29_30_usaaao_2024_sol.svg" alt="USAAAO 2024 Q29–30 Solution — Topocentric Altitude Triangle &amp; Photometry" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p><strong>Part 29:</strong> LARES reaches its highest sub-satellite latitude of \\(\\phi_S = 69.49^\\circ\\text{ N}\\). Its altitude in Boston's sky is maximized when LARES lies directly on Boston's meridian (\\(\\Delta\\lambda = 0^\\circ\\)), where the geocentric central angle between Boston (\\(\\phi_B = 42.36^\\circ\\text{ N}\\)) and LARES is:</p>
 <p>$$ \\theta = \\phi_S - \\phi_B = 69.49^\\circ - 42.36^\\circ = 27.13^\\circ $$</p>
