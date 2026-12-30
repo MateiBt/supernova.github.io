@@ -49,6 +49,7 @@ export const usaaao_2023 = [
 (d) 425 mm <br>
 (e) 301 mm`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Combining photometric distance modulus with small-angle geometry and visual telescope magnification.</p>
+<img src="assets/img/figures/usaaao_fr/q2_usaaao_2023_sol.svg" alt="USAAAO 2023 Q2 Solution — Cluster Distance Modulus &amp; Objective Focal Length (283 mm)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p><strong>1. Distance to the Cluster (\\(d\\)):</strong></p>
 <p>A Sun-like star has an absolute visual magnitude of \\(M_V \\approx 4.83\\). Using the distance modulus for \\(m = 10\\):</p>
@@ -334,6 +335,7 @@ The Balmer lines are a series of spectral lines of hydrogen. In the low-temperat
 (d) \\(0.098R_\\odot\\) <br>
 (e) \\(0.12R_\\odot\\)`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Exoplanet transit photometry; relating apparent magnitude drop \\(\\Delta m\\) to the planet-to-star radius ratio.</p>
+<img src="assets/img/figures/usaaao_fr/q13_usaaao_2023_sol.svg" alt="USAAAO 2023 Q13 Solution — Transit Magnitude Drop (0.037 mag) &amp; Planet Radius (0.075 R_☉)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>Using Pogson's relation for the fractional flux drop during transit:</p>
 <p>$$ \\Delta m = -2.5\\log_{10}\\left[1 - \\left(\\frac{R_p}{R_*}\\right)^2\\right] = 0.037 $$</p>
@@ -388,6 +390,7 @@ where \\(T\\) is the stellar lifetime and \\(M\\) is the mass of the star. If th
 (d) 20.0 years <br>
 (e) 20.5 years`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Special relativistic time dilation and spacetime interval invariance.</p>
+<img src="assets/img/figures/usaaao_fr/q15_usaaao_2023_sol.svg" alt="USAAAO 2023 Q15 Solution — Minkowski Spacetime Diagram &amp; Proper Time (19.5 yr)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>In the Earth observer's inertial frame, the coordinate travel time is \\(\\Delta t = 20.0\\text{ years}\\) over a distance \\(\\Delta x = 4.37\\text{ ly}\\), giving a speed of \\(\\beta = \\frac{v}{c} = \\frac{4.37}{20.0} = 0.2185\\). By invariance of the spacetime interval (or time dilation \\(\\Delta\\tau = \\Delta t / \\gamma\\)), the proper time elapsed on the light sail is:</p>
 <p>$$ \\Delta\\tau = \\Delta t \\sqrt{1 - \\beta^2} = \\sqrt{(20.0\\text{ yr})^2 - (4.37\\text{ yr})^2} = \\sqrt{400 - 19.097} = \\sqrt{380.903} \\approx 19.52\\text{ years} \\approx 19.5\\text{ years} $$</p>
@@ -439,8 +442,10 @@ where \\(T\\) is the stellar lifetime and \\(M\\) is the mass of the star. If th
 (b) \\(P_{L1}\\): Parabola, \\(P_{J1}\\): Hyperbola, \\(P_{L2}\\): Hyperbola, \\(P_{J2}\\): Line <br>
 (c) \\(P_{L1}\\): Parabola, \\(P_{J1}\\): Parabola, \\(P_{L2}\\): Line, \\(P_{J2}\\): Line <br>
 (d) \\(P_{L1}\\): Hyperbola, \\(P_{J1}\\): Parabola, \\(P_{L2}\\): Hyperbola, \\(P_{J2}\\): Line <br>
-(e) \\(P_{L1}\\): Hyperbola, \\(P_{J1}\\): Parabola, \\(P_{L2}\\): Line, \\(P_{J2}\\): Line`,
+(e) \\(P_{L1}\\): Hyperbola, \\(P_{J1}\\): Parabola, \\(P_{L2}\\): Line, \\(P_{J2}\\): Line
+<img src="assets/img/figures/usaaao_fr/q17_18_usaaao_2023_desc.svg" alt="USAAAO 2023 Q17–18 — Baia, Caia &amp; North Pole Spherical Triangle Setup" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Girard's spherical excess theorem (Cagnoli's cotangent identity) and conic sections traced by a vertical gnomon's shadow across latitudes.</p>
+<img src="assets/img/figures/usaaao_fr/q17_18_usaaao_2023_sol.svg" alt="USAAAO 2023 Q17–18 Solution — Girard Spherical Excess (66.56° S) &amp; Shadow Conics" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p><strong>Part 17:</strong> By Girard's theorem, the fractional area of a spherical triangle with spherical excess \\(E\\) is \\(\\frac{E}{4\\pi} = \\frac{E^\\circ}{720^\\circ}\\). Setting this equal to \\(0.0675\\):</p>
 <p>$$ E = 0.0675 \\times 720^\\circ = 48.60^\\circ $$</p>
@@ -581,8 +586,10 @@ where \\(T\\) is the stellar lifetime and \\(M\\) is the mass of the star. If th
 (b) 56 <br>
 (c) 61 <br>
 (d) 67 <br>
-(e) 113`,
+(e) 113
+<img src="assets/img/figures/usaaao_fr/q23_usaaao_2023_desc.svg" alt="USAAAO 2023 Q23 — High-Obliquity Earth (ε = 60°) Celestial Sphere Setup" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Circumpolar solar declination threshold (\\(\\delta_\\odot \\ge 90^\\circ - \\phi\\)) and spherical relation between ecliptic longitude and solar declination.</p>
+<img src="assets/img/figures/usaaao_fr/q23_usaaao_2023_sol.svg" alt="USAAAO 2023 Q23 Solution — High-Obliquity Solar Declination &amp; 56-Day Polar Day" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>At latitude \\(\\phi = 40^\\circ\\text{ N}\\), the Sun is circumpolar (never sets) whenever its declination satisfies:</p>
 <p>$$ \\delta_\\odot \\ge 90^\\circ - \\phi = 50^\\circ $$</p>
@@ -612,8 +619,10 @@ where \\(T\\) is the stellar lifetime and \\(M\\) is the mass of the star. If th
 (b) \\(f/1.00\\) <br>
 (c) \\(f/1.25\\) <br>
 (d) \\(f/1.33\\) <br>
-(e) \\(f/1.75\\)`,
+(e) \\(f/1.75\\)
+<img src="assets/img/figures/usaaao_fr/q24_usaaao_2023_desc.svg" alt="USAAAO 2023 Q24 — Parabolic Primary Mirror Tube Cross-Section Setup" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Parabolic reflector geometry (\\(y - y_0 = \\frac{x^2}{4f}\\)) and optical focal ratio (\\(N = f/D\\)).</p>
+<img src="assets/img/figures/usaaao_fr/q24_usaaao_2023_sol.svg" alt="USAAAO 2023 Q24 Solution — Exact Parabolic Mirror Ray Trace (f = 9 m, D = 12 m, f/0.75)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>The standard equation of a parabola with focal length \\(f\\) and vertex at \\((0, -1\\text{ m})\\) is:</p>
 <p>$$ y + 1 = \\frac{x^2}{4f} $$</p>
@@ -640,8 +649,10 @@ where \\(T\\) is the stellar lifetime and \\(M\\) is the mass of the star. If th
 (b) \\(30^\\circ\\) <br>
 (c) \\(45^\\circ\\) <br>
 (d) \\(60^\\circ\\) <br>
-(e) \\(90^\\circ\\)`,
+(e) \\(90^\\circ\\)
+<img src="assets/img/figures/usaaao_fr/q25_usaaao_2023_desc.svg" alt="USAAAO 2023 Q25 — Planetary Obliquity, Tropical &amp; Frigid Zone Setup" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Latitudinal boundaries of the Tropics (\\(|\\phi| \\le i\\)) and Polar Circles (\\(|\\phi| \\ge 90^\\circ - i\\)).</p>
+<img src="assets/img/figures/usaaao_fr/q25_usaaao_2023_sol.svg" alt="USAAAO 2023 Q25 Solution — Tropical &amp; Frigid Zone Overlap Condition (i ≥ 45°)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <ul>
     <li>A location is in the <strong>tropical region</strong> if its latitude \\(\\phi\\) satisfies \\(|\\phi| \\le i\\).</li>
@@ -715,8 +726,10 @@ where \\(T\\) is the stellar lifetime and \\(M\\) is the mass of the star. If th
 (b) \\(7/6\\) <br>
 (c) \\(8/3\\) <br>
 (d) \\(7/2\\) <br>
-(e) 6`,
+(e) 6
+<img src="assets/img/figures/usaaao_fr/q28_usaaao_2023_desc.svg" alt="USAAAO 2023 Q28 — Coplanar Confocal Aligned Elliptical Orbits Setup" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Confocal Keplerian ellipse geometry; apsidal alignment conditions for non-intersecting coplanar orbits.</p>
+<img src="assets/img/figures/usaaao_fr/q28_usaaao_2023_sol.svg" alt="USAAAO 2023 Q28 Solution — Critical Aphelion Tangency (a_A / a_B = 7/6)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>To minimize the ratio \\(a_A / a_B > 1\\) without the two confocal ellipses intersecting, their perihelia must point in the <em>same</em> direction from the central star. Since the polar equation of an ellipse from the focus is \\(r(\\theta) = \\frac{a(1-e^2)}{1 + e\\cos\\theta}\\), the two aligned orbits do not intersect if and only if \\(r_A(\\theta) \\ge r_B(\\theta)\\) at both perihelion (\\(\\theta = 0\\)) and aphelion (\\(\\theta = \\pi\\)):</p>
 <ul>
@@ -752,6 +765,7 @@ where \\(T\\) is the stellar lifetime and \\(M\\) is the mass of the star. If th
 (d) On the horizon <br>
 (e) Below the horizon`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Horizon spherical trigonometry; relating sunrise/afternoon azimuths to solar declination and comparing altitudes at antipodal azimuths (\\(A_2 = A_1 + 180^\\circ\\)).</p>
+<img src="assets/img/figures/usaaao_fr/q29_30_usaaao_2023_sol.svg" alt="USAAAO 2023 Q29–30 Solution — Harvard Bridge Morning ENE vs. Afternoon WSW Solar Altitude" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p><strong>Part 29:</strong> Looking downriver is looking <strong>East-Northeast</strong> (roughly \\(22^\\circ\\) North of due East, \\(\\cos A_1 > 0\\)). Seeing the rising Sun low in the East-Northeast requires a strongly positive solar declination (\\(\\delta_\\odot > 0\\), between the March 20 vernal equinox and the September 22 autumnal equinox). Among the academic terms listed, only the <strong>late spring semester (late April–early May)</strong> has \\(\\delta_\\odot \\approx +15^\\circ\\text{ to }+18^\\circ > 0^\\circ\\).</p>
 <p><strong>Part 30:</strong> Applying the spherical law of cosines \\(\\sin\\delta_\\odot = \\sin\\phi\\sin h + \\cos\\phi\\cos h\\cos A\\) at morning azimuth \\(A_1\\) (\\(\\cos A_1 > 0\\), North of East) and afternoon antipodal azimuth \\(A_2 = A_1 + 180^\\circ\\) (\\(\\cos A_2 = -\\cos A_1 < 0\\), South of West):</p>
