@@ -16,3 +16,10 @@ scripts/eclipse_edit_reel/raw/
 scripts/eclipse_edit_reel/work/
 scripts/eclipse_edit_reel/qa/
 scripts/eclipse_edit_reel/qa_*.png
+
+# JDI Edit Reel raw source footage & intermediate working renders
+scripts/jdi_edit_reel/raw/
+scripts/jdi_edit_reel/work/
+scripts/jdi_edit_reel/qa/
+scripts/jdi_edit_reel/qa_*.png
+
