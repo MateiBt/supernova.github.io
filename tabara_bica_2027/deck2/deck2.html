@@ -1,0 +1,2614 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=1920, initial-scale=1.0"/>
+  <link rel="icon" href="data:,"/>
+  <title>Sistemul Soare–Pământ–Lună. Faze și Eclipse — Tabăra Națională „Marin Dacian Bica” 2027 (J2)</title>
+
+  <!-- Clean modern sans-serif typography (exact Deck 1 DNA — zero magazine serifs!) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet"/>
+
+  <!-- Real Vector KaTeX -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"/>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #000000;
+      --deep: #050814;
+      --white: #FFFFFF;
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+      --sky: #5CB8FF;
+      --gold: #FFD166;
+      --copper: #E05A47;
+    }
+
+    @page {
+      size: 1920px 1080px;
+      margin: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 1920px;
+      background: #000000;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    .slide {
+      width: 1920px;
+      height: 1080px;
+      position: relative;
+      overflow: hidden;
+      background: var(--bg);
+      padding: 72px 100px 68px;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .slide-deep {
+      background: radial-gradient(ellipse 90% 80% at 35% 50%, #070C1E 0%, #000000 75%);
+    }
+
+    .slide-cover {
+      padding: 0;
+    }
+
+    .slide-center-hero {
+      background: radial-gradient(ellipse 75% 70% at 50% 50%, #080E22 0%, #000000 72%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    /* Clean Titles */
+    .h2 {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 46px;
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      color: var(--white);
+      margin-bottom: 38px;
+    }
+
+    .h3-sky {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 30px;
+      color: var(--sky);
+      margin-bottom: 18px;
+    }
+
+    .h3-gold {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 30px;
+      color: var(--gold);
+      margin-bottom: 18px;
+    }
+
+    .gold { color: var(--gold); }
+    .sky { color: var(--sky); }
+    .copper { color: var(--copper); }
+    .muted { color: var(--muted); }
+
+    /* KaTeX polish */
+    .katex {
+      font-size: 1.04em;
+      white-space: nowrap;
+    }
+    .katex-display {
+      margin: 0 !important;
+    }
+    .nw {
+      white-space: nowrap;
+    }
+
+    /* ================= COVER SLIDE ================= */
+    .cover-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 42%;
+    }
+
+    .cover-scrim {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.58) 52%, rgba(0,0,0,0.16) 100%),
+        linear-gradient(0deg, rgba(0,0,0,0.90) 0%, rgba(0,0,0,0.28) 52%, rgba(0,0,0,0.10) 100%);
+    }
+
+    .cover-body {
+      position: absolute;
+      left: 104px;
+      bottom: 112px;
+      max-width: 1260px;
+      z-index: 2;
+    }
+
+    .cover-context {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+      margin-bottom: 26px;
+    }
+
+    .cover-h1 {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 78px;
+      line-height: 1.06;
+      letter-spacing: -0.02em;
+      color: var(--white);
+      margin-bottom: 28px;
+    }
+
+    .cover-topics {
+      font-size: 26px;
+      line-height: 1.48;
+      color: #CBD5E1;
+      max-width: 1080px;
+      margin-bottom: 48px;
+    }
+
+    .cover-author {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--white);
+    }
+
+    .credit-corner {
+      position: absolute;
+      right: 48px;
+      bottom: 32px;
+      font-size: 15px;
+      color: rgba(241, 245, 249, 0.72);
+      z-index: 3;
+    }
+
+    .source-quiet {
+      position: absolute;
+      left: 100px;
+      bottom: 38px;
+      font-size: 17px;
+      color: var(--muted);
+    }
+
+    /* ================= PROSE & SPLIT LAYOUTS ================= */
+    .prose {
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+      font-size: 26px;
+      line-height: 1.56;
+      color: var(--text);
+    }
+
+    .prose strong {
+      font-weight: 600;
+      color: var(--white);
+    }
+    .prose strong.gold { color: var(--gold); }
+    .prose strong.sky { color: var(--sky); }
+    .prose strong.copper { color: var(--copper); }
+
+    .split-text-vis {
+      display: grid;
+      grid-template-columns: 0.98fr 1.02fr;
+      gap: 64px;
+      height: 820px;
+      align-items: center;
+    }
+
+    .split-vis-text {
+      display: grid;
+      grid-template-columns: 1.06fr 0.94fr;
+      gap: 64px;
+      height: 820px;
+      align-items: center;
+    }
+
+    .split-text-photo {
+      display: grid;
+      grid-template-columns: 1.08fr 0.88fr;
+      gap: 72px;
+      height: 820px;
+      align-items: center;
+    }
+
+    .split-text-photo-wide {
+      display: grid;
+      grid-template-columns: 1.02fr 0.98fr;
+      gap: 64px;
+      height: 800px;
+      align-items: center;
+    }
+
+    .vis-box {
+      width: 100%;
+      height: 750px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vis-box-tall {
+      width: 100%;
+      height: 740px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Photos integrated naturally on pure black (ZERO cards/borders!) */
+    .photo-col-center,
+    .photo-col-blend {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 780px;
+    }
+
+    .photo-space-globe {
+      width: 650px;
+      height: 650px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .libration-stage {
+      position: relative;
+      width: 650px;
+      height: 650px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .libration-stage img {
+      width: 560px;
+      height: 560px;
+      object-fit: contain;
+    }
+
+    .libration-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .edge-vignette {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .edge-vignette::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      box-shadow: inset 0 0 64px 36px #000000;
+    }
+
+    .photo-fade-edges {
+      width: 100%;
+      max-height: 600px;
+      object-fit: cover;
+      display: block;
+    }
+
+    figcaption {
+      margin-top: 16px;
+      font-size: 16px;
+      line-height: 1.4;
+      color: var(--muted);
+      text-align: center;
+      max-width: 720px;
+    }
+
+    /* ================= LUNAR ORBIT PARAMS (SLIDES 07-08) ================= */
+    .param-recap {
+      font-size: 21px;
+      margin-bottom: -6px;
+    }
+
+    .param-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .param-label {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 26px;
+      font-weight: 700;
+    }
+
+    .param-val {
+      font-size: 46px;
+      color: var(--white);
+      margin: 2px 0;
+    }
+
+    .param-val .katex-display,
+    .param-val .katex-display > .katex {
+      text-align: left !important;
+    }
+
+    .param-desc {
+      font-size: 24px;
+      line-height: 1.5;
+      color: #CBD5E1;
+    }
+
+    /* ================= EQUATIONS ================= */
+    .eq-hero-left {
+      font-size: 34px;
+      color: var(--gold);
+      margin: 6px 0;
+    }
+
+    .eq-white-left {
+      font-size: 30px;
+      color: var(--white);
+      margin: 4px 0;
+    }
+
+    .eq-sub {
+      font-size: 28px;
+    }
+
+    .eq-sub-lg {
+      font-size: 32px;
+    }
+
+    .eq-hero-left .katex-display,
+    .eq-hero-left .katex-display > .katex,
+    .eq-white-left .katex-display,
+    .eq-white-left .katex-display > .katex,
+    .eq-gold-inline .katex-display,
+    .eq-gold-inline .katex-display > .katex,
+    .eq-white-inline .katex-display,
+    .eq-white-inline .katex-display > .katex {
+      text-align: left !important;
+    }
+
+    .top-vis-mid {
+      width: 100%;
+      height: 465px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bottom-formula-split {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 64px;
+      margin-top: 34px;
+      align-items: center;
+    }
+
+    .prose-compact p {
+      font-size: 25px;
+      line-height: 1.54;
+    }
+
+    .eq-stack-right {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .eq-gold-inline {
+      font-size: 38px;
+      color: var(--gold);
+    }
+
+    .eq-white-inline {
+      font-size: 38px;
+      color: var(--white);
+    }
+
+    .bottom-prose-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 68px;
+      margin-top: 40px;
+      font-size: 26px;
+      line-height: 1.56;
+      color: var(--text);
+    }
+
+    /* ================= MOON PHASES PROGRESSIVE (SLIDES 14-17) ================= */
+    .phases-vis {
+      width: 100%;
+      height: 625px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .phases-text {
+      margin-top: 26px;
+      max-width: 1620px;
+      font-size: 27px;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    /* ================= CLOCK TABLE & MNEMONIC (SLIDE 19) ================= */
+    .split-table-mnem {
+      display: grid;
+      grid-template-columns: 1.18fr 0.82fr;
+      gap: 72px;
+      margin-top: 28px;
+      align-items: start;
+    }
+
+    .clean-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 25px;
+    }
+
+    .clean-table th {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 22px;
+      color: var(--sky);
+      text-align: left;
+      padding: 16px 14px 18px;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .clean-table td {
+      padding: 24px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text);
+    }
+
+    .table-note {
+      margin-top: 26px;
+      font-size: 21px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .mnem-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 18px;
+    }
+
+    .mnem-vis {
+      width: 100%;
+      height: 310px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mnem-desc {
+      font-size: 24px;
+      line-height: 1.54;
+      color: var(--text);
+      max-width: 660px;
+    }
+
+    /* ================= TWO-COL VISUALS (SLIDE 25 LIBRATIONS) ================= */
+    .two-col-vis {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 72px;
+      margin-top: 12px;
+      align-items: start;
+    }
+
+    .col-vis-block {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      font-size: 24px;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    .mini-vis {
+      width: 100%;
+      height: 410px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ================= SOLAR ECLIPSE TRIO (SLIDES 28-30) ================= */
+    .solar-trio {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 44px;
+      margin-top: 10px;
+      align-items: start;
+    }
+
+    .trio-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .trio-dim {
+      opacity: 0.22;
+    }
+
+    .trio-active {
+      opacity: 1.0;
+    }
+
+    .trio-item img {
+      width: 440px;
+      height: 440px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .trio-label {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 27px;
+      margin-top: 10px;
+    }
+
+    .trio-sub {
+      font-size: 18px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .trio-explain {
+      margin-top: 42px;
+      max-width: 1640px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      font-size: 26px;
+      line-height: 1.54;
+      color: var(--text);
+    }
+
+    /* ================= LUNAR ECLIPSE TYPES (SLIDE 35) ================= */
+    .lunar-seq-wrap {
+      width: 100%;
+      height: 230px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+
+    .lunar-seq-wrap img {
+      max-width: 100%;
+      max-height: 230px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .split-vis-text-compact {
+      display: grid;
+      grid-template-columns: 0.94fr 1.06fr;
+      gap: 60px;
+      height: 510px;
+      align-items: center;
+    }
+
+    .vis-box-compact {
+      width: 100%;
+      height: 480px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .prose-compact-list {
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+      font-size: 26px;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    /* ================= PROBLEMS & SOLUTIONS ================= */
+    .problem-center-wrap {
+      max-width: 1520px;
+      margin-top: 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 38px;
+    }
+
+    .lead-p {
+      font-size: 29px;
+      line-height: 1.56;
+      color: var(--text);
+    }
+
+    .question-highlight {
+      font-size: 29px;
+      font-weight: 600;
+      line-height: 1.5;
+      color: var(--gold);
+    }
+
+    .subparts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .choices-clean {
+      list-style: none;
+      margin-top: 12px;
+      font-size: 29px;
+      color: var(--white);
+    }
+
+    .choices-horiz-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 24px;
+    }
+
+    .choices-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px 64px;
+      max-width: 1200px;
+    }
+
+    .sol-flow {
+      max-width: 1580px;
+      margin-top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+      font-size: 27px;
+      line-height: 1.56;
+    }
+
+    .eq-white-center {
+      font-size: 38px;
+      color: var(--white);
+      margin: 6px 0;
+    }
+
+    .eq-gold-center {
+      font-size: 40px;
+      color: var(--gold);
+      margin: 6px 0;
+    }
+
+    .sol-notes {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      font-size: 25px;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    /* ================= RECAP, KAHOOT, SUPERNOVA, CREDITS ================= */
+    .recap-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 50px 92px;
+      margin-top: 32px;
+    }
+
+    .recap-item {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .recap-name {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 23px;
+      font-weight: 600;
+      color: var(--sky);
+    }
+
+    .recap-eq {
+      font-size: 30px;
+      color: var(--gold);
+    }
+    .recap-eq .katex-display,
+    .recap-eq .katex-display > .katex {
+      text-align: left !important;
+    }
+
+    .recap-text {
+      font-size: 24px;
+      line-height: 1.52;
+      color: var(--text);
+    }
+
+    .hero-clean-title {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 76px;
+      color: var(--white);
+      margin-bottom: 24px;
+    }
+
+    .hero-clean-sub {
+      font-size: 32px;
+      color: var(--muted);
+    }
+
+    .split-supernova {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 72px;
+      height: 800px;
+      align-items: center;
+    }
+
+    .sn-left {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      font-size: 26px;
+      line-height: 1.54;
+    }
+
+    .sn-brand {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .sn-brand img {
+      width: 60px;
+      height: 60px;
+      object-fit: contain;
+    }
+
+    .sn-brand span {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--white);
+    }
+
+    .sn-list {
+      padding-left: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: 24px;
+      line-height: 1.48;
+      color: #CBD5E1;
+    }
+
+    .qr-clean {
+      margin-top: 8px;
+      width: 136px;
+      height: 136px;
+      border: 1.5px dashed rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 14px;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+    }
+
+    .sn-right {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .sn-right img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .credits-list {
+      display: flex;
+      flex-direction: column;
+      gap: 50px;
+      margin-top: 28px;
+      max-width: 1620px;
+    }
+
+    .credit-group h3 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 18px;
+    }
+
+    .credit-group ul {
+      padding-left: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      font-size: 24px;
+      line-height: 1.5;
+      color: #CBD5E1;
+    }
+  </style>
+</head>
+<body>
+
+  <section class="slide slide-cover" id="slide-01">
+    <img class="cover-bg" src="photos/cover_la_silla_eclipse.jpg" alt="Eclipsă totală de Soare deasupra Observatorului La Silla — ESO"/>
+    <div class="cover-scrim"></div>
+    <div class="cover-body">
+      <div class="cover-context">ASTRONOMIE &middot; TABĂRA NAȚIONALĂ „MARIN DACIAN BICA” (JUNIORI J2)</div>
+      <h1 class="cover-h1">Sistemul Soare–Pământ–Lună.<br/>Faze și Eclipse</h1>
+      <p class="cover-topics">Mișcarea Lunii față de Pământ &middot; Configurațiile și fazele Lunii &middot; Rotația proprie și librațiile &middot; Eclipse de Soare și de Lună</p>
+      <div class="cover-author">MATEI BUTNARU</div>
+    </div>
+    <div class="credit-corner">Foto: P. Horálek / ESO (Observatorul La Silla, 2 iulie 2019)</div>
+  </section>
+
+  <section class="slide" id="slide-02">
+    <h2 class="h2">Mișcarea aparentă a Lunii pe bolta cerească</h2>
+    <div class="split-text-photo-wide">
+      <div class="prose">
+        <p>Observațiile făcute din același loc de pe Pământ, în nopți consecutive, arată că Luna nu rămâne fixă printre stele: ea se deplasează rapid pe bolta cerească în <strong>sens direct</strong> (de la <strong class="sky">Vest spre Est</strong>).</p>
+        <p>Într-o singură zi, Luna parcurge printre stelele fixe aproximativ <strong class="gold">$13{,}2^\circ$</strong> — adică mai mult de $25$ de diametre lunare, sau puțin peste un diametru propriu în fiecare oră!</p>
+        <p>Traiectoria sa aparentă rămâne întotdeauna aproape de ecliptică, traversând exclusiv <strong>constelațiile zodiacale</strong>.</p>
+      </div>
+      <figure class="photo-col-blend">
+        <div class="edge-vignette">
+          <img class="photo-fade-edges" src="photos/eso_moonset.jpg" alt="Apusul Lunii Pline deasupra munților Atacama — ESO"/>
+        </div>
+        <figcaption>Apusul Lunii Pline văzut de la Observatorul Paranal (Atacama) &middot; Foto: G. Hüdepohl / ESO</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="slide" id="slide-03">
+    <h2 class="h2">De ce răsare Luna cu ~50 de minute mai târziu în fiecare zi?</h2>
+    <div class="split-vis-text">
+      <div class="vis-box">
+        <svg viewBox="0 0 880 680" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Întârzierea zilnică a răsăritului Lunii cu aproximativ 50 de minute">
+  <defs>
+    <marker id="arrSky3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#5CB8FF"/>
+    </marker>
+    <marker id="arrGold3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#FFD166"/>
+    </marker>
+  </defs>
+
+  <!-- Lunar orbit arc -->
+  <path d="M 488.6,527.8 A 318.0,318.0 0 0,0 393.5,80.3"
+        fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="2.2" stroke-dasharray="7 6"/>
+  <!-- Highlighted 1-day arc -->
+  <path d="M 543.0,350.0 A 318.0,318.0 0 0,0 512.3,223.6"
+        fill="none" stroke="#FFD166" stroke-width="3.6" marker-end="url(#arrGold3)"/>
+
+  <!-- Lines of sight -->
+  <line x1="225.0" y1="350.0" x2="519.0" y2="350.0" stroke="rgba(255,255,255,0.45)" stroke-width="1.8" stroke-dasharray="5 5"/>
+  <line x1="225.0" y1="350.0" x2="486.3" y2="216.6" stroke="#FFD166" stroke-width="2.0" stroke-dasharray="5 5"/>
+
+  <!-- Angle arc & cleanly separated label well inside sector -->
+  <path d="M 343.0,350.0 A 118.0,118.0 0 0,0 330.1,296.4"
+        fill="none" stroke="#FFD166" stroke-width="2.8"/>
+  <text x="361.0" y="324.0" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#FFD166">~12,2° / zi</text>
+  <text x="361.0" y="347.0" font-family="Inter, sans-serif" font-size="16" fill="#94A3B8" stroke="#000000" stroke-width="4" paint-order="stroke">(față de Soare)</text>
+
+  <!-- Earth -->
+  <circle cx="225.0" cy="350.0" r="74.0" fill="rgba(92,184,255,0.12)"/>
+  <circle cx="225.0" cy="350.0" r="62.0" fill="#0F294A" stroke="#5CB8FF" stroke-width="2.6"/>
+  <text x="225.0" y="357.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="21" font-weight="700" fill="#FFFFFF">Pământ</text>
+
+  <!-- Earth rotation arrow -->
+  <path d="M 154.0,391.0 A 82.0,82.0 0 0,0 246.2,429.2"
+        fill="none" stroke="#5CB8FF" stroke-width="2.8" marker-end="url(#arrSky3)"/>
+  <text x="150.0" y="476.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="19" font-weight="600" fill="#5CB8FF">Rotație proprie</text>
+  <text x="150.0" y="500.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="17" fill="#94A3B8">(15° / oră · 24 h)</text>
+
+  <!-- Extra rotation callout -->
+  <circle cx="287.0" cy="350.0" r="6" fill="#FFFFFF"/>
+  <circle cx="280.2" cy="321.9" r="6.5" fill="#FFD166"/>
+  <line x1="276.2" y1="311.9" x2="205.0" y2="222.0" stroke="#FFD166" stroke-width="1.6"/>
+  <text x="201.0" y="194.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="21" font-weight="700" fill="#FFD166">+ ~50 min</text>
+  <text x="201.0" y="218.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="17" fill="#CBD5E1">rotație suplimentară</text>
+
+  <!-- Moon Day 1 -->
+  <circle cx="543.0" cy="350.0" r="21" fill="#CBD5E1" stroke="#FFFFFF" stroke-width="2"/>
+  <text x="575.0" y="346.0" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF">Ziua 1</text>
+  <text x="575.0" y="372.0" font-family="Inter, sans-serif" font-size="18" fill="#94A3B8">Luna la orizont</text>
+
+  <!-- Moon Day 2 -->
+  <circle cx="508.3" cy="205.6" r="21" fill="#FFD166" stroke="#FFFFFF" stroke-width="2"/>
+  <text x="538.3" y="199.6" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#FFD166">Ziua 2</text>
+  <text x="538.3" y="225.6" font-family="Inter, sans-serif" font-size="18" fill="#CBD5E1">Luna avansează spre Est</text>
+
+  <text x="440.0" y="664" text-anchor="middle" font-family="Inter, sans-serif" font-size="17" fill="#94A3B8">Vedere de deasupra Polului Nord · unghiul de 12,2° este mărit pentru claritate</text>
+</svg>
+      </div>
+      <div class="prose">
+        <p>În fiecare noapte observăm că atât <strong>punctele de răsărit și de apus</strong> ale Lunii, cât și ora la care apare deasupra orizontului se schimbă treptat.</p>
+        <p>În timp ce Pământul face o rotație completă față de Soare <span class="nw">($24\,\text{h}$),</span> Luna avansează pe orbită spre Est cu aproximativ <strong class="gold">$12{,}2^\circ$</strong> față de direcția Soarelui.</p>
+        <p>Cum Pământul se rotește cu $15^\circ/\text{oră}$ ($1^\circ$ în $4$ minute), el are nevoie de încă aproximativ <strong class="gold">50 de minute</strong> pentru a „prinde din urmă” Luna la orizont:</p>
+        <div class="eq-hero-left">$$\Delta t_{\text{zilnic}} \approx \frac{24\,\text{h}}{29{,}53\,\text{zile}} \approx 49\,\text{min} \approx 50\,\text{min/zi}$$</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" id="slide-04">
+    <h2 class="h2">Mișcarea reală a Lunii în spațiu</h2>
+    <div class="split-text-vis">
+      <div class="prose">
+        <p>Descrierea exactă a mișcării Lunii este una dintre cele mai dificile probleme ale mecanicii cerești: asupra ei acționează simultan gravitația Pământului și a Soarelui (<em>problema celor trei corpuri</em>), la care se adaugă influențele celorlalte planete (<em>perturbații</em>).</p>
+        <p>Într-o <strong>primă aproximație</strong>, considerăm însă că mișcarea Lunii față de Pământ este guvernată de atracția gravitațională a Pământului.</p>
+        <p>În acord cu Legea I a lui Kepler, orbita Lunii este o <strong class="sky">elipsă</strong>, având Pământul situat într-unul dintre focare ($F_1$), cu punctele extreme numite <strong class="gold">perigeu</strong> și <strong class="sky">apogeu</strong>.</p>
+      </div>
+      <div class="vis-box">
+        <svg viewBox="0 0 920 640" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Orbita eliptică a Lunii cu Pământul într-un focar">
+  <defs>
+    <marker id="arrW4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#FFFFFF"/>
+    </marker>
+    <marker id="arrG4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#FFD166"/>
+    </marker>
+  </defs>
+
+  <!-- Perturbation cue cleanly at top-right, well above the ellipse! -->
+  <line x1="710" y1="48" x2="884" y2="48" stroke="#FFD166" stroke-width="2.6" stroke-dasharray="7 5" marker-end="url(#arrG4)"/>
+  <text x="696" y="44" text-anchor="end" font-family="Inter, sans-serif" font-size="19" font-weight="700" fill="#FFD166">Atracția Soarelui</text>
+  <text x="696" y="68" text-anchor="end" font-family="Inter, sans-serif" font-size="16" fill="#94A3B8">(perturbații orbitale)</text>
+
+  <!-- Major axis -->
+  <line x1="192.0" y1="330.0" x2="728.0" y2="330.0" stroke="rgba(255,255,255,0.20)" stroke-width="1.4" stroke-dasharray="6 6"/>
+
+  <!-- Orbit ellipse -->
+  <ellipse cx="460.0" cy="330.0" rx="248.0" ry="225.1" fill="rgba(92,184,255,0.05)" stroke="#5CB8FF" stroke-width="3.2"/>
+
+  <!-- Radius vector Earth-Moon -->
+  <line x1="355.8" y1="330.0" x2="655.4" y2="191.4" stroke="rgba(255,255,255,0.45)" stroke-width="1.8" stroke-dasharray="5 5"/>
+
+  <!-- Earth at focus F1 -->
+  <circle cx="355.8" cy="330.0" r="30" fill="rgba(92,184,255,0.20)"/>
+  <circle cx="355.8" cy="330.0" r="18" fill="#5CB8FF" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="355.8" y="378.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="21" font-weight="700" fill="#5CB8FF">Pământ (F₁)</text>
+
+  <!-- Empty focus F2 -->
+  <circle cx="564.2" cy="330.0" r="6" fill="#000000" stroke="#94A3B8" stroke-width="2"/>
+  <text x="564.2" y="366.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="18" fill="#94A3B8">F₂ (focar gol)</text>
+
+  <!-- Perigee cleanly OUTSIDE left vertex -->
+  <circle cx="212.0" cy="330.0" r="8" fill="#FFD166"/>
+  <text x="192.0" y="324.0" text-anchor="end" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#FFD166">Perigeu</text>
+  <text x="192.0" y="350.0" text-anchor="end" font-family="Inter, sans-serif" font-size="17" fill="#94A3B8">cel mai aproape</text>
+
+  <!-- Apogee cleanly OUTSIDE right vertex -->
+  <circle cx="708.0" cy="330.0" r="8" fill="#5CB8FF"/>
+  <text x="728.0" y="324.0" text-anchor="start" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#5CB8FF">Apogeu</text>
+  <text x="728.0" y="350.0" text-anchor="start" font-family="Inter, sans-serif" font-size="17" fill="#94A3B8">cel mai departe</text>
+
+  <!-- Moon + velocity vector -->
+  <line x1="655.4" y1="191.4" x2="611.1" y2="139.9" stroke="#FFFFFF" stroke-width="2.6" marker-end="url(#arrW4)"/>
+  <circle cx="655.4" cy="191.4" r="14" fill="#E2E8F0" stroke="#FFFFFF" stroke-width="2"/>
+  <text x="677.4" y="181.4" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF">Luna</text>
+
+  <text x="460.0" y="624" text-anchor="middle" font-family="Inter, sans-serif" font-size="17" fill="#94A3B8">Excentricitatea reală a Lunii (e = 0,0549) este exagerată în desen pentru claritate</text>
+</svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" id="slide-05">
+    <h2 class="h2">Înclinarea orbitei Lunii față de ecliptică</h2>
+    <div class="split-vis-text">
+      <div class="vis-box">
+        <svg viewBox="0 0 920 620" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Înclinarea orbitei Lunii cu 5,145 grade față de ecliptică">
+  <!-- Ecliptic plane line -->
+  <line x1="152.0" y1="310.0" x2="876" y2="310.0" stroke="#FFD166" stroke-width="2.4" stroke-dasharray="10 7"/>
+  <text x="332" y="348.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="20" font-weight="600" fill="#FFD166">Planul eclipticii</text>
+  <text x="332" y="372.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="16" fill="#94A3B8">(Pământ–Soare)</text>
+
+  <!-- Subtle Earth shadow corridor along ecliptic -->
+  <polygon points="568.0,295.0 876,303.0 876,317.0 568.0,325.0" fill="rgba(148,163,184,0.16)"/>
+  <text x="723.0" y="288.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="16" fill="#94A3B8">Umbra Pământului</text>
+
+  <!-- Tilted Lunar orbital plane -->
+  <line x1="378.2" y1="242.6" x2="757.8" y2="377.4" stroke="#5CB8FF" stroke-width="3.6"/>
+  <text x="699.8" y="421.4" text-anchor="middle" font-family="Inter, sans-serif" font-size="20" font-weight="600" fill="#5CB8FF">Planul orbitei Lunii</text>
+
+  <!-- 5.145 deg angle arc -->
+  <path d="M 446.0,310.0 A 122.0,122.0 0 0,1 453.0,269.3" fill="none" stroke="#FFFFFF" stroke-width="2.6"/>
+  <text x="430.0" y="292.0" text-anchor="end" font-family="Inter, sans-serif" font-size="26" font-weight="700" fill="#FFFFFF">5,145°</text>
+
+  <!-- Sun -->
+  <circle cx="96.0" cy="310.0" r="60" fill="rgba(255,209,102,0.16)"/>
+  <circle cx="96.0" cy="310.0" r="40" fill="#FFD166"/>
+  <text x="96.0" y="384.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#FFD166">Soare</text>
+
+  <!-- Earth -->
+  <circle cx="568.0" cy="310.0" r="26" fill="rgba(92,184,255,0.22)"/>
+  <circle cx="568.0" cy="310.0" r="16" fill="#5CB8FF" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="568.0" y="358.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="21" font-weight="700" fill="#FFFFFF">Pământ</text>
+
+  <!-- Moon at New Moon (above ecliptic) -->
+  <circle cx="400.2" cy="250.6" r="13.0" fill="#111622"/><path d="M 400.2,237.6 A 13.0,13.0 0 0,0 400.2,263.6 Z" fill="#E5E7EB"/><circle cx="400.2" cy="250.6" r="13.0" fill="none" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="400.2" y="204.6" text-anchor="middle" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">Lună Nouă</text>
+  <text x="400.2" y="228.6" text-anchor="middle" font-family="Inter, sans-serif" font-size="16" fill="#94A3B8">trece deasupra (fără eclipsă)</text>
+
+  <!-- Moon at Full Moon (below ecliptic — safely inside right margin!) -->
+  <circle cx="735.8" cy="369.4" r="13.0" fill="#111622"/><path d="M 735.8,356.4 A 13.0,13.0 0 0,0 735.8,382.4 Z" fill="#E5E7EB"/><circle cx="735.8" cy="369.4" r="13.0" fill="none" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="735.8" y="343.4" text-anchor="middle" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">Lună Plină</text>
+  <text x="699.8" y="451.4" text-anchor="middle" font-family="Inter, sans-serif" font-size="16" fill="#94A3B8">trece sub umbră (fără eclipsă)</text>
+
+  <text x="460.0" y="604" text-anchor="middle" font-family="Inter, sans-serif" font-size="17" fill="#94A3B8">Vedere din profil · unghiul de 5,145° este exagerat pentru lizibilitate</text>
+</svg>
+      </div>
+      <div class="prose">
+        <p>Planul în care Luna orbitează Pământul <strong>nu coincide</strong> cu planul eclipticii (planul orbitei Pământului în jurul Soarelui).</p>
+        <p>Cele două plane formează un unghi mediu de <strong class="gold">$i = 5{,}145^\circ$</strong> (valoare care oscilează ușor în timp, între $5{,}0^\circ$ și $5{,}3^\circ$, din cauza perturbațiilor solare).</p>
+        <p>Deși $5^\circ$ pare un unghi mic, el este de aproape <strong>zece ori mai mare</strong> decât diametrul aparent al Soarelui sau al Lunii ($0{,}5^\circ$) — de aceea, în majoritatea lunilor, Luna trece pe deasupra sau pe dedesubtul liniei Soare–Pământ fără să producă eclipse.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" id="slide-06">
+    <h2 class="h2">Linia nodurilor lunare</h2>
+    <div class="split-vis-text">
+      <div class="vis-box">
+        <svg viewBox="0 0 920 650" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Linia nodurilor lunare: nodul ascendent și nodul descendent">
+  <defs>
+    <marker id="arrSky6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#5CB8FF"/>
+    </marker>
+  </defs>
+
+  <!-- Lower half of lunar orbit (below ecliptic — dashed) -->
+  <path d="M 200.8,355.9 L 202.9,364.3 L 205.4,372.6 L 208.4,380.9 L 211.7,389.1 L 215.3,397.2 L 219.4,405.3 L 223.8,413.2 L 228.6,420.9 L 233.8,428.6 L 239.3,436.0 L 245.2,443.4 L 251.3,450.5 L 257.8,457.5 L 264.6,464.2 L 271.7,470.8 L 279.2,477.1 L 286.8,483.2 L 294.8,489.1 L 303.0,494.7 L 311.4,500.1 L 320.1,505.2 L 329.0,510.0 L 338.1,514.6 L 347.4,518.9 L 356.8,522.8 L 366.4,526.5 L 376.2,529.9 L 386.1,533.0 L 396.1,535.8 L 406.2,538.2 L 416.3,540.3 L 426.6,542.1 L 436.9,543.6 L 447.2,544.8 L 457.6,545.6 L 467.9,546.1 L 478.3,546.2 L 488.6,546.0 L 498.9,545.5 L 509.1,544.7 L 519.2,543.5 L 529.3,542.0 L 539.2,540.1 L 549.0,538.0 L 558.7,535.5 L 568.2,532.7 L 577.6,529.6 L 586.8,526.2 L 595.8,522.4 L 604.5,518.4 L 613.1,514.1 L 621.4,509.5 L 629.5,504.6 L 637.3,499.5 L 644.8,494.1 L 652.1,488.5 L 659.0,482.6 L 665.7,476.4 L 672.0,470.1 L 678.0,463.5 L 683.7,456.7 L 689.0,449.7 L 694.0,442.6 L 698.6,435.2 L 702.8,427.7 L 706.7,420.1 L 710.1,412.3 L 713.2,404.4 L 716.0,396.4 L 718.3,388.2 L 720.2,380.0 L 721.7,371.7 L 722.8,363.4 L 723.5,355.0 L 723.8,346.5 L 723.7,338.0 L 723.2,329.5 L 722.3,321.1 L 720.9,312.6 L 719.2,304.1" fill="none" stroke="#5CB8FF" stroke-width="2.8" stroke-dasharray="8 7" opacity="0.62"/>
+
+  <!-- Ecliptic plane disc -->
+  <path d="M 758.1,300.3 L 761.0,307.6 L 763.1,315.0 L 764.3,322.5 L 764.8,330.0 L 764.3,337.5 L 763.1,345.0 L 761.0,352.4 L 758.1,359.7 L 754.4,367.0 L 749.8,374.2 L 744.5,381.3 L 738.4,388.2 L 731.5,395.0 L 723.9,401.5 L 715.6,407.9 L 706.5,414.1 L 696.8,420.0 L 686.5,425.7 L 675.5,431.2 L 663.9,436.3 L 651.8,441.2 L 639.1,445.7 L 626.0,450.0 L 612.4,453.9 L 598.4,457.5 L 584.0,460.7 L 569.2,463.6 L 554.2,466.1 L 538.9,468.2 L 523.4,469.9 L 507.7,471.3 L 491.9,472.3 L 475.9,472.9 L 460.0,473.1 L 444.1,472.9 L 428.1,472.3 L 412.3,471.3 L 396.6,469.9 L 381.1,468.2 L 365.8,466.1 L 350.8,463.6 L 336.0,460.7 L 321.6,457.5 L 307.6,453.9 L 294.0,450.0 L 280.9,445.7 L 268.2,441.2 L 256.1,436.3 L 244.5,431.2 L 233.5,425.7 L 223.2,420.0 L 213.5,414.1 L 204.4,407.9 L 196.1,401.5 L 188.5,395.0 L 181.6,388.2 L 175.5,381.3 L 170.2,374.2 L 165.6,367.0 L 161.9,359.7 L 159.0,352.4 L 156.9,345.0 L 155.7,337.5 L 155.2,330.0 L 155.7,322.5 L 156.9,315.0 L 159.0,307.6 L 161.9,300.3 L 165.6,293.0 L 170.2,285.8 L 175.5,278.7 L 181.6,271.8 L 188.5,265.0 L 196.1,258.5 L 204.4,252.1 L 213.5,245.9 L 223.2,240.0 L 233.5,234.3 L 244.5,228.8 L 256.1,223.7 L 268.2,218.8 L 280.9,214.3 L 294.0,210.0 L 307.6,206.1 L 321.6,202.5 L 336.0,199.3 L 350.8,196.4 L 365.8,193.9 L 381.1,191.8 L 396.6,190.1 L 412.3,188.7 L 428.1,187.7 L 444.1,187.1 L 460.0,186.9 L 475.9,187.1 L 491.9,187.7 L 507.7,188.7 L 523.4,190.1 L 538.9,191.8 L 554.2,193.9 L 569.2,196.4 L 584.0,199.3 L 598.4,202.5 L 612.4,206.1 L 626.0,210.0 L 639.1,214.3 L 651.8,218.8 L 663.9,223.7 L 675.5,228.8 L 686.5,234.3 L 696.8,240.0 L 706.5,245.9 L 715.6,252.1 L 723.9,258.5 L 731.5,265.0 L 738.4,271.8 L 744.5,278.7 L 749.8,285.8 L 754.4,293.0 L 758.1,300.3 Z" fill="rgba(255,209,102,0.08)" stroke="#FFD166" stroke-width="2.2"/>
+  <text x="250.0" y="478.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="20" font-weight="600" fill="#FFD166">Planul eclipticii</text>
+
+  <!-- Line of nodes -->
+  <line x1="138.6" y1="362.1" x2="781.4" y2="297.9" stroke="#FFFFFF" stroke-width="2.8" stroke-dasharray="10 6"/>
+  <text x="588.0" y="312.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF" stroke="#000000" stroke-width="5" paint-order="stroke">Linia nodurilor</text>
+
+  <!-- Upper half of lunar orbit (above ecliptic — solid bright sky blue) -->
+  <path d="M 719.2,304.1 L 717.1,295.7 L 714.6,287.4 L 711.6,279.1 L 708.3,270.9 L 704.7,262.8 L 700.6,254.7 L 696.2,246.8 L 691.4,239.1 L 686.2,231.4 L 680.7,224.0 L 674.8,216.6 L 668.7,209.5 L 662.2,202.5 L 655.4,195.8 L 648.3,189.2 L 640.8,182.9 L 633.2,176.8 L 625.2,170.9 L 617.0,165.3 L 608.6,159.9 L 599.9,154.8 L 591.0,150.0 L 581.9,145.4 L 572.6,141.1 L 563.2,137.2 L 553.6,133.5 L 543.8,130.1 L 533.9,127.0 L 523.9,124.2 L 513.8,121.8 L 503.7,119.7 L 493.4,117.9 L 483.1,116.4 L 472.8,115.2 L 462.4,114.4 L 452.1,113.9 L 441.7,113.8 L 431.4,114.0 L 421.1,114.5 L 410.9,115.3 L 400.8,116.5 L 390.7,118.0 L 380.8,119.9 L 371.0,122.0 L 361.3,124.5 L 351.8,127.3 L 342.4,130.4 L 333.2,133.8 L 324.2,137.6 L 315.5,141.6 L 306.9,145.9 L 298.6,150.5 L 290.5,155.4 L 282.7,160.5 L 275.2,165.9 L 267.9,171.5 L 261.0,177.4 L 254.3,183.6 L 248.0,189.9 L 242.0,196.5 L 236.3,203.3 L 231.0,210.3 L 226.0,217.4 L 221.4,224.8 L 217.2,232.3 L 213.3,239.9 L 209.9,247.7 L 206.8,255.6 L 204.0,263.6 L 201.7,271.8 L 199.8,280.0 L 198.3,288.3 L 197.2,296.6 L 196.5,305.0 L 196.2,313.5 L 196.3,322.0 L 196.8,330.5 L 197.7,338.9 L 199.1,347.4 L 200.8,355.9" fill="none" stroke="#5CB8FF" stroke-width="3.8"/>
+  <line x1="671.5" y1="212.7" x2="634.0" y2="177.5" stroke="#5CB8FF" stroke-width="3.6" marker-end="url(#arrSky6)"/>
+
+  <!-- Vertical height line from Moon down to ecliptic -->
+  <line x1="475.1" y1="115.5" x2="475.1" y2="218.5" stroke="rgba(255,255,255,0.48)" stroke-width="1.6" stroke-dasharray="4 4"/>
+  <circle cx="475.1" cy="218.5" r="3.5" fill="#94A3B8"/>
+
+  <!-- Earth at center -->
+  <circle cx="460.0" cy="330.0" r="26" fill="rgba(92,184,255,0.22)"/>
+  <circle cx="460.0" cy="330.0" r="15" fill="#5CB8FF" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="460.0" y="374.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF" stroke="#000000" stroke-width="4" paint-order="stroke">Pământ</text>
+
+  <!-- Moon high above ecliptic -->
+  <circle cx="475.1" cy="115.5" r="13.5" fill="#E2E8F0" stroke="#FFFFFF" stroke-width="2"/>
+  <text x="495.1" y="91.5" font-family="Inter, sans-serif" font-size="21" font-weight="700" fill="#FFFFFF" stroke="#000000" stroke-width="5" paint-order="stroke">Luna</text>
+  <text x="495.1" y="113.5" font-family="Inter, sans-serif" font-size="17" fill="#5CB8FF" stroke="#000000" stroke-width="5" paint-order="stroke">Nord de ecliptică (+5,145°)</text>
+
+  <!-- Ascending Node (right) -->
+  <circle cx="719.2" cy="304.1" r="9.5" fill="#FFD166" stroke="#000000" stroke-width="2.5"/>
+  <text x="737.2" y="348.1" text-anchor="middle" font-family="Inter, sans-serif" font-size="21" font-weight="700" fill="#FFD166" stroke="#000000" stroke-width="5" paint-order="stroke">Nod ascendent (Ω)</text>
+  <text x="737.2" y="372.1" text-anchor="middle" font-family="Inter, sans-serif" font-size="16" fill="#CBD5E1" stroke="#000000" stroke-width="5" paint-order="stroke">urcă spre Nord</text>
+
+  <!-- Descending Node (left) -->
+  <circle cx="200.8" cy="355.9" r="9.5" fill="#FFFFFF" stroke="#000000" stroke-width="2.5"/>
+  <text x="188.8" y="309.9" text-anchor="middle" font-family="Inter, sans-serif" font-size="21" font-weight="700" fill="#FFFFFF" stroke="#000000" stroke-width="5" paint-order="stroke">Nod descendent (☋)</text>
+  <text x="188.8" y="333.9" text-anchor="middle" font-family="Inter, sans-serif" font-size="16" fill="#CBD5E1" stroke="#000000" stroke-width="5" paint-order="stroke">coboară spre Sud</text>
+
+  <!-- Lower arc caption -->
+  <text x="480.0" y="588.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="18" fill="#94A3B8">Sud de ecliptică (linie punctată)</text>
+</svg>
+      </div>
+      <div class="prose">
+        <p>Intersecția planului orbitei Lunii cu planul eclipticii este o dreaptă care trece prin Pământ și se numește <strong>linia nodurilor lunare</strong>.</p>
+        <p>Ea unește cele două puncte în care orbita Lunii străbate ecliptica:</p>
+        <p><strong class="gold">Nodul ascendent ($\Omega$):</strong> punctul în care Luna trece din emisfera sudică spre emisfera nordică a eclipticii.</p>
+        <p><strong>Nodul descendent ($\mho$):</strong> punctul în care Luna coboară din nord spre sud.</p>
+        <p class="muted">Doar atunci când o Lună Nouă sau o Lună Plină are loc aproape de unul dintre aceste două noduri pot apărea eclipsele!</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" id="slide-07">
+    <h2 class="h2">Caracteristicile orbitei Lunii în jurul Pământului</h2>
+    <div class="split-text-photo">
+      <div class="prose">
+        <div class="param-block">
+          <div class="param-label sky">Semiaxa mare</div>
+          <div class="param-val">$$a = 384\,399\,\text{km}$$</div>
+          <p class="param-desc">Distanța medie Pământ–Lună (aproximativ $60$ de raze terestre; lumina o parcurge în $1{,}28\,\text{s}$).</p>
+        </div>
+        <div class="param-block">
+          <div class="param-label gold">Excentricitatea</div>
+          <div class="param-val">$$e = 0{,}0549$$</div>
+          <p class="param-desc">Distanța reală variază lunar cu peste $42\,000\,\text{km}$ între perigeu și apogeu:</p>
+          <div class="eq-white-left eq-sub">$$r_p = a(1 - e) \approx 363\,300\,\text{km}, \qquad r_a = a(1 + e) \approx 405\,500\,\text{km}$$</div>
+        </div>
+      </div>
+      <figure class="photo-col-center">
+        <img class="photo-space-globe" src="photos/lro_full_moon.jpg" alt="Luna Plină fotografiată de sonda NASA LRO"/>
+        <figcaption>Fața vizibilă a Lunii &middot; Mozaic NASA / GSFC / Lunar Reconnaissance Orbiter (LRO)</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="slide" id="slide-08">
+    <h2 class="h2">Caracteristicile orbitei Lunii: Cele două perioade</h2>
+    <div class="split-text-photo">
+      <div class="prose">
+        <p class="muted param-recap">$a = 384\,399\,\text{km}$ &nbsp;&middot;&nbsp; $e = 0{,}0549$ &nbsp;&middot;&nbsp; $r_p \approx 363\,300\,\text{km}$ &nbsp;&middot;&nbsp; $r_a \approx 405\,500\,\text{km}$</p>
+        <div class="param-block">
+          <div class="param-label sky">Perioada siderală (luna siderală)</div>
+          <div class="param-val">$$T_{\text{sid}} = 27{,}32\,\text{zile}$$</div>
+          <p class="param-desc">Timpul real în care Luna efectuează o rotație completă ($360^\circ$) în jurul Pământului, raportat la stelele fixe.</p>
+        </div>
+        <div class="param-block">
+          <div class="param-label gold">Perioada sinodică (lunație)</div>
+          <div class="param-val">$$T_{\text{sin}} = 29{,}53\,\text{zile}$$</div>
+          <p class="param-desc">Intervalul dintre două faze identice consecutive (de exemplu, de la o Lună Plină la următoarea).</p>
+        </div>
+      </div>
+      <figure class="photo-col-center">
+        <img class="photo-space-globe" src="photos/lro_full_moon.jpg" alt="Luna Plină fotografiată de sonda NASA LRO"/>
+        <figcaption>Fața vizibilă a Lunii &middot; Mozaic NASA / GSFC / Lunar Reconnaissance Orbiter (LRO)</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="slide" id="slide-09">
+    <h2 class="h2">De ce durează luna sinodică 29,53 zile, nu 27,32 zile?</h2>
+    <div class="split-vis-text">
+      <div class="vis-box">
+        <svg viewBox="0 0 880 680" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diferența dintre perioada siderală și perioada sinodică a Lunii">
+  <defs>
+    <marker id="arrG9" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#FFD166"/>
+    </marker>
+    <marker id="arrS9" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#5CB8FF"/>
+    </marker>
+  </defs>
+
+  <path d="M 735.6,283.5 A 440.0,440.0 0 0,0 113.5,294.4"
+        fill="none" stroke="rgba(92,184,255,0.28)" stroke-width="2.2" stroke-dasharray="8 6"/>
+  <path d="M 566.0,181.5 A 440.0,440.0 0 0,0 316.0,175.5"
+        fill="none" stroke="#5CB8FF" stroke-width="3.2" marker-end="url(#arrS9)"/>
+  <text x="430.0" y="110" text-anchor="middle" font-family="Inter, sans-serif" font-size="20" font-weight="600" fill="#5CB8FF">Pământul avansează cu ~27°</text>
+
+  <line x1="430.0" y1="600.0" x2="566.0" y2="181.5" stroke="rgba(255,209,102,0.55)" stroke-width="2"/>
+  <line x1="430.0" y1="600.0" x2="294.0" y2="181.5" stroke="rgba(255,209,102,0.55)" stroke-width="2"/>
+
+  <path d="M 473.3,466.9 A 140.0,140.0 0 0,0 386.7,466.9" fill="none" stroke="#FFD166" stroke-width="2.4"/>
+  <text x="430.0" y="446.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="21" font-weight="700" fill="#FFD166">~27°</text>
+
+  <line x1="566.0" y1="181.5" x2="505.7" y2="367.0" stroke="rgba(255,255,255,0.40)" stroke-width="1.6" stroke-dasharray="5 5"/>
+  <line x1="294.0" y1="181.5" x2="233.8" y2="367.0" stroke="rgba(255,255,255,0.75)" stroke-width="2.0" stroke-dasharray="5 5"/>
+  <text x="219.8" y="391.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="18" fill="#CBD5E1">Aceeași stea fixă</text>
+  <text x="219.8" y="413.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="16" fill="#94A3B8">(direcții paralele)</text>
+
+  <circle cx="566.0" cy="181.5" r="104.0" fill="none" stroke="rgba(255,255,255,0.30)" stroke-width="2"/>
+  <circle cx="294.0" cy="181.5" r="104.0" fill="none" stroke="rgba(255,255,255,0.30)" stroke-width="2"/>
+
+  <path d="M 261.9,280.4 A 104.0,104.0 0 0,0 316.2,283.4"
+        fill="none" stroke="#FFD166" stroke-width="4.2" marker-end="url(#arrG9)"/>
+
+  <circle cx="566.0" cy="181.5" r="18" fill="#5CB8FF" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="594.0" y="167.5" font-family="Inter, sans-serif" font-size="21" font-weight="700" fill="#FFFFFF">t = 0</text>
+  <text x="594.0" y="191.5" font-family="Inter, sans-serif" font-size="18" fill="#FFD166">Lună Nouă</text>
+
+  <circle cx="533.8" cy="280.4" r="11" fill="#FFD166" stroke="#000000" stroke-width="2"/>
+
+  <circle cx="294.0" cy="181.5" r="18" fill="#5CB8FF" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="266.0" y="165.5" text-anchor="end" font-family="Inter, sans-serif" font-size="21" font-weight="700" fill="#FFFFFF">După o lună</text>
+
+  <circle cx="261.9" cy="280.4" r="11" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+  <text x="241.9" y="286.4" text-anchor="end" font-family="Inter, sans-serif" font-size="19" font-weight="700" fill="#FFFFFF">27,32 zile</text>
+  <text x="241.9" y="308.4" text-anchor="end" font-family="Inter, sans-serif" font-size="16" fill="#94A3B8">(360° față de stele)</text>
+
+  <circle cx="326.2" cy="280.4" r="11" fill="#FFD166" stroke="#000000" stroke-width="2"/>
+  <text x="352.2" y="276.4" font-family="Inter, sans-serif" font-size="19" font-weight="700" fill="#FFD166" stroke="#000000" stroke-width="4" paint-order="stroke">29,53 zile</text>
+  <text x="352.2" y="298.4" font-family="Inter, sans-serif" font-size="16" fill="#CBD5E1" stroke="#000000" stroke-width="4" paint-order="stroke">din nou Lună Nouă</text>
+  <text x="290.0" y="332.4" text-anchor="middle" font-family="Inter, sans-serif" font-size="17" font-weight="700" fill="#FFD166" stroke="#000000" stroke-width="4" paint-order="stroke">+2,21 zile</text>
+
+  <circle cx="430.0" cy="600.0" r="56" fill="rgba(255,209,102,0.18)"/>
+  <circle cx="430.0" cy="600.0" r="36" fill="#FFD166"/>
+  <text x="430.0" y="662.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#FFD166">Soare</text>
+</svg>
+      </div>
+      <div class="prose">
+        <p>După <strong class="sky">$27{,}32$ zile</strong>, Luna a revenit exact în aceeași direcție față de stelele îndepărtate — dar în acest timp Pământul nu a stat pe loc, ci a avansat cu <strong>$\approx 27^\circ$</strong> pe orbita sa în jurul Soarelui.</p>
+        <p>Pentru a reveni exact pe linia Soare–Pământ (din nou <em>Lună Nouă</em>), Luna trebuie să mai parcurgă încă $\approx 27^\circ$ pe orbită, ceea ce adaugă <strong class="gold">$2{,}21$ zile</strong>.</p>
+        <p>Aplicând relația vitezelor unghiulare (identică cu cea din lecția despre planete):</p>
+        <div class="eq-hero-left">$$\frac{1}{T_{\text{sin}}} = \frac{1}{T_{\text{sid}}} - \frac{1}{T_\oplus} = \frac{1}{27{,}32} - \frac{1}{365{,}26} \implies T_{\text{sin}} \approx 29{,}53\,\text{zile}$$</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" id="slide-10">
+    <h2 class="h2">Marea coincidență cosmică: diametrele unghiulare</h2>
+    <div class="top-vis-mid">
+      <svg viewBox="0 0 1660 490" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Coincidența diametrelor unghiulare ale Lunii și Soarelui">
+  <line x1="140.0" y1="200.0" x2="1466.0" y2="200.0" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" stroke-dasharray="6 6"/>
+  <polygon points="140.0,200.0 1440.0,33.5 1440.0,366.5" fill="rgba(255,209,102,0.06)"/>
+
+  <line x1="140.0" y1="200.0" x2="1466.0" y2="30.1" stroke="#FFD166" stroke-width="2.4"/>
+  <line x1="140.0" y1="200.0" x2="1466.0" y2="369.9" stroke="#FFD166" stroke-width="2.4"/>
+
+  <path d="M 283.8,181.6 A 145.0,145.0 0 0,1 283.8,218.4" fill="none" stroke="#FFFFFF" stroke-width="2.6"/>
+  <text x="307.0" y="208.0" font-family="Inter, sans-serif" font-size="25" font-weight="700" fill="#FFFFFF">θ ≈ 0,5° (30')</text>
+
+  <circle cx="140.0" cy="200.0" r="24" fill="rgba(92,184,255,0.22)"/>
+  <circle cx="140.0" cy="200.0" r="14" fill="#5CB8FF" stroke="#FFFFFF" stroke-width="1.6"/>
+  <text x="140.0" y="164.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#5CB8FF">Pământ</text>
+
+  <circle cx="580.0" cy="200.0" r="56.4" fill="#CBD5E1" stroke="#FFFFFF" stroke-width="2.2"/>
+  <line x1="580.0" y1="143.6" x2="580.0" y2="256.4" stroke="#5CB8FF" stroke-width="2.6"/>
+  <text x="580.0" y="101.6" text-anchor="middle" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF">Luna</text>
+  <text x="580.0" y="127.6" text-anchor="middle" font-family="Inter, sans-serif" font-size="19" fill="#5CB8FF">D<tspan dy="5" font-size="72%">L</tspan><tspan dy="-5"></tspan> ≈ 3 475 km</text>
+
+  <circle cx="1440.0" cy="200.0" r="182.5" fill="rgba(255,209,102,0.12)"/>
+  <circle cx="1440.0" cy="200.0" r="166.5" fill="#FFD166" stroke="#F59E0B" stroke-width="2.2"/>
+  <line x1="1440.0" y1="33.5" x2="1440.0" y2="366.5" stroke="#000000" stroke-width="2.0" stroke-dasharray="6 5" opacity="0.22"/>
+  <text x="1440.0" y="188.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="26" font-weight="800" fill="#000000">Soare</text>
+  <text x="1440.0" y="220.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#000000">D<tspan dy="5" font-size="72%">☉</tspan><tspan dy="-5"></tspan> ≈ 1 391 400 km</text>
+  <text x="1440.0" y="246.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="18" font-weight="600" fill="#3B2300">(de ~400× mai mare)</text>
+
+  <!-- Vertical drop guides -->
+  <line x1="140.0" y1="220.0" x2="140.0" y2="460.5338407889735" stroke="rgba(255,255,255,0.22)" stroke-width="1.3" stroke-dasharray="4 4"/>
+  <line x1="580.0" y1="264.4" x2="580.0" y2="410.5338407889735" stroke="rgba(92,184,255,0.45)" stroke-width="1.3" stroke-dasharray="4 4"/>
+  <line x1="1440.0" y1="374.5" x2="1440.0" y2="460.5338407889735" stroke="rgba(255,209,102,0.45)" stroke-width="1.3" stroke-dasharray="4 4"/>
+
+  <!-- d_L bracket -->
+  <line x1="140.0" y1="402.5338407889735" x2="250.0" y2="402.5338407889735" stroke="#5CB8FF" stroke-width="2.4"/>
+  <line x1="470.0" y1="402.5338407889735" x2="580.0" y2="402.5338407889735" stroke="#5CB8FF" stroke-width="2.4"/>
+  <line x1="140.0" y1="395.5338407889735" x2="140.0" y2="409.5338407889735" stroke="#5CB8FF" stroke-width="2.4"/>
+  <line x1="580.0" y1="395.5338407889735" x2="580.0" y2="409.5338407889735" stroke="#5CB8FF" stroke-width="2.4"/>
+  <text x="360.0" y="409.5338407889735" text-anchor="middle" font-family="Inter, sans-serif" font-size="20" font-weight="600" fill="#5CB8FF">d<tspan dy="5" font-size="72%">L</tspan><tspan dy="-5"></tspan> ≈ 384 400 km</text>
+
+  <!-- D_Earth bracket -->
+  <line x1="140.0" y1="452.5338407889735" x2="522.0" y2="452.5338407889735" stroke="#FFD166" stroke-width="2.4"/>
+  <line x1="1058.0" y1="452.5338407889735" x2="1440.0" y2="452.5338407889735" stroke="#FFD166" stroke-width="2.4"/>
+  <line x1="140.0" y1="445.5338407889735" x2="140.0" y2="459.5338407889735" stroke="#FFD166" stroke-width="2.4"/>
+  <line x1="1440.0" y1="445.5338407889735" x2="1440.0" y2="459.5338407889735" stroke="#FFD166" stroke-width="2.4"/>
+  <text x="790.0" y="459.5338407889735" text-anchor="middle" font-family="Inter, sans-serif" font-size="21" font-weight="700" fill="#FFD166">D<tspan dy="5" font-size="72%">⊕</tspan><tspan dy="-5"></tspan> ≈ 149 600 000 km  (de ~400× mai departe)</text>
+</svg>
+    </div>
+    <div class="bottom-formula-split">
+      <div class="prose-compact">
+        <p>Soarele are diametrul fizic de aproximativ <strong class="gold">$400\times$</strong> mai mare decât Luna — dar se află și de aproximativ <strong class="gold">$400\times$</strong> mai departe de Pământ. Din triunghiurile asemenea, ambele subîntind aproape exact același unghi pe cer ($\approx 0{,}5^\circ$).</p>
+        <p class="muted" style="margin-top: 14px;">La perigeu Luna pare ușor mai mare decât Soarele ($32{,}9'$ față de $32'$), iar la apogeu ușor mai mică ($29{,}5'$) — tocmai aceasta face posibile atât eclipsele totale, cât și cele inelare!</p>
+      </div>
+      <div class="eq-stack-right">
+        <div class="eq-gold-inline">$$\theta_{\text{L}} \approx \frac{D_{\text{L}}}{a} \approx 0{,}52^\circ \; (31')$$</div>
+        <div class="eq-white-inline">$$\theta_\odot \approx \frac{D_\odot}{D_\oplus} \approx 0{,}53^\circ \; (32')$$</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" id="slide-11">
+    <h2 class="h2">Aplicația 1 — Ciclul fazelor unei luni pe o exoplanetă</h2>
+    <div class="problem-center-wrap">
+      <p class="lead-p">Consideră un sistem format dintr-o stea, o planetă și satelitul ei natural (o lună). Perioada de rotație a planetei în jurul propriei axe este de <strong>$2$ zile</strong>. Perioada de revoluție a satelitului în jurul planetei este <strong>$42$ de zile</strong>, iar perioada de revoluție a planetei în jurul stelei este <strong>$420$ de zile</strong>.</p>
+      <p class="question-highlight">Presupunând că toate mișcările de rotație și de revoluție au loc în același sens (direct), care este durata unui ciclu complet al fazelor lunii văzut de pe planetă?</p>
+      <ul class="choices-clean choices-horiz-5">
+        <li>(a) &nbsp;$42{,}1\,\text{zile}$</li>
+        <li>(b) &nbsp;$44{,}3\,\text{zile}$</li>
+        <li>(c) &nbsp;$46{,}7\,\text{zile}$</li>
+        <li>(d) &nbsp;$50{,}5\,\text{zile}$</li>
+        <li>(e) &nbsp;$53{,}1\,\text{zile}$</li>
+      </ul>
+    </div>
+    <div class="source-quiet">Sursă: Supernova Guide &middot; USAAAO 2024, Q16</div>
+  </section>
+
+  <section class="slide" id="slide-12">
+    <h2 class="h2">Rezolvare — Aplicația 1</h2>
+    <div class="sol-flow">
+      <p>Durata ciclului complet al fazelor lunii (intervalul dintre două faze identice, de exemplu două Luni Pline) este <strong>perioada sinodică</strong> $T_{\text{sin}}$ a satelitului. Cum revoluția lunii ($T_{\text{sid}} = 42\,\text{zile}$) și a planetei ($T_p = 420\,\text{zile}$) au același sens:</p>
+      <div class="eq-white-center">$$\frac{1}{T_{\text{sin}}} = \frac{1}{T_{\text{sid}}} - \frac{1}{T_p} = \frac{1}{42} - \frac{1}{420} = \frac{10 - 1}{420} = \frac{9}{420}\,\text{zile}^{-1}$$</div>
+      <div class="eq-gold-center">$$T_{\text{sin}} = \frac{420}{9} = 46{,}67\,\text{zile} \approx \mathbf{46{,}7\,\text{zile}} \quad\longrightarrow\quad \text{varianta (c)}$$</div>
+      <div class="sol-notes">
+        <p><strong>De ce nu a intrat în calcul perioada de rotație a planetei ($2\,\text{zile}$)?</strong> Rotația planetei în jurul propriei axe determină durata zilei și a nopții, dar <em>nu modifică</em> geometria relativă dintre stea, planetă și satelit — deci nu influențează ritmul fazelor lunii.</p>
+        <p class="muted">Verificare intuitivă: planeta parcurge exact $1/10$ din orbita sa ($36^\circ$) cât timp satelitul face o rotație siderală, deci luna sinodică trebuie să fie cu puțin peste $10\%$ mai lungă decât $42$ de zile ($42 \times 1{,}11 \approx 46{,}7$).</p>
+      </div>
+    </div>
+    <div class="source-quiet">Sursă: Supernova Guide &middot; USAAAO 2024, Q16</div>
+  </section>
+
+  <section class="slide slide-deep" id="slide-13">
+    <h2 class="h2">Cum iau naștere fazele Lunii?</h2>
+    <div class="split-vis-text">
+      <div class="vis-box">
+        <svg viewBox="0 0 860 680" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Jumătate din Lună este mereu iluminată de Soare">
+  <defs>
+    <marker id="arrSun13" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#FFD166"/>
+    </marker>
+  </defs>
+
+  <circle cx="330.0" cy="340.0" r="205.0" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="2.2" stroke-dasharray="7 6"/>
+  <line x1="815" y1="110" x2="670" y2="110" stroke="#FFD166" stroke-width="2.4" marker-end="url(#arrSun13)" opacity="0.82"/><line x1="815" y1="186" x2="670" y2="186" stroke="#FFD166" stroke-width="2.4" marker-end="url(#arrSun13)" opacity="0.82"/><line x1="815" y1="262" x2="670" y2="262" stroke="#FFD166" stroke-width="2.4" marker-end="url(#arrSun13)" opacity="0.82"/><line x1="815" y1="338" x2="670" y2="338" stroke="#FFD166" stroke-width="2.4" marker-end="url(#arrSun13)" opacity="0.82"/><line x1="815" y1="414" x2="670" y2="414" stroke="#FFD166" stroke-width="2.4" marker-end="url(#arrSun13)" opacity="0.82"/><line x1="815" y1="490" x2="670" y2="490" stroke="#FFD166" stroke-width="2.4" marker-end="url(#arrSun13)" opacity="0.82"/><line x1="815" y1="566" x2="670" y2="566" stroke="#FFD166" stroke-width="2.4" marker-end="url(#arrSun13)" opacity="0.82"/>
+  <text x="745" y="72" text-anchor="middle" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#FFD166">Lumina</text>
+  <text x="745" y="96" text-anchor="middle" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#FFD166">Soarelui</text>
+
+  <circle cx="330.0" cy="340.0" r="36" fill="#0B1324"/>
+  <path d="M 330.0,304.0 A 36,36 0 0,1 330.0,376.0 Z" fill="#5CB8FF"/>
+  <circle cx="330.0" cy="340.0" r="36" fill="none" stroke="#FFFFFF" stroke-width="1.8"/>
+  <text x="330.0" y="402.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#5CB8FF">Pământ</text>
+
+  <line x1="330.0" y1="340.0" x2="535.0" y2="340.0" stroke="rgba(92,184,255,0.35)" stroke-width="1.6" stroke-dasharray="5 5"/><circle cx="535.0" cy="340.0" r="25.0" fill="#111622"/><path d="M 535.0,315.0 A 25.0,25.0 0 0,1 535.0,365.0 Z" fill="#E5E7EB"/><circle cx="535.0" cy="340.0" r="25.0" fill="none" stroke="#FFFFFF" stroke-width="1.8"/><text x="535.0" y="394.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="21" font-weight="700" fill="#FFFFFF">Lună Nouă</text><text x="535.0" y="416.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="16" fill="#94A3B8">vedem fața întunecată</text><line x1="330.0" y1="340.0" x2="330.0" y2="135.0" stroke="rgba(92,184,255,0.35)" stroke-width="1.6" stroke-dasharray="5 5"/><circle cx="330.0" cy="135.0" r="25.0" fill="#111622"/><path d="M 330.0,110.0 A 25.0,25.0 0 0,1 330.0,160.0 Z" fill="#E5E7EB"/><circle cx="330.0" cy="135.0" r="25.0" fill="none" stroke="#FFFFFF" stroke-width="1.8"/><text x="330.0" y="69.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="21" font-weight="700" fill="#FFFFFF">Primul Pătrar</text><text x="330.0" y="93.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="16" fill="#94A3B8">vedem jumătate</text><line x1="330.0" y1="340.0" x2="125.0" y2="340.0" stroke="rgba(92,184,255,0.35)" stroke-width="1.6" stroke-dasharray="5 5"/><circle cx="125.0" cy="340.0" r="25.0" fill="#111622"/><path d="M 125.0,315.0 A 25.0,25.0 0 0,1 125.0,365.0 Z" fill="#E5E7EB"/><circle cx="125.0" cy="340.0" r="25.0" fill="none" stroke="#FFFFFF" stroke-width="1.8"/><text x="125.0" y="394.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="21" font-weight="700" fill="#FFFFFF">Lună Plină</text><text x="125.0" y="416.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="16" fill="#94A3B8">vedem toată fața luminată</text><line x1="330.0" y1="340.0" x2="330.0" y2="545.0" stroke="rgba(92,184,255,0.35)" stroke-width="1.6" stroke-dasharray="5 5"/><circle cx="330.0" cy="545.0" r="25.0" fill="#111622"/><path d="M 330.0,520.0 A 25.0,25.0 0 0,1 330.0,570.0 Z" fill="#E5E7EB"/><circle cx="330.0" cy="545.0" r="25.0" fill="none" stroke="#FFFFFF" stroke-width="1.8"/><text x="330.0" y="597.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="21" font-weight="700" fill="#FFFFFF">Ultimul Pătrar</text><text x="330.0" y="619.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="16" fill="#94A3B8">vedem cealaltă jumătate</text>
+</svg>
+      </div>
+      <div class="prose">
+        <p>Luna nu emite lumină proprie; ea strălucește doar reflectând lumina primită de la Soare.</p>
+        <p>În absolut orice moment, Soarele iluminează exact <strong class="gold">jumătate</strong> din suprafața Lunii — emisfera orientată spre Soare — în timp ce cealaltă jumătate este în întuneric (noapte lunară).</p>
+        <p>Pe măsură ce Luna se deplasează în jurul Pământului, noi privim această emisferă iluminată sub <strong class="sky">unghiuri diferite</strong>. Așa apar fazele Lunii — <strong>niciodată</strong> din cauza umbrei Pământului!</p>
+        <p class="muted">Umbra Pământului intervine exclusiv în momentele rare ale eclipselor de Lună.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" id="slide-14">
+    <h2 class="h2">Configurațiile și fazele Lunii: Conjuncția</h2>
+    <div class="phases-vis">
+      <svg viewBox="0 0 1660 610" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Configurațiile și fazele Lunii">
+  <defs>
+    <marker id="arrOrb14" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#5CB8FF"/>
+    </marker>
+  </defs>
+
+  <line x1="263.0" y1="305.0" x2="1177.0" y2="305.0" stroke="#E05A47" stroke-width="1.6" stroke-dasharray="7 7" opacity="0.55"/><line x1="720.0" y1="55.0" x2="720.0" y2="555.0" stroke="#5CB8FF" stroke-width="1.6" stroke-dasharray="7 7" opacity="0.18"/>
+  <ellipse cx="720.0" cy="305.0" rx="415.0" ry="214.0" fill="none" stroke="rgba(92,184,255,0.42)" stroke-width="2.4"/>
+  <line x1="887.5" y1="110.6" x2="861.5" y2="102.6" stroke="#5CB8FF" stroke-width="2.8" marker-end="url(#arrOrb14)"/>
+  <line x1="552.5" y1="499.4" x2="578.5" y2="507.4" stroke="#5CB8FF" stroke-width="2.8" marker-end="url(#arrOrb14)"/>
+
+  <circle cx="720.0" cy="305.0" r="50" fill="#0B1324"/>
+  <path d="M 720.0,255.0 A 50,50 0 0,1 720.0,355.0 Z" fill="#5CB8FF"/>
+  <circle cx="720.0" cy="305.0" r="50" fill="none" stroke="#FFFFFF" stroke-width="2.0"/>
+  <text x="720.0" y="383.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF" stroke="#000000" stroke-width="5" paint-order="stroke">Pământ</text>
+
+  <g opacity="1.00"><circle cx="1135.0" cy="305.0" r="42" fill="rgba(255,209,102,0.12)"/><circle cx="1135.0" cy="305.0" r="31.0" fill="#111622" stroke="#FFD166" stroke-width="2.6"/><text x="1011.0" y="311.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#FFD166" stroke="#000000" stroke-width="6" paint-order="stroke">Lună Nouă</text><text x="1011.0" y="335.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="17" fill="#94A3B8" stroke="#000000" stroke-width="5" paint-order="stroke">(0°)</text></g><g opacity="0.18"><circle cx="1013.4" cy="153.7" r="31.0" fill="#111622" stroke="#94A3B8" stroke-width="1.5"/>
+<path d="M 1013.45,122.68 A 31.00,31.00 0 0,1 1013.45,184.68 A 21.92,31.00 0 0,0 1013.45,122.68 Z" fill="#E5E7EB"/>
+<circle cx="1013.4" cy="153.7" r="31.0" fill="none" stroke="#94A3B8" stroke-width="1.5"/><text x="1061.4" y="117.7" text-anchor="start" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">Seceră crescătoare</text><text x="1061.4" y="139.7" text-anchor="start" font-family="Inter, sans-serif" font-size="16" fill="#94A3B8">octant · 45°</text></g><g opacity="0.18"><circle cx="720.0" cy="91.0" r="31.0" fill="#111622" stroke="#94A3B8" stroke-width="1.5"/>
+<path d="M 720.00,60.00 A 31.00,31.00 0 0,1 720.00,122.00 L 720.00,60.00 Z" fill="#E5E7EB"/>
+<circle cx="720.0" cy="91.0" r="31.0" fill="none" stroke="#94A3B8" stroke-width="1.5"/><text x="720.0" y="153.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF" stroke="#000000" stroke-width="6" paint-order="stroke">Primul Pătrar</text><text x="720.0" y="177.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="17" fill="#94A3B8" stroke="#000000" stroke-width="5" paint-order="stroke">(90°)</text></g><g opacity="0.18"><circle cx="426.6" cy="153.7" r="31.0" fill="#111622" stroke="#94A3B8" stroke-width="1.5"/>
+<path d="M 426.55,122.68 A 31.00,31.00 0 0,1 426.55,184.68 A 21.92,31.00 0 0,1 426.55,122.68 Z" fill="#E5E7EB"/>
+<circle cx="426.6" cy="153.7" r="31.0" fill="none" stroke="#94A3B8" stroke-width="1.5"/><text x="378.6" y="117.7" text-anchor="end" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">Giboasă crescătoare</text><text x="378.6" y="139.7" text-anchor="end" font-family="Inter, sans-serif" font-size="16" fill="#94A3B8">octant · 135°</text></g><g opacity="0.18"><circle cx="305.0" cy="305.0" r="31.0" fill="#111622" stroke="#94A3B8" stroke-width="1.5"/>
+<circle cx="305.0" cy="305.0" r="30.5" fill="#E5E7EB"/><text x="423.0" y="311.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF" stroke="#000000" stroke-width="6" paint-order="stroke">Lună Plină</text><text x="423.0" y="335.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="17" fill="#94A3B8" stroke="#000000" stroke-width="5" paint-order="stroke">(180°)</text></g><g opacity="0.18"><circle cx="426.6" cy="456.3" r="31.0" fill="#111622" stroke="#94A3B8" stroke-width="1.5"/>
+<path d="M 426.55,425.32 A 31.00,31.00 0 0,0 426.55,487.32 A 21.92,31.00 0 0,0 426.55,425.32 Z" fill="#E5E7EB"/>
+<circle cx="426.6" cy="456.3" r="31.0" fill="none" stroke="#94A3B8" stroke-width="1.5"/><text x="378.6" y="504.3" text-anchor="end" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">Giboasă descrescătoare</text><text x="378.6" y="526.3" text-anchor="end" font-family="Inter, sans-serif" font-size="16" fill="#94A3B8">octant · 225°</text></g><g opacity="0.18"><circle cx="720.0" cy="519.0" r="31.0" fill="#111622" stroke="#94A3B8" stroke-width="1.5"/>
+<path d="M 720.00,488.00 A 31.00,31.00 0 0,0 720.00,550.00 L 720.00,488.00 Z" fill="#E5E7EB"/>
+<circle cx="720.0" cy="519.0" r="31.0" fill="none" stroke="#94A3B8" stroke-width="1.5"/><text x="720.0" y="451.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF" stroke="#000000" stroke-width="6" paint-order="stroke">Ultimul Pătrar</text><text x="720.0" y="475.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="17" fill="#94A3B8" stroke="#000000" stroke-width="5" paint-order="stroke">(270°)</text></g><g opacity="0.18"><circle cx="1013.4" cy="456.3" r="31.0" fill="#111622" stroke="#94A3B8" stroke-width="1.5"/>
+<path d="M 1013.45,425.32 A 31.00,31.00 0 0,0 1013.45,487.32 A 21.92,31.00 0 0,1 1013.45,425.32 Z" fill="#E5E7EB"/>
+<circle cx="1013.4" cy="456.3" r="31.0" fill="none" stroke="#94A3B8" stroke-width="1.5"/><text x="1061.4" y="504.3" text-anchor="start" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">Seceră descrescătoare</text><text x="1061.4" y="526.3" text-anchor="start" font-family="Inter, sans-serif" font-size="16" fill="#94A3B8">octant · 315°</text></g>
+  
+
+  <circle cx="1525.0" cy="305.0" r="88" fill="rgba(255,209,102,0.12)"/>
+  <line x1="1581.0" y1="305.0" x2="1601.0" y2="305.0" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1576.7" y1="326.4" x2="1595.2" y2="334.1" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1564.6" y1="344.6" x2="1578.7" y2="358.7" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1546.4" y1="356.7" x2="1554.1" y2="375.2" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1525.0" y1="361.0" x2="1525.0" y2="381.0" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1503.6" y1="356.7" x2="1495.9" y2="375.2" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1485.4" y1="344.6" x2="1471.3" y2="358.7" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1473.3" y1="326.4" x2="1454.8" y2="334.1" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1469.0" y1="305.0" x2="1449.0" y2="305.0" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1473.3" y1="283.6" x2="1454.8" y2="275.9" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1485.4" y1="265.4" x2="1471.3" y2="251.3" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1503.6" y1="253.3" x2="1495.9" y2="234.8" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1525.0" y1="249.0" x2="1525.0" y2="229.0" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1546.4" y1="253.3" x2="1554.1" y2="234.8" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1564.6" y1="265.4" x2="1578.7" y2="251.3" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1576.7" y1="283.6" x2="1595.2" y2="275.9" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="1525.0" cy="305.0" r="48" fill="#FFD166"/>
+  <text x="1525.0" y="419.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="25" font-weight="700" fill="#FFD166">Soarele</text>
+</svg>
+    </div>
+    <div class="phases-text">
+      <p><strong class="gold">Conjuncția ($0^\circ$) — Lună Nouă:</strong> Luna se află între Soare și Pământ (pe aceeași direcție cu Soarele). Emisfera iluminată este îndreptată în întregime spre Soare, iar spre noi rămâne fața întunecată — Luna nu este vizibilă pe cer.</p>
+    </div>
+  </section>
+
+  <section class="slide" id="slide-15">
+    <h2 class="h2">Configurațiile și fazele Lunii: Opoziția</h2>
+    <div class="phases-vis">
+      <svg viewBox="0 0 1660 610" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Configurațiile și fazele Lunii">
+  <defs>
+    <marker id="arrOrb14" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#5CB8FF"/>
+    </marker>
+  </defs>
+
+  <line x1="263.0" y1="305.0" x2="1177.0" y2="305.0" stroke="#E05A47" stroke-width="1.6" stroke-dasharray="7 7" opacity="0.55"/><line x1="720.0" y1="55.0" x2="720.0" y2="555.0" stroke="#5CB8FF" stroke-width="1.6" stroke-dasharray="7 7" opacity="0.18"/>
+  <ellipse cx="720.0" cy="305.0" rx="415.0" ry="214.0" fill="none" stroke="rgba(92,184,255,0.42)" stroke-width="2.4"/>
+  <line x1="887.5" y1="110.6" x2="861.5" y2="102.6" stroke="#5CB8FF" stroke-width="2.8" marker-end="url(#arrOrb14)"/>
+  <line x1="552.5" y1="499.4" x2="578.5" y2="507.4" stroke="#5CB8FF" stroke-width="2.8" marker-end="url(#arrOrb14)"/>
+
+  <circle cx="720.0" cy="305.0" r="50" fill="#0B1324"/>
+  <path d="M 720.0,255.0 A 50,50 0 0,1 720.0,355.0 Z" fill="#5CB8FF"/>
+  <circle cx="720.0" cy="305.0" r="50" fill="none" stroke="#FFFFFF" stroke-width="2.0"/>
+  <text x="720.0" y="383.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF" stroke="#000000" stroke-width="5" paint-order="stroke">Pământ</text>
+
+  <g opacity="0.34"><circle cx="1135.0" cy="305.0" r="31.0" fill="#111622" stroke="#94A3B8" stroke-width="1.5"/><text x="1011.0" y="311.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF" stroke="#000000" stroke-width="6" paint-order="stroke">Lună Nouă</text><text x="1011.0" y="335.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="17" fill="#94A3B8" stroke="#000000" stroke-width="5" paint-order="stroke">(0°)</text></g><g opacity="0.16"><circle cx="1013.4" cy="153.7" r="31.0" fill="#111622" stroke="#94A3B8" stroke-width="1.5"/>
+<path d="M 1013.45,122.68 A 31.00,31.00 0 0,1 1013.45,184.68 A 21.92,31.00 0 0,0 1013.45,122.68 Z" fill="#E5E7EB"/>
+<circle cx="1013.4" cy="153.7" r="31.0" fill="none" stroke="#94A3B8" stroke-width="1.5"/><text x="1061.4" y="117.7" text-anchor="start" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">Seceră crescătoare</text><text x="1061.4" y="139.7" text-anchor="start" font-family="Inter, sans-serif" font-size="16" fill="#94A3B8">octant · 45°</text></g><g opacity="0.16"><circle cx="720.0" cy="91.0" r="31.0" fill="#111622" stroke="#94A3B8" stroke-width="1.5"/>
+<path d="M 720.00,60.00 A 31.00,31.00 0 0,1 720.00,122.00 L 720.00,60.00 Z" fill="#E5E7EB"/>
+<circle cx="720.0" cy="91.0" r="31.0" fill="none" stroke="#94A3B8" stroke-width="1.5"/><text x="720.0" y="153.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF" stroke="#000000" stroke-width="6" paint-order="stroke">Primul Pătrar</text><text x="720.0" y="177.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="17" fill="#94A3B8" stroke="#000000" stroke-width="5" paint-order="stroke">(90°)</text></g><g opacity="0.16"><circle cx="426.6" cy="153.7" r="31.0" fill="#111622" stroke="#94A3B8" stroke-width="1.5"/>
+<path d="M 426.55,122.68 A 31.00,31.00 0 0,1 426.55,184.68 A 21.92,31.00 0 0,1 426.55,122.68 Z" fill="#E5E7EB"/>
+<circle cx="426.6" cy="153.7" r="31.0" fill="none" stroke="#94A3B8" stroke-width="1.5"/><text x="378.6" y="117.7" text-anchor="end" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">Giboasă crescătoare</text><text x="378.6" y="139.7" text-anchor="end" font-family="Inter, sans-serif" font-size="16" fill="#94A3B8">octant · 135°</text></g><g opacity="1.00"><circle cx="305.0" cy="305.0" r="42" fill="rgba(255,209,102,0.12)"/><circle cx="305.0" cy="305.0" r="31.0" fill="#111622" stroke="#FFD166" stroke-width="2.6"/>
+<circle cx="305.0" cy="305.0" r="30.5" fill="#E5E7EB"/><text x="423.0" y="311.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#FFD166" stroke="#000000" stroke-width="6" paint-order="stroke">Lună Plină</text><text x="423.0" y="335.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="17" fill="#94A3B8" stroke="#000000" stroke-width="5" paint-order="stroke">(180°)</text></g><g opacity="0.16"><circle cx="426.6" cy="456.3" r="31.0" fill="#111622" stroke="#94A3B8" stroke-width="1.5"/>
+<path d="M 426.55,425.32 A 31.00,31.00 0 0,0 426.55,487.32 A 21.92,31.00 0 0,0 426.55,425.32 Z" fill="#E5E7EB"/>
+<circle cx="426.6" cy="456.3" r="31.0" fill="none" stroke="#94A3B8" stroke-width="1.5"/><text x="378.6" y="504.3" text-anchor="end" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">Giboasă descrescătoare</text><text x="378.6" y="526.3" text-anchor="end" font-family="Inter, sans-serif" font-size="16" fill="#94A3B8">octant · 225°</text></g><g opacity="0.16"><circle cx="720.0" cy="519.0" r="31.0" fill="#111622" stroke="#94A3B8" stroke-width="1.5"/>
+<path d="M 720.00,488.00 A 31.00,31.00 0 0,0 720.00,550.00 L 720.00,488.00 Z" fill="#E5E7EB"/>
+<circle cx="720.0" cy="519.0" r="31.0" fill="none" stroke="#94A3B8" stroke-width="1.5"/><text x="720.0" y="451.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF" stroke="#000000" stroke-width="6" paint-order="stroke">Ultimul Pătrar</text><text x="720.0" y="475.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="17" fill="#94A3B8" stroke="#000000" stroke-width="5" paint-order="stroke">(270°)</text></g><g opacity="0.16"><circle cx="1013.4" cy="456.3" r="31.0" fill="#111622" stroke="#94A3B8" stroke-width="1.5"/>
+<path d="M 1013.45,425.32 A 31.00,31.00 0 0,0 1013.45,487.32 A 21.92,31.00 0 0,1 1013.45,425.32 Z" fill="#E5E7EB"/>
+<circle cx="1013.4" cy="456.3" r="31.0" fill="none" stroke="#94A3B8" stroke-width="1.5"/><text x="1061.4" y="504.3" text-anchor="start" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">Seceră descrescătoare</text><text x="1061.4" y="526.3" text-anchor="start" font-family="Inter, sans-serif" font-size="16" fill="#94A3B8">octant · 315°</text></g>
+  
+
+  <circle cx="1525.0" cy="305.0" r="88" fill="rgba(255,209,102,0.12)"/>
+  <line x1="1581.0" y1="305.0" x2="1601.0" y2="305.0" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1576.7" y1="326.4" x2="1595.2" y2="334.1" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1564.6" y1="344.6" x2="1578.7" y2="358.7" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1546.4" y1="356.7" x2="1554.1" y2="375.2" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1525.0" y1="361.0" x2="1525.0" y2="381.0" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1503.6" y1="356.7" x2="1495.9" y2="375.2" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1485.4" y1="344.6" x2="1471.3" y2="358.7" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1473.3" y1="326.4" x2="1454.8" y2="334.1" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1469.0" y1="305.0" x2="1449.0" y2="305.0" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1473.3" y1="283.6" x2="1454.8" y2="275.9" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1485.4" y1="265.4" x2="1471.3" y2="251.3" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1503.6" y1="253.3" x2="1495.9" y2="234.8" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1525.0" y1="249.0" x2="1525.0" y2="229.0" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1546.4" y1="253.3" x2="1554.1" y2="234.8" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1564.6" y1="265.4" x2="1578.7" y2="251.3" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1576.7" y1="283.6" x2="1595.2" y2="275.9" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="1525.0" cy="305.0" r="48" fill="#FFD166"/>
+  <text x="1525.0" y="419.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="25" font-weight="700" fill="#FFD166">Soarele</text>
+</svg>
+    </div>
+    <div class="phases-text">
+      <p><strong class="gold">Opoziția ($180^\circ$) — Lună Plină:</strong> Pământul se află între Soare și Lună. De pe Pământ privim direct întreaga emisferă iluminată de Soare; Luna răsare la apusul Soarelui și rămâne vizibilă pe cer <strong>toată noaptea</strong>.</p>
+    </div>
+  </section>
+
+  <section class="slide" id="slide-16">
+    <h2 class="h2">Configurațiile și fazele Lunii: Pătrarele</h2>
+    <div class="phases-vis">
+      <svg viewBox="0 0 1660 610" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Configurațiile și fazele Lunii">
+  <defs>
+    <marker id="arrOrb14" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#5CB8FF"/>
+    </marker>
+  </defs>
+
+  <line x1="263.0" y1="305.0" x2="1177.0" y2="305.0" stroke="#E05A47" stroke-width="1.6" stroke-dasharray="7 7" opacity="0.18"/><line x1="720.0" y1="55.0" x2="720.0" y2="555.0" stroke="#5CB8FF" stroke-width="1.6" stroke-dasharray="7 7" opacity="0.55"/>
+  <ellipse cx="720.0" cy="305.0" rx="415.0" ry="214.0" fill="none" stroke="rgba(92,184,255,0.42)" stroke-width="2.4"/>
+  <line x1="887.5" y1="110.6" x2="861.5" y2="102.6" stroke="#5CB8FF" stroke-width="2.8" marker-end="url(#arrOrb14)"/>
+  <line x1="552.5" y1="499.4" x2="578.5" y2="507.4" stroke="#5CB8FF" stroke-width="2.8" marker-end="url(#arrOrb14)"/>
+
+  <circle cx="720.0" cy="305.0" r="50" fill="#0B1324"/>
+  <path d="M 720.0,255.0 A 50,50 0 0,1 720.0,355.0 Z" fill="#5CB8FF"/>
+  <circle cx="720.0" cy="305.0" r="50" fill="none" stroke="#FFFFFF" stroke-width="2.0"/>
+  <text x="720.0" y="383.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF" stroke="#000000" stroke-width="5" paint-order="stroke">Pământ</text>
+
+  <g opacity="0.36"><circle cx="1135.0" cy="305.0" r="31.0" fill="#111622" stroke="#94A3B8" stroke-width="1.5"/><text x="1011.0" y="311.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF" stroke="#000000" stroke-width="6" paint-order="stroke">Lună Nouă</text><text x="1011.0" y="335.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="17" fill="#94A3B8" stroke="#000000" stroke-width="5" paint-order="stroke">(0°)</text></g><g opacity="0.15"><circle cx="1013.4" cy="153.7" r="31.0" fill="#111622" stroke="#94A3B8" stroke-width="1.5"/>
+<path d="M 1013.45,122.68 A 31.00,31.00 0 0,1 1013.45,184.68 A 21.92,31.00 0 0,0 1013.45,122.68 Z" fill="#E5E7EB"/>
+<circle cx="1013.4" cy="153.7" r="31.0" fill="none" stroke="#94A3B8" stroke-width="1.5"/><text x="1061.4" y="117.7" text-anchor="start" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">Seceră crescătoare</text><text x="1061.4" y="139.7" text-anchor="start" font-family="Inter, sans-serif" font-size="16" fill="#94A3B8">octant · 45°</text></g><g opacity="1.00"><circle cx="720.0" cy="91.0" r="42" fill="rgba(92,184,255,0.14)"/><circle cx="720.0" cy="91.0" r="31.0" fill="#111622" stroke="#5CB8FF" stroke-width="2.6"/>
+<path d="M 720.00,60.00 A 31.00,31.00 0 0,1 720.00,122.00 L 720.00,60.00 Z" fill="#E5E7EB"/>
+<circle cx="720.0" cy="91.0" r="31.0" fill="none" stroke="#5CB8FF" stroke-width="2.6"/><text x="720.0" y="153.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#5CB8FF" stroke="#000000" stroke-width="6" paint-order="stroke">Primul Pătrar</text><text x="720.0" y="177.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="17" fill="#94A3B8" stroke="#000000" stroke-width="5" paint-order="stroke">(90°)</text></g><g opacity="0.15"><circle cx="426.6" cy="153.7" r="31.0" fill="#111622" stroke="#94A3B8" stroke-width="1.5"/>
+<path d="M 426.55,122.68 A 31.00,31.00 0 0,1 426.55,184.68 A 21.92,31.00 0 0,1 426.55,122.68 Z" fill="#E5E7EB"/>
+<circle cx="426.6" cy="153.7" r="31.0" fill="none" stroke="#94A3B8" stroke-width="1.5"/><text x="378.6" y="117.7" text-anchor="end" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">Giboasă crescătoare</text><text x="378.6" y="139.7" text-anchor="end" font-family="Inter, sans-serif" font-size="16" fill="#94A3B8">octant · 135°</text></g><g opacity="0.36"><circle cx="305.0" cy="305.0" r="31.0" fill="#111622" stroke="#94A3B8" stroke-width="1.5"/>
+<circle cx="305.0" cy="305.0" r="30.5" fill="#E5E7EB"/><text x="423.0" y="311.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF" stroke="#000000" stroke-width="6" paint-order="stroke">Lună Plină</text><text x="423.0" y="335.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="17" fill="#94A3B8" stroke="#000000" stroke-width="5" paint-order="stroke">(180°)</text></g><g opacity="0.15"><circle cx="426.6" cy="456.3" r="31.0" fill="#111622" stroke="#94A3B8" stroke-width="1.5"/>
+<path d="M 426.55,425.32 A 31.00,31.00 0 0,0 426.55,487.32 A 21.92,31.00 0 0,0 426.55,425.32 Z" fill="#E5E7EB"/>
+<circle cx="426.6" cy="456.3" r="31.0" fill="none" stroke="#94A3B8" stroke-width="1.5"/><text x="378.6" y="504.3" text-anchor="end" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">Giboasă descrescătoare</text><text x="378.6" y="526.3" text-anchor="end" font-family="Inter, sans-serif" font-size="16" fill="#94A3B8">octant · 225°</text></g><g opacity="1.00"><circle cx="720.0" cy="519.0" r="42" fill="rgba(92,184,255,0.14)"/><circle cx="720.0" cy="519.0" r="31.0" fill="#111622" stroke="#5CB8FF" stroke-width="2.6"/>
+<path d="M 720.00,488.00 A 31.00,31.00 0 0,0 720.00,550.00 L 720.00,488.00 Z" fill="#E5E7EB"/>
+<circle cx="720.0" cy="519.0" r="31.0" fill="none" stroke="#5CB8FF" stroke-width="2.6"/><text x="720.0" y="451.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#5CB8FF" stroke="#000000" stroke-width="6" paint-order="stroke">Ultimul Pătrar</text><text x="720.0" y="475.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="17" fill="#94A3B8" stroke="#000000" stroke-width="5" paint-order="stroke">(270°)</text></g><g opacity="0.15"><circle cx="1013.4" cy="456.3" r="31.0" fill="#111622" stroke="#94A3B8" stroke-width="1.5"/>
+<path d="M 1013.45,425.32 A 31.00,31.00 0 0,0 1013.45,487.32 A 21.92,31.00 0 0,1 1013.45,425.32 Z" fill="#E5E7EB"/>
+<circle cx="1013.4" cy="456.3" r="31.0" fill="none" stroke="#94A3B8" stroke-width="1.5"/><text x="1061.4" y="504.3" text-anchor="start" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">Seceră descrescătoare</text><text x="1061.4" y="526.3" text-anchor="start" font-family="Inter, sans-serif" font-size="16" fill="#94A3B8">octant · 315°</text></g>
+  
+
+  <circle cx="1525.0" cy="305.0" r="88" fill="rgba(255,209,102,0.12)"/>
+  <line x1="1581.0" y1="305.0" x2="1601.0" y2="305.0" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1576.7" y1="326.4" x2="1595.2" y2="334.1" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1564.6" y1="344.6" x2="1578.7" y2="358.7" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1546.4" y1="356.7" x2="1554.1" y2="375.2" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1525.0" y1="361.0" x2="1525.0" y2="381.0" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1503.6" y1="356.7" x2="1495.9" y2="375.2" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1485.4" y1="344.6" x2="1471.3" y2="358.7" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1473.3" y1="326.4" x2="1454.8" y2="334.1" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1469.0" y1="305.0" x2="1449.0" y2="305.0" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1473.3" y1="283.6" x2="1454.8" y2="275.9" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1485.4" y1="265.4" x2="1471.3" y2="251.3" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1503.6" y1="253.3" x2="1495.9" y2="234.8" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1525.0" y1="249.0" x2="1525.0" y2="229.0" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1546.4" y1="253.3" x2="1554.1" y2="234.8" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1564.6" y1="265.4" x2="1578.7" y2="251.3" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1576.7" y1="283.6" x2="1595.2" y2="275.9" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="1525.0" cy="305.0" r="48" fill="#FFD166"/>
+  <text x="1525.0" y="419.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="25" font-weight="700" fill="#FFD166">Soarele</text>
+</svg>
+    </div>
+    <div class="phases-text">
+      <p><strong class="sky">Pătrarele ($90^\circ$ și $270^\circ$):</strong> direcțiile de la Pământ spre Soare și spre Lună formează un unghi drept; vedem iluminată exact jumătate din discul lunar. La <strong>Primul Pătrar</strong> ($90^\circ$) Luna este vizibilă seara, iar la <strong>Ultimul Pătrar</strong> ($270^\circ$) în a doua jumătate a nopții și dimineața.</p>
+    </div>
+  </section>
+
+  <section class="slide" id="slide-17">
+    <h2 class="h2">Configurațiile și fazele Lunii: Octanții și ciclul complet</h2>
+    <div class="phases-vis">
+      <svg viewBox="0 0 1660 610" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Configurațiile și fazele Lunii">
+  <defs>
+    <marker id="arrOrb14" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#5CB8FF"/>
+    </marker>
+  </defs>
+
+  <line x1="263.0" y1="305.0" x2="1177.0" y2="305.0" stroke="#E05A47" stroke-width="1.6" stroke-dasharray="7 7" opacity="0.55"/><line x1="720.0" y1="55.0" x2="720.0" y2="555.0" stroke="#5CB8FF" stroke-width="1.6" stroke-dasharray="7 7" opacity="0.55"/><line x1="720.0" y1="305.0" x2="1013.4" y2="153.7" stroke="rgba(255,209,102,0.24)" stroke-width="1.3" stroke-dasharray="4 6"/><line x1="720.0" y1="305.0" x2="426.6" y2="153.7" stroke="rgba(255,209,102,0.24)" stroke-width="1.3" stroke-dasharray="4 6"/><line x1="720.0" y1="305.0" x2="426.6" y2="456.3" stroke="rgba(255,209,102,0.24)" stroke-width="1.3" stroke-dasharray="4 6"/><line x1="720.0" y1="305.0" x2="1013.4" y2="456.3" stroke="rgba(255,209,102,0.24)" stroke-width="1.3" stroke-dasharray="4 6"/>
+  <ellipse cx="720.0" cy="305.0" rx="415.0" ry="214.0" fill="none" stroke="rgba(92,184,255,0.42)" stroke-width="2.4"/>
+  <line x1="887.5" y1="110.6" x2="861.5" y2="102.6" stroke="#5CB8FF" stroke-width="2.8" marker-end="url(#arrOrb14)"/>
+  <line x1="552.5" y1="499.4" x2="578.5" y2="507.4" stroke="#5CB8FF" stroke-width="2.8" marker-end="url(#arrOrb14)"/>
+
+  <circle cx="720.0" cy="305.0" r="50" fill="#0B1324"/>
+  <path d="M 720.0,255.0 A 50,50 0 0,1 720.0,355.0 Z" fill="#5CB8FF"/>
+  <circle cx="720.0" cy="305.0" r="50" fill="none" stroke="#FFFFFF" stroke-width="2.0"/>
+  <text x="720.0" y="383.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF" stroke="#000000" stroke-width="5" paint-order="stroke">Pământ</text>
+
+  <g opacity="1.00"><circle cx="1135.0" cy="305.0" r="31.0" fill="#111622" stroke="#94A3B8" stroke-width="1.5"/><text x="1011.0" y="311.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF" stroke="#000000" stroke-width="6" paint-order="stroke">Lună Nouă</text><text x="1011.0" y="335.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="17" fill="#94A3B8" stroke="#000000" stroke-width="5" paint-order="stroke">(0°)</text></g><g opacity="1.00"><circle cx="1013.4" cy="153.7" r="42" fill="rgba(255,209,102,0.12)"/><circle cx="1013.4" cy="153.7" r="31.0" fill="#111622" stroke="#FFD166" stroke-width="2.6"/>
+<path d="M 1013.45,122.68 A 31.00,31.00 0 0,1 1013.45,184.68 A 21.92,31.00 0 0,0 1013.45,122.68 Z" fill="#E5E7EB"/>
+<circle cx="1013.4" cy="153.7" r="31.0" fill="none" stroke="#FFD166" stroke-width="2.6"/><text x="1061.4" y="117.7" text-anchor="start" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#FFD166">Seceră crescătoare</text><text x="1061.4" y="139.7" text-anchor="start" font-family="Inter, sans-serif" font-size="16" fill="#94A3B8">octant · 45°</text></g><g opacity="1.00"><circle cx="720.0" cy="91.0" r="31.0" fill="#111622" stroke="#94A3B8" stroke-width="1.5"/>
+<path d="M 720.00,60.00 A 31.00,31.00 0 0,1 720.00,122.00 L 720.00,60.00 Z" fill="#E5E7EB"/>
+<circle cx="720.0" cy="91.0" r="31.0" fill="none" stroke="#94A3B8" stroke-width="1.5"/><text x="720.0" y="153.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF" stroke="#000000" stroke-width="6" paint-order="stroke">Primul Pătrar</text><text x="720.0" y="177.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="17" fill="#94A3B8" stroke="#000000" stroke-width="5" paint-order="stroke">(90°)</text></g><g opacity="1.00"><circle cx="426.6" cy="153.7" r="42" fill="rgba(255,209,102,0.12)"/><circle cx="426.6" cy="153.7" r="31.0" fill="#111622" stroke="#FFD166" stroke-width="2.6"/>
+<path d="M 426.55,122.68 A 31.00,31.00 0 0,1 426.55,184.68 A 21.92,31.00 0 0,1 426.55,122.68 Z" fill="#E5E7EB"/>
+<circle cx="426.6" cy="153.7" r="31.0" fill="none" stroke="#FFD166" stroke-width="2.6"/><text x="378.6" y="117.7" text-anchor="end" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#FFD166">Giboasă crescătoare</text><text x="378.6" y="139.7" text-anchor="end" font-family="Inter, sans-serif" font-size="16" fill="#94A3B8">octant · 135°</text></g><g opacity="1.00"><circle cx="305.0" cy="305.0" r="31.0" fill="#111622" stroke="#94A3B8" stroke-width="1.5"/>
+<circle cx="305.0" cy="305.0" r="30.5" fill="#E5E7EB"/><text x="423.0" y="311.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF" stroke="#000000" stroke-width="6" paint-order="stroke">Lună Plină</text><text x="423.0" y="335.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="17" fill="#94A3B8" stroke="#000000" stroke-width="5" paint-order="stroke">(180°)</text></g><g opacity="1.00"><circle cx="426.6" cy="456.3" r="42" fill="rgba(255,209,102,0.12)"/><circle cx="426.6" cy="456.3" r="31.0" fill="#111622" stroke="#FFD166" stroke-width="2.6"/>
+<path d="M 426.55,425.32 A 31.00,31.00 0 0,0 426.55,487.32 A 21.92,31.00 0 0,0 426.55,425.32 Z" fill="#E5E7EB"/>
+<circle cx="426.6" cy="456.3" r="31.0" fill="none" stroke="#FFD166" stroke-width="2.6"/><text x="378.6" y="504.3" text-anchor="end" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#FFD166">Giboasă descrescătoare</text><text x="378.6" y="526.3" text-anchor="end" font-family="Inter, sans-serif" font-size="16" fill="#94A3B8">octant · 225°</text></g><g opacity="1.00"><circle cx="720.0" cy="519.0" r="31.0" fill="#111622" stroke="#94A3B8" stroke-width="1.5"/>
+<path d="M 720.00,488.00 A 31.00,31.00 0 0,0 720.00,550.00 L 720.00,488.00 Z" fill="#E5E7EB"/>
+<circle cx="720.0" cy="519.0" r="31.0" fill="none" stroke="#94A3B8" stroke-width="1.5"/><text x="720.0" y="451.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF" stroke="#000000" stroke-width="6" paint-order="stroke">Ultimul Pătrar</text><text x="720.0" y="475.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="17" fill="#94A3B8" stroke="#000000" stroke-width="5" paint-order="stroke">(270°)</text></g><g opacity="1.00"><circle cx="1013.4" cy="456.3" r="42" fill="rgba(255,209,102,0.12)"/><circle cx="1013.4" cy="456.3" r="31.0" fill="#111622" stroke="#FFD166" stroke-width="2.6"/>
+<path d="M 1013.45,425.32 A 31.00,31.00 0 0,0 1013.45,487.32 A 21.92,31.00 0 0,1 1013.45,425.32 Z" fill="#E5E7EB"/>
+<circle cx="1013.4" cy="456.3" r="31.0" fill="none" stroke="#FFD166" stroke-width="2.6"/><text x="1061.4" y="504.3" text-anchor="start" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#FFD166">Seceră descrescătoare</text><text x="1061.4" y="526.3" text-anchor="start" font-family="Inter, sans-serif" font-size="16" fill="#94A3B8">octant · 315°</text></g>
+  
+  <text x="154" y="297.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="19" font-weight="600" fill="#CBD5E1">Vizibilă</text>
+  <text x="154" y="321.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="19" font-weight="600" fill="#CBD5E1">toată noaptea</text>
+  <text x="1285" y="297.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="19" font-weight="600" fill="#94A3B8">Nu este</text>
+  <text x="1285" y="321.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="19" font-weight="600" fill="#94A3B8">vizibilă</text>
+
+
+  <circle cx="1525.0" cy="305.0" r="88" fill="rgba(255,209,102,0.12)"/>
+  <line x1="1581.0" y1="305.0" x2="1601.0" y2="305.0" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1576.7" y1="326.4" x2="1595.2" y2="334.1" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1564.6" y1="344.6" x2="1578.7" y2="358.7" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1546.4" y1="356.7" x2="1554.1" y2="375.2" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1525.0" y1="361.0" x2="1525.0" y2="381.0" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1503.6" y1="356.7" x2="1495.9" y2="375.2" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1485.4" y1="344.6" x2="1471.3" y2="358.7" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1473.3" y1="326.4" x2="1454.8" y2="334.1" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1469.0" y1="305.0" x2="1449.0" y2="305.0" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1473.3" y1="283.6" x2="1454.8" y2="275.9" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1485.4" y1="265.4" x2="1471.3" y2="251.3" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1503.6" y1="253.3" x2="1495.9" y2="234.8" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1525.0" y1="249.0" x2="1525.0" y2="229.0" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1546.4" y1="253.3" x2="1554.1" y2="234.8" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1564.6" y1="265.4" x2="1578.7" y2="251.3" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/><line x1="1576.7" y1="283.6" x2="1595.2" y2="275.9" stroke="#FFD166" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="1525.0" cy="305.0" r="48" fill="#FFD166"/>
+  <text x="1525.0" y="419.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="25" font-weight="700" fill="#FFD166">Soarele</text>
+</svg>
+    </div>
+    <div class="phases-text">
+      <p><strong class="gold">Octanții ($45^\circ, 135^\circ, 225^\circ, 315^\circ$):</strong> pozițiile intermediare dau fazele de <strong>seceră</strong> (mai puțin de jumătate luminat) și <strong>giboasă</strong> (mai mult de jumătate luminat), crescătoare spre Lună Plină și descrescătoare spre Lună Nouă.</p>
+    </div>
+  </section>
+
+  <section class="slide" id="slide-18">
+    <h2 class="h2">Metoda ceasului: răsărit, culminație și apus</h2>
+    <div class="split-vis-text">
+      <div class="vis-box">
+        <svg viewBox="0 0 900 720" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Metoda ceasului pentru orele de răsărit, culminație și apus ale Lunii">
+  <defs>
+    <marker id="arrSun18" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#FFD166"/>
+    </marker>
+    <marker id="arrRot18" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#5CB8FF"/>
+    </marker>
+  </defs>
+
+  <circle cx="385.0" cy="360.0" r="258.0" fill="none" stroke="rgba(255,255,255,0.24)" stroke-width="2.2" stroke-dasharray="7 6"/>
+  <line x1="497.0" y1="360.0" x2="613.0" y2="360.0" stroke="rgba(255,209,102,0.45)" stroke-width="1.8" stroke-dasharray="5 5"/>
+  <line x1="385.0" y1="248.0" x2="385.0" y2="132.0" stroke="rgba(92,184,255,0.55)" stroke-width="2.0" stroke-dasharray="5 5"/>
+  <line x1="273.0" y1="360.0" x2="157.0" y2="360.0" stroke="rgba(255,255,255,0.45)" stroke-width="1.8" stroke-dasharray="5 5"/>
+  <line x1="385.0" y1="472.0" x2="385.0" y2="588.0" stroke="rgba(255,255,255,0.35)" stroke-width="1.8" stroke-dasharray="5 5"/>
+
+  <line x1="870" y1="180" x2="775" y2="180" stroke="#FFD166" stroke-width="2.4" marker-end="url(#arrSun18)" opacity="0.82"/><line x1="870" y1="270" x2="775" y2="270" stroke="#FFD166" stroke-width="2.4" marker-end="url(#arrSun18)" opacity="0.82"/><line x1="870" y1="360" x2="775" y2="360" stroke="#FFD166" stroke-width="2.4" marker-end="url(#arrSun18)" opacity="0.82"/><line x1="870" y1="450" x2="775" y2="450" stroke="#FFD166" stroke-width="2.4" marker-end="url(#arrSun18)" opacity="0.82"/><line x1="870" y1="540" x2="775" y2="540" stroke="#FFD166" stroke-width="2.4" marker-end="url(#arrSun18)" opacity="0.82"/>
+  <text x="822" y="138" text-anchor="middle" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#FFD166">Soare</text>
+
+  <circle cx="385.0" cy="360.0" r="112.0" fill="#0D1729"/>
+  <path d="M 385.0,248.0 A 112.0,112.0 0 0,1 385.0,472.0 Z" fill="#1E4B7A"/>
+  <circle cx="385.0" cy="360.0" r="112.0" fill="none" stroke="#5CB8FF" stroke-width="3.0"/>
+
+  <path d="M 353.0,374.0 A 36,36 0 1,0 401.0,328.0" fill="none" stroke="#5CB8FF" stroke-width="2.4" marker-end="url(#arrRot18)"/>
+  <text x="385.0" y="367.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="16" font-weight="600" fill="#CBD5E1">Polul N</text>
+
+  <text x="485.0" y="368.0" text-anchor="end" font-family="Montserrat, sans-serif" font-size="23" font-weight="800" fill="#FFD166">12:00</text>
+  <text x="385.0" y="282.0" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="23" font-weight="800" fill="#5CB8FF">18:00</text>
+  <text x="285.0" y="368.0" text-anchor="start" font-family="Montserrat, sans-serif" font-size="23" font-weight="800" fill="#FFFFFF">00:00</text>
+  <text x="385.0" y="456.0" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="23" font-weight="800" fill="#CBD5E1">06:00</text>
+
+  <line x1="217.0" y1="248.0" x2="553.0" y2="248.0" stroke="#5CB8FF" stroke-width="2.6"/>
+  <circle cx="385.0" cy="248.0" r="6.5" fill="#FFFFFF" stroke="#5CB8FF" stroke-width="2.5"/>
+  <text x="209.0" y="255.0" text-anchor="end" font-family="Inter, sans-serif" font-size="18" font-weight="700" fill="#5CB8FF">Est (răsărit)</text>
+  <text x="561.0" y="255.0" text-anchor="start" font-family="Inter, sans-serif" font-size="18" font-weight="700" fill="#FFD166">Vest (apus)</text>
+
+  <circle cx="643.0" cy="360.0" r="24.0" fill="#111622" stroke="#FFD166" stroke-width="2.0"/>
+  <text x="643.0" y="322.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#FFD166">Lună Nouă</text>
+  <text x="643.0" y="410.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="17" fill="#CBD5E1">culm. 12:00</text>
+
+  <circle cx="385.0" cy="102.0" r="24.0" fill="#111622" stroke="#5CB8FF" stroke-width="2.2"/>
+<path d="M 385.00,78.00 A 24.00,24.00 0 0,1 385.00,126.00 L 385.00,78.00 Z" fill="#E5E7EB"/>
+<circle cx="385.0" cy="102.0" r="24.0" fill="none" stroke="#5CB8FF" stroke-width="2.2"/>
+  <text x="385.0" y="60.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="21" font-weight="700" fill="#5CB8FF">Primul Pătrar</text>
+  <text x="423.0" y="109.0" font-family="Inter, sans-serif" font-size="18" font-weight="600" fill="#5CB8FF">culm. 18:00</text>
+
+  <circle cx="127.0" cy="360.0" r="24.0" fill="#111622" stroke="#FFFFFF" stroke-width="2.2"/>
+<circle cx="127.0" cy="360.0" r="23.5" fill="#E5E7EB"/>
+  <text x="127.0" y="322.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">Lună Plină</text>
+  <text x="127.0" y="410.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="17" fill="#CBD5E1">culm. 00:00</text>
+
+  <circle cx="385.0" cy="618.0" r="24.0" fill="#111622" stroke="#CBD5E1" stroke-width="2.0"/>
+<path d="M 385.00,594.00 A 24.00,24.00 0 0,0 385.00,642.00 L 385.00,594.00 Z" fill="#E5E7EB"/>
+<circle cx="385.0" cy="618.0" r="24.0" fill="none" stroke="#CBD5E1" stroke-width="2.0"/>
+  <text x="385.0" y="672.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#CBD5E1">Ultimul Pătrar</text>
+  <text x="423.0" y="625.0" font-family="Inter, sans-serif" font-size="18" fill="#94A3B8">culm. 06:00</text>
+
+  <text x="385.0" y="708" text-anchor="middle" font-family="Inter, sans-serif" font-size="17" fill="#94A3B8">Ex.: la ora 18:00, Soarele apune (Vest), Primul Pătrar culminează, iar Luna Plină răsare (Est)!</text>
+</svg>
+      </div>
+      <div class="prose">
+        <p>Nu trebuie să memorezi mecanic orele de vizibilitate — le poți citi în 5 secunde transformând Pământul într-un <strong>ceas de 24 de ore</strong>:</p>
+        <p>Punctul de pe Pământ îndreptat spre Soare indică mereu <strong class="gold">12:00</strong> (amiaza). Rotind în sens direct (trigonometric): <strong class="sky">18:00</strong> (apus), <strong>00:00</strong> (miezul nopții), <strong>06:00</strong> (răsărit).</p>
+        <p><strong>Regula de aur:</strong> o fază a Lunii <strong>culminează</strong> (trece la Sud, cel mai sus pe cer) exact la ora din dreptul ei, <strong>răsare</strong> cu ~6 ore mai devreme și <strong>apune</strong> cu ~6 ore mai târziu!</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" id="slide-19">
+    <h2 class="h2">Orele fazelor principale și regula „Luna minte”</h2>
+    <div class="split-table-mnem">
+      <div class="table-col">
+        <table class="clean-table">
+          <thead>
+            <tr>
+              <th>Faza Lunii</th>
+              <th>Elongație</th>
+              <th>Răsare</th>
+              <th>Culminează</th>
+              <th>Apune</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong class="gold">Lună Nouă</strong></td>
+              <td>$0^\circ$</td>
+              <td>06:00</td>
+              <td><strong>12:00</strong></td>
+              <td>18:00</td>
+            </tr>
+            <tr>
+              <td><strong class="sky">Primul Pătrar</strong></td>
+              <td>$90^\circ$ E</td>
+              <td>12:00</td>
+              <td><strong>18:00</strong></td>
+              <td>00:00</td>
+            </tr>
+            <tr>
+              <td><strong>Lună Plină</strong></td>
+              <td>$180^\circ$</td>
+              <td>18:00</td>
+              <td><strong>00:00</strong></td>
+              <td>06:00</td>
+            </tr>
+            <tr>
+              <td><strong class="muted">Ultimul Pătrar</strong></td>
+              <td>$270^\circ$ ($90^\circ$ V)</td>
+              <td>00:00</td>
+              <td><strong>06:00</strong></td>
+              <td>12:00</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="table-note">Orele sunt ore locale solare aproximative (fără ora de vară); fiecare $+15^\circ$ spre Est adaugă exact $+1$ oră.</p>
+      </div>
+      <div class="mnem-col">
+        <h3 class="h3-sky" style="margin-bottom: 14px;">Trucul vizual în emisfera nordică</h3>
+        <div class="mnem-vis">
+          <svg viewBox="0 0 740 340" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Regula Luna minte: litera D crește, litera C descrește">
+  <circle cx="185.0" cy="140.0" r="68.0" fill="#111622" stroke="#5CB8FF" stroke-width="2.4"/>
+<path d="M 185.00,72.00 A 68.00,68.00 0 0,1 185.00,208.00 L 185.00,72.00 Z" fill="#E5E7EB"/>
+<circle cx="185.0" cy="140.0" r="68.0" fill="none" stroke="#5CB8FF" stroke-width="2.4"/>
+  <line x1="185.0" y1="54.0" x2="185.0" y2="226.0" stroke="#5CB8FF" stroke-width="2.6" stroke-dasharray="6 5"/>
+  <text x="185.0" y="266.0" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="28" font-weight="800" fill="#5CB8FF">Litera „D”</text>
+  <text x="185.0" y="298.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="22" font-weight="600" fill="#FFFFFF">Luna CREȘTE</text>
+  <text x="185.0" y="326.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="17" fill="#94A3B8">(partea dreaptă luminată)</text>
+
+  <circle cx="555.0" cy="140.0" r="68.0" fill="#111622" stroke="#FFD166" stroke-width="2.4"/>
+<path d="M 555.00,72.00 A 68.00,68.00 0 0,0 555.00,208.00 A 28.74,68.00 0 0,1 555.00,72.00 Z" fill="#E5E7EB"/>
+<circle cx="555.0" cy="140.0" r="68.0" fill="none" stroke="#FFD166" stroke-width="2.4"/>
+  <text x="555.0" y="266.0" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="28" font-weight="800" fill="#FFD166">Litera „C”</text>
+  <text x="555.0" y="298.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="22" font-weight="600" fill="#FFFFFF">Luna DESCREȘTE</text>
+  <text x="555.0" y="326.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="17" fill="#94A3B8">(partea stângă luminată)</text>
+</svg>
+        </div>
+        <p class="mnem-desc"><strong>„Luna minte!”</strong> Când discul luminos are forma literei <strong class="sky">D</strong>, Luna <em>crește</em> (nu descrește); când are forma literei <strong class="gold">C</strong>, Luna <em>descrește</em> (nu crește).</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" id="slide-20">
+    <h2 class="h2">Aplicația 2 — Faza Lunii din ora culminației superioare</h2>
+    <div class="problem-center-wrap">
+      <p class="lead-p">Într-o seară senină, observi că Luna trece la <strong>culminația superioară</strong> (traversează meridianul local, atingând înălțimea maximă deasupra orizontului sudic) exact la ora locală solară <strong>20:00</strong> (8 seara).</p>
+      <p class="question-highlight">În ce fază se află Luna în acea seară?</p>
+      <ul class="choices-clean choices-2x2">
+        <li>(a) &nbsp;Giboasă descrescătoare</li>
+        <li>(b) &nbsp;Seceră descrescătoare</li>
+        <li>(c) &nbsp;Giboasă crescătoare</li>
+        <li>(d) &nbsp;Seceră crescătoare</li>
+      </ul>
+    </div>
+    <div class="source-quiet">Sursă: Supernova Guide &middot; USAAAO NAO 2014, Q3</div>
+  </section>
+
+  <section class="slide" id="slide-21">
+    <h2 class="h2">Rezolvare — Aplicația 2</h2>
+    <div class="split-vis-text">
+      <div class="vis-box">
+        <svg viewBox="0 0 780 640" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Culminația la ora 20:00 corespunde fazei Giboasă crescătoare">
+  <circle cx="355.0" cy="325.0" r="226.0" fill="none" stroke="rgba(255,255,255,0.24)" stroke-width="2.2" stroke-dasharray="6 6"/>
+  <line x1="117.0" y1="325.0" x2="615.0" y2="325.0" stroke="rgba(255,255,255,0.24)" stroke-width="1.6" stroke-dasharray="5 5"/>
+  <line x1="355.0" y1="89.0" x2="355.0" y2="561.0" stroke="rgba(255,255,255,0.20)" stroke-width="1.6" stroke-dasharray="5 5"/>
+
+  <line x1="355.0" y1="325.0" x2="242.0" y2="129.3" stroke="#FFD166" stroke-width="3.0"/>
+
+  <!-- 120 deg arc & label cleanly OUTSIDE the arc! -->
+  <path d="M 499.0,325.0 A 144.0,144.0 0 0,0 283.0,200.3" fill="none" stroke="#FFD166" stroke-width="3.0"/>
+  <text x="483.0" y="201.0" font-family="Inter, sans-serif" font-size="23" font-weight="700" fill="#FFD166" stroke="#000000" stroke-width="5" paint-order="stroke">120° Est</text>
+  <text x="483.0" y="227.0" font-family="Inter, sans-serif" font-size="18" fill="#CBD5E1" stroke="#000000" stroke-width="5" paint-order="stroke">(+8 ore față de Soare)</text>
+
+  <circle cx="355.0" cy="325.0" r="96.0" fill="#0D1729"/>
+  <path d="M 355.0,229.0 A 96.0,96.0 0 0,1 355.0,421.0 Z" fill="#1E4B7A"/>
+  <circle cx="355.0" cy="325.0" r="96.0" fill="none" stroke="#5CB8FF" stroke-width="2.6"/>
+  <text x="441.0" y="332.0" text-anchor="end" font-family="Montserrat, sans-serif" font-size="20" font-weight="700" fill="#FFD166">12:00</text>
+  <text x="355.0" y="257.0" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="20" font-weight="700" fill="#5CB8FF">18:00</text>
+  <text x="269.0" y="332.0" text-anchor="start" font-family="Montserrat, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">00:00</text>
+  <text x="355.0" y="407.0" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="20" font-weight="700" fill="#94A3B8">06:00</text>
+
+  <circle cx="307.0" cy="241.9" r="7" fill="#FFD166"/>
+
+  <circle cx="355.0" cy="99.0" r="20.0" fill="#111622" stroke="#5CB8FF" stroke-width="1.8"/>
+<path d="M 355.00,79.00 A 20.00,20.00 0 0,1 355.00,119.00 L 355.00,79.00 Z" fill="#E5E7EB"/>
+<circle cx="355.0" cy="99.0" r="20.0" fill="none" stroke="#5CB8FF" stroke-width="1.8"/>
+  <text x="355.0" y="67.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="18" font-weight="600" fill="#5CB8FF">Primul Pătrar (18:00)</text>
+
+  <circle cx="129.0" cy="325.0" r="20.0" fill="#111622" stroke="#FFFFFF" stroke-width="1.8"/>
+<circle cx="129.0" cy="325.0" r="19.5" fill="#E5E7EB"/>
+  <text x="129.0" y="371.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="18" font-weight="600" fill="#FFFFFF">Lună Plină</text>
+  <text x="129.0" y="393.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="16" fill="#94A3B8">(00:00)</text>
+
+  <circle cx="242.0" cy="129.3" r="38" fill="rgba(255,209,102,0.16)"/>
+  <circle cx="242.0" cy="129.3" r="27.0" fill="#111622" stroke="#FFD166" stroke-width="2.8"/>
+<path d="M 242.00,102.28 A 27.00,27.00 0 0,1 242.00,156.28 A 13.50,27.00 0 0,1 242.00,102.28 Z" fill="#E5E7EB"/>
+<circle cx="242.0" cy="129.3" r="27.0" fill="none" stroke="#FFD166" stroke-width="2.8"/>
+  <text x="204.0" y="115.3" text-anchor="end" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#FFD166">Ora 20:00</text>
+  <text x="204.0" y="143.3" text-anchor="end" font-family="Inter, sans-serif" font-size="20" font-weight="600" fill="#FFFFFF">Giboasă</text>
+  <text x="204.0" y="167.3" text-anchor="end" font-family="Inter, sans-serif" font-size="20" font-weight="600" fill="#FFFFFF">crescătoare</text>
+
+  <text x="760" y="309.0" text-anchor="end" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#FFD166">→ Soare</text>
+</svg>
+      </div>
+      <div class="prose">
+        <p>Folosim <strong>metoda ceasului</strong>: Soarele culminează la ora locală solară <strong>12:00</strong>.</p>
+        <p>Luna culminează la ora <strong class="gold">20:00</strong> — adică cu <strong>8 ore după Soare</strong>, ceea ce corespunde unei elongații de $8 \times 15^\circ = 120^\circ$ spre Est față de Soare.</p>
+        <p>Comparăm cu orele de culminație ale fazelor principale:</p>
+        <div class="eq-white-left eq-sub">$$\underbrace{18:00}_{\text{Primul Pătrar } (90^\circ)} \; < \; \mathbf{20:00} \; < \; \underbrace{00:00}_{\text{Lună Plină } (180^\circ)}$$</div>
+        <p>Aflată între Primul Pătrar și Lună Plină, Luna este în faza de <strong class="gold">giboasă crescătoare</strong> &rarr; <strong>varianta (c)</strong>.</p>
+      </div>
+    </div>
+    <div class="source-quiet">Sursă: Supernova Guide &middot; USAAAO NAO 2014, Q3</div>
+  </section>
+
+  <section class="slide" id="slide-22">
+    <h2 class="h2">Rotația proprie a Lunii: De ce vedem aceeași față?</h2>
+    <div class="split-text-photo">
+      <div class="prose">
+        <p>Observațiile astronomice arată că mările lunare și craterele nu își schimbă poziția față de centrul discului lunar: satelitul nostru îi prezintă Pământului permanent <strong>aceeași emisferă</strong> (<em>fața vizibilă</em>).</p>
+        <p><strong class="gold">Atenție la o confuzie foarte frecventă:</strong> acest lucru <strong>nu</strong> înseamnă că Luna nu se rotește în jurul axei sale!</p>
+        <p>Dimpotrivă, dacă Luna <em>nu</em> s-ar roti deloc față de stele, pe parcursul unei luni am vedea succesiv toate părțile ei — inclusiv fața îndepărtată.</p>
+      </div>
+      <figure class="photo-col-center">
+        <img class="photo-space-globe" src="photos/lro_full_moon.jpg" alt="Fața vizibilă a Lunii — NASA LRO"/>
+        <figcaption>Aceleași formațiuni (Marea Liniștii, craterul Tycho) rămân orientate spre Pământ &middot; NASA / LRO</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="slide" id="slide-23">
+    <h2 class="h2">Rotația sincronă a Lunii</h2>
+    <div class="split-vis-text">
+      <div class="vis-box">
+        <svg viewBox="0 0 940 680" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rotația sincronă a Lunii în jurul propriei axe">
+  <defs>
+    <marker id="arrG23" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#FFD166"/>
+    </marker>
+    <marker id="arrS23" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#5CB8FF"/>
+    </marker>
+  </defs>
+
+  <circle cx="470.0" cy="324.0" r="198.0" fill="none" stroke="rgba(92,184,255,0.34)" stroke-width="2.6"/>
+  <path d="M 653.6,249.8 A 198.0,198.0 0 0,0 544.2,140.4"
+        fill="none" stroke="#5CB8FF" stroke-width="3.0" marker-end="url(#arrS23)"/>
+  <path d="M 395.8,140.4 A 198.0,198.0 0 0,0 286.4,249.8"
+        fill="none" stroke="#5CB8FF" stroke-width="3.0" marker-end="url(#arrS23)"/>
+
+  <circle cx="470.0" cy="324.0" r="52" fill="rgba(92,184,255,0.16)"/>
+  <circle cx="470.0" cy="324.0" r="35" fill="#5CB8FF" stroke="#FFFFFF" stroke-width="2"/>
+  <text x="470.0" y="331.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="19" font-weight="700" fill="#000000">Pământ</text>
+
+  
+  <circle cx="668.0" cy="324.0" r="33.0" fill="#242C3D" stroke="#94A3B8" stroke-width="2"/>
+  <path d="M 668.0,357.0 A 33.0,33.0 0 0,1 668.0,291.0 Z" fill="#CBD5E1"/>
+  <line x1="668.0" y1="324.0" x2="617.0" y2="324.0" stroke="#FFD166" stroke-width="3.4" marker-end="url(#arrG23)"/>
+  <circle cx="635.0" cy="324.0" r="5.5" fill="#FFD166"/>
+  <text x="722.0" y="318.0" text-anchor="start" font-family="Inter, sans-serif" font-size="21" font-weight="700" fill="#FFFFFF">t = 0</text>
+  <text x="722.0" y="342.0" text-anchor="start" font-family="Inter, sans-serif" font-size="18" fill="#FFD166">rotație 0°</text>
+
+  <circle cx="470.0" cy="126.0" r="33.0" fill="#242C3D" stroke="#94A3B8" stroke-width="2"/>
+  <path d="M 503.0,126.0 A 33.0,33.0 0 0,1 437.0,126.0 Z" fill="#CBD5E1"/>
+  <line x1="470.0" y1="126.0" x2="470.0" y2="177.0" stroke="#FFD166" stroke-width="3.4" marker-end="url(#arrG23)"/>
+  <circle cx="470.0" cy="159.0" r="5.5" fill="#FFD166"/>
+  <text x="470.0" y="50.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="21" font-weight="700" fill="#FFFFFF">t = T / 4</text>
+  <text x="470.0" y="74.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="18" fill="#FFD166">rotație 90°</text>
+
+  <circle cx="272.0" cy="324.0" r="33.0" fill="#242C3D" stroke="#94A3B8" stroke-width="2"/>
+  <path d="M 272.0,291.0 A 33.0,33.0 0 0,1 272.0,357.0 Z" fill="#CBD5E1"/>
+  <line x1="272.0" y1="324.0" x2="323.0" y2="324.0" stroke="#FFD166" stroke-width="3.4" marker-end="url(#arrG23)"/>
+  <circle cx="305.0" cy="324.0" r="5.5" fill="#FFD166"/>
+  <text x="218.0" y="318.0" text-anchor="end" font-family="Inter, sans-serif" font-size="21" font-weight="700" fill="#FFFFFF">t = T / 2</text>
+  <text x="218.0" y="342.0" text-anchor="end" font-family="Inter, sans-serif" font-size="18" fill="#FFD166">rotație 180°</text>
+
+  <circle cx="470.0" cy="522.0" r="33.0" fill="#242C3D" stroke="#94A3B8" stroke-width="2"/>
+  <path d="M 437.0,522.0 A 33.0,33.0 0 0,1 503.0,522.0 Z" fill="#CBD5E1"/>
+  <line x1="470.0" y1="522.0" x2="470.0" y2="471.0" stroke="#FFD166" stroke-width="3.4" marker-end="url(#arrG23)"/>
+  <circle cx="470.0" cy="489.0" r="5.5" fill="#FFD166"/>
+  <text x="470.0" y="586.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="21" font-weight="700" fill="#FFFFFF">t = 3T / 4</text>
+  <text x="470.0" y="610.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="18" fill="#FFD166">rotație 270°</text>
+
+
+  <text x="470.0" y="666" text-anchor="middle" font-family="Inter, sans-serif" font-size="18" fill="#CBD5E1">Săgeata aurie arată spre Pământ la fiecare pas → se rotește cu 360° o dată la 27,32 zile!</text>
+</svg>
+      </div>
+      <div class="prose">
+        <p>Ca urmare a interacțiunii gravitaționale (mareice) cu Pământul, mișcarea de rotație proprie a Lunii s-a <strong>sincronizat</strong> exact cu mișcarea sa de revoluție orbitală:</p>
+        <div class="eq-hero-left">$$T_{\text{rotație}} = T_{\text{revoluție}} = 27{,}32\,\text{zile}$$</div>
+        <p>În intervalul în care Luna parcurge un sfert de orbită ($90^\circ$), ea se rotește exact cu $90^\circ$ în jurul propriei axe — menținând permanent aceeași emisferă îndreptată spre noi.</p>
+        <p class="muted">Atenție: „fața nevăzută” a Lunii nu este mereu întunecată! La Lună Nouă, tocmai fața nevăzută de pe Pământ este complet iluminată de Soare.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" id="slide-24">
+    <h2 class="h2">Librațiile Lunii: De ce vedem ~59% din suprafață?</h2>
+    <div class="split-text-photo">
+      <div class="prose">
+        <p>Geometric, într-un singur moment putem observa cel mult <strong>50%</strong> din suprafața unei sfere (o emisferă).</p>
+        <p>Totuși, urmărind Luna pe parcursul mai multor luni, astronomii au constatat că putem explora de pe Pământ aproximativ <strong class="gold">59–60%</strong> din suprafața lunară!</p>
+        <p>Fenomenul poartă numele de <strong class="sky">librații</strong> (balansuri aparente) ale Lunii: discul lunar pare să se clatine ușor atât de la Est la Vest, cât și de la Nord la Sud, lăsându-ne să „tragem cu ochiul” dincolo de marginile feței vizibile.</p>
+      </div>
+      <figure class="photo-col-center">
+        <div class="libration-stage">
+          <img class="photo-space-globe" src="photos/lro_full_moon.jpg" alt="Luna Plină cu direcțiile de librație"/>
+          <svg class="libration-overlay" viewBox="0 0 680 680" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Direcțiile de librație în longitudine și latitudine">
+  <defs>
+    <marker id="arrG24" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#FFD166"/>
+    </marker>
+    <marker id="arrS24" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#5CB8FF"/>
+    </marker>
+  </defs>
+  <!-- Horizontal (Longitude ±7,9°) curved arrow above/below center -->
+  <path d="M 105,340 L 42,340" stroke="#FFD166" stroke-width="3.2" marker-end="url(#arrG24)"/>
+  <path d="M 575,340 L 638,340" stroke="#FFD166" stroke-width="3.2" marker-end="url(#arrG24)"/>
+  <text x="646" y="316" text-anchor="end" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#FFD166" stroke="#000000" stroke-width="4" paint-order="stroke">Est–Vest</text>
+  <text x="646" y="378" text-anchor="end" font-family="Inter, sans-serif" font-size="19" font-weight="700" fill="#FFD166" stroke="#000000" stroke-width="4" paint-order="stroke">±7,9°</text>
+
+  <!-- Vertical (Latitude ±6,7°) arrows top/bottom -->
+  <path d="M 340,104 L 340,42" stroke="#5CB8FF" stroke-width="3.2" marker-end="url(#arrS24)"/>
+  <path d="M 340,576 L 340,638" stroke="#5CB8FF" stroke-width="3.2" marker-end="url(#arrS24)"/>
+  <text x="360" y="64" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#5CB8FF" stroke="#000000" stroke-width="4" paint-order="stroke">Nord–Sud (±6,7°)</text>
+</svg>
+        </div>
+        <figcaption>Balansul aparent în longitudine ($\pm 7{,}9^\circ$) și latitudine ($\pm 6{,}7^\circ$) &middot; Imagine de bază: NASA / LRO</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="slide" id="slide-25">
+    <h2 class="h2">Librația în longitudine și librația în latitudine</h2>
+    <div class="two-col-vis">
+      <div class="col-vis-block">
+        <h3 class="h3-gold">Librația în longitudine ($\pm 7{,}9^\circ$)</h3>
+        <div class="mini-vis"><svg viewBox="0 0 760 420" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Librația în longitudine">
+  <defs>
+    <marker id="arrG25" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#FFD166"/>
+    </marker>
+  </defs>
+
+  <ellipse cx="365.0" cy="178.0" rx="178.0" ry="161.5" fill="rgba(92,184,255,0.05)" stroke="#5CB8FF" stroke-width="2.6"/>
+
+  <circle cx="290.2" cy="178.0" r="18" fill="#5CB8FF" stroke="#FFFFFF" stroke-width="1.6"/>
+  <text x="290.2" y="150.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="19" font-weight="700" fill="#5CB8FF">Pământ</text>
+
+  <line x1="290.2" y1="178.0" x2="369.0" y2="339.5" stroke="rgba(255,255,255,0.48)" stroke-width="1.8" stroke-dasharray="5 5"/>
+
+  <!-- Moon at Perigee -->
+  <circle cx="187.0" cy="178.0" r="19" fill="#CBD5E1" stroke="#FFFFFF" stroke-width="1.8"/>
+  <line x1="187.0" y1="178.0" x2="221.0" y2="178.0" stroke="#FFD166" stroke-width="3" marker-end="url(#arrG25)"/>
+  <text x="161.0" y="174.0" text-anchor="end" font-family="Inter, sans-serif" font-size="18" font-weight="700" fill="#FFFFFF">Perigeu</text>
+  <text x="161.0" y="196.0" text-anchor="end" font-family="Inter, sans-serif" font-size="16" fill="#94A3B8">(t = 0)</text>
+
+  <!-- Moon at T/4: uniform spin arrow straight UP, Earth is UP-LEFT! -->
+  <circle cx="369.0" cy="339.5" r="20" fill="#CBD5E1" stroke="#FFFFFF" stroke-width="1.8"/>
+  <line x1="369.0" y1="339.5" x2="369.0" y2="297.5" stroke="#FFD166" stroke-width="3.2" marker-end="url(#arrG25)"/>
+  <line x1="391.0" y1="341.5" x2="508" y2="341.5" stroke="rgba(255,209,102,0.55)" stroke-width="1.6" stroke-dasharray="4 4"/>
+  <text x="518" y="321.5" font-family="Inter, sans-serif" font-size="19" font-weight="700" fill="#FFD166" stroke="#000000" stroke-width="5" paint-order="stroke">t = T / 4</text>
+  <text x="518" y="345.5" font-family="Inter, sans-serif" font-size="16" fill="#CBD5E1" stroke="#000000" stroke-width="5" paint-order="stroke">rotație proprie: 90°</text>
+  <text x="518" y="367.5" font-family="Inter, sans-serif" font-size="16" fill="#5CB8FF" stroke="#000000" stroke-width="5" paint-order="stroke">orbită parcursă: &gt; 90°</text>
+
+  <text x="380.0" y="408" text-anchor="middle" font-family="Inter, sans-serif" font-size="17" fill="#94A3B8">Săgeata aurie nu mai țintește exact spre Pământ → vedem până la ±7,9° în Est/Vest</text>
+</svg></div>
+        <p>Luna se rotește în jurul propriei axe cu viteză unghiulară <strong>uniformă</strong>, dar se mișcă pe elipsă cu viteză <strong>neuniformă</strong> (Legea a II-a a lui Kepler: mai repede la perigeu, mai încet la apogeu). Astfel, cele două mișcări se decalează ușor, expunând fâșii suplimentare la Est și la Vest.</p>
+      </div>
+      <div class="col-vis-block">
+        <h3 class="h3-sky">Librația în latitudine ($\pm 6{,}7^\circ$)</h3>
+        <div class="mini-vis"><svg viewBox="0 0 760 420" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Librația în latitudine datorată înclinării axei Lunii cu 6,68 grade">
+  <line x1="65" y1="200.0" x2="695" y2="200.0" stroke="rgba(92,184,255,0.45)" stroke-width="2.4" stroke-dasharray="8 6"/>
+
+  <circle cx="380.0" cy="200.0" r="22" fill="#5CB8FF" stroke="#FFFFFF" stroke-width="1.8"/>
+  <text x="380.0" y="250.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="19" font-weight="700" fill="#5CB8FF">Pământ</text>
+
+  <line x1="140.0" y1="122.0" x2="140.0" y2="278.0" stroke="rgba(255,255,255,0.25)" stroke-width="1.4" stroke-dasharray="4 4"/>
+  <circle cx="140.0" cy="200.0" r="46.0" fill="#CBD5E1" stroke="#FFFFFF" stroke-width="2"/>
+  <line x1="112.3" y1="268.6" x2="167.7" y2="131.4" stroke="#FFD166" stroke-width="3.0"/>
+  <circle cx="157.2" cy="157.3" r="5.5" fill="#FFD166"/>
+  <text x="175.7" y="135.4" font-family="Inter, sans-serif" font-size="18" font-weight="700" fill="#FFD166">Pol N</text>
+  <text x="140.0" y="308.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="18" font-weight="600" fill="#FFFFFF">Vedem peste Polul Nord</text>
+
+  <line x1="620.0" y1="122.0" x2="620.0" y2="278.0" stroke="rgba(255,255,255,0.25)" stroke-width="1.4" stroke-dasharray="4 4"/>
+  <circle cx="620.0" cy="200.0" r="46.0" fill="#CBD5E1" stroke="#FFFFFF" stroke-width="2"/>
+  <line x1="592.3" y1="268.6" x2="647.7" y2="131.4" stroke="#FFD166" stroke-width="3.0"/>
+  <circle cx="602.8" cy="242.7" r="5.5" fill="#5CB8FF"/>
+  <text x="582.3" y="272.6" text-anchor="end" font-family="Inter, sans-serif" font-size="18" font-weight="700" fill="#5CB8FF">Pol S</text>
+  <text x="620.0" y="308.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="18" font-weight="600" fill="#FFFFFF">Vedem peste Polul Sud</text>
+
+  <text x="124.0" y="112.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="19" font-weight="700" fill="#FFD166">6,68°</text>
+  <text x="380.0" y="408" text-anchor="middle" font-family="Inter, sans-serif" font-size="17" fill="#94A3B8">Axa de rotație își păstrează orientarea în spațiu (paralelă cu ea însăși)</text>
+</svg></div>
+        <p>Axa de rotație a Lunii este înclinată cu <strong class="sky">$6{,}68^\circ$</strong> față de perpendiculara pe planul orbitei și își păstrează orientarea fixă în spațiu. Într-o jumătate de lună vedem ușor peste Polul Nord lunar, iar în cealaltă jumătate peste Polul Sud.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide slide-deep" id="slide-26">
+    <h2 class="h2">De ce nu avem eclipse în fiecare lună?</h2>
+    <div class="split-vis-text">
+      <div class="vis-box">
+        <svg viewBox="0 0 900 680" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cele două sezoane de eclipse pe an">
+  <ellipse cx="450.0" cy="340.0" rx="315.0" ry="215.0" fill="none" stroke="rgba(255,255,255,0.26)" stroke-width="2.2" stroke-dasharray="8 6"/>
+  <line x1="40.0" y1="340.0" x2="860.0" y2="340.0" stroke="rgba(255,209,102,0.34)" stroke-width="2.0" stroke-dasharray="10 6"/>
+
+  <circle cx="450.0" cy="340.0" r="54" fill="rgba(255,209,102,0.16)"/>
+  <circle cx="450.0" cy="340.0" r="34" fill="#FFD166"/>
+  <text x="450.0" y="400.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#FFD166">Soare</text>
+
+  
+  <g opacity="1.0">
+    <ellipse cx="135.0" cy="340.0" rx="86" ry="30" transform="rotate(-14 135.0 340.0)" fill="none" stroke="#FFD166" stroke-width="2.4"/>
+    <line x1="39.0" y1="340.0" x2="231.0" y2="340.0" stroke="#FFD166" stroke-width="2.2" stroke-dasharray="6 4"/>
+    <circle cx="51.0" cy="340.0" r="5.5" fill="#FFD166"/>
+    <circle cx="219.0" cy="340.0" r="5.5" fill="#FFD166"/>
+    <circle cx="135.0" cy="340.0" r="14" fill="#5CB8FF" stroke="#FFFFFF" stroke-width="1.5"/>
+  </g>
+  <text x="135.0" y="272.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="21" font-weight="700" fill="#FFD166">Sezon de eclipse</text>
+  <text x="135.0" y="414.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="17" fill="#CBD5E1">linia nodurilor spre Soare</text>
+
+  
+  <g opacity="1.0">
+    <ellipse cx="765.0" cy="340.0" rx="86" ry="30" transform="rotate(-14 765.0 340.0)" fill="none" stroke="#FFD166" stroke-width="2.4"/>
+    <line x1="669.0" y1="340.0" x2="861.0" y2="340.0" stroke="#FFD166" stroke-width="2.2" stroke-dasharray="6 4"/>
+    <circle cx="681.0" cy="340.0" r="5.5" fill="#FFD166"/>
+    <circle cx="849.0" cy="340.0" r="5.5" fill="#FFD166"/>
+    <circle cx="765.0" cy="340.0" r="14" fill="#5CB8FF" stroke="#FFFFFF" stroke-width="1.5"/>
+  </g>
+  <text x="765.0" y="272.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="21" font-weight="700" fill="#FFD166">Sezon de eclipse</text>
+  <text x="765.0" y="414.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="17" fill="#CBD5E1">(~6 luni mai târziu)</text>
+
+  
+  <g opacity="0.65">
+    <ellipse cx="450.0" cy="125.0" rx="86" ry="30" transform="rotate(-14 450.0 125.0)" fill="none" stroke="#5CB8FF" stroke-width="2.4"/>
+    <line x1="354.0" y1="125.0" x2="546.0" y2="125.0" stroke="#94A3B8" stroke-width="2.2" stroke-dasharray="6 4"/>
+    <circle cx="366.0" cy="125.0" r="5.5" fill="#94A3B8"/>
+    <circle cx="534.0" cy="125.0" r="5.5" fill="#94A3B8"/>
+    <circle cx="450.0" cy="125.0" r="14" fill="#5CB8FF" stroke="#FFFFFF" stroke-width="1.5"/>
+  </g>
+  <text x="450.0" y="69.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="20" font-weight="600" fill="#94A3B8">Fără eclipse</text>
+  <text x="558.0" y="131.0" font-family="Inter, sans-serif" font-size="16" fill="#94A3B8">nodurile nu vizează Soarele</text>
+
+  
+  <g opacity="0.65">
+    <ellipse cx="450.0" cy="555.0" rx="86" ry="30" transform="rotate(-14 450.0 555.0)" fill="none" stroke="#5CB8FF" stroke-width="2.4"/>
+    <line x1="354.0" y1="555.0" x2="546.0" y2="555.0" stroke="#94A3B8" stroke-width="2.2" stroke-dasharray="6 4"/>
+    <circle cx="366.0" cy="555.0" r="5.5" fill="#94A3B8"/>
+    <circle cx="534.0" cy="555.0" r="5.5" fill="#94A3B8"/>
+    <circle cx="450.0" cy="555.0" r="14" fill="#5CB8FF" stroke="#FFFFFF" stroke-width="1.5"/>
+  </g>
+  <text x="450.0" y="623.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="20" font-weight="600" fill="#94A3B8">Fără eclipse</text>
+
+  <text x="450.0" y="668" text-anchor="middle" font-family="Inter, sans-serif" font-size="17" fill="#94A3B8">Linia nodurilor își păstrează aproape constant direcția în spațiu pe parcursul anului</text>
+</svg>
+      </div>
+      <div class="prose">
+        <p>Dacă orbita Lunii ar fi în același plan cu ecliptica, am avea o eclipsă de Soare la fiecare Lună Nouă și o eclipsă de Lună la fiecare Lună Plină.</p>
+        <p>Din cauza înclinării de <strong class="sky">$5{,}145^\circ$</strong>, pentru a se produce o eclipsă trebuie îndeplinite <strong>simultan două condiții</strong>:</p>
+        <p><strong class="gold">1. Faza potrivită:</strong> <em>Lună Nouă</em> (pentru eclipsă de Soare) sau <em>Lună Plină</em> (pentru eclipsă de Lună).</p>
+        <p><strong class="gold">2. Apropierea de un nod:</strong> linia nodurilor trebuie să fie îndreptată spre Soare — ceea ce se întâmplă de aproximativ <strong>2 ori pe an</strong> (<em>sezoane de eclipse</em>, la ~173,3 zile interval).</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" id="slide-27">
+    <h2 class="h2">Ocultații și geometria eclipsei de Soare</h2>
+    <div class="top-vis-mid">
+      <svg viewBox="0 0 1640 490" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Geometria eclipsei de Soare: umbră și penumbră">
+  <polygon points="920.0,178.3 1263.0,100.9 1263.0,339.1 920.0,261.7" fill="rgba(148,163,184,0.16)"/>
+  <polygon points="920.0,178.3 1263.0,216.3 1263.0,223.7 920.0,261.7" fill="rgba(8,10,18,0.92)" stroke="#FFFFFF" stroke-width="2.0"/>
+
+  <line x1="195.0" y1="98.0" x2="1263.0" y2="216.3" stroke="#FFD166" stroke-width="2.2"/>
+  <line x1="195.0" y1="342.0" x2="1263.0" y2="223.7" stroke="#FFD166" stroke-width="2.2"/>
+
+  <line x1="195.0" y1="98.0" x2="1263.0" y2="339.1" stroke="#FFD166" stroke-width="1.5" stroke-dasharray="7 6" opacity="0.58"/>
+  <line x1="195.0" y1="342.0" x2="1263.0" y2="100.9" stroke="#FFD166" stroke-width="1.5" stroke-dasharray="7 6" opacity="0.58"/>
+
+  <circle cx="195.0" cy="220.0" r="142.0" fill="rgba(255,209,102,0.12)"/>
+  <circle cx="195.0" cy="220.0" r="122.0" fill="#FFD166" stroke="#F59E0B" stroke-width="2"/>
+  <text x="195.0" y="229.0" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="28" font-weight="800" fill="#000000">Soare</text>
+
+  <circle cx="920.0" cy="220.0" r="41.7" fill="#111622"/><path d="M 920.0,178.3 A 41.7,41.7 0 0,0 920.0,261.7 Z" fill="#E5E7EB"/><circle cx="920.0" cy="220.0" r="41.7" fill="none" stroke="#FFFFFF" stroke-width="2.0"/>
+  <text x="920.0" y="152.3" text-anchor="middle" font-family="Inter, sans-serif" font-size="23" font-weight="700" fill="#FFFFFF">Luna</text>
+  <text x="920.0" y="299.7" text-anchor="middle" font-family="Inter, sans-serif" font-size="18" fill="#94A3B8">(Lună Nouă)</text>
+
+  <circle cx="1355.0" cy="220.0" r="94.0" fill="#0D192B"/>
+  <path d="M 1355.0,126.0 A 94.0,94.0 0 0,0 1355.0,314.0 Z" fill="#2A6FB0"/>
+  <circle cx="1355.0" cy="220.0" r="94.0" fill="none" stroke="#5CB8FF" stroke-width="2.4"/>
+  <ellipse cx="1265.0" cy="220.0" rx="5" ry="9.0" fill="#000000" stroke="#FFD166" stroke-width="2.2"/>
+  <text x="1377.0" y="228.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="23" font-weight="700" fill="#FFFFFF">Pământ</text>
+
+  <line x1="1120" y1="220.0" x2="1120" y2="102.0" stroke="#FFFFFF" stroke-width="1.6"/>
+  <text x="1120" y="68.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="23" font-weight="700" fill="#FFFFFF">Con de umbră</text>
+  <text x="1120" y="94.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="18" fill="#FFD166">eclipsă totală (bandă ~100–250 km)</text>
+
+  <line x1="1145" y1="282.0" x2="1145" y2="356.0" stroke="#94A3B8" stroke-width="1.6"/>
+  <text x="1145" y="386.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="23" font-weight="700" fill="#CBD5E1">Penumbră</text>
+  <text x="1145" y="412.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="18" fill="#94A3B8">eclipsă parțială (zonă de mii de km)</text>
+
+  <text x="820.0" y="478" text-anchor="middle" font-family="Inter, sans-serif" font-size="16" fill="#94A3B8">Schemă neproporțională — distanțele și dimensiunile sunt ajustate pentru a evidenția conurile de umbră</text>
+</svg>
+    </div>
+    <div class="bottom-prose-2col">
+      <p>Când Luna, deplasându-se pe cer, trece prin fața unei stele sau a unei planete și o acoperă temporar, fenomenul se numește <strong>ocultație</strong>. Cronometrarea exactă a ocultațiilor ajută la studiul orbitei și al reliefului marginii Lunii.</p>
+      <p><strong>Eclipsa de Soare</strong> este ocultația Soarelui de către Lună (doar la <strong class="gold">Lună Nouă</strong>). Observatorii din <strong>penumbră</strong> văd o eclipsă parțială, iar cei aflați în vârful îngust al <strong>conului de umbră</strong> văd o eclipsă totală.</p>
+    </div>
+  </section>
+
+  <section class="slide" id="slide-28">
+    <h2 class="h2">Tipuri de eclipse de Soare: Eclipsa parțială</h2>
+    <div class="solar-trio">
+      <figure class="trio-item trio-active">
+        <img src="photos/solar_partial.jpg" alt="Eclipsă parțială"/>
+        <div class="trio-label gold">Eclipsă parțială</div>
+        <div class="trio-sub">Observatorul în penumbră</div>
+      </figure>
+      <figure class="trio-item trio-dim">
+        <img src="photos/solar_annular.jpg" alt="Eclipsă inelară"/>
+        <div class="trio-label muted">Eclipsă inelară</div>
+        <div class="trio-sub">Lună spre apogeu · antiumbră</div>
+      </figure>
+      <figure class="trio-item trio-dim">
+        <img src="photos/solar_total.jpg" alt="Eclipsă totală"/>
+        <div class="trio-label muted">Eclipsă totală</div>
+        <div class="trio-sub">Lună spre perigeu · umbră totală</div>
+      </figure></div>
+    <div class="trio-explain">
+      <p><strong class="gold">Eclipsa de Soare parțială</strong> se produce atunci când Luna se interpune între Soare și Pământ, dar acoperă doar o parte din discul solar. Observatorul se află în zona de <strong>penumbră</strong> a Lunii (sau axa conului de umbră trece pe lângă Pământ).</p>
+      <p class="muted">Atenție: în timpul oricărei faze parțiale sau inelare, observarea Soarelui se face exclusiv prin filtre solare certificate!</p>
+    </div>
+    <div class="source-quiet">Imagini: NASA Langley (2024) &middot; Wikimedia Commons (CC BY-SA 3.0) &middot; NASA Glenn / J. Salkin (2024)</div>
+  </section>
+
+  <section class="slide" id="slide-29">
+    <h2 class="h2">Tipuri de eclipse de Soare: Eclipsa inelară</h2>
+    <div class="solar-trio">
+      <figure class="trio-item trio-dim">
+        <img src="photos/solar_partial.jpg" alt="Eclipsă parțială"/>
+        <div class="trio-label muted">Eclipsă parțială</div>
+        <div class="trio-sub">Observatorul în penumbră</div>
+      </figure>
+      <figure class="trio-item trio-active">
+        <img src="photos/solar_annular.jpg" alt="Eclipsă inelară"/>
+        <div class="trio-label gold">Eclipsă inelară</div>
+        <div class="trio-sub">Lună spre apogeu · antiumbră</div>
+      </figure>
+      <figure class="trio-item trio-dim">
+        <img src="photos/solar_total.jpg" alt="Eclipsă totală"/>
+        <div class="trio-label muted">Eclipsă totală</div>
+        <div class="trio-sub">Lună spre perigeu · umbră totală</div>
+      </figure></div>
+    <div class="trio-explain">
+      <p><strong class="gold">Eclipsa de Soare inelară</strong> apare atunci când Luna se află aproape de <strong>apogeu</strong> ($r_a \approx 405\,500\,\text{km}$), având un diametru aparent mai mic decât al Soarelui ($29{,}5'$ față de $32'$).</p>
+      <p>Vârful conului de umbră se termină înainte de a ajunge la Pământ; observatorul situat în prelungirea conului (<strong>antiumbră</strong>) vede un inel strălucitor neacoperit — celebru sub numele de <em>„inelul de foc”</em>.</p>
+    </div>
+    <div class="source-quiet">Imagini: NASA Langley (2024) &middot; Wikimedia Commons (CC BY-SA 3.0) &middot; NASA Glenn / J. Salkin (2024)</div>
+  </section>
+
+  <section class="slide" id="slide-30">
+    <h2 class="h2">Tipuri de eclipse de Soare: Totală și hibridă</h2>
+    <div class="solar-trio">
+      <figure class="trio-item trio-dim">
+        <img src="photos/solar_partial.jpg" alt="Eclipsă parțială"/>
+        <div class="trio-label muted">Eclipsă parțială</div>
+        <div class="trio-sub">Observatorul în penumbră</div>
+      </figure>
+      <figure class="trio-item trio-dim">
+        <img src="photos/solar_annular.jpg" alt="Eclipsă inelară"/>
+        <div class="trio-label muted">Eclipsă inelară</div>
+        <div class="trio-sub">Lună spre apogeu · antiumbră</div>
+      </figure>
+      <figure class="trio-item trio-active">
+        <img src="photos/solar_total.jpg" alt="Eclipsă totală"/>
+        <div class="trio-label gold">Eclipsă totală</div>
+        <div class="trio-sub">Lună spre perigeu · umbră totală</div>
+      </figure></div>
+    <div class="trio-explain">
+      <p><strong class="gold">Eclipsa de Soare totală:</strong> Luna (aproape de perigeu) acoperă complet discul solar în banda îngustă a <strong>umbrei totale</strong> (~$100\text{–}250\,\text{km}$ lățime). Totalitatea durează cel mult <strong class="sky">~7,5 minute</strong>, cerul se întunecă și devine vizibilă spectaculoasa <strong>coroană solară</strong>.</p>
+      <p><strong>Eclipsa hibridă (foarte rară):</strong> din cauza curburii Pământului, pe același traseu vârful conului de umbră atinge suprafața terestră în zona centrală (eclipsă totală), dar nu și la capetele traseului (eclipsă inelară).</p>
+    </div>
+    <div class="source-quiet">Imagini: NASA Langley (2024) &middot; Wikimedia Commons (CC BY-SA 3.0) &middot; NASA Glenn / J. Salkin (2024)</div>
+  </section>
+
+  <section class="slide" id="slide-31">
+    <h2 class="h2">Aplicația 3 — Distanța maximă pentru o eclipsă totală de Soare</h2>
+    <div class="problem-center-wrap">
+      <p class="lead-p">Presupunem că Pământul descrie o orbită circulară de rază $D_\oplus = 1\,\text{UA} = 1{,}496 \times 10^8\,\text{km}$ în jurul Soarelui <span class="nw">($R_\odot = 696\,000\,\text{km}$),</span> iar orbita Lunii <span class="nw">($R_{\text{L}} = 1737\,\text{km}$)</span> are semiaxa mare $a = 384\,400\,\text{km}$ și excentricitatea $e = 0{,}055$.</p>
+      <div class="subparts-list">
+        <p class="question-highlight">(a) &nbsp;Calculează distanța maximă $d_{\max}$ dintre centrul Pământului și centrul Lunii pentru ca o eclipsă de Soare să poată fi totală (vârful conului de umbră să atingă Pământul).</p>
+        <p class="question-highlight">(b) &nbsp;Calculează distanțele Lunii la perigeu ($r_p$) și la apogeu ($r_a$) și compară cele trei valori: ce concluzie fizică tragem?</p>
+      </div>
+    </div>
+    <div class="source-quiet">Sursă: Supernova Guide &middot; USAAAO NAO 2024, P4(a)</div>
+  </section>
+
+  <section class="slide" id="slide-32">
+    <h2 class="h2">Rezolvare — Aplicația 3</h2>
+    <div class="split-vis-text">
+      <div class="vis-box">
+        <svg viewBox="0 0 840 680" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Triunghiuri asemenea pentru distanța maximă a eclipsei totale de Soare">
+  <polygon points="740.0,210.0 120.0,75.0 120.0,210.0" fill="rgba(255,209,102,0.08)"/>
+  <polygon points="740.0,210.0 560.0,170.8 560.0,210.0" fill="rgba(92,184,255,0.16)"/>
+
+  <line x1="120.0" y1="210.0" x2="740.0" y2="210.0" stroke="#FFFFFF" stroke-width="2.2"/>
+  <line x1="120.0" y1="75.0" x2="740.0" y2="210.0" stroke="#FFD166" stroke-width="2.8"/>
+
+  <line x1="120.0" y1="210.0" x2="120.0" y2="75.0" stroke="#FFD166" stroke-width="3.2"/>
+  <rect x="120.0" y="196.0" width="14" height="14" fill="none" stroke="#FFD166" stroke-width="1.6"/>
+  <text x="104.0" y="149.5" text-anchor="end" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#FFD166">R<tspan dy="5" font-size="72%">☉</tspan><tspan dy="-5"></tspan></text>
+
+  <line x1="560.0" y1="210.0" x2="560.0" y2="170.8" stroke="#5CB8FF" stroke-width="3.2"/>
+  <rect x="560.0" y="198.0" width="12" height="12" fill="none" stroke="#5CB8FF" stroke-width="1.6"/>
+  <text x="546.0" y="195.4" text-anchor="end" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#5CB8FF">R<tspan dy="5" font-size="72%">L</tspan><tspan dy="-5"></tspan></text>
+
+  <circle cx="120.0" cy="210.0" r="7" fill="#FFD166"/>
+  <text x="120.0" y="242.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="19" font-weight="700" fill="#FFD166">Soare</text>
+
+  <circle cx="560.0" cy="210.0" r="6.5" fill="#FFFFFF"/>
+  <text x="560.0" y="242.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="19" font-weight="700" fill="#FFFFFF">Lună</text>
+
+  <circle cx="740.0" cy="210.0" r="8" fill="#5CB8FF"/>
+  <text x="740.0" y="242.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="19" font-weight="700" fill="#5CB8FF">Pământ</text>
+
+  <line x1="560.0" y1="266.0" x2="740.0" y2="266.0" stroke="#5CB8FF" stroke-width="2.4"/>
+  <line x1="560.0" y1="259.0" x2="560.0" y2="273.0" stroke="#5CB8FF" stroke-width="2.4"/>
+  <line x1="740.0" y1="259.0" x2="740.0" y2="273.0" stroke="#5CB8FF" stroke-width="2.4"/>
+  <text x="650.0" y="294.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#5CB8FF">d<tspan dy="5" font-size="72%">max</tspan><tspan dy="-5"></tspan></text>
+
+  <line x1="120.0" y1="316.0" x2="740.0" y2="316.0" stroke="#FFD166" stroke-width="2.2"/>
+  <line x1="120.0" y1="309.0" x2="120.0" y2="323.0" stroke="#FFD166" stroke-width="2.2"/>
+  <line x1="740.0" y1="309.0" x2="740.0" y2="323.0" stroke="#FFD166" stroke-width="2.2"/>
+  <text x="430.0" y="346.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#FFD166">D<tspan dy="5" font-size="72%">⊕</tspan><tspan dy="-5"></tspan> = 1 UA</text>
+
+  <text x="420.0" y="424" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="21" font-weight="700" fill="#FFFFFF">Comparație pe axa distanțelor Pământ–Lună</text>
+
+  <line x1="179.0" y1="540.0" x2="299.5" y2="540.0" stroke="#5CB8FF" stroke-width="10" stroke-linecap="round"/>
+  <line x1="299.5" y1="540.0" x2="682.5" y2="540.0" stroke="#FFD166" stroke-width="10" stroke-linecap="round"/>
+
+  <text x="239.3" y="518.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="18" font-weight="700" fill="#5CB8FF">Totală</text>
+  <text x="491.0" y="518.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="18" font-weight="700" fill="#FFD166">Inelară</text>
+
+  <circle cx="179.0" cy="540.0" r="8" fill="#5CB8FF" stroke="#000000" stroke-width="2"/>
+  <text x="179.0" y="574.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="18" font-weight="700" fill="#5CB8FF">r<tspan dy="5" font-size="72%">p</tspan><tspan dy="-5"></tspan></text>
+  <text x="179.0" y="596.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="16" fill="#CBD5E1">363 300</text>
+
+  <circle cx="299.5" cy="540.0" r="9" fill="#FFFFFF" stroke="#000000" stroke-width="2.5"/>
+  <line x1="299.5" y1="492.0" x2="299.5" y2="552.0" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="4 4"/>
+  <text x="299.5" y="482.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="19" font-weight="700" fill="#FFFFFF">d<tspan dy="5" font-size="72%">max</tspan><tspan dy="-5"></tspan> = 373 400 km</text>
+
+  <circle cx="430.7" cy="540.0" r="6.5" fill="#94A3B8" stroke="#000000" stroke-width="2"/>
+  <text x="442.7" y="574.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="18" font-weight="600" fill="#94A3B8">a (medie)</text>
+  <text x="442.7" y="596.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="16" fill="#94A3B8">384 400</text>
+
+  <circle cx="682.5" cy="540.0" r="8" fill="#FFD166" stroke="#000000" stroke-width="2"/>
+  <text x="682.5" y="574.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="18" font-weight="700" fill="#FFD166">r<tspan dy="5" font-size="72%">a</tspan><tspan dy="-5"></tspan></text>
+  <text x="682.5" y="596.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="16" fill="#CBD5E1">405 500</text>
+</svg>
+      </div>
+      <div class="prose">
+        <p><strong>(a)</strong> Pentru ca vârful conului de umbră să atingă centrul Pământului, diametrele unghiulare trebuie să fie egale — din triunghiurile dreptunghice asemenea:</p>
+        <div class="eq-white-left eq-sub">$$\frac{d_{\max}}{R_{\text{L}}} = \frac{D_\oplus}{R_\odot} \implies d_{\max} = D_\oplus \cdot \frac{R_{\text{L}}}{R_\odot}$$</div>
+        <div class="eq-hero-left eq-sub-lg">$$d_{\max} = 1{,}496 \times 10^8 \cdot \frac{1737}{696\,000} \approx \mathbf{373\,400\,\text{km}}$$</div>
+        <p class="muted" style="font-size: 22px;">(Față de suprafața subsolară, cu $R_\oplus = 6371\,\text{km}$ mai aproape, limita devine $\approx 379\,700\,\text{km}$.)</p>
+        <p><strong>(b)</strong> $r_p = a(1 - e) \approx \mathbf{363\,300\,\text{km}}$ și $r_a = a(1 + e) \approx \mathbf{405\,500\,\text{km}}$. Cum $r_p &lt; d_{\max} &lt; a &lt; r_a$, eclipsele sunt <strong>totale</strong> lângă perigeu și <strong>inelare</strong> lângă apogeu (chiar și la distanța medie $a$, sunt inelare!).</p>
+      </div>
+    </div>
+    <div class="source-quiet">Sursă: Supernova Guide &middot; USAAAO NAO 2024, P4(a)</div>
+  </section>
+
+  <section class="slide" id="slide-33">
+    <h2 class="h2">Geometria eclipsei de Lună</h2>
+    <div class="top-vis-mid">
+      <svg viewBox="0 0 1640 485" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Geometria eclipsei de Lună: umbra și penumbra Pământului">
+  <defs>
+    <linearGradient id="penFade33" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#94A3B8" stop-opacity="0.18"/>
+      <stop offset="72%" stop-color="#94A3B8" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#94A3B8" stop-opacity="0.0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Penumbra cone fading smoothly into pure black space -->
+  <polygon points="760.0,156.0 1495.0,18.0 1495.0,432.0 760.0,294.0" fill="url(#penFade33)"/>
+
+  <!-- Umbra cone (copper-red atmospheric tint) -->
+  <polygon points="760.0,156.0 1515.1,225.0 760.0,294.0" fill="rgba(224,90,71,0.18)" stroke="#E05A47" stroke-width="2.0"/>
+
+  <!-- Outer tangent rays (Umbra) -->
+  <line x1="180.0" y1="103.0" x2="1515.1" y2="225.0" stroke="#FFD166" stroke-width="2.2"/>
+  <line x1="180.0" y1="347.0" x2="1515.1" y2="225.0" stroke="#FFD166" stroke-width="2.2"/>
+
+  <!-- Inner crossed rays (Penumbra) -->
+  <line x1="180.0" y1="103.0" x2="1495.0" y2="432.0" stroke="#FFD166" stroke-width="1.4" stroke-dasharray="7 6" opacity="0.48"/>
+  <line x1="180.0" y1="347.0" x2="1495.0" y2="18.0" stroke="#FFD166" stroke-width="1.4" stroke-dasharray="7 6" opacity="0.48"/>
+
+  <!-- Lunar orbital path -->
+  <line x1="1150.0" y1="36" x2="1150.0" y2="433" stroke="rgba(255,255,255,0.28)" stroke-width="2.0" stroke-dasharray="6 6"/>
+
+  <!-- Sun -->
+  <circle cx="180.0" cy="225.0" r="142.0" fill="rgba(255,209,102,0.12)"/>
+  <circle cx="180.0" cy="225.0" r="122.0" fill="#FFD166" stroke="#F59E0B" stroke-width="2"/>
+  <text x="180.0" y="234.0" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="28" font-weight="800" fill="#000000">Soare</text>
+
+  <!-- Earth -->
+  <circle cx="760.0" cy="225.0" r="74.0" fill="none" stroke="rgba(224,90,71,0.55)" stroke-width="3.5"/>
+  <circle cx="760.0" cy="225.0" r="69.0" fill="#0D192B"/>
+  <path d="M 760.0,156.0 A 69.0,69.0 0 0,0 760.0,294.0 Z" fill="#2A6FB0"/>
+  <circle cx="760.0" cy="225.0" r="69.0" fill="none" stroke="#5CB8FF" stroke-width="2.2"/>
+  <text x="760.0" y="132.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="23" font-weight="700" fill="#5CB8FF">Pământ</text>
+
+  <!-- Moon inside Earth's umbra -->
+  <circle cx="1150.0" cy="225.0" r="14.5" fill="#E05A47" stroke="#FCA5A5" stroke-width="2"/>
+  <text x="1178.0" y="103.0" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#E05A47">Umbra Pământului</text>
+  <text x="1178.0" y="129.0" font-family="Inter, sans-serif" font-size="18" fill="#CBD5E1">de ~2,7× mai lată decât Luna</text>
+  <line x1="1172.0" y1="111.0" x2="1092.0" y2="197.0" stroke="#E05A47" stroke-width="1.6"/>
+
+  <!-- Moon label placed cleanly BELOW the umbra edge with halo! -->
+  <text x="1150.0" y="299.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="21" font-weight="700" fill="#FFFFFF" stroke="#000000" stroke-width="6" paint-order="stroke">Luna (Lună Plină)</text>
+
+  <text x="1390" y="357.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#CBD5E1">Penumbră</text>
+  <text x="1390" y="383.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="17" fill="#94A3B8">iluminare solară parțială</text>
+
+  <text x="820.0" y="473" text-anchor="middle" font-family="Inter, sans-serif" font-size="16" fill="#94A3B8">Întreaga emisferă nocturnă a Pământului privește spre Lună → eclipsa este vizibilă de pe jumătate de glob</text>
+</svg>
+    </div>
+    <div class="bottom-prose-2col">
+      <p>Eclipsa de Lună se produce atunci când Pământul se interpune între Soare și Lună, iar Luna pătrunde în umbra terestră — fenomen posibil <strong class="gold">numai la Lună Plină</strong>, în apropierea unui nod lunar.</p>
+      <p>Deoarece umbra Pământului la distanța Lunii este mult mai lată decât discul lunar (diametru ~$9\,400\,\text{km}$), eclipsa durează <strong class="sky">câteva ore</strong> și este vizibilă simultan de pe întreaga emisferă nocturnă, complet sigur cu ochiul liber.</p>
+    </div>
+  </section>
+
+  <section class="slide" id="slide-34">
+    <h2 class="h2">De ce devine Luna roșie în timpul unei eclipse totale?</h2>
+    <div class="split-text-photo">
+      <div class="prose">
+        <p>Chiar și atunci când Luna este complet scufundată în conul de umbră al Pământului, ea nu dispare de pe cer, ci capătă o nuanță spectaculoasă <strong class="copper">roșu-arămiu</strong> (<em>„Luna sângerie”</em>).</p>
+        <p>Explicația stă în <strong>atmosfera Pământului</strong>: razele solare care trec tangențial pe lângă marginea Pământului străbat un strat gros de aer.</p>
+        <p>Lumina <strong class="sky">albastră</strong> (lungime de undă scurtă) este împrăștiată puternic în toate direcțiile (<em>dispersie Rayleigh</em>), în timp ce lumina <strong class="copper">roșie</strong> străbate atmosfera și este <strong>refractată</strong> spre interiorul umbrei — proiectând pe Lună lumina tuturor răsăriturilor și apusurilor de pe Pământ!</p>
+      </div>
+      <figure class="photo-col-center">
+        <img class="photo-space-globe" src="photos/lunar_blood_moon.jpg" alt="Eclipsă totală de Lună — Luna sângerie, NASA"/>
+        <figcaption>Eclipsă totală de Lună &middot; Foto: NASA / Michael DeMocker (3 martie 2026)</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="slide" id="slide-35">
+    <h2 class="h2">Tipuri de eclipse de Lună</h2>
+    <div class="lunar-seq-wrap">
+      <img src="photos/lunar_eclipse_sequence.jpg" alt="Secvență reală a unei eclipse totale de Lună — NASA Glenn 2025"/>
+    </div>
+    <div class="split-vis-text-compact">
+      <div class="vis-box-compact">
+        <svg viewBox="0 0 740 460" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tipuri de eclipse de Lună în secțiunea umbrei Pământului">
+  <defs>
+    <clipPath id="clipUmbra35">
+      <circle cx="370.0" cy="228.0" r="104.0"/>
+    </clipPath>
+  </defs>
+
+  <circle cx="370.0" cy="228.0" r="186.0" fill="rgba(148,163,184,0.16)" stroke="#64748B" stroke-width="2.0" stroke-dasharray="8 6"/>
+  <circle cx="370.0" cy="228.0" r="104.0" fill="rgba(224,90,71,0.24)" stroke="#E05A47" stroke-width="2.6"/>
+
+  <text x="370.0" y="398.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="18" font-weight="600" fill="#94A3B8">Penumbră</text>
+  <text x="366.0" y="318.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="18" font-weight="700" fill="#E05A47">Umbră</text>
+
+  <circle cx="344.0" cy="250.0" r="34.0" fill="#C84433" stroke="#FCA5A5" stroke-width="2.2"/>
+  <text x="344.0" y="256.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF">Totală</text>
+
+  <circle cx="476.0" cy="210.0" r="34.0" fill="#E2E8F0" stroke="#FFFFFF" stroke-width="2"/>
+  <circle cx="476.0" cy="210.0" r="34.0" fill="#8B2D22" clip-path="url(#clipUmbra35)"/>
+  <circle cx="476.0" cy="210.0" r="34.0" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+  <line x1="504.0" y1="188.0" x2="591.0" y2="150.0" stroke="#FFFFFF" stroke-width="1.6"/>
+  <text x="598.0" y="156.0" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">Parțială</text>
+
+  <circle cx="242.0" cy="146.0" r="34.0" fill="#94A3B8" stroke="#CBD5E1" stroke-width="2"/>
+  <line x1="214.0" y1="126.0" x2="137.0" y2="90.0" stroke="#CBD5E1" stroke-width="1.6"/>
+  <text x="130.0" y="84.0" text-anchor="end" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#CBD5E1">Prin</text>
+  <text x="130.0" y="108.0" text-anchor="end" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#CBD5E1">penumbră</text>
+
+  <text x="370.0" y="450" text-anchor="middle" font-family="Inter, sans-serif" font-size="16" fill="#94A3B8">Secțiune transversală prin conul de umbră al Pământului la distanța Lunii</text>
+</svg>
+      </div>
+      <div class="prose-compact-list">
+        <p><strong class="copper">Eclipsă totală de Lună:</strong> întregul disc lunar intră în umbra Pământului; Luna rămâne vizibilă în nuanțe roșu-arămiu (totalitate până la ~1 h 40 min).</p>
+        <p><strong>Eclipsă parțială de Lună:</strong> doar o parte a discului lunar pătrunde în umbra terestră, restul rămânând luminat direct de Soare.</p>
+        <p><strong class="muted">Eclipsă prin penumbră:</strong> Luna traversează doar penumbra Pământului — scăderea luminozității este foarte subtilă, adesea greu de sesizat cu ochiul liber.</p>
+      </div>
+    </div>
+    <div class="source-quiet">Secvență fotografică reală: Eclipsa totală de Lună din 14 martie 2025 &middot; Foto: NASA Glenn Research Center</div>
+  </section>
+
+  <section class="slide slide-deep" id="slide-36">
+    <h2 class="h2">Ciclul Saros și eclipsele care urmează</h2>
+    <div class="split-vis-text">
+      <div class="vis-box-tall">
+        <svg viewBox="0 0 780 440" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Deplasarea cu 120 de grade spre Vest la fiecare ciclu Saros">
+  <defs>
+    <marker id="arrG36" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#FFD166"/>
+    </marker>
+    <marker id="arrS36" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#5CB8FF"/>
+    </marker>
+  </defs>
+
+  <circle cx="385.0" cy="212.0" r="148.0" fill="rgba(92,184,255,0.10)" stroke="#5CB8FF" stroke-width="2.6"/>
+  <circle cx="385.0" cy="212.0" r="5" fill="#FFFFFF"/>
+  <text x="385.0" y="238.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="16" font-weight="600" fill="#CBD5E1">Polul Nord</text>
+
+  <path d="M 421.6,39.8 A 176.0,176.0 0 0,1 552.4,266.4" fill="none" stroke="#FFD166" stroke-width="2.8" marker-end="url(#arrG36)"/>
+  <path d="M 515.8,329.8 A 176.0,176.0 0 0,1 254.2,329.8" fill="none" stroke="#5CB8FF" stroke-width="2.8" marker-end="url(#arrS36)"/>
+  <path d="M 217.6,266.4 A 176.0,176.0 0 0,1 348.4,39.8" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2.4" stroke-dasharray="6 5" marker-end="url(#arrG36)"/>
+
+  <text x="565.0" y="122.0" font-family="Inter, sans-serif" font-size="19" font-weight="700" fill="#FFD166">+8 ore</text>
+  <text x="565.0" y="145.0" font-family="Inter, sans-serif" font-size="17" fill="#CBD5E1">(≈ 120°)</text>
+
+  <line x1="385.0" y1="212.0" x2="385.0" y2="64.0" stroke="#FFD166" stroke-width="2.0" stroke-dasharray="5 5" opacity="0.55"/><circle cx="385.0" cy="64.0" r="11" fill="#FFD166" stroke="#000000" stroke-width="2.5"/><text x="385.0" y="30.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#FFD166">Eclipsa inițială</text><text x="385.0" y="53.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="16" fill="#94A3B8">t = 0</text><line x1="385.0" y1="212.0" x2="513.2" y2="286.0" stroke="#5CB8FF" stroke-width="2.0" stroke-dasharray="5 5" opacity="0.55"/><circle cx="513.2" cy="286.0" r="11" fill="#5CB8FF" stroke="#000000" stroke-width="2.5"/><text x="539.2" y="300.0" text-anchor="start" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#5CB8FF">+1 Saros</text><text x="539.2" y="323.0" text-anchor="start" font-family="Inter, sans-serif" font-size="16" fill="#94A3B8">−120° spre Vest</text><line x1="385.0" y1="212.0" x2="256.8" y2="286.0" stroke="#CBD5E1" stroke-width="2.0" stroke-dasharray="5 5" opacity="0.55"/><circle cx="256.8" cy="286.0" r="11" fill="#CBD5E1" stroke="#000000" stroke-width="2.5"/><text x="230.8" y="300.0" text-anchor="end" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#CBD5E1">+2 Saros</text><text x="230.8" y="323.0" text-anchor="end" font-family="Inter, sans-serif" font-size="16" fill="#94A3B8">−240° spre Vest</text>
+
+  <text x="385.0" y="428" text-anchor="middle" font-family="Inter, sans-serif" font-size="17" fill="#94A3B8">După 3 cicluri Saros (54 ani și 1 lună), eclipsa revine aproape la aceeași longitudine</text>
+</svg>
+      </div>
+      <div class="prose">
+        <p><strong class="gold">Ciclul Saros = 18 ani, 11 zile și 8 ore</strong> ($6585{,}32$ zile): după exact $223$ de luni sinodice, Soarele, Pământul și Luna revin în aproape exact aceeași poziție față de noduri și față de perigeu — deci eclipsa se repetă cu geometrie aproape identică!</p>
+        <p>Din cauza celor <strong class="sky">8 ore în plus</strong> ($1/3$ de zi), Pământul se mai rotește cu $\approx 120^\circ$, mutând zona de vizibilitate a eclipsei cu <strong>$120^\circ$ spre Vest</strong>.</p>
+        <p><strong class="gold">Ce urmează să vedem? — 2 august 2027:</strong> o eclipsă totală de Soare spectaculoasă (totalitate de peste 6 minute în sudul Spaniei și Africa de Nord / Egipt), vizibilă din <strong>România ca eclipsă parțială</strong> (cu ~40–50% din discul solar acoperit)!</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" id="slide-37">
+    <h2 class="h2">Aplicația 4 — Lățimea umbrei Pământului la eclipsa de Lună</h2>
+    <div class="problem-center-wrap">
+      <p class="lead-p">În noaptea de <strong>21 ianuarie 2019</strong> a avut loc o eclipsă totală de Lună în timpul unei „Superluni”: Luna se afla aproape de perigeu, la distanța $d_{\text{L}} = 351\,837\,\text{km}$ de Pământ, iar Pământul se afla la $D_\oplus = 1{,}4721 \times 10^8\,\text{km}$ de Soare. Se cunosc $R_\odot = 695\,700\,\text{km}$, $R_\oplus = 6371\,\text{km}$ și $R_{\text{L}} = 1737\,\text{km}$.</p>
+      <div class="subparts-list">
+        <p class="question-highlight">(a) &nbsp;Calculează raza conului de umbră al Pământului ($r_{\text{umbră}}$) la distanța Lunii, folosind asemănarea triunghiurilor.</p>
+        <p class="question-highlight">(b) &nbsp;De câte ori este mai lată umbra Pământului decât discul Lunii — și de ce durează o eclipsă totală de Lună aproximativ o oră, față de cel mult 7,5 minute la eclipsa totală de Soare?</p>
+      </div>
+    </div>
+    <div class="source-quiet">Sursă: Supernova Guide &middot; USAAAO NAO 2019, P2 (adaptare J2)</div>
+  </section>
+
+  <section class="slide" id="slide-38">
+    <h2 class="h2">Rezolvare — Aplicația 4</h2>
+    <div class="split-vis-text">
+      <div class="vis-box">
+        <svg viewBox="0 0 820 560" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Triunghiuri asemenea pentru raza umbrei Pământului la distanța Lunii">
+  <polygon points="100.0,285.0 100.0,100.0 759.4,285.0" fill="rgba(255,209,102,0.06)"/>
+  <polygon points="460.0,285.0 460.0,201.0 759.4,285.0" fill="rgba(224,90,71,0.18)"/>
+
+  <line x1="100.0" y1="201.0" x2="460.0" y2="201.0" stroke="rgba(255,255,255,0.40)" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <line x1="460.0" y1="243.1" x2="610.0" y2="243.1" stroke="rgba(224,90,71,0.55)" stroke-width="1.6" stroke-dasharray="5 5"/>
+
+  <line x1="100.0" y1="285.0" x2="781.4" y2="285.0" stroke="#FFFFFF" stroke-width="2.2"/>
+  <line x1="100.0" y1="100.0" x2="759.4" y2="285.0" stroke="#FFD166" stroke-width="2.8"/>
+  <line x1="460.0" y1="369.0" x2="759.4" y2="285.0" stroke="rgba(224,90,71,0.45)" stroke-width="1.8" stroke-dasharray="5 5"/>
+
+  <line x1="100.0" y1="285.0" x2="100.0" y2="100.0" stroke="#FFD166" stroke-width="3.2"/>
+  <text x="84.0" y="199.5" text-anchor="end" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#FFD166">R<tspan dy="5" font-size="72%">☉</tspan><tspan dy="-5"></tspan></text>
+  <text x="112.0" y="156.5" font-family="Inter, sans-serif" font-size="18" font-weight="600" fill="#FFD166">R<tspan dy="5" font-size="72%">☉</tspan><tspan dy="-5"></tspan> − R<tspan dy="5" font-size="72%">⊕</tspan><tspan dy="-5"></tspan></text>
+
+  <line x1="460.0" y1="285.0" x2="460.0" y2="201.0" stroke="#5CB8FF" stroke-width="3.2"/>
+  <text x="446.0" y="250.0" text-anchor="end" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#5CB8FF">R<tspan dy="5" font-size="72%">⊕</tspan><tspan dy="-5"></tspan></text>
+
+  <!-- r_umbră callout cleanly above the upper ray! -->
+  <line x1="610.0" y1="285.0" x2="610.0" y2="243.1" stroke="#E05A47" stroke-width="3.6"/>
+  <line x1="610.0" y1="239.1" x2="632.0" y2="201.1" stroke="#E05A47" stroke-width="1.6"/>
+  <text x="638.0" y="203.1" font-family="Inter, sans-serif" font-size="21" font-weight="700" fill="#E05A47">r<tspan dy="5" font-size="72%">umbră</tspan><tspan dy="-5"></tspan></text>
+
+  <!-- Moon inside umbra + haloed label cleanly below -->
+  <circle cx="610.0" cy="285.0" r="15.4" fill="#E05A47" stroke="#FFFFFF" stroke-width="1.8"/>
+  <text x="610.0" y="329.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="18" font-weight="700" fill="#FFFFFF" stroke="#000000" stroke-width="5" paint-order="stroke">Luna</text>
+  <text x="610.0" y="352.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="16" fill="#CBD5E1" stroke="#000000" stroke-width="5" paint-order="stroke">(R<tspan dy="5" font-size="72%">L</tspan><tspan dy="-5"></tspan> = 1737 km)</text>
+
+  <circle cx="100.0" cy="285.0" r="7" fill="#FFD166"/>
+  <text x="100.0" y="319.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="19" font-weight="700" fill="#FFD166">Soare</text>
+
+  <circle cx="460.0" cy="285.0" r="7.5" fill="#5CB8FF"/>
+  <text x="460.0" y="319.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="19" font-weight="700" fill="#5CB8FF">Pământ</text>
+
+  <circle cx="759.4" cy="285.0" r="5.5" fill="#94A3B8"/>
+  <text x="759.4" y="317.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="16" fill="#94A3B8">vârf umbră</text>
+
+  <line x1="100.0" y1="425" x2="460.0" y2="425" stroke="#FFD166" stroke-width="2.2"/>
+  <line x1="100.0" y1="418" x2="100.0" y2="432" stroke="#FFD166" stroke-width="2.2"/>
+  <line x1="460.0" y1="418" x2="460.0" y2="432" stroke="#FFD166" stroke-width="2.2"/>
+  <text x="280.0" y="454" text-anchor="middle" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#FFD166">D<tspan dy="5" font-size="72%">⊕</tspan><tspan dy="-5"></tspan> = 1,472 × 10⁸ km</text>
+
+  <line x1="460.0" y1="425" x2="610.0" y2="425" stroke="#5CB8FF" stroke-width="2.4"/>
+  <line x1="610.0" y1="418" x2="610.0" y2="432" stroke="#5CB8FF" stroke-width="2.4"/>
+  <text x="535.0" y="454" text-anchor="middle" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#5CB8FF">d<tspan dy="5" font-size="72%">L</tspan><tspan dy="-5"></tspan></text>
+
+  <text x="410.0" y="542" text-anchor="middle" font-family="Inter, sans-serif" font-size="17" fill="#CBD5E1">Conul umbrei se îngustează liniar cu rata (R<tspan dy="5" font-size="72%">☉</tspan><tspan dy="-5"></tspan> − R<tspan dy="5" font-size="72%">⊕</tspan><tspan dy="-5"></tspan>) / D<tspan dy="5" font-size="72%">⊕</tspan><tspan dy="-5"></tspan></text>
+</svg>
+      </div>
+      <div class="prose">
+        <p><strong>(a)</strong> Între Soare și Pământ (pe distanța $D_\oplus$), raza conului de umbră scade liniar de la $R_\odot$ la $R_\oplus$. Din asemănarea triunghiurilor, pe distanța $d_{\text{L}}$ din spatele Pământului scade proporțional:</p>
+        <div class="eq-white-left eq-sub">$$r_{\text{umbră}} = R_\oplus - \frac{R_\odot - R_\oplus}{D_\oplus} \cdot d_{\text{L}}$$</div>
+        <div class="eq-hero-left eq-sub-lg">$$r_{\text{umbră}} = 6371 - \frac{689\,329}{1{,}4721 \times 10^8} \cdot 351\,837 \approx \mathbf{4724\,\text{km}}$$</div>
+        <p><strong>(b)</strong> Raportul diametrelor este $\dfrac{r_{\text{umbră}}}{R_{\text{L}}} = \dfrac{4724}{1737} \approx \mathbf{2{,}72}$ (diametrul umbrei $\approx 9\,447\,\text{km}$).</p>
+        <p class="muted" style="font-size: 23px;">Deoarece Luna se mișcă cu doar $\approx 1\,\text{km/s}$ printr-o umbră de aproape $3\times$ mai mare decât ea, o trecere centrală durează până la ~$100$ minute (în 2019 totalitatea reală a durat ~$62$ min).</p>
+      </div>
+    </div>
+    <div class="source-quiet">Sursă: Supernova Guide &middot; USAAAO NAO 2019, P2 (adaptare J2)</div>
+  </section>
+
+  <section class="slide" id="slide-39">
+    <h2 class="h2">Recapitulare — Ideile esențiale</h2>
+    <div class="recap-grid">
+      <div class="recap-item">
+        <div class="recap-name">Orbita Lunii ($a = 384\,399\,\text{km}$, $e = 0{,}0549$)</div>
+        <div class="recap-eq">$$r_p \approx 363\,300\,\text{km}, \qquad r_a \approx 405\,500\,\text{km}$$</div>
+      </div>
+      <div class="recap-item">
+        <div class="recap-name">Luna siderală vs. luna sinodică</div>
+        <div class="recap-eq">$$\frac{1}{T_{\text{sin}}} = \frac{1}{T_{\text{sid}}} - \frac{1}{T_\oplus} \quad (27{,}32\,\text{z} \;\text{vs.}\; 29{,}53\,\text{z})$$</div>
+      </div>
+      <div class="recap-item">
+        <div class="recap-name">Înclinarea orbitei și linia nodurilor</div>
+        <div class="recap-text">$i = 5{,}145^\circ$ față de ecliptică &middot; eclipse doar când faza de Lună Nouă/Plină are loc lângă un nod (~2 sezoane/an).</div>
+      </div>
+      <div class="recap-item">
+        <div class="recap-name">Metoda ceasului și regula „Luna minte”</div>
+        <div class="recap-text">LN <strong>06–12–18</strong> &middot; PP <strong>12–18–00</strong> &middot; LP <strong>18–00–06</strong> &middot; UP <strong>00–06–12</strong><br/><span class="muted">În emisfera nordică: <strong>D</strong> = crește, <strong>C</strong> = descrește (~50 min întârziere/zi).</span></div>
+      </div>
+      <div class="recap-item">
+        <div class="recap-name">Rotația sincronă și librațiile</div>
+        <div class="recap-text">$T_{\text{rot}} = T_{\text{rev}} = 27{,}32\,\text{zile}$ &middot; vedem aceeași față, dar prin librații putem observa ~59–60% din suprafață.</div>
+      </div>
+      <div class="recap-item">
+        <div class="recap-name">Eclipse de Soare, de Lună și ciclul Saros</div>
+        <div class="recap-text"><strong>Soare</strong> = Lună Nouă ($\theta \approx 0{,}5^\circ$, max 7,5 min) &middot; <strong>Lună</strong> = Lună Plină (roșie, ~ore) &middot; <strong>Saros</strong> = 18 ani, 11 zile, 8 ore.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide slide-center-hero" id="slide-40">
+    <h2 class="hero-clean-title">Test rapid — Kahoot</h2>
+    <p class="hero-clean-sub">10 întrebări de consolidare &middot; aproximativ 20 de minute</p>
+  </section>
+
+  <section class="slide" id="slide-41">
+    <h2 class="h2">Exerciții suplimentare</h2>
+    <div class="split-supernova">
+      <div class="sn-left">
+        <div class="sn-brand">
+          <img src="../../assets/img/supernova_logo.png" alt="Logo Supernova Guide"/>
+          <span>supernovaguide.com</span>
+        </div>
+        <p>Pentru exerciții suplimentare după tabără: <strong class="gold">supernovaguide.com</strong> — platformă gratuită de pregătire pentru olimpiadele de astronomie și astrofizică.</p>
+        <ul class="sn-list">
+          <li>Arhivă de probleme rezolvate (USAAAO / IOAA), inclusiv aplicațiile lucrate astăzi;</li>
+          <li>Planetariu 3D interactiv și exerciții de orientare pe bolta cerească;</li>
+          <li>Probleme zilnice de antrenament (POTD).</li>
+        </ul>
+        <div class="qr-clean">
+          <span>QR CODE</span>
+        </div>
+      </div>
+      <figure class="sn-right">
+        <img src="photos/ui_planetarium.png" alt="Planetariu 3D Supernova Guide"/>
+        <figcaption>Planetariu 3D interactiv — supernovaguide.com</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="slide" id="slide-42">
+    <h2 class="h2">Surse și credite</h2>
+    <div class="credits-list">
+      <div class="credit-group">
+        <h3>Bibliografie, resurse educaționale și probleme</h3>
+        <ul>
+          <li>Mihail Sandu — <em>Astronomie și Astrofizică</em> (manual de pregătire pentru olimpiade)</li>
+          <li>Adrian Șonka — resurse educaționale despre fazele Lunii și observații (<em>astro-urseanu.ro</em>)</li>
+          <li>Supernova Guide &amp; arhiva oficială USAAAO / NAO (2014, 2019, 2024) — <em>supernovaguide.com</em></li>
+          <li>Wikipedia &amp; ESA (European Space Agency) — date astronomice despre sistemul Soare–Pământ–Lună și ciclul Saros</li>
+        </ul>
+      </div>
+      <div class="credit-group">
+        <h3>Imagini astronomice reale</h3>
+        <ul>
+          <li>European Southern Observatory (ESO) — P. Horálek, Eclipsa totală de Soare la La Silla (2019); G. Hüdepohl, Apusul Lunii la Paranal</li>
+          <li>NASA / Goddard Space Flight Center / Lunar Reconnaissance Orbiter (LRO) — Mozaic Lună Plină</li>
+          <li>NASA Langley Research Center (2024), NASA Glenn Research Center / J. Salkin (2024, 2025) și NASA / M. DeMocker (2026) — Eclipse de Soare și de Lună</li>
+          <li>Wikimedia Commons — Eclipsă inelară de Soare din 15 ianuarie 2010 (CC BY-SA 3.0)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+
+  <script>
+    window.__DECK_READY = false;
+    window.addEventListener('load', async () => {
+      try {
+        if (window.renderMathInElement) {
+          renderMathInElement(document.body, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false }
+            ],
+            throwOnError: true
+          });
+        }
+        await document.fonts.ready;
+        const imgs = Array.from(document.images);
+        await Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(res => { img.onload = res; img.onerror = res; })));
+        window.__DECK_READY = true;
+      } catch (err) {
+        window.__DECK_ERROR = String(err);
+        console.error('Deck render error:', err);
+      }
+    });
+  </script>
+</body>
+</html>
