@@ -18,6 +18,7 @@ export const usaaao_2020 = [
 (c) 10 mm <br>
 (d) 10 m`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Wien's Displacement Law \\(\\lambda_{\\max} = b / T\\) applied to human body temperature (\\(T \\approx 310\\text{ K}\\)).</p>
+<img src="assets/img/figures/usaaao_fr/q1_usaaao_2020_sol.svg" alt="USAAAO 2020 Q1 Solution — Blackbody Peak Wavelength of a Human Body" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>A human body has a surface/core temperature of \\(T_{\\text{human}} \\approx 305\\text{--}310\\text{ K}\\) (roughly \\(20\\times\\) cooler than the \\(6000\\text{ K}\\) Sun). Using Wien's Law directly with \\(b = 2.898 \\times 10^{-3}\\text{ m}\\cdot\\text{K}\\):</p>
 <p>$$ \\lambda_{\\max} = \\frac{2.898 \\times 10^{-3}\\text{ m}\\cdot\\text{K}}{310\\text{ K}} = 9.35 \\times 10^{-6}\\text{ m} \\approx 10\\,\\mu\\text{m} $$</p>
@@ -42,6 +43,7 @@ export const usaaao_2020 = [
 <strong>3.</strong> \\(\\text{H}\\alpha\\) is a prominent absorption line in the sun's spectrum with \\(\\lambda = 656.281\\text{ nm}\\). For an observer on \\(\\alpha\\)-Centauri, assuming the Jupiter–Sun orbital plane is in the line of sight, calculate the magnitude of the periodic shift in wavelength (nm) for the \\(\\text{H}\\alpha\\) line.<br>
 (a) \\(2.7 \\times 10^{-5}\\text{ nm}\\) &nbsp; (b) \\(2.7 \\times 10^{-4}\\text{ nm}\\) &nbsp; (c) \\(2.7 \\times 10^{-3}\\text{ nm}\\) &nbsp; (d) \\(2.7 \\times 10^{-2}\\text{ nm}\\)`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Barycentric momentum conservation in the Sun–Jupiter system and non-relativistic optical Doppler wavelength shift.</p>
+<img src="assets/img/figures/usaaao_fr/q2_3_usaaao_2020_sol.svg" alt="USAAAO 2020 Q2–3 Solution — Solar Reflex Speed from Jupiter & H-α Shift" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p><strong>Part 2 (Speed of the Sun Around the Barycenter):</strong></p>
 <p>Jupiter's circular orbital speed at \\(a_J = 5.2\\text{ AU} = 7.779 \\times 10^{11}\\text{ m}\\) is:</p>
@@ -93,8 +95,10 @@ export const usaaao_2020 = [
 (b) 13000 years <br>
 (c) 2000 years <br>
 (d) 5000 years <br>
-(e) 26000 years`,
+(e) 26000 years
+<img src="assets/img/figures/usaaao_fr/q5_usaaao_2020_desc.svg" alt="USAAAO 2020 Q5 Setup — Axial Precession Circle of the North Celestial Pole" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Spherical trigonometry on the precession cone of angular radius \\(\\varepsilon = 23.44^\\circ\\) centered on the North Ecliptic Pole.</p>
+<img src="assets/img/figures/usaaao_fr/q5_usaaao_2020_sol.svg" alt="USAAAO 2020 Q5 Solution — Precession Epoch via Spherical Trigonometry" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>As Earth's rotation axis precesses, the North Celestial Pole traces a small circle of angular radius equal to Earth's obliquity \\(\\varepsilon = 23.44^\\circ\\) around the North Ecliptic Pole (NEP). Consider the isosceles spherical triangle with vertices at the NEP, Polaris (current NCP), and Star A (future NCP):</p>
 <ul>
@@ -126,8 +130,10 @@ export const usaaao_2020 = [
 (b) 44.5 <br>
 (c) 49 <br>
 (d) 24.5 <br>
-(e) 40.5`,
+(e) 40.5
+<img src="assets/img/figures/usaaao_fr/q6_usaaao_2020_desc.svg" alt="USAAAO 2020 Q6 Setup — Symmetric 3-Leg Telescope Tripod" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: 3D symmetric tripod geometry (vector dot product / spherical law of cosines) and static vertical force equilibrium.</p>
+<img src="assets/img/figures/usaaao_fr/q6_usaaao_2020_sol.svg" alt="USAAAO 2020 Q6 Solution — Force on Each Leg of a Telescope Tripod" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>Let each of the three symmetric tripod legs make an angle \\(\\theta\\) with the vertical axis, spaced \\(120^\\circ\\) apart in azimuth. Representing two adjacent legs by unit vectors \\(\\hat{u}_1 = (\\sin\\theta, 0, \\cos\\theta)\\) and \\(\\hat{u}_2 = (\\sin\\theta\\cos 120^\\circ, \\sin\\theta\\sin 120^\\circ, \\cos\\theta)\\), the angle between them is \\(\\alpha = 30^\\circ\\):</p>
 <p>$$ \\cos 30^\\circ = \\hat{u}_1 \\cdot \\hat{u}_2 = \\cos^2\\theta + \\sin^2\\theta \\cos 120^\\circ = \\cos^2\\theta - \\frac{1}{2}(1 - \\cos^2\\theta) = \\frac{3}{2}\\cos^2\\theta - \\frac{1}{2} $$</p>
@@ -156,6 +162,7 @@ export const usaaao_2020 = [
 (d) \\(+23^\\circ\\) <br>
 (e) \\(+67^\\circ\\)`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Local Sidereal Time at local solar midnight on the Vernal Equinox and horizontal altitude via spherical trigonometry.</p>
+<img src="assets/img/figures/usaaao_fr/q7_usaaao_2020_sol.svg" alt="USAAAO 2020 Q7 Solution — Altitude of Capella from Boston at Vernal Equinox Midnight" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>On the Vernal Equinox, the Sun lies at \\(\\text{RA}_\\odot = 0^{\\text{h}}00^{\\text{m}}\\). At local solar midnight (\\(\\text{HA}_\\odot = 12^{\\text{h}}\\)), the Local Sidereal Time is \\(\\text{LST} = 12^{\\text{h}}00^{\\text{m}}\\). Capella's Hour Angle is therefore:</p>
 <p>$$ H = \\text{LST} - \\alpha = 12^{\\text{h}}00^{\\text{m}} - 05^{\\text{h}}18^{\\text{m}}12.78^{\\text{s}} = 6^{\\text{h}}41^{\\text{m}}47.22^{\\text{s}} = 6.6965^{\\text{h}} \\times 15^\\circ/\\text{h} = +100.45^\\circ $$</p>
@@ -183,8 +190,10 @@ export const usaaao_2020 = [
 (b) \\(05^{\\text{h}}57^{\\text{m}}15.2^{\\text{s}}\\) <br>
 (c) \\(06^{\\text{h}}00^{\\text{m}}00.0^{\\text{s}}\\) <br>
 (d) \\(06^{\\text{h}}01^{\\text{m}}45.1^{\\text{s}}\\) <br>
-(e) \\(06^{\\text{h}}02^{\\text{m}}39.5^{\\text{s}}\\)`,
+(e) \\(06^{\\text{h}}02^{\\text{m}}39.5^{\\text{s}}\\)
+<img src="assets/img/figures/usaaao_fr/q8_usaaao_2020_desc.svg" alt="USAAAO 2020 Q8 Setup — Kerbyn Ecliptic Inclined at ε = 42°" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Obliquity component of the Equation of Time—projecting ecliptic orbital motion onto Right Ascension at the vernal equinox.</p>
+<img src="assets/img/figures/usaaao_fr/q8_usaaao_2020_sol.svg" alt="USAAAO 2020 Q8 Solution — Apparent Solar Day on Tilted Exoplanet Kerbyn" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p><strong>Step 1: Compute Kerbyn's orbital period</strong></p>
 <p>By Kepler's Third Law with \\(a = 0.1\\text{ AU}\\) and \\(M = 0.2\\,M_\\odot\\):</p>
@@ -290,8 +299,10 @@ II. At latitude \\(30^\\circ 5'\\text{ N}\\) when the declination of the Sun is 
 (b) I = 21 years and II = 12h 47 min <br>
 (c) I = 42 years and II = 9h 28 min <br>
 (d) I = 21 years and II = 8h 37 min <br>
-(e) I = 42 years and II = 14h 53 min`,
+(e) I = 42 years and II = 14h 53 min
+<img src="assets/img/figures/usaaao_fr/q12_usaaao_2020_desc.svg" alt="USAAAO 2020 Q12 Setup — Uranus Polar Daylight & Mid-Latitude Daytime" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Kepler's Third Law for Uranus's orbital period and the sunrise/sunset hour-angle formula \\(\\cos H_0 = -\\tan\\phi\\tan\\delta\\).</p>
+<img src="assets/img/figures/usaaao_fr/q12_usaaao_2020_sol.svg" alt="USAAAO 2020 Q12 Solution — Uranus Polar Daylight & Diurnal Solar Curve" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p><strong>Part I (Duration of Polar Day at Uranus's South Pole):</strong></p>
 <p>Converting Uranus's semi-major axis to AU: \\(a = \\frac{2.87 \\times 10^9\\text{ km}}{1.496 \\times 10^8\\text{ km/AU}} = 19.185\\text{ AU}\\). By Kepler's Third Law:</p>
@@ -401,6 +412,7 @@ From a binary system with a neutron star (N) and a “normal” star A, two diff
 <strong>17.</strong> Calculate the ratio between the two masses, the mass of the neutron star to that of star A (\\(M_N / M_A\\)), where the speed of light is \\(c\\) and the speed of the neutron star is \\(v_O\\).<br>
 (a) \\(\\frac{2v_A t}{3\\pi c(\\tau_2 - \\tau_1)}\\) &nbsp; (b) \\(\\frac{2\\pi v_O t}{3ic(\\tau_2 + \\tau_1)}\\) &nbsp; (c) \\(\\frac{2\\pi(v_A - v_O t)}{3ic\\tau_2}\\) &nbsp; (d) \\(\\frac{2\\pi(\\tau_2 + \\tau_1)t}{3icv_O}\\) &nbsp; (e) \\(\\frac{2\\pi(\\tau_2 - \\tau_1)(v_A + v_O)}{3ict}\\)`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Roemer pulsar-timing orbit projection and binary momentum conservation (\\(M_N / M_A = v_A / v_N\\)).</p>
+<img src="assets/img/figures/usaaao_fr/q16_17_usaaao_2020_sol.svg" alt="USAAAO 2020 Q16–17 Reference — Pulsar Roemer Delay & Binary Mass Ratio" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Why Questions 16 &amp; 17 Were Officially Canceled:</strong></p>
 <ul>
     <li>Both referenced figures (Graph 1: pulsar timing delay \\(\\tau(t)\\) and Graph 2: Doppler curve of star A) were omitted from the printed 2020 First Round exam PDF, leaving the variables \\(\\tau_1, \\tau_2, t, i\\) undefined.</li>
@@ -429,6 +441,7 @@ From a binary system with a neutron star (N) and a “normal” star A, two diff
 <strong>19.</strong> Which of the following is closest to the temperature at the surface of Proxima Centauri b? Assume that the surface has an albedo of 0.3, and that the incident radiation is perfectly redistributed around the planet.<br>
 (a) 200 K &nbsp; (b) 235 K &nbsp; (c) 275 K &nbsp; (d) 335 K &nbsp; (e) 600 K`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Kepler's Third Law around a low-mass red dwarf and isothermal planetary radiative equilibrium.</p>
+<img src="assets/img/figures/usaaao_fr/q18_19_usaaao_2020_sol.svg" alt="USAAAO 2020 Q18–19 Solution — Proxima Centauri b Orbit & Equilibrium Temperature" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p><strong>Part 18 (Semi-Major Axis):</strong></p>
 <p>Convert period to years: \\(P = \\frac{11.19}{365.25} = 0.030637\\text{ yr}\\). Applying Kepler's Third Law with \\(M_* = 0.122\\,M_\\odot\\):</p>
@@ -530,6 +543,7 @@ From a binary system with a neutron star (N) and a “normal” star A, two diff
 <strong>24.</strong> <em>[CANCELED ON OFFICIAL EXAM]</em> We assume the accretion disk around the black hole is in a steady state (i.e. does not change with time) and that it has a perfectly circular cross section. We further assume that the mass transfer rate is constant. At a distance \\(r_1\\) from the black hole, the temperature of the disk is \\(T_1\\). What is the temperature \\(T_2\\) of the disk at a distance \\(r_2 = 2 r_1\\)? Hint: consider the Stefan–Boltzmann law.<br>
 (a) 2.0 &nbsp; (b) 1.4 &nbsp; (c) 0.71 &nbsp; (d) 0.60 &nbsp; (e) 0.50`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Newtonian virial orbital energy (\\(E = -GMm/(2r)\\)) and steady-state optically thick thin accretion disk temperature profile (\\(T(r) \\propto r^{-3/4}\\)).</p>
+<img src="assets/img/figures/usaaao_fr/q23_24_usaaao_2020_sol.svg" alt="USAAAO 2020 Q23–24 Solution — Compact BH Binary Energy & Accretion Disk Profile" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p><strong>Part 23 (Total Newtonian Orbital Energy):</strong></p>
 <p>At distance \\(r = 1\\text{ km} = 1000\\text{ m} \\ll 1\\text{ AU}\\) from the black hole of mass \\(M_{\\text{BH}} = 23.2\\,M_\\odot\\), the potential of the distant companion is negligible. Modeling the accreting clump of mass \\(m = 1\\,M_\\odot\\) in a circular Keplerian orbit via the Newtonian virial theorem (note: in General Relativity, \\(r = 1\\text{ km}\\) lies inside the \\(R_s = 68.5\\text{ km}\\) event horizon, so this problem applies purely Newtonian mechanics):</p>
@@ -561,6 +575,7 @@ From a binary system with a neutron star (N) and a “normal” star A, two diff
 (d) 910 Mpc <br>
 (e) 1030 Mpc`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Computing redshift \\(z\\), applying the relativistic Doppler velocity relation, and estimating distance via Hubble's Law \\(d = v / H_0\\).</p>
+<img src="assets/img/figures/usaaao_fr/q25_usaaao_2020_sol.svg" alt="USAAAO 2020 Q25 Solution — Galaxy Distance from Redshifted H-α Line" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>First determine \\(1 + z\\):</p>
 <p>$$ 1 + z = \\frac{\\lambda}{\\lambda_0} = \\frac{814.35}{656.28} = 1.24086 \\implies z = 0.24086 $$</p>
@@ -616,6 +631,7 @@ From a binary system with a neutron star (N) and a “normal” star A, two diff
 (d) \\(2 \\times 10^6\\text{ km}\\) <br>
 (e) \\(2 \\times 10^7\\text{ km}\\)`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Very Long Baseline Interferometry (VLBI) angular resolution applied to the Event Horizon Telescope observation of M87*.</p>
+<img src="assets/img/figures/usaaao_fr/q27_usaaao_2020_sol.svg" alt="USAAAO 2020 Q27 Solution — Event Horizon Telescope VLBI Baseline for M87*" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>First calculate the angular diameter of M87*'s event horizon (\\(D_{\\text{BH}} = 270\\text{ AU}\\) at \\(d = 16.4\\text{ Mpc} = 1.64 \\times 10^7\\text{ pc}\\)):</p>
 <p>$$ \\theta = \\frac{270\\text{ AU}}{1.64 \\times 10^7\\text{ pc}} = 1.646 \\times 10^{-5}\\text{ arcsec} = \\frac{1.646 \\times 10^{-5}}{206{,}264.8}\\text{ rad} = 7.982 \\times 10^{-11}\\text{ rad} $$</p>
@@ -664,8 +680,10 @@ From a binary system with a neutron star (N) and a “normal” star A, two diff
 (b) The astronomer will only see the left half of the original image. <br>
 (c) The astronomer will see a blurred image. <br>
 (d) The astronomer will see almost the same image, but the stars will look fainter <br>
-(e) The image will be completely unchanged.`,
+(e) The image will be completely unchanged.
+<img src="assets/img/figures/usaaao_fr/q29_usaaao_2020_desc.svg" alt="USAAAO 2020 Q29 Setup — Half-Covered Telescope Objective Lens" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Image formation by a converging objective lens—every element of the aperture collects rays from the entire field of view.</p>
+<img src="assets/img/figures/usaaao_fr/q29_usaaao_2020_sol.svg" alt="USAAAO 2020 Q29 Solution — Multi-Field Ray Trace Through Half-Covered Lens" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>Because parallel light rays from every distant star across the entire field of view strike <em>every</em> portion of the objective lens and are refracted to the same focal point in the focal plane, blocking the left half of the objective does <strong>not</strong> cut off half the field of view. Instead, it halves the light-collecting area (reducing brightness by a factor of 2, or \\(+0.75\\text{ mag}\\), while slightly elongating the diffraction PSF along the obscured axis). Thus the astronomer sees <strong>almost the same full field of view, only fainter</strong>.</p>
 <p><strong>Answer: (d)</strong></p>`
@@ -690,6 +708,7 @@ From a binary system with a neutron star (N) and a “normal” star A, two diff
 (d) \\(1.1 \\times 10^6\\text{ m}\\) <br>
 (e) \\(2.2 \\times 10^6\\text{ m}\\)`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Diffraction limit of a 70 mm binocular objective vs. human-eye visual acuity limit under \\(15\\times\\) magnification.</p>
+<img src="assets/img/figures/usaaao_fr/q30_usaaao_2020_sol.svg" alt="USAAAO 2020 Q30 Reference — 15×70 Binocular Resolution Limits (Canceled)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>Applying the Rayleigh diffraction criterion to the \\(D = 70\\text{ mm} = 0.070\\text{ m}\\) objective at \\(\\lambda = 550\\text{ nm}\\):</p>
 <p>$$ \\theta_R = 1.22 \\frac{\\lambda}{D} = 1.22 \\frac{5.5 \\times 10^{-7}\\text{ m}}{0.070\\text{ m}} = 9.586 \\times 10^{-6}\\text{ rad} \\; (1.98'') $$</p>

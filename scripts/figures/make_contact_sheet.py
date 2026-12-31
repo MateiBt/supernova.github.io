@@ -39,6 +39,8 @@ DEFAULT_OUT_F4A_P1 = REPO_ROOT / "docs" / "contact_sheet_wave_f4a_part1.png"
 DEFAULT_OUT_F4A_P2 = REPO_ROOT / "docs" / "contact_sheet_wave_f4a_part2.png"
 DEFAULT_OUT_F4B_P1 = REPO_ROOT / "docs" / "contact_sheet_wave_f4b_part1.png"
 DEFAULT_OUT_F4B_P2 = REPO_ROOT / "docs" / "contact_sheet_wave_f4b_part2.png"
+DEFAULT_OUT_F4C_P1 = REPO_ROOT / "docs" / "contact_sheet_wave_f4c_part1.png"
+DEFAULT_OUT_F4C_P2 = REPO_ROOT / "docs" / "contact_sheet_wave_f4c_part2.png"
 
 ROWS_F1 = [
     ("potm_2026_m1", "POTM 1 — Chimera Flash (AGB He-Shell)", "potm_2026_m1_desc.svg", "potm_2026_m1_sol.svg"),
@@ -371,6 +373,54 @@ ROWS_F4B_P2 = [
     ("q29_30_usaaao_2023", "2023 Q29-30 [q29_30_usaaao_2023] — Harvard Bridge Solar Azimuth", "__BUCKET_A__:assets/img/USAAAO_2023/Q29-30_USAAAO_2023.jpeg", "q29_30_usaaao_2023_sol.svg"),
 ]
 
+ROWS_F4C_P1 = [
+    ("q3_usaaao_2018", "2018 Q3 [q3_usaaao_2018] — Wien's Law Peak at 10,000 K", None, "q3_usaaao_2018_sol.svg"),
+    ("q4_usaaao_2018", "2018 Q4 [q4_usaaao_2018] — Capella Zenith Azimuth Singularity", None, "q4_usaaao_2018_sol.svg"),
+    ("q5_usaaao_2018", "2018 Q5 [q5_usaaao_2018] — Antares Never-Rising Latitude", None, "q5_usaaao_2018_sol.svg"),
+    ("q6_usaaao_2018", "2018 Q6 [q6_usaaao_2018] — Summer Solstice Northern Culmination", "q6_usaaao_2018_desc.svg", "q6_usaaao_2018_sol.svg"),
+    ("q7_usaaao_2018", "2018 Q7 [q7_usaaao_2018] — Pollux Upper Culmination at Greenwich", None, "q7_usaaao_2018_sol.svg"),
+    ("q10_usaaao_2018", "2018 Q10 [q10_usaaao_2018] — Venus Phase at Greatest Elongation", "q10_usaaao_2018_desc.svg", "q10_usaaao_2018_sol.svg"),
+    ("q14_usaaao_2018", "2018 Q14 [q14_usaaao_2018] — Stellar Interior Flip at Kraft Break", None, "q14_usaaao_2018_sol.svg"),
+    ("q17_usaaao_2018", "2018 Q17 [q17_usaaao_2018] — Cool Dim Stars on the H-R Diagram", None, "q17_usaaao_2018_sol.svg"),
+    ("q21_usaaao_2018", "2018 Q21 [q21_usaaao_2018] — Combined Magnitude of α Piscium", None, "q21_usaaao_2018_sol.svg"),
+    ("q24_usaaao_2018", "2018 Q24 [q24_usaaao_2018] — Exoplanet Radius from 2% Transit Dip", None, "q24_usaaao_2018_sol.svg"),
+    ("q28_usaaao_2018", "2018 Q28 [q28_usaaao_2018] — 20 cm Telescope Airy Resolution", None, "q28_usaaao_2018_sol.svg"),
+    ("q3_4_usaaao_2019", "2019 Q3-4 [q3_4_usaaao_2019] — Quasar d_L & d_A at z = 1.5", None, "q3_4_usaaao_2019_sol.svg"),
+    ("q5_usaaao_2019", "2019 Q5 [q5_usaaao_2019] — Burj Khalifa Annual Noon Shadows", "q5_usaaao_2019_desc.svg", "q5_usaaao_2019_sol.svg"),
+    ("q6_usaaao_2019", "2019 Q6 [q6_usaaao_2019] — Horizon Ratio: Everest vs Olympus Mons", "q6_usaaao_2019_desc.svg", "q6_usaaao_2019_sol.svg"),
+    ("q7_usaaao_2019", "2019 Q7 [q7_usaaao_2019] — Rayleigh-Jeans Power-Law Exponents", None, "q7_usaaao_2019_sol.svg"),
+    ("q8_9_usaaao_2019", "2019 Q8-9 [q8_9_usaaao_2019] — Trans-Mars Injection & Mars Parallax", "q8_9_usaaao_2019_desc.svg", "q8_9_usaaao_2019_sol.svg"),
+    ("q10_usaaao_2019", "2019 Q10 [q10_usaaao_2019] — Exoplanet Mass from RV Curve", None, "q10_usaaao_2019_sol.svg"),
+    ("q11_usaaao_2019", "2019 Q11 [q11_usaaao_2019] — β Pictoris b Direct Imaging Aperture", None, "q11_usaaao_2019_sol.svg"),
+    ("q12_usaaao_2019", "2019 Q12 [q12_usaaao_2019] — Orion Nebula Transit on Feb 1", None, "q12_usaaao_2019_sol.svg"),
+    ("q13_usaaao_2019", "2019 Q13 [q13_usaaao_2019] — Reddened Yellow Hypergiant M_V", None, "q13_usaaao_2019_sol.svg"),
+    ("q17_usaaao_2019", "2019 Q17 [q17_usaaao_2019] — Sunspot Differential Rotation Lap", "q17_usaaao_2019_desc.svg", "q17_usaaao_2019_sol.svg"),
+    ("q18_usaaao_2019", "2019 Q18 [q18_usaaao_2019] — Eclipsing Binary Mass from P/2", None, "q18_usaaao_2019_sol.svg"),
+    ("q19_usaaao_2019", "2019 Q19 [q19_usaaao_2019] — Eltanin Altitude Spherical Triangle", None, "q19_usaaao_2019_sol.svg"),
+    ("q22_usaaao_2019", "2019 Q22 [q22_usaaao_2019] — Earth Phase from Mars at Quadrature", None, "q22_usaaao_2019_sol.svg"),
+    ("q24_usaaao_2019", "2019 Q24 [q24_usaaao_2019] — Galapagos vs Volcán Cayambe Dip", "q24_usaaao_2019_desc.svg", "q24_usaaao_2019_sol.svg"),
+    ("q26_usaaao_2019", "2019 Q26 [q26_usaaao_2019] — Mercury Aphelion/Perihelion Transit", "q26_usaaao_2019_desc.svg", "q26_usaaao_2019_sol.svg"),
+    ("q28_usaaao_2019", "2019 Q28 [q28_usaaao_2019] — Arrokoth Maximum Subsolar Temp", None, "q28_usaaao_2019_sol.svg"),
+    ("q29_usaaao_2019", "2019 Q29 [q29_usaaao_2019] — HD 209458b Central Pressure Profile", None, "q29_usaaao_2019_sol.svg"),
+]
+
+ROWS_F4C_P2 = [
+    ("q1_usaaao_2020", "2020 Q1 [q1_usaaao_2020] — Human vs Sun Blackbody Peak", None, "q1_usaaao_2020_sol.svg"),
+    ("q2_3_usaaao_2020", "2020 Q2-3 [q2_3_usaaao_2020] — Solar Reflex & H-α Doppler Shift", None, "q2_3_usaaao_2020_sol.svg"),
+    ("q5_usaaao_2020", "2020 Q5 [q5_usaaao_2020] — Axial Precession Future North Star", "q5_usaaao_2020_desc.svg", "q5_usaaao_2020_sol.svg"),
+    ("q6_usaaao_2020", "2020 Q6 [q6_usaaao_2020] — Force on Telescope Tripod Legs", "q6_usaaao_2020_desc.svg", "q6_usaaao_2020_sol.svg"),
+    ("q7_usaaao_2020", "2020 Q7 [q7_usaaao_2020] — Capella Altitude from Boston", None, "q7_usaaao_2020_sol.svg"),
+    ("q8_usaaao_2020", "2020 Q8 [q8_usaaao_2020] — Kerbyn Apparent Solar Day (ε=42°)", "q8_usaaao_2020_desc.svg", "q8_usaaao_2020_sol.svg"),
+    ("q12_usaaao_2020", "2020 Q12 [q12_usaaao_2020] — Uranus Polar Day & Diurnal Curve", "q12_usaaao_2020_desc.svg", "q12_usaaao_2020_sol.svg"),
+    ("q16_17_usaaao_2020", "2020 Q16-17 [q16_17_usaaao_2020] — Pulsar Roemer Delay (Voided Ref)", None, "q16_17_usaaao_2020_sol.svg"),
+    ("q18_19_usaaao_2020", "2020 Q18-19 [q18_19_usaaao_2020] — Proxima Centauri b Orbit & T_eq", None, "q18_19_usaaao_2020_sol.svg"),
+    ("q23_24_usaaao_2020", "2020 Q23-24 [q23_24_usaaao_2020] — BH Binary & Thin-Disk T(r)", None, "q23_24_usaaao_2020_sol.svg"),
+    ("q25_usaaao_2020", "2020 Q25 [q25_usaaao_2020] — Galaxy Distance from Redshifted H-α", None, "q25_usaaao_2020_sol.svg"),
+    ("q27_usaaao_2020", "2020 Q27 [q27_usaaao_2020] — EHT VLBI Baseline for M87*", None, "q27_usaaao_2020_sol.svg"),
+    ("q29_usaaao_2020", "2020 Q29 [q29_usaaao_2020] — Half-Covered Objective Ray Trace", "q29_usaaao_2020_desc.svg", "q29_usaaao_2020_sol.svg"),
+    ("q30_usaaao_2020", "2020 Q30 [q30_usaaao_2020] — 15×70 Binoculars Limit (Voided Ref)", None, "q30_usaaao_2020_sol.svg"),
+]
+
 
 def load_fonts():
     try:
@@ -543,10 +593,10 @@ def render_wave_job(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Build Wave F1–F4B visual contact sheet PNG(s).")
+    parser = argparse.ArgumentParser(description="Build Wave F1–F4C visual contact sheet PNG(s).")
     parser.add_argument(
         "--wave",
-        choices=["f1", "f2a", "f2b", "f2c", "f3a", "f3a_p1", "f3a_p2", "f3b", "f3b_p1", "f3b_p2", "f3b_p3", "f4a", "f4a_p1", "f4a_p2", "f4b", "f4b_p1", "f4b_p2"],
+        choices=["f1", "f2a", "f2b", "f2c", "f3a", "f3a_p1", "f3a_p2", "f3b", "f3b_p1", "f3b_p2", "f3b_p3", "f4a", "f4a_p1", "f4a_p2", "f4b", "f4b_p1", "f4b_p2", "f4c", "f4c_p1", "f4c_p2"],
         default="f1",
     )
     parser.add_argument("--out", type=Path, default=None)
@@ -629,12 +679,27 @@ def main() -> int:
         render_wave_job("f4b_p2", ROWS_F4B_P2, FR_DIR, args.out or DEFAULT_OUT_F4B_P2,
                         "Wave F4B Contact Sheet (Part 2/2) — USAAAO First Round 2022–2023 (30 SVGs: 9 Statement + 21 Solution; 3 Bucket A Refs + 18 Bucket D Skipped)",
                         (660, 340), 5, args.slices_dir)
-    else:
+    elif args.wave == "f4b":
         render_wave_job("f4b_p1", ROWS_F4B_P1, FR_DIR, DEFAULT_OUT_F4B_P1,
                         "Wave F4B Contact Sheet (Part 1/2) — USAAAO First Round 2021 (14 SVGs: 0 Statement + 14 Solution; 1 Bucket A Ref + 15 Bucket D Skipped)",
                         (660, 340), 5, args.slices_dir)
         render_wave_job("f4b_p2", ROWS_F4B_P2, FR_DIR, DEFAULT_OUT_F4B_P2,
                         "Wave F4B Contact Sheet (Part 2/2) — USAAAO First Round 2022–2023 (30 SVGs: 9 Statement + 21 Solution; 3 Bucket A Refs + 18 Bucket D Skipped)",
+                        (660, 340), 5, args.slices_dir)
+    elif args.wave == "f4c_p1":
+        render_wave_job("f4c_p1", ROWS_F4C_P1, FR_DIR, args.out or DEFAULT_OUT_F4C_P1,
+                        "Wave F4C Contact Sheet (Part 1/2) — USAAAO First Round 2018–2019 (36 SVGs: 8 Statement + 28 Solution; 1 Bucket A Untouched + 29 Bucket D Skipped)",
+                        (640, 330), 6, args.slices_dir)
+    elif args.wave == "f4c_p2":
+        render_wave_job("f4c_p2", ROWS_F4C_P2, FR_DIR, args.out or DEFAULT_OUT_F4C_P2,
+                        "Wave F4C Contact Sheet (Part 2/2) — USAAAO First Round 2020 (19 SVGs: 5 Statement + 14 Solution; 12 Bucket D Skipped)",
+                        (660, 340), 5, args.slices_dir)
+    else:
+        render_wave_job("f4c_p1", ROWS_F4C_P1, FR_DIR, DEFAULT_OUT_F4C_P1,
+                        "Wave F4C Contact Sheet (Part 1/2) — USAAAO First Round 2018–2019 (36 SVGs: 8 Statement + 28 Solution; 1 Bucket A Untouched + 29 Bucket D Skipped)",
+                        (640, 330), 6, args.slices_dir)
+        render_wave_job("f4c_p2", ROWS_F4C_P2, FR_DIR, DEFAULT_OUT_F4C_P2,
+                        "Wave F4C Contact Sheet (Part 2/2) — USAAAO First Round 2020 (19 SVGs: 5 Statement + 14 Solution; 12 Bucket D Skipped)",
                         (660, 340), 5, args.slices_dir)
 
     return 0
