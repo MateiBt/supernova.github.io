@@ -4821,6 +4821,695 @@ In a flat-rotation-curve disk, \\(\\Omega(R) = v_c / R\\) and \\(\\kappa(R) = \\
     $$ R_{\\mathrm{OLR}} = \\left(1 + \\frac{\\sqrt{2}}{2}\\right)\\frac{v_c}{\\Omega_p} = (1.70711)(9.20) = \\mathbf{15.7\\ \\mathrm{kpc}} $$</li>
 </ul>
 <p>Since \\(R_{\\mathrm{ILR}} = 2.69\\ \\mathrm{kpc} \\lt R_0 = 8.20\\ \\mathrm{kpc} \\lt R_{\\mathrm{CR}} = 9.20\\ \\mathrm{kpc} \\lt R_{\\mathrm{OLR}} = 15.7\\ \\mathrm{kpc}\\), the Sun sits cleanly inside the <strong>inner spiral-wave propagation zone</strong> (between the ILR and just inside Corotation), where stars overtake the spiral pattern from behind (\\(\\Omega_0 \\gt \\Omega_p\\)).</p>`
+    },
+
+    // Day 81 — 07.01.2027 (2027-W01)
+    "2027-01-07": {
+        type: "potd",
+        date: "2027-01-07",
+        startDate: "2027-01-07",
+        endDate: "2027-01-07",
+        isoWeek: "2027-W01",
+        monthKey: "2027-01",
+        uniqueId: "potd_2027_01_07",
+        dayNumber: 81,
+        scheduledDate: "07.01.2027",
+        points: 15.0,
+        title: "Lost Beneath the Stars",
+        author: "Albert",
+        module: "T1 · Positional Astronomy & Celestial Coordinates",
+        difficultyClass: "hard",
+        difficultyText: "7.2 / 10.0",
+        description: `<p>Albert and Alex are sleeping aboard a train taking them to a secret meeting somewhere in Europe. They wake up abruptly when the train derails. Fortunately, both escape unharmed, but they have no idea where they are. Their phones have no signal, and the train's navigation system is damaged.</p>
+<p>It is shortly after midnight. Fortunately, Albert has brought his astronomical observation kit, which includes a sextant, a star atlas and a wristwatch synchronized to UTC.</p>
+<p>Realizing that they can use the night sky to determine their location, they identify three bright stars and measure their altitudes above the astronomical horizon.</p>
+<p>At precisely <strong>00:00:00 UTC on November 15, 2026</strong>, they record the following observations.</p>
+
+<p style="margin-top: 16px;"><strong>Astronomical data</strong></p>
+
+<p><strong>1. Equatorial coordinates of the stars</strong><br>
+The following coordinates are referred to the equator and equinox of the observation date.</p>
+<table style="width:100%; border-collapse:collapse; margin-top:10px; margin-bottom:14px; font-family:var(--font-mono); font-size:0.82rem;">
+    <thead>
+        <tr style="border-bottom:1px solid var(--border-light); color:var(--accent-blue); text-align:left;">
+            <th style="padding:8px;">Star</th>
+            <th style="padding:8px;">Right Ascension</th>
+            <th style="padding:8px;">Declination</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr style="border-bottom:1px solid var(--border-subtle);"><td style="padding:8px;">Aldebaran</td><td style="padding:8px;">\\(04^{\\mathrm h}37^{\\mathrm m}28^{\\mathrm s}\\)</td><td style="padding:8px;">\\(+16^\\circ33'45''\\)</td></tr>
+        <tr style="border-bottom:1px solid var(--border-subtle);"><td style="padding:8px;">Sirius</td><td style="padding:8px;">\\(06^{\\mathrm h}46^{\\mathrm m}21^{\\mathrm s}\\)</td><td style="padding:8px;">\\(-16^\\circ44'45''\\)</td></tr>
+        <tr><td style="padding:8px;">Mirfak</td><td style="padding:8px;">\\(03^{\\mathrm h}26^{\\mathrm m}15^{\\mathrm s}\\)</td><td style="padding:8px;">\\(+49^\\circ57'17''\\)</td></tr>
+    </tbody>
+</table>
+
+<p><strong>2. Measured altitudes</strong></p>
+<table style="width:100%; border-collapse:collapse; margin-top:10px; margin-bottom:14px; font-family:var(--font-mono); font-size:0.82rem;">
+    <thead>
+        <tr style="border-bottom:1px solid var(--border-light); color:var(--accent-blue); text-align:left;">
+            <th style="padding:8px;">Star</th>
+            <th style="padding:8px;">Measured altitude</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr style="border-bottom:1px solid var(--border-subtle);"><td style="padding:8px;">Aldebaran</td><td style="padding:8px;">\\(59^\\circ48'\\)</td></tr>
+        <tr style="border-bottom:1px solid var(--border-subtle);"><td style="padding:8px;">Sirius</td><td style="padding:8px;">\\(24^\\circ40'\\)</td></tr>
+        <tr><td style="padding:8px;">Mirfak</td><td style="padding:8px;">\\(70^\\circ42'\\)</td></tr>
+    </tbody>
+</table>
+<p>All altitudes have been corrected for atmospheric refraction. Measurement errors can be neglected.</p>
+
+<p><strong>3. Additional information</strong><br>
+An extract from the astronomical almanac gives the Greenwich Mean Sidereal Time at the instant of observation:</p>
+<p>$$ \\mathrm{GMST} = 03^{\\mathrm h}36^{\\mathrm m}23^{\\mathrm s}. $$</p>
+<p>Recall that one hour of sidereal time corresponds to \\(15^\\circ\\) of longitude. Take east longitude as positive.</p>
+
+<p><strong>4. Possible locations</strong><br>
+Their railway map contains the following settlements:</p>
+<table style="width:100%; border-collapse:collapse; margin-top:10px; margin-bottom:14px; font-family:var(--font-mono); font-size:0.82rem;">
+    <thead>
+        <tr style="border-bottom:1px solid var(--border-light); color:var(--accent-blue); text-align:left;">
+            <th style="padding:8px;">Settlement</th>
+            <th style="padding:8px;">Latitude</th>
+            <th style="padding:8px;">Longitude</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr style="border-bottom:1px solid var(--border-subtle);"><td style="padding:8px;">Predeal</td><td style="padding:8px;">\\(45^\\circ30'\\,\\mathrm{N}\\)</td><td style="padding:8px;">\\(25^\\circ35'\\,\\mathrm{E}\\)</td></tr>
+        <tr style="border-bottom:1px solid var(--border-subtle);"><td style="padding:8px;">Brașov</td><td style="padding:8px;">\\(45^\\circ39'\\,\\mathrm{N}\\)</td><td style="padding:8px;">\\(25^\\circ36'\\,\\mathrm{E}\\)</td></tr>
+        <tr style="border-bottom:1px solid var(--border-subtle);"><td style="padding:8px;">Sinaia</td><td style="padding:8px;">\\(45^\\circ21'\\,\\mathrm{N}\\)</td><td style="padding:8px;">\\(25^\\circ33'\\,\\mathrm{E}\\)</td></tr>
+        <tr style="border-bottom:1px solid var(--border-subtle);"><td style="padding:8px;">Ploiești</td><td style="padding:8px;">\\(44^\\circ56'\\,\\mathrm{N}\\)</td><td style="padding:8px;">\\(26^\\circ02'\\,\\mathrm{E}\\)</td></tr>
+        <tr><td style="padding:8px;">Sfântu Gheorghe</td><td style="padding:8px;">\\(45^\\circ52'\\,\\mathrm{N}\\)</td><td style="padding:8px;">\\(25^\\circ47'\\,\\mathrm{E}\\)</td></tr>
+    </tbody>
+</table>
+
+<img src="assets/img/figures/potd/potd_2027_01_07_desc.svg" alt="POTD Day 81 — Celestial Sphere Circles of Equal Altitude Setup" class="user-diagram" onclick="window.openImageModal(this)">
+
+<p><strong>Questions</strong></p>
+<ol type="a" style="padding-left: 20px; line-height: 1.8;">
+    <li><strong>Celestial geometry (2 points):</strong> Explain why measuring the altitude of a star determines a circle of possible positions for the observer's zenith on the celestial sphere. What is the angular radius of this circle?</li>
+    <li><strong>First position determination (5 points):</strong> Using only the observations of Aldebaran and Mirfak, determine the two possible equatorial positions (right ascension and declination) of the observer's zenith. Explain geometrically why two solutions exist.</li>
+    <li><strong>Resolving the ambiguity (2 points):</strong> Determine which of the two solutions is correct using the observation of Sirius. Show quantitatively why the other solution must be rejected.</li>
+    <li><strong>Geographic coordinates (4 points):</strong> Determine the geographical latitude and longitude of the train. Explain the relationship between the equatorial coordinates of the zenith and the observer's geographical coordinates.</li>
+    <li><strong>Final discovery (2 points):</strong> Determine which settlement they are closest to.</li>
+</ol>`,
+        solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Astronomical navigation via circles of equal altitude (Sumner circles), exact 3D unit-vector intersection on the celestial sphere, third-star ambiguity resolution, and converting zenith equatorial coordinates to geographic latitude and longitude.</p>
+
+<img src="assets/img/figures/potd/potd_2027_01_07_sol.svg" alt="POTD Day 81 Solution — Equal-Altitude Circle Intersection & Predeal Geographic Fix" class="user-diagram" onclick="window.openImageModal(this)">
+
+<p><strong>(a) Celestial Geometry — Circles of Equal Altitude (2 points):</strong><br>
+The altitude \\(h\\) of a star above the astronomical horizon is the complement of its angular distance from the observer's zenith \\(Z\\), i.e., its <strong>zenith distance</strong>:</p>
+<p>$$ z = 90^\\circ - h $$</p>
+<p>On the unit celestial sphere, the locus of all points lying at a fixed great-circle angular distance \\(z\\) from a known star \\(S\\) (with unit vector \\(\\hat{\\mathbf{u}}_S\\), satisfying \\(\\hat{\\mathbf{u}}_Z \\cdot \\hat{\\mathbf{u}}_S = \\cos z = \\sin h\\)) is a <strong>small circle</strong> centered on \\(S\\) with angular radius <strong>\\(z = 90^\\circ - h\\)</strong> (a <em>circle of equal altitude</em>). Specifically:</p>
+<p>$$ z_{\\mathrm{Ald}} = 90^\\circ - 59^\\circ48' = \\mathbf{30^\\circ12'}, \\qquad z_{\\mathrm{Mir}} = 90^\\circ - 70^\\circ42' = \\mathbf{19^\\circ18'}, \\qquad z_{\\mathrm{Sir}} = 90^\\circ - 24^\\circ40' = \\mathbf{65^\\circ20'} $$</p>
+
+<p><strong>(b) Two Possible Zenith Positions from Aldebaran &amp; Mirfak (5 points):</strong><br>
+Convert the equatorial coordinates of Aldebaran (star 1) and Mirfak (star 2) to decimal degrees and equatorial Cartesian unit vectors \\(\\hat{\\mathbf{u}} = (\\cos\\delta\\cos\\alpha,\\ \\cos\\delta\\sin\\alpha,\\ \\sin\\delta)\\):</p>
+<ul style="padding-left: 20px; line-height: 1.8;">
+    <li><strong>Aldebaran:</strong> \\(\\alpha_1 = 69.3667^\\circ\\), \\(\\delta_1 = +16.5625^\\circ \\implies \\hat{\\mathbf{u}}_1 = (0.33776,\\ 0.89699,\\ 0.28506)\\), with \\(\\sin h_1 = \\cos z_1 = \\sin(59.80^\\circ) = 0.86427\\).</li>
+    <li><strong>Mirfak:</strong> \\(\\alpha_2 = 51.5625^\\circ\\), \\(\\delta_2 = +49.9547^\\circ \\implies \\hat{\\mathbf{u}}_2 = (0.39995,\\ 0.50384,\\ 0.76554)\\), with \\(\\sin h_2 = \\cos z_2 = \\sin(70.70^\\circ) = 0.94380\\).</li>
+</ul>
+<p>The angular separation between Aldebaran and Mirfak is \\(\\cos\\psi_{12} = \\hat{\\mathbf{u}}_1 \\cdot \\hat{\\mathbf{u}}_2 = 0.80539 \\implies \\psi_{12} = 36.352^\\circ\\). Because \\(|z_1 - z_2| = 10.90^\\circ \\lt \\psi_{12} = 36.352^\\circ \\lt z_1 + z_2 = 49.50^\\circ\\), the two circles of equal altitude intersect cleanly at <strong>two symmetric points</strong> reflected across the great circle joining Aldebaran and Mirfak. Writing \\(\\hat{\\mathbf{u}}_Z = a\\,\\hat{\\mathbf{u}}_1 + b\\,\\hat{\\mathbf{u}}_2 \\pm \\gamma\\,(\\hat{\\mathbf{u}}_1 \\times \\hat{\\mathbf{u}}_2)\\):</p>
+<p>$$ a = \\frac{\\sin h_1 - \\sin h_2 \\cos\\psi_{12}}{1 - \\cos^2\\psi_{12}} = 0.29636, \\qquad b = \\frac{\\sin h_2 - \\sin h_1 \\cos\\psi_{12}}{1 - \\cos^2\\psi_{12}} = 0.70492 $$</p>
+<p>With \\(\\mathbf{w} = \\hat{\\mathbf{u}}_1 \\times \\hat{\\mathbf{u}}_2 = (0.54337,\\ -0.14449,\\ -0.18874)\\) (\\(|\\mathbf{w}|^2 = \\sin^2\\psi_{12} = 0.35135\\)) and \\(|a\\,\\hat{\\mathbf{u}}_1 + b\\,\\hat{\\mathbf{u}}_2|^2 = 0.92145\\), normalization \\(|\\hat{\\mathbf{u}}_Z|^2 = 1\\) yields \\(\\gamma = \\sqrt{(1 - 0.92145)/0.35135} = 0.47284\\), giving the two exact zenith intersections:</p>
+<ul style="padding-left: 20px; line-height: 1.8;">
+    <li><strong>Solution 1 (\\(+\\gamma\\) branch):</strong> \\(\\hat{\\mathbf{u}}_{Z,1} = (0.63902,\\ 0.55290,\\ 0.53520) \\implies \\mathbf{\\alpha_{Z,1} = 02^{\\mathrm h}43^{\\mathrm m}33^{\\mathrm s}} \\ (40.889^\\circ),\\ \\mathbf{\\delta_{Z,1} = +32^\\circ21'26''} \\ (+32.357^\\circ)\\).</li>
+    <li><strong>Solution 2 (\\(-\\gamma\\) branch):</strong> \\(\\hat{\\mathbf{u}}_{Z,2} = (0.12516,\\ 0.68955,\\ 0.71331) \\implies \\mathbf{\\alpha_{Z,2} = 05^{\\mathrm h}18^{\\mathrm m}41^{\\mathrm s}} \\ (79.671^\\circ),\\ \\mathbf{\\delta_{Z,2} = +45^\\circ30'16''} \\ (+45.505^\\circ)\\).</li>
+</ul>
+
+<p><strong>(c) Resolving the Ambiguity Using Sirius (2 points):</strong><br>
+Sirius lies at \\(\\alpha_3 = 101.5875^\\circ\\), \\(\\delta_3 = -16.7458^\\circ\\), with unit vector \\(\\hat{\\mathbf{u}}_3 = (-0.19234,\\ 0.93805,\\ -0.28813)\\). Computing the predicted altitude \\(\\sin h_{\\mathrm{Sir}} = \\hat{\\mathbf{u}}_Z \\cdot \\hat{\\mathbf{u}}_3 = \\sin\\delta_Z\\sin\\delta_3 + \\cos\\delta_Z\\cos\\delta_3\\cos(\\alpha_Z - \\alpha_3)\\) for each candidate:</p>
+<ul style="padding-left: 20px; line-height: 1.8;">
+    <li><strong>Solution 1:</strong> \\(\\sin h_{\\mathrm{Sir},1} = 0.24167 \\implies h_{\\mathrm{Sir},1} = \\mathbf{13^\\circ59'}\\), which disagrees with the measured \\(24^\\circ40'\\) by \\(10^\\circ41'\\) — <strong>rejected</strong>.</li>
+    <li><strong>Solution 2:</strong> \\(\\sin h_{\\mathrm{Sir},2} = 0.41711 \\implies h_{\\mathrm{Sir},2} = \\mathbf{24^\\circ39'} \\approx 24^\\circ40'\\) (matching within \\(0.9'\\)) — <strong>accepted</strong>!</li>
+</ul>
+
+<p><strong>(d) Geographic Latitude and Longitude of the Train (4 points):</strong><br>
+By definition of the equatorial and geographic coordinate systems, the local zenith lies directly overhead along the observer's radial plumb line: its declination equals the observer's geographic latitude (\\(\\phi = \\delta_Z\\)), and its right ascension equals the observer's Local Mean Sidereal Time (\\(\\mathrm{LMST} = \\alpha_Z\\)). Because east longitude is positive, \\(\\mathrm{LMST} = \\mathrm{GMST} + \\lambda\\), so:</p>
+<p>$$ \\phi = \\delta_{Z,2} = \\mathbf{+45^\\circ30'\\,\\mathrm{N}} \\ (45^\\circ30'16''\\,\\mathrm{N}) $$</p>
+<p>$$ \\lambda = \\alpha_{Z,2} - \\mathrm{GMST} = 05^{\\mathrm h}18^{\\mathrm m}41.1^{\\mathrm s} - 03^{\\mathrm h}36^{\\mathrm m}23^{\\mathrm s} = +01^{\\mathrm h}42^{\\mathrm m}18.1^{\\mathrm s} = \\mathbf{+25^\\circ35'\\,\\mathrm{E}} \\ (25^\\circ34'31''\\,\\mathrm{E}) $$</p>
+
+<p><strong>(e) Final Discovery (2 points):</strong><br>
+Comparing \\((45^\\circ30'\\,\\mathrm{N},\\ 25^\\circ35'\\,\\mathrm{E})\\) against the railway map table matches <strong>Predeal</strong> (\\(45^\\circ30'\\,\\mathrm{N},\\ 25^\\circ35'\\,\\mathrm{E}\\)) to the arcminute (within \\(\\lt 1\\ \\mathrm{km}\\)), whereas Sinaia and Brașov lie \\(\\sim 17\\ \\mathrm{km}\\) away. They are right next to <strong>Predeal</strong>, Romania.</p>`
+    },
+
+    // Day 82 — 08.01.2027 (2027-W01)
+    "2027-01-08": {
+        type: "potd",
+        date: "2027-01-08",
+        startDate: "2027-01-08",
+        endDate: "2027-01-08",
+        isoWeek: "2027-W01",
+        monthKey: "2027-01",
+        uniqueId: "potd_2027_01_08",
+        dayNumber: 82,
+        scheduledDate: "08.01.2027",
+        points: 15.0,
+        title: "Project JANUS",
+        author: "Albert",
+        module: "T4 · Binary Stars & Stellar Astrophysics",
+        difficultyClass: "hard",
+        difficultyText: "7.5 / 10.0",
+        description: `<p>After their journey, Albert and Alex finally reach the secret meeting, where they are greeted by Matei, an astronomer conducting a rather unusual research project.</p>
+<p>For several months, Matei has been investigating a mysterious binary star system, provisionally designated <strong>JANUS-1</strong>. The system appears to contain an ordinary red star and a much fainter companion. However, the companion's gravitational influence on the red star is surprisingly strong.</p>
+<p>Even more intriguingly, the system undergoes an eclipse every few hours.</p>
+<p>Matei suspects that the faint companion is an extremely compact stellar remnant, but he has not yet been able to establish its nature.</p>
+<p>He presents Albert and Alex with the following observations.</p>
+
+<p style="margin-top: 16px;"><strong>Observational data</strong></p>
+
+<p><strong>1. Orbital motion</strong><br>
+The system is a circular, eclipsing binary. Its orbital plane is perpendicular to the plane of the sky, and both components can be treated as point masses when calculating their orbital motion. The orbital period is:</p>
+<p>$$ P = 2^{\\mathrm h}24^{\\mathrm m}. $$</p>
+<p>Spectroscopic observations reveal two sets of absorption lines, whose radial velocities vary periodically. Their respective radial velocity semi-amplitudes are:</p>
+<table style="width:100%; border-collapse:collapse; margin-top:10px; margin-bottom:14px; font-family:var(--font-mono); font-size:0.82rem;">
+    <thead>
+        <tr style="border-bottom:1px solid var(--border-light); color:var(--accent-blue); text-align:left;">
+            <th style="padding:8px;">Component</th>
+            <th style="padding:8px;">Radial velocity semi-amplitude</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr style="border-bottom:1px solid var(--border-subtle);"><td style="padding:8px;">A (faint companion)</td><td style="padding:8px;">\\(100\\ \\mathrm{km\\,s^{-1}}\\)</td></tr>
+        <tr><td style="padding:8px;">B (red star)</td><td style="padding:8px;">\\(300\\ \\mathrm{km\\,s^{-1}}\\)</td></tr>
+    </tbody>
+</table>
+
+<p><strong>2. Eclipse observations</strong><br>
+During the primary eclipse, component B passes directly in front of component A, completely obscuring it for a certain interval. The following contact times are measured:</p>
+<ul style="padding-left: 20px; line-height: 1.8;">
+    <li>First to fourth contact: \\(12.30\\) minutes.</li>
+    <li>Second to third contact: \\(10.80\\) minutes.</li>
+</ul>
+<p>Assume that the relative projected velocity of the two stars remains constant during the eclipse.</p>
+
+<p><strong>3. Spectroscopic observations</strong><br>
+After correcting for the binary's orbital motion and systemic radial velocity, the absorption lines originating from component A exhibit an additional redshift. The corresponding velocity shift is:</p>
+<p>$$ v_{\\mathrm{gr}} = 24.5\\ \\mathrm{km\\,s^{-1}}. $$</p>
+<p>Assume that all other contributions to the measured shift, including that originating from component B, have been corrected for.</p>
+
+<p><strong>Constants:</strong> \\(G = 6.674 \\times 10^{-11}\\ \\mathrm{m^3\\,kg^{-1}\\,s^{-2}}\\), \\(M_\\odot = 1.989 \\times 10^{30}\\ \\mathrm{kg}\\), \\(R_\\odot = 6.957 \\times 10^8\\ \\mathrm{m}\\), \\(c = 2.998 \\times 10^8\\ \\mathrm{m\\,s^{-1}}\\). The gravitational field at the surface of each component can be treated using the Newtonian approximation.</p>
+
+<img src="assets/img/figures/potd/potd_2027_01_08_desc.svg" alt="POTD Day 82 — JANUS-1 Edge-On Eclipsing Binary & Contact Geometry Setup" class="user-diagram" onclick="window.openImageModal(this)">
+
+<p><strong>Questions</strong></p>
+<ol type="a" style="padding-left: 20px; line-height: 1.8;">
+    <li><strong>Orbital dynamics (3 points):</strong> Determine the ratio of the masses of the two components and their separation.</li>
+    <li><strong>Stellar masses (3 points):</strong> Determine the individual masses of components A and B, expressed in solar masses.</li>
+    <li><strong>Stellar dimensions (3 points):</strong> Determine the radii of both components, expressed in kilometres and solar radii.</li>
+    <li><strong>Stellar structure (2 points):</strong> Calculate the mean density of each component. Based on your results, explain why component A cannot be an ordinary main-sequence star.</li>
+    <li><strong>Gravitational redshift (3 points):</strong> Starting from energy conservation for a photon escaping a gravitational field, derive an expression for the gravitational redshift in the weak-field approximation. Using the observed redshift, independently determine the radius of component A and compare it with your result from part (c).</li>
+    <li><strong>The final discovery (1 point):</strong> What is the most likely nature of component A? Justify your answer using the results of the previous sections.</li>
+</ol>`,
+        solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Double-lined eclipsing spectroscopic binary (SB2) dynamics, four-contact flat-bottom eclipse radius inversion, stellar mean densities, and weak-field gravitational redshift confirmation of a white dwarf remnant.</p>
+
+<img src="assets/img/figures/potd/potd_2027_01_08_sol.svg" alt="POTD Day 82 Solution — JANUS-1 Radial Velocity Curves, Primary Eclipse Contacts & White Dwarf Density" class="user-diagram" onclick="window.openImageModal(this)">
+
+<p><strong>(a) Mass Ratio and Orbital Separation (3 points):</strong><br>
+Because the orbital plane is perpendicular to the plane of the sky (\\(i = 90^\\circ,\\ \\sin i = 1\\)) and the orbit is circular, the radial velocity semi-amplitudes equal the true circular orbital speeds: \\(v_A = 100\\ \\mathrm{km\\,s^{-1}}\\) and \\(v_B = 300\\ \\mathrm{km\\,s^{-1}}\\). By conservation of momentum around the barycenter (\\(M_A v_A = M_B v_B\\)):</p>
+<p>$$ \\frac{M_A}{M_B} = \\frac{v_B}{v_A} = \\frac{300}{100} = \\mathbf{3.00} $$</p>
+<p>With orbital period \\(P = 2^{\\mathrm h}24^{\\mathrm m} = 8640\\ \\mathrm{s}\\) and relative orbital speed \\(v_{\\mathrm{rel}} = v_A + v_B = 400\\ \\mathrm{km\\,s^{-1}} = 4.00 \\times 10^5\\ \\mathrm{m\\,s^{-1}}\\):</p>
+<p>$$ a = a_A + a_B = \\frac{v_{\\mathrm{rel}}\\,P}{2\\pi} = \\frac{(4.00 \\times 10^5\\ \\mathrm{m\\,s^{-1}})(8640\\ \\mathrm{s})}{2\\pi} = 5.5004 \\times 10^8\\ \\mathrm{m} \\approx \\mathbf{5.50 \\times 10^5\\ \\mathrm{km}} \\ (\\mathbf{0.791\\,R_\\odot}) $$</p>
+
+<p><strong>(b) Individual Stellar Masses (3 points):</strong><br>
+Applying Kepler's Third Law to the binary separation \\(a\\):</p>
+<p>$$ M_A + M_B = \\frac{4\\pi^2 a^3}{G P^2} = \\frac{4\\pi^2 (5.5004 \\times 10^8\\ \\mathrm{m})^3}{(6.674 \\times 10^{-11})(8640\\ \\mathrm{s})^2} = 1.3186 \\times 10^{30}\\ \\mathrm{kg} = \\mathbf{0.663\\,M_\\odot} $$</p>
+<p>Splitting the total mass in the \\(3:1\\) ratio (\\(M_A = \\frac{3}{4}M_{\\mathrm{tot}},\\ M_B = \\frac{1}{4}M_{\\mathrm{tot}}\\)):</p>
+<p>$$ M_A = \\mathbf{0.497\\,M_\\odot} \\ (9.890 \\times 10^{29}\\ \\mathrm{kg}), \\qquad M_B = \\mathbf{0.166\\,M_\\odot} \\ (3.297 \\times 10^{29}\\ \\mathrm{kg}) $$</p>
+
+<p><strong>(c) Stellar Radii from Eclipse Contacts (3 points):</strong><br>
+Since component B completely obscures the smaller component A (\\(R_B \\gt R_A\\)) along an edge-on central transit at constant relative velocity \\(v_{\\mathrm{rel}} = 400\\ \\mathrm{km\\,s^{-1}}\\), the contact durations \\(t_{14} = 12.30\\ \\mathrm{min} = 738\\ \\mathrm{s}\\) and \\(t_{23} = 10.80\\ \\mathrm{min} = 648\\ \\mathrm{s}\\) satisfy \\(2(R_B + R_A) = v_{\\mathrm{rel}}\\,t_{14}\\) and \\(2(R_B - R_A) = v_{\\mathrm{rel}}\\,t_{23}\\). Solving for \\(R_A\\) and \\(R_B\\):</p>
+<p>$$ R_A = \\frac{v_{\\mathrm{rel}}(t_{14} - t_{23})}{4} = \\frac{(400\\ \\mathrm{km\\,s^{-1}})(738 - 648\\ \\mathrm{s})}{4} = \\mathbf{9{,}000\\ \\mathrm{km}} = \\mathbf{0.0129\\,R_\\odot} $$</p>
+<p>$$ R_B = \\frac{v_{\\mathrm{rel}}(t_{14} + t_{23})}{4} = \\frac{(400\\ \\mathrm{km\\,s^{-1}})(738 + 648\\ \\mathrm{s})}{4} = \\mathbf{1.386 \\times 10^5\\ \\mathrm{km}} = \\mathbf{0.199\\,R_\\odot} $$</p>
+
+<p><strong>(d) Mean Densities &amp; Main-Sequence Exclusion (2 points):</strong><br>
+Using \\(\\bar{\\rho} = \\dfrac{3M}{4\\pi R^3}\\):</p>
+<p>$$ \\bar{\\rho}_A = \\frac{3(9.890 \\times 10^{29}\\ \\mathrm{kg})}{4\\pi (9.000 \\times 10^6\\ \\mathrm{m})^3} \\approx \\mathbf{3.24 \\times 10^8\\ \\mathrm{kg\\,m^{-3}}}, \\qquad \\bar{\\rho}_B = \\frac{3(3.297 \\times 10^{29}\\ \\mathrm{kg})}{4\\pi (1.386 \\times 10^8\\ \\mathrm{m})^3} \\approx \\mathbf{2.96 \\times 10^4\\ \\mathrm{kg\\,m^{-3}}} $$</p>
+<p>Whereas component B (\\(0.166\\,M_\\odot,\\ 0.199\\,R_\\odot,\\ \\sim 30\\ \\mathrm{g\\,cm^{-3}}\\)) is a completely normal M-type red dwarf, component A packs half a solar mass into an Earth-sized sphere (\\(R_A \\approx 1.4\\,R_\\oplus\\)) at a mean density over \\(2 \\times 10^5\\) times denser than the Sun—far exceeding the hydrostatic density of any hydrogen-burning main-sequence star, where ideal thermal gas pressure cannot balance self-gravity at such extreme compression.</p>
+
+<p><strong>(e) Weak-Field Gravitational Redshift &amp; Independent Radius Check (3 points):</strong><br>
+A photon emitted at frequency \\(\\nu_e\\) from radius \\(R_A\\) with energy \\(E_e = h\\nu_e\\) has effective gravitational mass \\(m_{\\mathrm{eff}} = h\\nu_e / c^2\\). Escaping to infinity against the Newtonian potential \\(\\Phi(R_A) = -GM_A / R_A\\) reduces its energy to \\(E_\\infty = h\\nu_\\infty = E_e - m_{\\mathrm{eff}}(GM_A / R_A)\\):</p>
+<p>$$ \\frac{\\Delta\\nu}{\\nu_e} = -\\frac{G M_A}{R_A c^2} \\implies z_{\\mathrm{gr}} = \\frac{\\Delta\\lambda}{\\lambda_e} = \\frac{v_{\\mathrm{gr}}}{c} \\simeq \\frac{G M_A}{R_A c^2} $$</p>
+<p>Solving for \\(R_A\\) with \\(v_{\\mathrm{gr}} = 24.5\\ \\mathrm{km\\,s^{-1}} = 2.45 \\times 10^4\\ \\mathrm{m\\,s^{-1}}\\):</p>
+<p>$$ R_{A,\\mathrm{gr}} = \\frac{G M_A}{c\\,v_{\\mathrm{gr}}} = \\frac{(6.674 \\times 10^{-11})(9.890 \\times 10^{29})}{(2.998 \\times 10^8)(2.45 \\times 10^4)} = 8.986 \\times 10^6\\ \\mathrm{m} \\approx \\mathbf{8{,}986\\ \\mathrm{km}} $$</p>
+<p>This agrees with the eclipse-derived radius \\(R_A = 9{,}000\\ \\mathrm{km}\\) to within <strong>\\(0.15\\%\\)</strong>, independently confirming the extreme compactness of component A.</p>
+
+<p><strong>(f) Final Discovery — Nature of Component A (1 point):</strong><br>
+Component A is a <strong>white dwarf</strong> (supported by electron degeneracy pressure): its mass (\\(0.50\\,M_\\odot \\lt M_{\\mathrm{Ch}} \\approx 1.44\\,M_\\odot\\)), Earth-like radius (\\(\\approx 9{,}000\\ \\mathrm{km}\\)), characteristic degenerate density (\\(\\sim 3 \\times 10^8\\ \\mathrm{kg\\,m^{-3}}\\)), and \\(24.5\\ \\mathrm{km\\,s^{-1}}\\) gravitational redshift are textbook signatures of a detached white dwarf + M-dwarf post-common-envelope binary.</p>`
+    },
+
+    // Day 83 — 09.01.2027 (2027-W01)
+    "2027-01-09": {
+        type: "potd",
+        date: "2027-01-09",
+        startDate: "2027-01-09",
+        endDate: "2027-01-09",
+        isoWeek: "2027-W01",
+        monthKey: "2027-01",
+        uniqueId: "potd_2027_01_09",
+        dayNumber: 83,
+        scheduledDate: "09.01.2027",
+        points: 16.0,
+        title: "The Last Chirp",
+        author: "Albert",
+        module: "T8 & T12 · Gravitational Waves & Compact Objects",
+        difficultyClass: "hard",
+        difficultyText: "8.4 / 10.0",
+        description: `<p>Albert and Mihai are visiting the famous LIGO Livingston Observatory, where a newly recorded gravitational-wave signal has been independently confirmed by the detector at Hanford.</p>
+<p>The event, provisionally designated <strong>GW-2026-JANUS</strong>, appears to originate from the merger of two compact objects in a distant galaxy. The researchers suspect that the objects are neutron stars, but the nature of the system has not yet been established.</p>
+<p>Albert and Mihai are invited to analyse the signal and reconstruct the physical properties of the system.</p>
+<p>The source is known to be a binary consisting of two identical, non-rotating neutron stars moving in an initially circular orbit. Assume that Newtonian orbital dynamics and the leading-order gravitational-wave quadrupole approximation are valid until the stars make contact.</p>
+
+<p style="margin-top: 16px;"><strong>Observational data</strong></p>
+
+<p><strong>1. Gravitational-wave frequency evolution</strong><br>
+The detector records the following observations during the inspiral phase:</p>
+<table style="width:100%; border-collapse:collapse; margin-top:10px; margin-bottom:14px; font-family:var(--font-mono); font-size:0.82rem;">
+    <thead>
+        <tr style="border-bottom:1px solid var(--border-light); color:var(--accent-blue); text-align:left;">
+            <th style="padding:8px;">Time before coalescence</th>
+            <th style="padding:8px;">Observed GW frequency</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr style="border-bottom:1px solid var(--border-subtle);"><td style="padding:8px;">\\(53.45\\ \\mathrm{s}\\)</td><td style="padding:8px;">\\(30.00\\ \\mathrm{Hz}\\)</td></tr>
+        <tr><td style="padding:8px;">\\(35.44\\ \\mathrm{s}\\)</td><td style="padding:8px;">\\(35.00\\ \\mathrm{Hz}\\)</td></tr>
+    </tbody>
+</table>
+<p>All frequencies and times are measured in the detector's reference frame.</p>
+
+<p><strong>2. Gravitational-wave amplitude</strong><br>
+At an observed gravitational-wave frequency of \\(100\\ \\mathrm{Hz}\\), the reconstructed intrinsic gravitational-wave strain amplitude is:</p>
+<p>$$ h = 8.92 \\times 10^{-23}. $$</p>
+<p>The binary is viewed along its orbital axis. The detector response and geometrical orientation factors have already been accounted for in the quoted amplitude.</p>
+
+<p><strong>3. Host galaxy</strong><br>
+The gravitational-wave signal has been associated with a host galaxy whose recession velocity, corrected for its peculiar motion relative to the cosmic rest frame, is:</p>
+<p>$$ v = 2.800 \\times 10^3\\ \\mathrm{km\\,s^{-1}}. $$</p>
+<p>The galaxy is sufficiently nearby that the low-redshift approximation can be used.</p>
+
+<p><strong>4. Final orbital stage</strong><br>
+The gravitational-wave frequency at which the two stars first make contact is measured to be:</p>
+<p>$$ f_{\\mathrm{contact,obs}} = 1628.3\\ \\mathrm{Hz}. $$</p>
+<p>Assume that both stars remain spherical until contact and have identical radii. At first contact, their surfaces are tangent.</p>
+
+<p><strong>Constants:</strong> \\(G = 6.67430 \\times 10^{-11}\\ \\mathrm{m^3\\,kg^{-1}\\,s^{-2}}\\), \\(c = 2.99792458 \\times 10^8\\ \\mathrm{m\\,s^{-1}}\\), \\(M_\\odot = 1.98847 \\times 10^{30}\\ \\mathrm{kg}\\), \\(1\\ \\mathrm{Mpc} = 3.08567758 \\times 10^{22}\\ \\mathrm{m}\\).</p>
+
+<img src="assets/img/figures/potd/potd_2027_01_09_desc.svg" alt="POTD Day 83 — Inspiraling Compact Binary & Gravitational-Wave Chirp Setup" class="user-diagram" onclick="window.openImageModal(this)">
+
+<p><strong>Questions</strong></p>
+<ol type="a" style="padding-left: 20px; line-height: 1.8;">
+    <li><strong>Inspiral dynamics (4 points):</strong> Using the observations of the gravitational-wave frequency evolution, determine the detector-frame chirp mass of the binary. Your derivation should be based on the orbital energy and the energy carried away by gravitational radiation.</li>
+    <li><strong>Luminosity distance (3 points):</strong> Determine the luminosity distance to the binary using the measured gravitational-wave amplitude.</li>
+    <li><strong>Source properties (3 points):</strong> Determine the cosmological redshift of the host galaxy and estimate the Hubble constant. Subsequently, determine the individual masses of the two neutron stars in their own reference frame.</li>
+    <li><strong>The neutron-star radius (4 points):</strong> Determine the gravitational-wave frequency at first contact in the source's reference frame. Using the orbital dynamics of the system, calculate the radius of each neutron star.</li>
+    <li><strong>Nature of the compact objects (2 points):</strong> Calculate the mean density of each component and discuss whether the resulting properties are consistent with those of neutron stars.</li>
+</ol>`,
+        solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Quadrupole gravitational-wave inspiral energy balance, chirp-mass reconstruction, standard-siren luminosity distance &amp; Hubble constant, cosmological mass redshifting, and contact-frequency neutron-star radius determination.</p>
+
+<img src="assets/img/figures/potd/potd_2027_01_09_sol.svg" alt="POTD Day 83 Solution — GW Chirp Frequency Evolution, Linearized f^(-8/3) Fit & Neutron-Star Contact Geometry" class="user-diagram" onclick="window.openImageModal(this)">
+
+<p><strong>(a) Inspiral Dynamics &amp; Detector-Frame Chirp Mass (4 points):</strong><br>
+For a circular binary of masses \\(m_1, m_2\\) (total mass \\(M = m_1 + m_2\\), reduced mass \\(\\mu = m_1 m_2 / M\\), separation \\(a\\), orbital angular frequency \\(\\omega_{\\mathrm{orb}} = \\sqrt{GM/a^3}\\)), the leading-order gravitational-wave frequency is \\(f = \\omega_{\\mathrm{orb}}/\\pi\\). The Newtonian orbital energy is:</p>
+<p>$$ E_{\\mathrm{orb}} = -\\frac{G m_1 m_2}{2a} = -\\frac{1}{2}\\left(\\pi^2 G^2 \\mathcal{M}_c^5 f^2\\right)^{1/3}, \\qquad \\mathcal{M}_c \\equiv \\frac{(m_1 m_2)^{3/5}}{(m_1 + m_2)^{1/5}} $$</p>
+<p>Equating \\(-dE_{\\mathrm{orb}}/dt\\) to the quadrupole gravitational-wave luminosity \\(P_{\\mathrm{GW}} = \\dfrac{32}{5}\\dfrac{G^4}{c^5}\\dfrac{m_1^2 m_2^2 M}{a^5} = \\dfrac{32}{5}\\dfrac{c^5}{G}\\left(\\dfrac{\\pi G \\mathcal{M}_c f}{c^3}\\right)^{10/3}\\) yields the chirp frequency evolution:</p>
+<p>$$ \\frac{df}{dt} = \\frac{96}{5}\\pi^{8/3}\\left(\\frac{G \\mathcal{M}_c}{c^3}\\right)^{5/3} f^{11/3} $$</p>
+<p>Integrating from time before coalescence \\(\\tau = t_c - t\\) to coalescence (\\(\\tau \\to 0,\\ f \\to \\infty\\)) gives the exact linear relation in \\(f^{-8/3}\\) vs. \\(\\tau\\) (which remains form-invariant in the detector frame with \\(\\mathcal{M}_{c,\\mathrm{det}} = (1 + z)\\mathcal{M}_{c,\\mathrm{src}}\\)):</p>
+<p>$$ f(\\tau)^{-8/3} = \\frac{256}{5}\\pi^{8/3}\\left(\\frac{G \\mathcal{M}_{c,\\mathrm{det}}}{c^3}\\right)^{5/3} \\tau $$</p>
+<p>Using the two measured pairs \\((\\tau_1, f_1) = (53.45\\ \\mathrm{s},\\ 30.00\\ \\mathrm{Hz})\\) and \\((\\tau_2, f_2) = (35.44\\ \\mathrm{s},\\ 35.00\\ \\mathrm{Hz})\\), the slope is \\(K = \\dfrac{30^{-8/3} - 35^{-8/3}}{53.45 - 35.44} = 2.1387 \\times 10^{-6}\\ \\mathrm{s^{5/3}}\\):</p>
+<p>$$ \\mathcal{M}_{c,\\mathrm{det}} = \\frac{c^3}{G}\\left(\\frac{5 K}{256\\,\\pi^{8/3}}\\right)^{3/5} = 2.4265 \\times 10^{30}\\ \\mathrm{kg} \\approx \\mathbf{1.220\\,M_\\odot} $$</p>
+<p>(Direct single-point checks using \\(f_1^{-8/3}/\\tau_1\\) and \\(f_2^{-8/3}/\\tau_2\\) identically confirm \\(1.220\\,M_\\odot\\).)</p>
+
+<p><strong>(b) Luminosity Distance from GW Strain Amplitude (3 points):</strong><br>
+For a face-on circular binary (viewed along its orbital axis), the intrinsic leading-order quadrupole strain amplitude in terms of detector-frame chirp mass and frequency is:</p>
+<p>$$ h = \\frac{4}{d_L}\\left(\\frac{G \\mathcal{M}_{c,\\mathrm{det}}}{c^2}\\right)^{5/3}\\left(\\frac{\\pi f}{c}\\right)^{2/3} $$</p>
+<p>Evaluating at \\(f = 100\\ \\mathrm{Hz}\\), \\(h = 8.92 \\times 10^{-23}\\), and \\(G \\mathcal{M}_{c,\\mathrm{det}} / c^2 = 1.8019 \\times 10^3\\ \\mathrm{m}\\):</p>
+<p>$$ d_L = \\frac{4}{8.92 \\times 10^{-23}}\\left(1.8019 \\times 10^3\\ \\mathrm{m}\\right)^{5/3}\\left(\\frac{100\\pi}{2.99792 \\times 10^8\\ \\mathrm{m^{-1}}}\\right)^{2/3} = 1.2345 \\times 10^{24}\\ \\mathrm{m} \\approx \\mathbf{40.0\\ \\mathrm{Mpc}} $$</p>
+
+<p><strong>(c) Redshift, Hubble Constant &amp; Source-Frame Neutron-Star Masses (3 points):</strong><br>
+In the low-redshift limit (\\(v \\ll c\\)):</p>
+<p>$$ z = \\frac{v}{c} = \\frac{2.800 \\times 10^6\\ \\mathrm{m\\,s^{-1}}}{2.99792 \\times 10^8\\ \\mathrm{m\\,s^{-1}}} = \\mathbf{9.340 \\times 10^{-3}}, \\qquad H_0 = \\frac{v}{d_L} = \\frac{2800\\ \\mathrm{km\\,s^{-1}}}{40.01\\ \\mathrm{Mpc}} \\approx \\mathbf{70.0\\ \\mathrm{km\\,s^{-1}\\,Mpc^{-1}}} $$</p>
+<p>Removing the cosmological redshift factor from the chirp mass gives \\(\\mathcal{M}_{c,\\mathrm{src}} = \\mathcal{M}_{c,\\mathrm{det}} / (1 + z) = 1.2203 / 1.00934 = 1.2090\\,M_\\odot\\). For two identical stars (\\(m_1 = m_2 = m\\)), \\(\\mathcal{M}_{c,\\mathrm{src}} = 2^{-1/5} m\\), so:</p>
+<p>$$ m = 2^{1/5}\\,\\mathcal{M}_{c,\\mathrm{src}} = (1.14870)(1.2090\\,M_\\odot) \\approx \\mathbf{1.389\\,M_\\odot} \\ (2.762 \\times 10^{30}\\ \\mathrm{kg}) $$</p>
+
+<p><strong>(d) Source-Frame Contact Frequency &amp; Neutron-Star Radius (4 points):</strong><br>
+Cosmological time dilation shifts the observed frequency downward by \\(1 + z\\), so the intrinsic contact gravitational-wave frequency in the source frame is:</p>
+<p>$$ f_{\\mathrm{contact,src}} = (1 + z)\\,f_{\\mathrm{contact,obs}} = (1.00934)(1628.3\\ \\mathrm{Hz}) = \\mathbf{1643.5\\ \\mathrm{Hz}} $$</p>
+<p>At first contact, the two tangent spheres have orbital separation \\(a_{\\mathrm{contact}} = 2 R_{\\mathrm{NS}}\\) and orbital frequency \\(f_{\\mathrm{orb}} = f_{\\mathrm{contact,src}} / 2 = 821.75\\ \\mathrm{Hz}\\). By Kepler's Third Law for total mass \\(M = 2m\\):</p>
+<p>$$ (2\\pi f_{\\mathrm{orb}})^2 = \\frac{G (2m)}{a_{\\mathrm{contact}}^3} \\implies a_{\\mathrm{contact}} = \\left(\\frac{2 G m}{\\pi^2 f_{\\mathrm{contact,src}}^2}\\right)^{1/3} = 24.00\\ \\mathrm{km} $$</p>
+<p>$$ R_{\\mathrm{NS}} = \\frac{a_{\\mathrm{contact}}}{2} = \\mathbf{12.00\\ \\mathrm{km}} $$</p>
+
+<p><strong>(e) Mean Density &amp; Astrophysical Consistency (2 points):</strong></p>
+<p>$$ \\bar{\\rho}_{\\mathrm{NS}} = \\frac{3m}{4\\pi R_{\\mathrm{NS}}^3} = \\frac{3(2.762 \\times 10^{30}\\ \\mathrm{kg})}{4\\pi (1.200 \\times 10^4\\ \\mathrm{m})^3} \\approx \\mathbf{3.81 \\times 10^{17}\\ \\mathrm{kg\\,m^{-3}}} $$</p>
+<p>This density lies slightly above nuclear saturation density (\\(\\rho_0 \\approx 2.8 \\times 10^{17}\\ \\mathrm{kg\\,m^{-3}}\\)), and both the individual mass (\\(1.39\\,M_\\odot\\), right at the canonical binary-pulsar peak) and radius (\\(12.0\\ \\mathrm{km}\\)) are completely consistent with a coalescing <strong>binary neutron-star system</strong> (resembling GW170817).</p>`
+    },
+
+    // Day 84 — 10.01.2027 (2027-W01)
+    "2027-01-10": {
+        type: "potd",
+        date: "2027-01-10",
+        startDate: "2027-01-10",
+        endDate: "2027-01-10",
+        isoWeek: "2027-W01",
+        monthKey: "2027-01",
+        uniqueId: "potd_2027_01_10",
+        dayNumber: 84,
+        scheduledDate: "10.01.2027",
+        points: 21.0,
+        title: "Beyond the Cosmic Horizon",
+        author: "Albert",
+        module: "T12 · Advanced Cosmology",
+        difficultyClass: "hard",
+        difficultyText: "9.2 / 10.0",
+        description: `<p>During an experiment involving an experimental spacetime-navigation device, Albert, Mihai and Matei suddenly find themselves in an unfamiliar universe.</p>
+<p>Their surroundings appear to be completely empty, but distant galaxies can be observed through a series of astronomical instruments that have accompanied them during the experiment.</p>
+<p>After several observations, they establish that this universe is homogeneous and isotropic on sufficiently large scales and can be described by a Friedmann–Lemaître–Robertson–Walker spacetime. However, its cosmological parameters are considerably different from those of their original universe.</p>
+<p>They decide to investigate its expansion history, determine its geometrical properties and establish whether the universe will eventually recollapse or expand forever.</p>
+
+<p style="margin-top: 16px;"><strong>Cosmological model</strong><br>
+Assume that the universe contains exactly four separately conserved components:</p>
+<ul style="padding-left: 20px; line-height: 1.8;">
+    <li>Radiation, with an equation-of-state parameter \\(w = 1/3\\).</li>
+    <li>Pressureless matter, with \\(w = 0\\).</li>
+    <li>A homogeneous network of domain walls, with \\(w = -2/3\\).</li>
+    <li>Vacuum energy, with \\(w = -1\\).</li>
+</ul>
+<p>Here, \\(w\\) is the ratio of pressure to energy density. In addition to these components, the universe may possess non-zero spatial curvature. Let \\(\\Omega_{r,0}\\), \\(\\Omega_{m,0}\\), \\(\\Omega_{w,0}\\), \\(\\Omega_{\\Lambda,0}\\) and \\(\\Omega_{k,0}\\) denote the present-day dimensionless parameters associated with radiation, matter, domain walls, vacuum energy and spatial curvature, respectively. The five parameters sum to unity. Adopt the conventional sign convention in which negative spatial-curvature density corresponds to a positively curved, closed universe. The present scale factor is normalized to unity.</p>
+
+<p style="margin-top: 16px;"><strong>Observational data</strong></p>
+
+<p><strong>1. Present expansion rate</strong><br>
+The present-day Hubble parameter is measured to be:</p>
+<p>$$ H_0 = 80.000\\ \\mathrm{km\\,s^{-1}\\,Mpc^{-1}}. $$</p>
+
+<p><strong>2. Expansion history</strong><br>
+The following expansion rates have been measured using distant standard candles and standard rulers:</p>
+<table style="width:100%; border-collapse:collapse; margin-top:10px; margin-bottom:14px; font-family:var(--font-mono); font-size:0.82rem;">
+    <thead>
+        <tr style="border-bottom:1px solid var(--border-light); color:var(--accent-blue); text-align:left;">
+            <th style="padding:8px;">Redshift \\(z\\)</th>
+            <th style="padding:8px;">\\(H(z)/H_0\\)</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr style="border-bottom:1px solid var(--border-subtle);"><td style="padding:8px;">\\(0.5\\)</td><td style="padding:8px;">\\(1.554228\\)</td></tr>
+        <tr style="border-bottom:1px solid var(--border-subtle);"><td style="padding:8px;">\\(1.0\\)</td><td style="padding:8px;">\\(2.280351\\)</td></tr>
+        <tr style="border-bottom:1px solid var(--border-subtle);"><td style="padding:8px;">\\(2.0\\)</td><td style="padding:8px;">\\(4.110961\\)</td></tr>
+        <tr><td style="padding:8px;">\\(4.0\\)</td><td style="padding:8px;">\\(8.935323\\)</td></tr>
+    </tbody>
+</table>
+<p>The measurements can be treated as exact at the displayed precision.</p>
+
+<p><strong>3. A distant galaxy</strong><br>
+The astronomers identify a galaxy at redshift \\(z = 2\\). Its proper diameter at the time of emission is estimated to have been \\(d = 25.0\\ \\mathrm{kpc}\\).</p>
+
+<p><strong>Constants:</strong> \\(c = 2.99792458 \\times 10^5\\ \\mathrm{km\\,s^{-1}}\\), \\(1\\ \\mathrm{Mpc} = 3.08567758 \\times 10^{19}\\ \\mathrm{km}\\), \\(1\\ \\mathrm{Gyr} = 10^9\\) Julian years, \\(1\\) Julian year \\(= 365.25\\) days, \\(1\\ \\mathrm{rad} = 206265\\) arcseconds.</p>
+
+<img src="assets/img/figures/potd/potd_2027_01_10_desc.svg" alt="POTD Day 84 — Five-Component FLRW Scaling & Closed-Universe Horizon Setup" class="user-diagram" onclick="window.openImageModal(this)">
+
+<p><strong>Questions</strong></p>
+<ol type="a" style="padding-left: 20px; line-height: 1.8;">
+    <li><strong>Reconstructing the universe (5 points):</strong> Determine the present-day density parameters of all four components and the spatial-curvature parameter.</li>
+    <li><strong>Geometry of spacetime (2 points):</strong> Determine whether the universe is spatially open, flat or closed. Calculate its present radius of spatial curvature.</li>
+    <li><strong>The expansion history (3 points):</strong> Determine the present deceleration parameter. Establish whether the universe is currently accelerating or decelerating and determine the redshift at which the transition between these two regimes occurred.</li>
+    <li><strong>The age of the universe (3 points):</strong> Calculate the present age of the universe in gigayears.</li>
+    <li><strong>Observing distant galaxies (3 points):</strong> Determine the angular diameter under which the galaxy described in the observational data is seen. Take into account both the expansion of the universe and its spatial curvature.</li>
+    <li><strong>The ultimate fate of the universe (2 points):</strong> Determine whether the universe will eventually recollapse, approach a static configuration or expand forever. Justify your answer by considering the asymptotic behaviour of its dominant energy components.</li>
+    <li><strong>The cosmic event horizon (3 points):</strong> Determine the present comoving radial coordinate distance to the future cosmic event horizon. Based on your result, establish whether a signal emitted at the present epoch by the galaxy observed at \\(z = 2\\) can ever reach Albert, Mihai and Matei.</li>
+</ol>`,
+        solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Multi-component FLRW Friedmann inversion (radiation, matter, domain walls, curvature, vacuum energy), deceleration transition, age &amp; angular-diameter integrals in a closed universe, asymptotic de Sitter expansion, and the comoving future event horizon.</p>
+
+<img src="assets/img/figures/potd/potd_2027_01_10_sol.svg" alt="POTD Day 84 Solution — Reconstructed H(z)/H_0, Deceleration Transition, and Closed-Universe Event Horizon" class="user-diagram" onclick="window.openImageModal(this)">
+
+<p><strong>(a) Reconstructing the Five Cosmological Parameters (5 points):</strong><br>
+From the FLRW fluid equation \\(\\rho_i(a) \\propto a^{-3(1+w_i)} = (1+z)^{3(1+w_i)}\\), radiation (\\(w=1/3\\)), matter (\\(w=0\\)), spatial curvature, domain walls (\\(w=-2/3\\)), and vacuum energy (\\(w=-1\\)) scale as \\((1+z)^4,\\ (1+z)^3,\\ (1+z)^2,\\ (1+z)^1,\\ (1+z)^0\\), respectively. Setting \\(u = 1 + z\\) in the dimensionless Friedmann equation \\(E(z)^2 \\equiv [H(z)/H_0]^2\\):</p>
+<p>$$ E(u)^2 = \\Omega_{r,0}\\,u^4 + \\Omega_{m,0}\\,u^3 + \\Omega_{k,0}\\,u^2 + \\Omega_{w,0}\\,u + \\Omega_{\\Lambda,0} $$</p>
+<p>Evaluating \\(E^2\\) at the five exact nodes \\(u \\in \\{1,\\ 1.5,\\ 2,\\ 3,\\ 5\\}\\) yields \\(E^2 = \\{1.000000,\\ 2.415625,\\ 5.200001,\\ 16.900000,\\ 79.840000\\}\\). Solving the resulting \\(5 \\times 5\\) Vandermonde linear system (e.g., by divided differences or Gaussian elimination) produces exact clean parameters:</p>
+<p>$$ \\mathbf{\\Omega_{r,0} = 0.01}, \\quad \\mathbf{\\Omega_{m,0} = 0.60}, \\quad \\mathbf{\\Omega_{k,0} = -0.10}, \\quad \\mathbf{\\Omega_{w,0} = 0.15}, \\quad \\mathbf{\\Omega_{\\Lambda,0} = 0.34} $$</p>
+<p>Check sum: \\(0.01 + 0.60 - 0.10 + 0.15 + 0.34 = 1.00\\), and at \\(z = 2\\) (\\(u = 3\\)): \\(0.01(81) + 0.60(27) - 0.10(9) + 0.15(3) + 0.34 = 16.90 = (4.110961)^2\\).</p>
+
+<p><strong>(b) Spatial Geometry &amp; Curvature Radius (2 points):</strong><br>
+Because \\(\\Omega_{k,0} = -0.10 \\lt 0\\) (total matter-energy density \\(\\Omega_{\\mathrm{tot}} = 1.10 \\gt 1\\), \\(k = +1\\)), the universe is spatially <strong>closed</strong> (positively curved 3-sphere). With Hubble distance \\(d_H = c / H_0 = 2.99792 \\times 10^5 / 80.000 = 3747.4\\ \\mathrm{Mpc}\\):</p>
+<p>$$ R_{\\mathrm{curv}} = \\frac{d_H}{\\sqrt{|\\Omega_{k,0}|}} = \\frac{3747.4\\ \\mathrm{Mpc}}{\\sqrt{0.10}} = 11{,}850\\ \\mathrm{Mpc} \\approx \\mathbf{11.85\\ \\mathrm{Gpc}} $$</p>
+
+<p><strong>(c) Deceleration Parameter &amp; Acceleration Transition Redshift (3 points):</strong><br>
+From the second Friedmann (acceleration) equation \\(\\dfrac{\\ddot{a}}{a H_0^2} = -\\frac{1}{2}\\sum_i (1 + 3w_i)\\Omega_{i,0}\\,u^{3(1+w_i)}\\):</p>
+<p>$$ q(z) = \\frac{1}{E(z)^2}\\left[\\Omega_{r,0}(1+z)^4 + \\frac{1}{2}\\Omega_{m,0}(1+z)^3 - \\frac{1}{2}\\Omega_{w,0}(1+z) - \\Omega_{\\Lambda,0}\\right] $$</p>
+<p>At the present epoch (\\(z = 0,\\ E = 1\\)):</p>
+<p>$$ q_0 = 0.01 + \\frac{1}{2}(0.60) - \\frac{1}{2}(0.15) - 0.34 = 0.01 + 0.30 - 0.075 - 0.34 = \\mathbf{-0.105} \\lt 0 $$</p>
+<p>Thus the universe is currently <strong>accelerating</strong>. Setting \\(q(z_{\\mathrm{tr}}) = 0\\) yields the quartic \\(0.02\\,u^4 + 0.60\\,u^3 - 0.15\\,u - 0.68 = 0\\), whose unique physical root above \\(u = 1\\) is \\(u_{\\mathrm{tr}} = 1.1080\\), giving transition redshift <strong>\\(z_{\\mathrm{tr}} \\approx 0.108\\)</strong>.</p>
+
+<p><strong>(d) Age of the Universe (3 points):</strong><br>
+The Hubble time is \\(t_H = 1 / H_0 = \\dfrac{3.08568 \\times 10^{19}\\ \\mathrm{km}}{80.000\\ \\mathrm{km\\,s^{-1}}} = 3.8571 \\times 10^{17}\\ \\mathrm{s} = 12.222\\ \\mathrm{Gyr}\\). Integrating \\(dt = da / (a H)\\):</p>
+<p>$$ t_0 = t_H \\int_0^\\infty \\frac{dz}{(1+z)\\,E(z)} = (12.222\\ \\mathrm{Gyr})(0.77847) \\approx \\mathbf{9.51\\ \\mathrm{Gyr}} $$</p>
+
+<p><strong>(e) Angular Diameter of the \\(z = 2\\) Galaxy (3 points):</strong><br>
+First integrate the line-of-sight comoving radial distance to \\(z = 2\\):</p>
+<p>$$ \\chi(2) = d_H \\int_0^2 \\frac{dz}{E(z)} = (3747.4\\ \\mathrm{Mpc})(0.99481) = \\mathbf{3728\\ \\mathrm{Mpc}} $$</p>
+<p>Because the universe is closed (\\(k = +1\\)), the transverse comoving distance is \\(D_M(2) = R_{\\mathrm{curv}}\\sin\\!\\left(\\chi(2)/R_{\\mathrm{curv}}\\right) = 11{,}850\\sin(0.31460\\ \\mathrm{rad}) = 3666.8\\ \\mathrm{Mpc}\\), and the angular-diameter distance is \\(D_A(2) = D_M(2)/(1 + 2) = 1222.3\\ \\mathrm{Mpc}\\). Hence the \\(d = 25.0\\ \\mathrm{kpc} = 0.0250\\ \\mathrm{Mpc}\\) galaxy subtends:</p>
+<p>$$ \\theta = \\frac{d}{D_A(2)} = \\frac{0.0250\\ \\mathrm{Mpc}}{1222.3\\ \\mathrm{Mpc}} = 2.045 \\times 10^{-5}\\ \\mathrm{rad} \\approx \\mathbf{4.22''} $$</p>
+
+<p><strong>(f) Ultimate Fate of the Universe (2 points):</strong><br>
+Writing \\(E(a)^2 = 0.01 a^{-4} + 0.60 a^{-3} - 0.10 a^{-2} + 0.15 a^{-1} + 0.34\\), for every \\(a \\ge 1\\) the domain-wall and vacuum terms alone already satisfy \\(0.15 a^{-1} + 0.34 \\gt 0.10 a^{-2}\\), so \\(E(a)^2\\) remains strictly positive for all \\(a \\ge 1\\) and never reaches a turnaround point (\\(H = 0\\)). As \\(a \\to \\infty\\), all diluting terms vanish while \\(\\Omega_{\\Lambda,0} = 0.34\\) dominates, driving exponential de Sitter expansion \\(a(t) \\propto e^{\\sqrt{0.34}\\,H_0 t}\\). Thus, despite being spatially closed, the universe will <strong>expand forever</strong>.</p>
+
+<p><strong>(g) Future Cosmic Event Horizon &amp; Signal Reachability (3 points):</strong><br>
+The present comoving radial distance to the future cosmic event horizon is:</p>
+<p>$$ \\chi_{\\mathrm{EH}} = d_H \\int_1^\\infty \\frac{da}{a^2\\,E(a)} = d_H \\int_1^\\infty \\frac{da}{\\sqrt{0.01 + 0.60 a - 0.10 a^2 + 0.15 a^3 + 0.34 a^4}} = (3747.4\\ \\mathrm{Mpc})(1.42317) \\approx \\mathbf{5333\\ \\mathrm{Mpc}} $$</p>
+<p>Because the galaxy's comoving coordinate distance satisfies \\(\\chi(2) = 3728\\ \\mathrm{Mpc} \\lt \\chi_{\\mathrm{EH}} = 5333\\ \\mathrm{Mpc}\\), the galaxy lies well inside the future cosmic event horizon: a signal emitted today by that galaxy <strong>will</strong> eventually reach Albert, Mihai and Matei.</p>`
+    },
+
+    // Day 85 — 11.01.2027 (2027-W02)
+    "2027-01-11": {
+        type: "potd",
+        date: "2027-01-11",
+        startDate: "2027-01-11",
+        endDate: "2027-01-11",
+        isoWeek: "2027-W02",
+        monthKey: "2027-01",
+        uniqueId: "potd_2027_01_11",
+        dayNumber: 85,
+        scheduledDate: "11.01.2027",
+        points: 10.0,
+        title: "Two-Element Radio Interferometry, Fringe Visibility, and Resolving Betelgeuse",
+        author: "Matei",
+        module: "T3 · Astronomical Instrumentation & Radio Interferometry",
+        difficultyClass: "medium",
+        difficultyText: "5.2 / 10.0",
+        description: `<p>Two identical \\(D = 12.0\\ \\mathrm{m}\\) millimeter-wave antennas (ALMA Band 7, observing frequency \\(\\nu = 345.0\\ \\mathrm{GHz}\\)) are configured as an East–West two-element interferometer with baseline \\(B = 3.00\\ \\mathrm{km}\\). The pair targets the red supergiant Betelgeuse (\\(\\delta = +7.41^\\circ\\)), modeled at \\(345\\ \\mathrm{GHz}\\) as a uniformly bright circular photospheric disk of angular diameter \\(\\theta_d = 44.0\\ \\mathrm{mas}\\) and brightness temperature \\(T_B = 3400\\ \\mathrm{K}\\). Use \\(c = 2.9979 \\times 10^8\\ \\mathrm{m\\,s^{-1}}\\), \\(k_B = 1.38065 \\times 10^{-23}\\ \\mathrm{J\\,K^{-1}}\\), sidereal Earth rotation rate \\(\\omega_\\oplus = 7.2921 \\times 10^{-5}\\ \\mathrm{rad\\,s^{-1}}\\), and \\(1\\ \\mathrm{Jy} = 10^{-26}\\ \\mathrm{W\\,m^{-2}\\,Hz^{-1}}\\).</p>
+<img src="assets/img/figures/potd/potd_2027_01_11_desc.svg" alt="POTD Day 85 — East-West Two-Element Radio Interferometer Geometry" class="user-diagram" onclick="window.openImageModal(this)">
+<ol type="a" style="padding-left: 20px; line-height: 1.8;">
+    <li>Compute the observing wavelength \\(\\lambda\\) (in \\(\\mathrm{mm}\\)), the single-dish primary beam FWHM \\(\\theta_{\\mathrm{PB}} = 1.02\\,\\lambda/D\\) (in arcseconds), and the transit fringe spacing \\(\\theta_f = \\lambda/B\\) (in milliarcseconds). When Betelgeuse is observed at hour angle \\(H = +2.00^{\\mathrm h}\\), calculate the projected baseline \\(B_{\\mathrm{proj}} = B\\sqrt{\\cos^2 H + \\sin^2\\delta\\sin^2 H}\\), the geometric path delay \\(\\tau_g = (B/c)\\cos\\delta\\sin H\\) (in \\(\\mu\\mathrm{s}\\)), and the natural fringe frequency \\(\\nu_{\\mathrm{fr}} = \\frac{1}{2\\pi}\\frac{d\\phi}{dt} = (B/\\lambda)\\cos\\delta\\cos H\\,\\omega_\\oplus\\) (in \\(\\mathrm{Hz}\\)). <em>(2.5 points)</em></li>
+    <li>By the van Cittert–Zernike theorem, the normalized fringe visibility amplitude of a uniform circular disk of angular diameter \\(\\theta_d\\) is \\(|\\mathcal{V}(B_{\\mathrm{proj}})| = \\left|\\dfrac{2 J_1(x)}{x}\\right|\\) with \\(x = \\dfrac{\\pi B_{\\mathrm{proj}} \\theta_d}{\\lambda}\\) (first zero of \\(J_1\\) at \\(x_1 = 3.8317\\)). Find the shortest baseline \\(B_{\\mathrm{null}}\\) (in \\(\\mathrm{km}\\)) at which the visibility first drops to zero, and evaluate \\(|\\mathcal{V}|\\) at transit for \\(B = 3.00\\ \\mathrm{km}\\) (\\(J_1(2.313) = 0.5372\\)) and \\(B = 6.50\\ \\mathrm{km}\\) (\\(J_1(5.012) = -0.3291\\)). <em>(2.5 points)</em></li>
+    <li>Using the Rayleigh–Jeans limit (confirm \\(h\\nu \\ll k_B T_B\\)), compute the total zero-spacing flux density \\(S_\\nu = \\dfrac{2 k_B T_B}{\\lambda^2}\\Omega_\\star\\) of Betelgeuse at \\(345\\ \\mathrm{GHz}\\) in millijanskys (\\(\\mathrm{mJy}\\)). <em>(2.5 points)</em></li>
+    <li>Each antenna has aperture efficiency \\(\\eta_a = 0.70\\), system temperature \\(T_{\\mathrm{sys}} = 120\\ \\mathrm{K}\\), continuum bandwidth \\(\\Delta\\nu = 4.00\\ \\mathrm{GHz}\\), and integration time \\(t_{\\mathrm{int}} = 600\\ \\mathrm{s}\\). Using the single-baseline radiometer noise \\(\\sigma_{1} = \\dfrac{2 k_B T_{\\mathrm{sys}}}{A_{\\mathrm{eff}}\\sqrt{2\\,\\Delta\\nu\\,t_{\\mathrm{int}}}}\\) (where \\(A_{\\mathrm{eff}} = \\eta_a \\pi D^2 / 4\\)), calculate \\(\\sigma_1\\) (in \\(\\mathrm{mJy}\\)), the sensitivity \\(\\sigma_{40} = \\sigma_1 / \\sqrt{N(N-1)/2}\\) of a full \\(N = 40\\)-antenna array, and the resulting continuum SNR on Betelgeuse. <em>(2.5 points)</em></li>
+</ol>`,
+        solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Millimeter-wave two-element interferometry, Earth-rotation baseline foreshortening &amp; fringe rates, van Cittert–Zernike Bessel visibility nulls, Rayleigh–Jeans disk photometry, and multi-baseline radiometer noise.</p>
+
+<img src="assets/img/figures/potd/potd_2027_01_11_sol.svg" alt="POTD Day 85 Solution — Bessel Visibility Curve of Betelgeuse & Baseline Resolution Null" class="user-diagram" onclick="window.openImageModal(this)">
+
+<p><strong>(a) Wavelength, Beam Scales, Projected Baseline &amp; Fringe Rate (2.5 points):</strong><br>
+At \\(\\nu = 345.0\\ \\mathrm{GHz}\\):</p>
+<p>$$ \\lambda = \\frac{c}{\\nu} = \\frac{2.9979 \\times 10^8}{3.450 \\times 10^{11}} = \\mathbf{0.8690\\ \\mathrm{mm}} $$</p>
+<p>$$ \\theta_{\\mathrm{PB}} = 1.02\\frac{\\lambda}{D} = 1.02\\frac{8.690 \\times 10^{-4}}{12.0}\\ \\mathrm{rad} = \\mathbf{15.24''}, \\qquad \\theta_f = \\frac{\\lambda}{B} = \\frac{8.690 \\times 10^{-4}}{3000}\\ \\mathrm{rad} = \\mathbf{59.75\\ \\mathrm{mas}} $$</p>
+<p>At hour angle \\(H = +2.00^{\\mathrm h} = 30.0^\\circ\\) and \\(\\delta = +7.41^\\circ\\) (\\(\\cos\\delta = 0.99165,\\ \\sin\\delta = 0.12897\\)):</p>
+<p>$$ B_{\\mathrm{proj}} = 3.00\\sqrt{\\cos^2(30^\\circ) + (0.12897)^2\\sin^2(30^\\circ)} = 3.00\\sqrt{0.75416} = \\mathbf{2.605\\ \\mathrm{km}} $$</p>
+<p>$$ \\tau_g = \\frac{3000\\ \\mathrm{m}}{2.9979 \\times 10^8\\ \\mathrm{m\\,s^{-1}}}(0.99165)(0.500) = \\mathbf{4.962\\ \\mu\\mathrm{s}} $$</p>
+<p>$$ \\nu_{\\mathrm{fr}} = \\frac{3000}{8.690 \\times 10^{-4}}(0.99165)(0.86603)(7.2921 \\times 10^{-5}) = \\mathbf{216.2\\ \\mathrm{Hz}} $$</p>
+
+<p><strong>(b) Bessel Visibility Null &amp; Correlated Amplitudes (2.5 points):</strong><br>
+Setting \\(x = \\pi B_{\\mathrm{null}} \\theta_d / \\lambda = 3.8317\\) with \\(\\theta_d = 44.0\\ \\mathrm{mas} = 2.1332 \\times 10^{-7}\\ \\mathrm{rad}\\):</p>
+<p>$$ B_{\\mathrm{null}} = \\frac{3.8317\\,\\lambda}{\\pi\\,\\theta_d} = 1.2197\\frac{8.690 \\times 10^{-4}\\ \\mathrm{m}}{2.1332 \\times 10^{-7}\\ \\mathrm{rad}} = 4968\\ \\mathrm{m} \\approx \\mathbf{4.97\\ \\mathrm{km}} $$</p>
+<p>At transit (\\(B_{\\mathrm{proj}} = B\\)):</p>
+<ul style="padding-left: 20px; line-height: 1.8;">
+    <li>At \\(B = 3.00\\ \\mathrm{km}\\): \\(x = 2.313 \\implies |\\mathcal{V}| = |2(0.5372)/2.313| = \\mathbf{0.4645}\\) (partially resolved main lobe).</li>
+    <li>At \\(B = 6.50\\ \\mathrm{km}\\): \\(x = 5.012 \\implies |\\mathcal{V}| = |2(-0.3291)/5.012| = \\mathbf{0.1313}\\) (second visibility lobe with \\(180^\\circ\\) phase flip).</li>
+</ul>
+
+<p><strong>(c) Rayleigh–Jeans Total Flux Density (2.5 points):</strong><br>
+Check Rayleigh–Jeans validity: \\(h\\nu / (k_B T_B) = (6.626 \\times 10^{-34})(3.45 \\times 10^{11}) / [(1.381 \\times 10^{-23})(3400)] = 4.87 \\times 10^{-3} \\ll 1\\). With solid angle \\(\\Omega_\\star = \\frac{\\pi}{4}\\theta_d^2 = 3.574 \\times 10^{-14}\\ \\mathrm{sr}\\):</p>
+<p>$$ S_\\nu = \\frac{2 k_B T_B}{\\lambda^2}\\Omega_\\star = \\frac{2(1.38065 \\times 10^{-23})(3400)}{(8.690 \\times 10^{-4})^2}(3.574 \\times 10^{-14}) = 4.444 \\times 10^{-27}\\ \\mathrm{W\\,m^{-2}\\,Hz^{-1}} = \\mathbf{444\\ \\mathrm{mJy}} $$</p>
+
+<p><strong>(d) Radiometer Sensitivity &amp; 40-Antenna Array SNR (2.5 points):</strong><br>
+Each antenna has effective area \\(A_{\\mathrm{eff}} = 0.70 \\times \\pi(6.0\\ \\mathrm{m})^2 = 79.17\\ \\mathrm{m^2}\\). For a single baseline (\\(\\sqrt{2\\Delta\\nu t_{\\mathrm{int}}} = \\sqrt{4.80 \\times 10^{12}} = 2.191 \\times 10^6\\)):</p>
+<p>$$ \\sigma_1 = \\frac{2(1.38065 \\times 10^{-23})(120)}{(79.17)(2.191 \\times 10^6)} = 1.910 \\times 10^{-29}\\ \\mathrm{W\\,m^{-2}\\,Hz^{-1}} = \\mathbf{1.91\\ \\mathrm{mJy}} $$</p>
+<p>A \\(40\\)-antenna array forms \\(N_{\\mathrm{bl}} = 40 \\times 39 / 2 = 780\\) simultaneous baselines, lowering the thermal RMS noise by \\(\\sqrt{780} = 27.93\\):</p>
+<p>$$ \\sigma_{40} = \\frac{1.910\\ \\mathrm{mJy}}{\\sqrt{780}} = \\mathbf{0.0684\\ \\mathrm{mJy}}, \\qquad \\mathrm{SNR} = \\frac{444.4\\ \\mathrm{mJy}}{0.0684\\ \\mathrm{mJy}} \\approx \\mathbf{6500} $$</p>`
+    },
+
+    // Day 86 — 12.01.2027 (2027-W02)
+    "2027-01-12": {
+        type: "potd",
+        date: "2027-01-12",
+        startDate: "2027-01-12",
+        endDate: "2027-01-12",
+        isoWeek: "2027-W02",
+        monthKey: "2027-01",
+        uniqueId: "potd_2027_01_12",
+        dayNumber: 86,
+        scheduledDate: "12.01.2027",
+        points: 10.0,
+        title: "Bonnor–Ebert Critical Stability, Magnetic Flux-Freezing, and the Jeans Collapse of a Molecular Core",
+        author: "Matei",
+        module: "T6 · Interstellar Medium & Star Formation",
+        difficultyClass: "medium",
+        difficultyText: "5.8 / 10.0",
+        description: `<p>An isolated, spherical, isothermal prestellar molecular core has temperature \\(T = 10.0\\ \\mathrm{K}\\), mean molecular weight \\(\\mu = 2.33\\), uniform initial total particle number density \\(n = 4.00 \\times 10^4\\ \\mathrm{cm^{-3}}\\) (mass density \\(\\rho_0 = n\\mu m_H\\)), and outer radius \\(R_0 = 0.0700\\ \\mathrm{pc}\\). The core is confined by an ambient molecular-cloud pressure \\(P_{\\mathrm{ext}}/k_B = 4.50 \\times 10^4\\ \\mathrm{K\\,cm^{-3}}\\) and threaded by a uniform interstellar magnetic field \\(B_0 = 35.0\\ \\mu\\mathrm{G} = 3.50 \\times 10^{-9}\\ \\mathrm{T}\\). Use \\(G = 6.6743 \\times 10^{-11}\\ \\mathrm{m^3\\,kg^{-1}\\,s^{-2}}\\), \\(k_B = 1.38065 \\times 10^{-23}\\ \\mathrm{J\\,K^{-1}}\\), \\(m_H = 1.6736 \\times 10^{-27}\\ \\mathrm{kg}\\), \\(\\mu_0 = 4\\pi \\times 10^{-7}\\ \\mathrm{T\\,m\\,A^{-1}}\\), \\(M_\\odot = 1.9885 \\times 10^{30}\\ \\mathrm{kg}\\), \\(1\\ \\mathrm{pc} = 3.0857 \\times 10^{16}\\ \\mathrm{m}\\), \\(1\\ \\mathrm{AU} = 1.4960 \\times 10^{11}\\ \\mathrm{m}\\), and \\(1\\ \\mathrm{yr} = 3.1558 \\times 10^7\\ \\mathrm{s}\\).</p>
+<img src="assets/img/figures/potd/potd_2027_01_12_desc.svg" alt="POTD Day 86 — Magnetized Prestellar Molecular Core Under External Cloud Pressure" class="user-diagram" onclick="window.openImageModal(this)">
+<ol type="a" style="padding-left: 20px; line-height: 1.8;">
+    <li>Compute the isothermal sound speed \\(c_s = \\sqrt{k_B T / (\\mu m_H)}\\), the core mass \\(M\\) (in \\(M_\\odot\\)), the spherical Jeans mass \\(M_J = \\left(\\dfrac{5 c_s^2}{G}\\right)^{3/2}\\left(\\dfrac{3}{4\\pi\\rho_0}\\right)^{1/2}\\) (in \\(M_\\odot\\)), and the free-fall collapse timescale \\(t_{\\mathrm{ff}} = \\sqrt{\\dfrac{3\\pi}{32 G \\rho_0}}\\) (in \\(\\mathrm{kyr}\\)). <em>(2.5 points)</em></li>
+    <li>For a pressure-bounded isothermal sphere, the maximum hydrostatically stable mass is the <strong>Bonnor–Ebert mass</strong> \\(M_{\\mathrm{BE}} = 1.182\\,\\dfrac{c_s^4}{G^{3/2} P_{\\mathrm{ext}}^{1/2}}\\). Calculate \\(M_{\\mathrm{BE}}\\) (in \\(M_\\odot\\)) and state whether the core is thermally stable or unstable against gravitational collapse. <em>(2.5 points)</em></li>
+    <li>The Nakano–Nakamura critical mass-to-magnetic-flux ratio in SI units is \\((M/\\Phi_B)_{\\mathrm{crit}} = \\dfrac{1}{\\sqrt{\\pi \\mu_0 G}}\\). Compute the core's dimensionless criticality parameter \\(\\lambda_B = \\dfrac{M/\\Phi_B}{(M/\\Phi_B)_{\\mathrm{crit}}}\\) (with \\(\\Phi_B = \\pi R_0^2 B_0\\)) and the critical magnetic field \\(B_{\\mathrm{crit}}\\) (in \\(\\mu\\mathrm{G}\\)) required to halt collapse. Is this core magnetically supercritical or subcritical? <em>(2.5 points)</em></li>
+    <li>Assuming ideal MHD flux-freezing (\\(\\Phi_B = \\mathrm{const}\\)) during spherical homologous contraction from \\(R_0 = 0.0700\\ \\mathrm{pc}\\) down to a protostellar envelope of radius \\(R_1 = 200\\ \\mathrm{AU}\\), derive the scaling \\(B(R) \\propto R^{-2} \\propto \\rho^{2/3}\\), calculate the compressed field strength \\(B_1\\) (in \\(\\mathrm{mG}\\)), and prove that the ratio of magnetic energy \\(U_B = \\dfrac{B^2}{2\\mu_0}\\cdot\\dfrac{4}{3}\\pi R^3\\) to gravitational binding energy \\(|U_g| = \\dfrac{3 G M^2}{5 R}\\) remains strictly constant throughout collapse. <em>(2.5 points)</em></li>
+</ol>`,
+        solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Isothermal Jeans &amp; Bonnor–Ebert gravitational instability, Nakano–Nakamura magnetic criticality, ideal-MHD flux-freezing scaling \\(B \\propto \\rho^{2/3}\\), and scale invariance of magnetic-to-gravitational energy ratio.</p>
+
+<img src="assets/img/figures/potd/potd_2027_01_12_sol.svg" alt="POTD Day 86 Solution — Bonnor-Ebert Stability Curve, Flux-Freezing B(n) Scaling & Hourglass Collapse" class="user-diagram" onclick="window.openImageModal(this)">
+
+<p><strong>(a) Sound Speed, Core Mass, Jeans Mass &amp; Free-Fall Time (2.5 points):</strong><br>
+The isothermal sound speed and initial mass density (\\(n = 4.00 \\times 10^{10}\\ \\mathrm{m^{-3}}\\)) are:</p>
+<p>$$ c_s = \\sqrt{\\frac{(1.38065 \\times 10^{-23})(10.0)}{(2.33)(1.6736 \\times 10^{-27})}} = \\mathbf{188.2\\ \\mathrm{m\\,s^{-1}}}, \\qquad \\rho_0 = n\\mu m_H = 1.560 \\times 10^{-16}\\ \\mathrm{kg\\,m^{-3}} $$</p>
+<p>With \\(R_0 = 0.0700\\ \\mathrm{pc} = 2.160 \\times 10^{15}\\ \\mathrm{m}\\):</p>
+<p>$$ M = \\frac{4}{3}\\pi R_0^3 \\rho_0 = 6.584 \\times 10^{30}\\ \\mathrm{kg} = \\mathbf{3.31\\,M_\\odot} $$</p>
+<p>$$ M_J = \\left(\\frac{5(188.2)^2}{6.6743 \\times 10^{-11}}\\right)^{3/2}\\left(\\frac{3}{4\\pi(1.560 \\times 10^{-16})}\\right)^{1/2} = 5.344 \\times 10^{30}\\ \\mathrm{kg} = \\mathbf{2.69\\,M_\\odot} $$</p>
+<p>$$ t_{\\mathrm{ff}} = \\sqrt{\\frac{3\\pi}{32(6.6743 \\times 10^{-11})(1.560 \\times 10^{-16})}} = 5.319 \\times 10^{12}\\ \\mathrm{s} = \\mathbf{168.5\\ \\mathrm{kyr}} $$</p>
+
+<p><strong>(b) Bonnor–Ebert Critical Mass (2.5 points):</strong><br>
+The external confining pressure is \\(P_{\\mathrm{ext}} = (4.50 \\times 10^{10}\\ \\mathrm{K\\,m^{-3}})(1.38065 \\times 10^{-23}\\ \\mathrm{J\\,K^{-1}}) = 6.213 \\times 10^{-13}\\ \\mathrm{Pa}\\):</p>
+<p>$$ M_{\\mathrm{BE}} = 1.182\\,\\frac{(188.2)^4}{(6.6743 \\times 10^{-11})^{3/2}(6.213 \\times 10^{-13})^{1/2}} = 3.448 \\times 10^{30}\\ \\mathrm{kg} = \\mathbf{1.73\\,M_\\odot} $$</p>
+<p>Because \\(M = 3.31\\,M_\\odot \\gt M_{\\mathrm{BE}} = 1.73\\,M_\\odot\\) (ratio \\(1.91\\), and also \\(M \\gt M_J\\)), thermal pressure cannot support the core: it is <strong>gravitationally unstable</strong> and will collapse.</p>
+
+<p><strong>(c) Magnetic Mass-to-Flux Criticality (2.5 points):</strong><br>
+The magnetic flux threading the equatorial cross-section is \\(\\Phi_B = \\pi R_0^2 B_0 = \\pi(2.160 \\times 10^{15}\\ \\mathrm{m})^2(3.50 \\times 10^{-9}\\ \\mathrm{T}) = 5.130 \\times 10^{22}\\ \\mathrm{Wb}\\), giving \\(M/\\Phi_B = 1.283 \\times 10^8\\ \\mathrm{kg\\,Wb^{-1}}\\). Comparing with the critical ratio:</p>
+<p>$$ \\left(\\frac{M}{\\Phi_B}\\right)_{\\mathrm{crit}} = \\frac{1}{\\sqrt{\\pi \\mu_0 G}} = 6.161 \\times 10^7\\ \\mathrm{kg\\,Wb^{-1}} \\implies \\lambda_B = \\frac{1.283 \\times 10^8}{6.161 \\times 10^7} = \\mathbf{2.08} \\gt 1 $$</p>
+<p>Since \\(\\lambda_B = 2.08 \\gt 1\\), the core is <strong>magnetically supercritical</strong>—the magnetic field cannot halt collapse. Stopping collapse (\\(\\lambda_B = 1\\)) would require \\(B_{\\mathrm{crit}} = \\lambda_B B_0 = 2.083 \\times 35.0\\ \\mu\\mathrm{G} = \\mathbf{72.9\\ \\mu\\mathrm{G}}\\).</p>
+
+<p><strong>(d) Ideal-MHD Flux-Freezing &amp; Scale-Invariant Energy Ratio (2.5 points):</strong><br>
+Conserving magnetic flux \\(\\Phi_B = \\pi R^2 B = \\mathrm{const}\\) and mass \\(M = \\frac{4}{3}\\pi R^3 \\rho = \\mathrm{const}\\) yields \\(B \\propto R^{-2}\\) and \\(\\rho \\propto R^{-3} \\implies R \\propto \\rho^{-1/3}\\), hence <strong>\\(B \\propto R^{-2} \\propto \\rho^{2/3}\\)</strong>. Contracting from \\(R_0 = 0.0700\\ \\mathrm{pc} = 14{,}438\\ \\mathrm{AU}\\) to \\(R_1 = 200\\ \\mathrm{AU}\\) (linear factor \\(R_0/R_1 = 72.19\\)):</p>
+<p>$$ B_1 = B_0\\left(\\frac{R_0}{R_1}\\right)^2 = (35.0\\ \\mu\\mathrm{G})(72.19)^2 = 1.824 \\times 10^5\\ \\mu\\mathrm{G} = \\mathbf{182\\ \\mathrm{mG}} \\ (0.182\\ \\mathrm{G}) $$</p>
+<p>Expressing magnetic energy in terms of conserved \\(\\Phi_B = \\pi R^2 B\\):</p>
+<p>$$ U_B = \\frac{2\\pi R^3 B^2}{3\\mu_0} = \\frac{2\\Phi_B^2}{3\\pi\\mu_0 R} \\implies \\frac{U_B}{|U_g|} = \\frac{10}{9\\pi\\mu_0 G}\\left(\\frac{\\Phi_B}{M}\\right)^2 = \\mathrm{const.} $$</p>
+<p>Because both \\(U_B\\) and \\(|U_g|\\) scale identically as \\(R^{-1}\\), ideal flux-freezing alone can never arrest a magnetically supercritical core once collapse begins.</p>`
+    },
+
+    // Day 87 — 13.01.2027 (2027-W02)
+    "2027-01-13": {
+        type: "potd",
+        date: "2027-01-13",
+        startDate: "2027-01-13",
+        endDate: "2027-01-13",
+        isoWeek: "2027-W02",
+        monthKey: "2027-01",
+        uniqueId: "potd_2027_01_13",
+        dayNumber: 87,
+        scheduledDate: "13.01.2027",
+        points: 10.0,
+        title: "Synchrotron Cooling Breaks, Relativistic Beaming, and Synchrotron Self-Compton Emission in a Blazar Jet",
+        author: "Matei",
+        module: "T2 · Radiation Physics & High-Energy Astrophysics",
+        difficultyClass: "hard",
+        difficultyText: "6.8 / 10.0",
+        description: `<p>A blazar at cosmological redshift \\(z = 0.300\\) launches a relativistic plasma jet with bulk Lorentz factor \\(\\Gamma = 12.0\\) inclined at viewing angle \\(\\theta_{\\mathrm{obs}} = 3.50^\\circ\\) to Earth's line of sight. A compact spherical emission blob of comoving radius \\(R' = 1.50 \\times 10^{14}\\ \\mathrm{m}\\) carries a tangled comoving magnetic field \\(B' = 0.800\\ \\mathrm{G} = 8.00 \\times 10^{-5}\\ \\mathrm{T}\\), a bolometric comoving synchrotron luminosity \\(L_{\\mathrm{syn}}' = 4.00 \\times 10^{35}\\ \\mathrm{W}\\), and relativistic electrons up to Lorentz factor \\(\\gamma = 1.00 \\times 10^4\\) with isotropic pitch angles (\\(\\langle\\sin^2\\alpha\\rangle = 2/3\\)). Use \\(c = 2.9979 \\times 10^8\\ \\mathrm{m\\,s^{-1}}\\), \\(e = 1.6022 \\times 10^{-19}\\ \\mathrm{C}\\), \\(m_e = 9.1094 \\times 10^{-31}\\ \\mathrm{kg}\\), \\(h = 6.6261 \\times 10^{-34}\\ \\mathrm{J\\,s}\\), \\(\\sigma_T = 6.6525 \\times 10^{-29}\\ \\mathrm{m^2}\\), and \\(\\mu_0 = 4\\pi \\times 10^{-7}\\ \\mathrm{T\\,m\\,A^{-1}}\\).</p>
+<img src="assets/img/figures/potd/potd_2027_01_13_desc.svg" alt="POTD Day 87 — Relativistic Blazar Jet Cone & Emission Blob Beaming Geometry" class="user-diagram" onclick="window.openImageModal(this)">
+<ol type="a" style="padding-left: 20px; line-height: 1.8;">
+    <li>Calculate the bulk velocity \\(\\beta = \\sqrt{1 - \\Gamma^{-2}}\\), the relativistic Doppler factor \\(\\delta = [\\Gamma(1 - \\beta\\cos\\theta_{\\mathrm{obs}})]^{-1}\\), the apparent superluminal transverse speed \\(\\beta_{\\mathrm{app}} = \\dfrac{\\beta\\sin\\theta_{\\mathrm{obs}}}{1 - \\beta\\cos\\theta_{\\mathrm{obs}}}\\), and the minimum observed flare variability timescale \\(\\Delta t_{\\mathrm{obs}} = \\dfrac{R'(1 + z)}{c\\,\\delta}\\) (in hours). <em>(2.5 points)</em></li>
+    <li>Compute the comoving critical synchrotron frequency \\(\\nu_c' = \\dfrac{3 e B' \\gamma^2}{4\\pi m_e}\\) (taking \\(\\sin\\alpha = 1\\)) for \\(\\gamma = 1.00 \\times 10^4\\), and determine the corresponding observer-frame frequency \\(\\nu_{c,\\mathrm{obs}} = \\nu_c'\\,\\delta/(1 + z)\\) and photon energy \\(E_{\\mathrm{syn,obs}} = h\\nu_{c,\\mathrm{obs}}\\) (in \\(\\mathrm{eV}\\)). <em>(2.5 points)</em></li>
+    <li>Compute the comoving magnetic energy density \\(U_B' = B'^2/(2\\mu_0)\\), the pitch-angle-averaged single-electron synchrotron power \\(P_{\\mathrm{syn}}' = \\frac{4}{3}\\sigma_T c\\,\\gamma^2 U_B'\\), and the radiative cooling time \\(t_{\\mathrm{cool}}' = \\gamma m_e c^2 / P_{\\mathrm{syn}}'\\) (in hours) compared against the light-crossing escape time \\(t_{\\mathrm{esc}}' = R'/c\\). Hence find the cooling-break Lorentz factor \\(\\gamma_{\\mathrm{break}}\\) where \\(t_{\\mathrm{cool}}' = t_{\\mathrm{esc}}'\\) and its observed break frequency \\(\\nu_{\\mathrm{break,obs}}\\). <em>(2.5 points)</em></li>
+    <li>Check the Thomson scattering condition \\(x_{\\mathrm{KN}} = \\dfrac{4\\gamma h\\nu_c'}{m_e c^2} \\ll 1\\), compute the observed Synchrotron Self-Compton (SSC) peak gamma-ray energy \\(E_{\\mathrm{SSC,obs}} \\simeq \\frac{4}{3}\\gamma^2 E_{\\mathrm{syn,obs}}\\) (in \\(\\mathrm{GeV}\\)), and calculate the Compton dominance ratio \\(L_{\\mathrm{SSC}} / L_{\\mathrm{syn}} = U_{\\mathrm{rad}}' / U_B'\\) using \\(U_{\\mathrm{rad}}' = \\dfrac{L_{\\mathrm{syn}}'}{4\\pi R'^2 c}\\). <em>(2.5 points)</em></li>
+</ol>`,
+        solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Relativistic jet Doppler boosting &amp; superluminal kinematics, synchrotron critical frequency &amp; radiative cooling breaks, and Thomson-regime Synchrotron Self-Compton (SSC) gamma-ray emission.</p>
+
+<img src="assets/img/figures/potd/potd_2027_01_13_sol.svg" alt="POTD Day 87 Solution — Blazar Broadband Synchrotron & SSC SED with Cooling Break and Doppler Curve" class="user-diagram" onclick="window.openImageModal(this)">
+
+<p><strong>(a) Relativistic Beaming, Superluminal Motion &amp; Variability Timescale (2.5 points):</strong><br>
+For \\(\\Gamma = 12.0\\) and \\(\\theta_{\\mathrm{obs}} = 3.50^\\circ\\) (\\(\\cos\\theta_{\\mathrm{obs}} = 0.998135,\\ \\sin\\theta_{\\mathrm{obs}} = 0.061049\\)):</p>
+<p>$$ \\beta = \\sqrt{1 - \\frac{1}{144}} = \\mathbf{0.996522}, \\qquad 1 - \\beta\\cos\\theta_{\\mathrm{obs}} = 5.3371 \\times 10^{-3} $$</p>
+<p>$$ \\delta = \\frac{1}{(12.0)(5.3371 \\times 10^{-3})} = \\mathbf{15.61}, \\qquad \\beta_{\\mathrm{app}} = \\frac{(0.99652)(0.061049)}{5.3371 \\times 10^{-3}} = \\mathbf{11.40} $$</p>
+<p>The causal minimum flare timescale measured at Earth (including both beaming compression \\(\\delta^{-1}\\) and cosmological dilation \\(1 + z\\)) is:</p>
+<p>$$ \\Delta t_{\\mathrm{obs}} = \\frac{(1.50 \\times 10^{14}\\ \\mathrm{m})(1.300)}{(2.9979 \\times 10^8\\ \\mathrm{m\\,s^{-1}})(15.614)} = 4.166 \\times 10^4\\ \\mathrm{s} = \\mathbf{11.57\\ \\mathrm{hr}} $$</p>
+
+<p><strong>(b) Critical Synchrotron Frequency &amp; Observed Photon Energy (2.5 points):</strong><br>
+For \\(\\gamma = 1.00 \\times 10^4\\) in \\(B' = 8.00 \\times 10^{-5}\\ \\mathrm{T}\\):</p>
+<p>$$ \\nu_c' = \\frac{3(1.6022 \\times 10^{-19})(8.00 \\times 10^{-5})(10^4)^2}{4\\pi (9.1094 \\times 10^{-31})} = \\mathbf{3.359 \\times 10^{14}\\ \\mathrm{Hz}} $$</p>
+<p>Boosting into the observer frame with \\(\\delta/(1 + z) = 15.614 / 1.300 = 12.01\\):</p>
+<p>$$ \\nu_{c,\\mathrm{obs}} = (3.359 \\times 10^{14}\\ \\mathrm{Hz})(12.01) = \\mathbf{4.035 \\times 10^{15}\\ \\mathrm{Hz}}, \\qquad E_{\\mathrm{syn,obs}} = \\frac{h\\nu_{c,\\mathrm{obs}}}{e} = \\mathbf{16.69\\ \\mathrm{eV}} $$</p>
+
+<p><strong>(c) Synchrotron Cooling Time &amp; Cooling-Break Lorentz Factor (2.5 points):</strong><br>
+The comoving magnetic energy density and radiated synchrotron power at \\(\\gamma = 10^4\\) are:</p>
+<p>$$ U_B' = \\frac{(8.00 \\times 10^{-5}\\ \\mathrm{T})^2}{2(4\\pi \\times 10^{-7})} = \\mathbf{2.546 \\times 10^{-3}\\ \\mathrm{J\\,m^{-3}}}, \\qquad P_{\\mathrm{syn}}' = \\frac{4}{3}\\sigma_T c\\,\\gamma^2 U_B' = \\mathbf{6.772 \\times 10^{-15}\\ \\mathrm{W}} $$</p>
+<p>Comparing the electron cooling time against the dynamical escape time \\(t_{\\mathrm{esc}}' = R'/c = 5.003 \\times 10^5\\ \\mathrm{s} = \\mathbf{139.0\\ \\mathrm{hr}}\\):</p>
+<p>$$ t_{\\mathrm{cool}}' = \\frac{\\gamma m_e c^2}{P_{\\mathrm{syn}}'} = \\frac{(10^4)(8.187 \\times 10^{-14}\\ \\mathrm{J})}{6.772 \\times 10^{-15}\\ \\mathrm{W}} = 1.209 \\times 10^5\\ \\mathrm{s} = \\mathbf{33.59\\ \\mathrm{hr}} \\lt t_{\\mathrm{esc}}' $$</p>
+<p>Because \\(t_{\\mathrm{cool}}' \\propto \\gamma^{-1}\\), setting \\(t_{\\mathrm{cool}}'(\\gamma_{\\mathrm{break}}) = t_{\\mathrm{esc}}'\\) gives:</p>
+<p>$$ \\gamma_{\\mathrm{break}} = \\frac{3 m_e c^2}{4 \\sigma_T U_B' R'} = 10^4 \\left(\\frac{33.59}{139.0}\\right) = \\mathbf{2417} $$</p>
+<p>$$ \\nu_{\\mathrm{break,obs}} = \\nu_{c,\\mathrm{obs}}\\left(\\frac{\\gamma_{\\mathrm{break}}}{10^4}\\right)^2 = \\mathbf{2.36 \\times 10^{14}\\ \\mathrm{Hz}} \\ (E_{\\mathrm{break,obs}} = 0.974\\ \\mathrm{eV},\\ \\text{near-infrared}) $$</p>
+
+<p><strong>(d) SSC Peak Gamma-Ray Energy &amp; Compton Dominance (2.5 points):</strong><br>
+In the electron rest frame, the seed synchrotron photon energy is \\(h\\nu_c' = 1.389\\ \\mathrm{eV}\\), giving Klein–Nishina parameter \\(x_{\\mathrm{KN}} = \\dfrac{4(10^4)(1.389\\ \\mathrm{eV})}{5.110 \\times 10^5\\ \\mathrm{eV}} = \\mathbf{0.109} \\ll 1\\), confirming Thomson-regime scattering! Thus the SSC peak sits at:</p>
+<p>$$ E_{\\mathrm{SSC,obs}} \\simeq \\frac{4}{3}\\gamma^2 E_{\\mathrm{syn,obs}} = \\frac{4}{3}(10^8)(16.69\\ \\mathrm{eV}) = \\mathbf{2.22\\ \\mathrm{GeV}} $$</p>
+<p>The comoving synchrotron radiation energy density and Compton dominance ratio are:</p>
+<p>$$ U_{\\mathrm{rad}}' = \\frac{L_{\\mathrm{syn}}'}{4\\pi R'^2 c} = \\frac{4.00 \\times 10^{35}}{4\\pi(1.50 \\times 10^{14})^2(2.9979 \\times 10^8)} = \\mathbf{4.719 \\times 10^{-3}\\ \\mathrm{J\\,m^{-3}}} $$</p>
+<p>$$ \\frac{L_{\\mathrm{SSC}}}{L_{\\mathrm{syn}}} = \\frac{U_{\\mathrm{rad}}'}{U_B'} = \\frac{4.719 \\times 10^{-3}}{2.546 \\times 10^{-3}} = \\mathbf{1.85} $$</p>`
+    },
+
+    // Day 88 — 14.01.2027 (2027-W02)
+    "2027-01-14": {
+        type: "potd",
+        date: "2027-01-14",
+        startDate: "2027-01-14",
+        endDate: "2027-01-14",
+        isoWeek: "2027-W02",
+        monthKey: "2027-01",
+        uniqueId: "potd_2027_01_14",
+        dayNumber: 88,
+        scheduledDate: "14.01.2027",
+        points: 10.0,
+        title: "Eddington–Barbier Limb Darkening, Two-Stream Radiative Transfer, and the Solar Photospheric Temperature Gradient",
+        author: "Matei",
+        module: "T5 · Stellar Atmospheres & Radiative Transfer",
+        difficultyClass: "hard",
+        difficultyText: "7.4 / 10.0",
+        description: `<p>Model the solar photosphere (effective temperature \\(T_{\\mathrm{eff}} = 5772\\ \\mathrm{K}\\), apparent angular radius \\(R_{\\odot,\\mathrm{ang}} = 960''\\)) as a plane-parallel, semi-infinite, grey atmosphere in local thermodynamic equilibrium (LTE) with vertical optical depth \\(\\tau \\ge 0\\) increasing inward. Along a ray emerging at angle \\(\\theta\\) from the outward surface normal (\\(\\mu \\equiv \\cos\\theta \\in (0, 1]\\)), the formal solution of the radiative transfer equation is:</p>
+<p>$$ I(0, \\mu) = \\int_0^\\infty S(\\tau)\\,e^{-\\tau/\\mu}\\,\\frac{d\\tau}{\\mu}. $$</p>
+<p>Use \\(h = 6.6261 \\times 10^{-34}\\ \\mathrm{J\\,s}\\), \\(c = 2.9979 \\times 10^8\\ \\mathrm{m\\,s^{-1}}\\), and \\(k_B = 1.38065 \\times 10^{-23}\\ \\mathrm{J\\,K^{-1}}\\).</p>
+<img src="assets/img/figures/potd/potd_2027_01_14_desc.svg" alt="POTD Day 88 — Plane-Parallel Photosphere Slant Optical Depth Geometry" class="user-diagram" onclick="window.openImageModal(this)">
+<ol type="a" style="padding-left: 20px; line-height: 1.8;">
+    <li>For a linear source function \\(S(\\tau) = a + b\\,\\tau\\), evaluate the formal integral exactly to prove the <strong>Eddington–Barbier relation</strong> \\(I(0, \\mu) = S(\\tau = \\mu)\\). Express the normalized limb-darkening profile \\(I(0, \\mu) / I(0, 1) = 1 - u(1 - \\mu)\\) and find the linear limb-darkening coefficient \\(u\\) in terms of \\(a\\) and \\(b\\). <em>(2.5 points)</em></li>
+    <li>In a grey radiative-equilibrium atmosphere, the Eddington moments obey \\(\\frac{dH}{d\\tau} = 0\\) (constant flux \\(F = 4\\pi H = \\sigma T_{\\mathrm{eff}}^4\\)) and \\(\\frac{dK}{d\\tau} = H\\) with Eddington closure \\(K = J/3\\), LTE condition \\(S(\\tau) = J(\\tau) = \\frac{\\sigma}{\\pi}T(\\tau)^4\\), and two-stream surface boundary condition \\(J(0) = 2 H\\). Derive the photospheric temperature stratification \\(T(\\tau)^4 = \\frac{3}{4}T_{\\mathrm{eff}}^4\\left(\\tau + \\frac{2}{3}\\right)\\), show that \\(T(\\tau = 2/3) = T_{\\mathrm{eff}}\\), find the skin temperature ratio \\(T_0 / T_{\\mathrm{eff}}\\), and deduce the exact bolometric limb-darkening coefficient \\(u_{\\mathrm{bol}}\\). <em>(2.5 points)</em></li>
+    <li>Evaluate the Sun's skin temperature \\(T_0 = T(0)\\), its disk-center photospheric temperature \\(T(\\tau = 1)\\), and \\(T(\\tau = 0.20)\\). Applying the monochromatic Eddington–Barbier approximation \\(I_\\lambda(0, \\mu) \\approx B_\\lambda(T(\\tau = \\mu))\\), compute the exact limb-to-center intensity ratio \\(I_\\lambda(\\mu = 0.20) / I_\\lambda(\\mu = 1.00)\\) and effective linear coefficient \\(u_\\lambda\\) at violet (\\(\\lambda_1 = 400\\ \\mathrm{nm}\\)) and near-infrared (\\(\\lambda_2 = 1600\\ \\mathrm{nm}\\)). Explain physically why solar limb darkening is much stronger at blue wavelengths than in the infrared. <em>(2.5 points)</em></li>
+    <li>On the projected solar disk of angular radius \\(R_{\\odot,\\mathrm{ang}} = 960''\\), calculate the exact angular distance \\(r\\) from disk center (in arcseconds and as a fraction of \\(R_{\\odot,\\mathrm{ang}}\\)) corresponding to \\(\\mu = 0.20\\). Finally, integrate \\(F = 2\\pi\\int_0^1 I(0, \\mu)\\,\\mu\\,d\\mu\\) for linear limb darkening to prove \\(\\dfrac{F}{\\pi I(0, 1)} = 1 - \\dfrac{u}{3}\\), and evaluate this ratio for \\(u_{\\mathrm{bol}} = 0.600\\). <em>(2.5 points)</em></li>
+</ol>`,
+        solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 16px;">Concept: Formal radiative transfer integration, Eddington grey photospheric stratification, wavelength dependence of Planck sensitivity in limb darkening, and disk-averaged flux integration.</p>
+
+<img src="assets/img/figures/potd/potd_2027_01_14_sol.svg" alt="POTD Day 88 Solution — Wavelength-Dependent Solar Limb Darkening & Grey Photospheric Temperature Profile" class="user-diagram" onclick="window.openImageModal(this)">
+
+<p><strong>(a) Exact Proof of the Eddington–Barbier Relation (2.5 points):</strong><br>
+Substituting \\(S(\\tau) = a + b\\,\\tau\\) and letting \\(x = \\tau / \\mu\\) (\\(d\\tau/\\mu = dx\\)):</p>
+<p>$$ I(0, \\mu) = \\int_0^\\infty (a + b\\,\\mu x)\\,e^{-x}\\,dx = a\\underbrace{\\int_0^\\infty e^{-x}\\,dx}_{=1} + b\\,\\mu\\underbrace{\\int_0^\\infty x e^{-x}\\,dx}_{=1} = a + b\\,\\mu = \\mathbf{S(\\tau = \\mu)} $$</p>
+<p>Dividing by the disk-center intensity \\(I(0, 1) = a + b\\):</p>
+<p>$$ \\frac{I(0, \\mu)}{I(0, 1)} = \\frac{a + b\\mu}{a + b} = 1 - \\frac{b}{a + b}(1 - \\mu) \\implies \\mathbf{u = \\frac{b}{a + b}} $$</p>
+
+<p><strong>(b) Grey Eddington Stratification &amp; Bolometric Limb Darkening (2.5 points):</strong><br>
+Integrating \\(dK/d\\tau = H = \\mathrm{const}\\) with \\(K = J/3\\) yields \\(J(\\tau) = 3 H\\tau + J(0)\\). Applying the two-stream surface boundary condition \\(J(0) = 2H\\) and \\(4\\pi H = \\sigma T_{\\mathrm{eff}}^4\\):</p>
+<p>$$ S(\\tau) = J(\\tau) = 3H\\left(\\tau + \\frac{2}{3}\\right) = \\frac{3\\sigma T_{\\mathrm{eff}}^4}{4\\pi}\\left(\\tau + \\frac{2}{3}\\right) \\implies \\mathbf{T(\\tau)^4 = \\frac{3}{4}T_{\\mathrm{eff}}^4\\left(\\tau + \\frac{2}{3}\\right)} $$</p>
+<p>Directly from this formula: at \\(\\tau = 2/3\\), \\(T(2/3)^4 = \\frac{3}{4}(\\frac{4}{3})T_{\\mathrm{eff}}^4 \\implies \\mathbf{T(2/3) = T_{\\mathrm{eff}}}\\); at \\(\\tau = 0\\), \\(\\mathbf{T_0 / T_{\\mathrm{eff}} = (1/2)^{1/4} = 0.8409}\\). Writing \\(S(\\tau) \\propto \\frac{2}{3} + \\tau\\) gives \\(a = 2/3,\\ b = 1\\), so:</p>
+<p>$$ u_{\\mathrm{bol}} = \\frac{b}{a + b} = \\frac{1}{2/3 + 1} = \\mathbf{\\frac{3}{5} = 0.600} $$</p>
+
+<p><strong>(c) Solar Photospheric Temperatures &amp; Wavelength-Dependent Limb Darkening (2.5 points):</strong><br>
+With \\(T_{\\mathrm{eff}} = 5772\\ \\mathrm{K}\\):</p>
+<p>$$ T_0 = 5772\\,(0.50)^{1/4} = \\mathbf{4854\\ \\mathrm{K}}, \\qquad T(1.00) = 5772\\,(1.25)^{1/4} = \\mathbf{6103\\ \\mathrm{K}}, \\qquad T(0.20) = 5772\\,(0.65)^{1/4} = \\mathbf{5183\\ \\mathrm{K}} $$</p>
+<p>Using \\(I_\\lambda(0, \\mu) / I_\\lambda(0, 1) = \\dfrac{\\exp(hc/\\lambda k_B T(1)) - 1}{\\exp(hc/\\lambda k_B T(0.20)) - 1}\\) with \\(hc/k_B = 1.4388 \\times 10^7\\ \\mathrm{nm\\,K}\\):</p>
+<ul style="padding-left: 20px; line-height: 1.8;">
+    <li><strong>Violet (\\(\\lambda_1 = 400\\ \\mathrm{nm}\\)):</strong> \\(x(1) = 5.894,\\ x(0.20) = 6.940 \\implies \\dfrac{I_{400}(0.20)}{I_{400}(1.00)} = \\mathbf{0.351}\\), effective \\(u_{400} = (1 - 0.351)/0.80 = \\mathbf{0.812}\\).</li>
+    <li><strong>Near-IR (\\(\\lambda_2 = 1600\\ \\mathrm{nm}\\)):</strong> \\(x(1) = 1.473,\\ x(0.20) = 1.735 \\implies \\dfrac{I_{1600}(0.20)}{I_{1600}(1.00)} = \\mathbf{0.720}\\), effective \\(u_{1600} = (1 - 0.720)/0.80 = \\mathbf{0.349}\\).</li>
+</ul>
+<p><strong>Physical explanation:</strong> Near the limb (\\(\\mu \\to 0\\)), slant sightlines reach unit optical depth \\(\\tau = \\mu\\) at shallower, cooler layers. In the violet (Wien side, \\(hc/\\lambda k_B T \\gg 1\\)), \\(B_\\lambda \\propto e^{-hc/\\lambda k_B T}\\) drops exponentially with temperature, whereas in the near-IR (approaching the Rayleigh–Jeans limit) \\(B_\\lambda \\propto T\\) drops only linearly, producing much milder limb darkening.</p>
+
+<p><strong>(d) Projected Limb Radius &amp; Disk-Averaged Flux Ratio (2.5 points):</strong><br>
+Because \\(\\mu = \\cos\\theta = \\sqrt{1 - (r / R_{\\odot,\\mathrm{ang}})^2}\\), at \\(\\mu = 0.20\\):</p>
+<p>$$ \\frac{r}{R_{\\odot,\\mathrm{ang}}} = \\sqrt{1 - 0.20^2} = \\sqrt{0.96} = \\mathbf{0.9798}, \\qquad r = 0.9798 \\times 960'' = \\mathbf{940.6''} $$</p>
+<p>Integrating the emergent flux over the visible hemisphere \\(\\mu \\in [0, 1]\\):</p>
+<p>$$ F = 2\\pi I(0, 1) \\int_0^1 \\left[(1 - u)\\mu + u\\mu^2\\right] d\\mu = 2\\pi I(0, 1)\\left(\\frac{1 - u}{2} + \\frac{u}{3}\\right) = \\pi I(0, 1)\\left(1 - \\frac{u}{3}\\right) $$</p>
+<p>Thus \\(\\mathbf{F / (\\pi I(0, 1)) = 1 - u/3}\\); for \\(u_{\\mathrm{bol}} = 0.600\\), the mean disk surface brightness equals <strong>\\(0.800\\)</strong> (\\(80\\%\\)) of the disk-center brightness.</p>`
     }
 };
 

@@ -71,6 +71,7 @@ export const usaaao_2015_practice = [
 (d) Convective Zone, Radiative Zone, Chromosphere <br>
 (e) Radiative Zone, Convective Zone, Core`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Energy generation and transport zones inside a solar-mass (\\(1\\,M_\\odot\\)) star.</p>
+<img src="assets/img/figures/usaaao_fr/q3_usaaao_2015_practice_sol.svg" alt="USAAAO 2015 Practice Q3 Solution — Internal Structure of the Sun" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>Moving radially outward from the center of the Sun:</p>
 <ol>
@@ -99,6 +100,7 @@ export const usaaao_2015_practice = [
 (d) \\(-45^\\circ\\) <br>
 (e) \\(-60^\\circ\\)`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Upper culmination altitude and the never-rising (south-circumpolar) declination boundary for a northern hemisphere observer.</p>
+<img src="assets/img/figures/usaaao_fr/q4_usaaao_2015_practice_sol.svg" alt="USAAAO 2015 Practice Q4 Solution — Never-Rising Declination Limit from Los Angeles" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>For an observer at northern latitude \\(\\phi = +34.05^\\circ\\), a star of declination \\(\\delta\\) reaches its maximum (upper culmination) altitude at:</p>
 <p>$$ h_{\\max} = 90^\\circ - |\\phi - \\delta| $$</p>
@@ -205,8 +207,10 @@ export const usaaao_2015_practice = [
 (b) 1.2 <br>
 (c) 1.3 <br>
 (d) 1.4 <br>
-(e) 1.5`,
+(e) 1.5
+<img src="assets/img/figures/usaaao_fr/q8_usaaao_2015_practice_desc.svg" alt="USAAAO 2015 Practice Q8 Setup — Synodic Period of Two Exoplanets" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Converting local planetary orbital periods to Earth years and computing the mutual synodic period via relative angular velocity.</p>
+<img src="assets/img/figures/usaaao_fr/q8_usaaao_2015_practice_sol.svg" alt="USAAAO 2015 Practice Q8 Solution — Synodic Period of Two Exoplanets" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p><strong>Step 1: Find each planet's sidereal orbital period in Earth hours and Earth years</strong></p>
 <p>Using \\(1\\text{ Earth year} = 365.25 \\times 24\\text{ hr} = 8766\\text{ hr}\\):</p>
@@ -315,6 +319,7 @@ export const usaaao_2015_practice = [
 (d) 10.6 mm <br>
 (e) 7.7 mm`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Rayleigh diffraction criterion \\(\\theta = 1.22\\lambda/D\\) for a circular telescope aperture.</p>
+<img src="assets/img/figures/usaaao_fr/q12_usaaao_2015_practice_sol.svg" alt="USAAAO 2015 Practice Q12 Solution — Diffraction Limit to Resolve Hellas Planitia on Mars" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p><strong>Step 1: Compute the angular diameter of Hellas Planitia</strong></p>
 <p>At Mars's close-approach distance \\(d = 54.6 \\times 10^6\\text{ km}\\), a crater of linear width \\(s = 2300\\text{ km}\\) subtends:</p>
@@ -340,8 +345,10 @@ export const usaaao_2015_practice = [
 (b) First Quarter <br>
 (c) Waxing Gibbous <br>
 (d) Full <br>
-(e) Waning Crescent`,
+(e) Waning Crescent
+<img src="assets/img/figures/usaaao_fr/q13_usaaao_2015_practice_desc.svg" alt="USAAAO 2015 Practice Q13 Setup — Lunar Phase Rising Shortly After Sunset" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Rise and set times of lunar phases relative to the Sun's elongation (with a known typographical erratum in the original exam statement).</p>
+<img src="assets/img/figures/usaaao_fr/q13_usaaao_2015_practice_sol.svg" alt="USAAAO 2015 Practice Q13 Solution — Lunar Phase Rising Shortly After Sunset" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>Because Earth rotates from west to east, all celestial objects—including the Moon—rise in the <strong>East</strong> and set in the <strong>West</strong>. (The word <em>“west”</em> in the original 2015 Practice exam prompt is a typographical slip for <em>“east”</em>.)</p>
 <p>A Moon that <strong>rises around sunset</strong> (roughly \\(15\\text{ minutes}\\) after sunset) lies approximately \\(180^\\circ\\) opposite the Sun in ecliptic longitude—at opposition—meaning its Earth-facing hemisphere is completely illuminated: a <strong>Full Moon</strong> (just past exact opposition, since the Moon rises \\(\\sim 50\\text{ min}\\) later each successive evening).</p>
@@ -455,6 +462,7 @@ export const usaaao_2015_practice = [
 (d) 4 <br>
 (e) 8`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Kepler's Third Law for a visual binary star system using trigonometric parallax (contains a known numerical/convention inconsistency in the official 2015 Practice problem).</p>
+<img src="assets/img/figures/usaaao_fr/q17_usaaao_2015_practice_sol.svg" alt="USAAAO 2015 Practice Q17 Solution — Visual Binary Total Mass from Parallax (Official Erratum)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Rigorous First-Principles Analysis:</strong></p>
 <p><strong>Step 1: Distance from parallax</strong></p>
 <p>With parallax \\(p = 0.5''\\), the distance to the binary system is:</p>
@@ -486,6 +494,7 @@ export const usaaao_2015_practice = [
 (d) 1:15 am <br>
 (e) 1:42 am`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Relating Local Sidereal Time (LST) at upper culmination to the Sun's Right Ascension near the autumnal equinox.</p>
+<img src="assets/img/figures/usaaao_fr/q18_usaaao_2015_practice_sol.svg" alt="USAAAO 2015 Practice Q18 Solution — Culmination Time of the Triangulum Galaxy" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p><strong>Step 1: Determine Local Sidereal Time at local midnight</strong></p>
 <p>On the autumnal equinox (September 22–23), the Sun is at \\(\\text{RA}_\\odot = 12^{\\text{h}}00^{\\text{m}}\\), so at local midnight (\\(\\text{HA}_\\odot = 12^{\\text{h}}\\)) we have \\(\\text{LST}_{\\text{midnight}} = \\text{RA}_\\odot + 12^{\\text{h}} = 0^{\\text{h}}00^{\\text{m}}\\). Since the Sun moves eastward in Right Ascension by \\(\\approx 3.94\\text{ min/day}\\) (\\(24^{\\text{h}} / 365.25\\text{ d}\\)), \\(3.5\\text{ days}\\) before the equinox (night of September 18–19):</p>
@@ -516,6 +525,7 @@ export const usaaao_2015_practice = [
 (d) 19.8 solar radii <br>
 (e) 20.5 solar radii`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Combining Wien's Displacement Law, Pogson's luminosity relation, and the Stefan–Boltzmann Law.</p>
+<img src="assets/img/figures/usaaao_fr/q19_usaaao_2015_practice_sol.svg" alt="USAAAO 2015 Practice Q19 Solution — Stellar Radius from Wien&#x27;s Law &amp; Absolute Magnitude" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p><strong>Step 1: Effective temperature via Wien's Law</strong></p>
 <p>$$ T = \\frac{b}{\\lambda_{\\max}} = \\frac{2.8978 \\times 10^{-3}\\text{ m}\\cdot\\text{K}}{644 \\times 10^{-9}\\text{ m}} \\approx 4500\\text{ K} $$</p>
@@ -546,6 +556,7 @@ export const usaaao_2015_practice = [
 (d) 150 pc <br>
 (e) 500 pc`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Center-of-mass astrometric reflex motion (wobble) of a host star induced by an orbiting planet.</p>
+<img src="assets/img/figures/usaaao_fr/q20_usaaao_2015_practice_sol.svg" alt="USAAAO 2015 Practice Q20 Solution — Astrometric Detection Distance of Jupiter" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p><strong>Step 1: Find the Sun's orbital radius around the Sun–Jupiter barycenter</strong></p>
 <p>Balancing moments about the center of mass (with \\(M_\\odot = 1.9885 \\times 10^{30}\\text{ kg} \\gg M_J\\)):</p>

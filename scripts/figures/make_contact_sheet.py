@@ -41,6 +41,9 @@ DEFAULT_OUT_F4B_P1 = REPO_ROOT / "docs" / "contact_sheet_wave_f4b_part1.png"
 DEFAULT_OUT_F4B_P2 = REPO_ROOT / "docs" / "contact_sheet_wave_f4b_part2.png"
 DEFAULT_OUT_F4C_P1 = REPO_ROOT / "docs" / "contact_sheet_wave_f4c_part1.png"
 DEFAULT_OUT_F4C_P2 = REPO_ROOT / "docs" / "contact_sheet_wave_f4c_part2.png"
+DEFAULT_OUT_F4D_P1 = REPO_ROOT / "docs" / "contact_sheet_wave_f4d_part1.png"
+DEFAULT_OUT_F4D_P2 = REPO_ROOT / "docs" / "contact_sheet_wave_f4d_part2.png"
+DEFAULT_OUT_F4D_POTD = REPO_ROOT / "docs" / "contact_sheet_potd_jan14.png"
 
 ROWS_F1 = [
     ("potm_2026_m1", "POTM 1 — Chimera Flash (AGB He-Shell)", "potm_2026_m1_desc.svg", "potm_2026_m1_sol.svg"),
@@ -422,6 +425,74 @@ ROWS_F4C_P2 = [
 ]
 
 
+ROWS_F4D_P1 = [
+    ("q3_usaaao_2015_practice", "2015P Q3 [q3_usaaao_2015_practice] — Internal Structure of the Sun", None, "q3_usaaao_2015_practice_sol.svg"),
+    ("q4_usaaao_2015_practice", "2015P Q4 [q4_usaaao_2015_practice] — Never-Rising Declination Limit (LA)", None, "q4_usaaao_2015_practice_sol.svg"),
+    ("q8_usaaao_2015_practice", "2015P Q8 [q8_usaaao_2015_practice] — Synodic Period of Two Exoplanets", "q8_usaaao_2015_practice_desc.svg", "q8_usaaao_2015_practice_sol.svg"),
+    ("q12_usaaao_2015_practice", "2015P Q12 [q12_usaaao_2015_practice] — Hellas Planitia Rayleigh Aperture", None, "q12_usaaao_2015_practice_sol.svg"),
+    ("q13_usaaao_2015_practice", "2015P Q13 [q13_usaaao_2015_practice] — Lunar Phase Rising After Sunset", "q13_usaaao_2015_practice_desc.svg", "q13_usaaao_2015_practice_sol.svg"),
+    ("q17_usaaao_2015_practice", "2015P Q17 [q17_usaaao_2015_practice] — Visual Binary Mass & Erratum", None, "q17_usaaao_2015_practice_sol.svg"),
+    ("q18_usaaao_2015_practice", "2015P Q18 [q18_usaaao_2015_practice] — Triangulum Galaxy Culmination", None, "q18_usaaao_2015_practice_sol.svg"),
+    ("q19_usaaao_2015_practice", "2015P Q19 [q19_usaaao_2015_practice] — Wien 644 nm & H–R Radius", None, "q19_usaaao_2015_practice_sol.svg"),
+    ("q20_usaaao_2015_practice", "2015P Q20 [q20_usaaao_2015_practice] — Astrometric Wobble of Jupiter", None, "q20_usaaao_2015_practice_sol.svg"),
+    ("q3_usaaao_2015", "2015 Q3 [q3_usaaao_2015] — Mars Zodiac Constellation After 1 Year", None, "q3_usaaao_2015_sol.svg"),
+    ("q4_usaaao_2015", "2015 Q4 [q4_usaaao_2015] — Telescope FOV via Capella Star-Drift", "q4_usaaao_2015_desc.svg", "q4_usaaao_2015_sol.svg"),
+    ("q5_6_usaaao_2015", "2015 Q5-6 [q5_6_usaaao_2015] — Smartphone CCD FOV & Plate Scale", "q5_6_usaaao_2015_desc.svg", "q5_6_usaaao_2015_sol.svg"),
+    ("q10_usaaao_2015", "2015 Q10 [q10_usaaao_2015] — Binary Star Barycenter Ratio (5:1)", None, "q10_usaaao_2015_sol.svg"),
+    ("q17_usaaao_2015", "2015 Q17 [q17_usaaao_2015] — Cosmological Vacuum Dark Energy Density", None, "q17_usaaao_2015_sol.svg"),
+    ("q20_usaaao_2015", "2015 Q20 [q20_usaaao_2015] — H-Alpha Doppler Shift & Sign Note", None, "q20_usaaao_2015_sol.svg"),
+    ("q22_usaaao_2015", "2015 Q22 [q22_usaaao_2015] — Exoplanet Mass from RV Amplitude", None, "q22_usaaao_2015_sol.svg"),
+    ("q23_usaaao_2015", "2015 Q23 [q23_usaaao_2015] — Earth→Venus Hohmann Transfer Phase", "q23_usaaao_2015_desc.svg", "q23_usaaao_2015_sol.svg"),
+    ("q24_usaaao_2015", "2015 Q24 [q24_usaaao_2015] — Blackbody Equilibrium Temp of Mars", None, "q24_usaaao_2015_sol.svg"),
+    ("q25_usaaao_2015", "2015 Q25 [q25_usaaao_2015] — Earth Satellite Vis-Viva Ellipse", None, "q25_usaaao_2015_sol.svg"),
+    ("q26_usaaao_2015", "2015 Q26 [q26_usaaao_2015] — Dec 23–24 Lunar Occultation of Aldebaran", None, "q26_usaaao_2015_sol.svg"),
+    ("q29_usaaao_2015", "2015 Q29 [q29_usaaao_2015] — Projected Angular Diameter of Exoplanet Orbit", "q29_usaaao_2015_desc.svg", "q29_usaaao_2015_sol.svg"),
+    ("q30_usaaao_2015", "2015 Q30 [q30_usaaao_2015] — Rayleigh Aperture to Resolve 0.48\" Orbit", None, "q30_usaaao_2015_sol.svg"),
+]
+
+ROWS_F4D_P2 = [
+    ("q2_usaaao_2016", "2016 Q2 [q2_usaaao_2016] — Area Swept by Elliptical Orbit & Erratum", "q2_usaaao_2016_desc.svg", "q2_usaaao_2016_sol.svg"),
+    ("q3_usaaao_2016", "2016 Q3 [q3_usaaao_2016] — Companion Radius from 1.8% Transit Depth", None, "q3_usaaao_2016_sol.svg"),
+    ("q4_usaaao_2016", "2016 Q4 [q4_usaaao_2016] — Lunar Launch Speed into 7 R_M Ellipse", "q4_usaaao_2016_desc.svg", "q4_usaaao_2016_sol.svg"),
+    ("q5_usaaao_2016", "2016 Q5 [q5_usaaao_2016] — Minimum Bound Mass of a Galaxy", None, "q5_usaaao_2016_sol.svg"),
+    ("q7_usaaao_2016", "2016 Q7 [q7_usaaao_2016] — GTO Hohmann Injection Delta-V", "q7_usaaao_2016_desc.svg", "q7_usaaao_2016_sol.svg"),
+    ("q8_usaaao_2016", "2016 Q8 [q8_usaaao_2016] — Hyperbolic Conic Classification at 100 AU", None, "q8_usaaao_2016_sol.svg"),
+    ("q10_usaaao_2016", "2016 Q10 [q10_usaaao_2016] — Mercury Orbital Speed at 0.34 AU", None, "q10_usaaao_2016_sol.svg"),
+    ("q11_usaaao_2016", "2016 Q11 [q11_usaaao_2016] — Greatest Elongation of Mercury from Venus", "q11_usaaao_2016_desc.svg", "q11_usaaao_2016_sol.svg"),
+    ("q12_usaaao_2016", "2016 Q12 [q12_usaaao_2016] — Geostationary Satellite Celestial Motion", None, "q12_usaaao_2016_sol.svg"),
+    ("q14_usaaao_2016", "2016 Q14 [q14_usaaao_2016] — Declination of Stars Rising Due East", None, "q14_usaaao_2016_sol.svg"),
+    ("q15_usaaao_2016", "2016 Q15 [q15_usaaao_2016] — Mars Retrograde Opposition Repeat", None, "q15_usaaao_2016_sol.svg"),
+    ("q17_usaaao_2016", "2016 Q17 [q17_usaaao_2016] — Relativistic Doppler Velocity (AGN Ly-α)", None, "q17_usaaao_2016_sol.svg"),
+    ("q2_3_usaaao_2017", "2017 Q2-3 [q2_3_usaaao_2017] — Comet SMukherjee2017 Orbit & Return", None, "q2_3_usaaao_2017_sol.svg"),
+    ("q4_usaaao_2017", "2017 Q4 [q4_usaaao_2017] — Unbound Hyperbolic Comet LQi2017", None, "q4_usaaao_2017_sol.svg"),
+    ("q5_usaaao_2017", "2017 Q5 [q5_usaaao_2017] — Geometric Distance to the Horizon", None, "q5_usaaao_2017_sol.svg"),
+    ("q6_usaaao_2017", "2017 Q6 [q6_usaaao_2017] — Combined Magnitude of N Split Stars", None, "q6_usaaao_2017_sol.svg"),
+    ("q7_8_usaaao_2017", "2017 Q7-8 [q7_8_usaaao_2017] — BH Area & Split Hawking Luminosity", None, "q7_8_usaaao_2017_sol.svg"),
+    ("q9_usaaao_2017", "2017 Q9 [q9_usaaao_2017] — Quasar Causality Size Upper Bound", None, "q9_usaaao_2017_sol.svg"),
+    ("q10_usaaao_2017", "2017 Q10 [q10_usaaao_2017] — Great-Circle Distance Caltech to MIT", "q10_usaaao_2017_desc.svg", "q10_usaaao_2017_sol.svg"),
+    ("q11_usaaao_2017", "2017 Q11 [q11_usaaao_2017] — Minimum Energy to Deflect Rocket to Escape", "q11_usaaao_2017_desc.svg", "q11_usaaao_2017_sol.svg"),
+    ("q13_usaaao_2017", "2017 Q13 [q13_usaaao_2017] — South Pole Dec 21 Diurnal Shadow", "q13_usaaao_2017_desc.svg", "q13_usaaao_2017_sol.svg"),
+    ("q14_usaaao_2017", "2017 Q14 [q14_usaaao_2017] — Satellite-to-Moon Distance (Bucket A + Sol)", "__BUCKET_A__:assets/img/USAAAO_2017/Q14_USAAAO_2017.jpeg", "q14_usaaao_2017_sol.svg"),
+    ("q15_usaaao_2017", "2017 Q15 [q15_usaaao_2017] — Spring vs. Neap Quadrupole Tidal Bulge", None, "q15_usaaao_2017_sol.svg"),
+    ("q19_22_usaaao_2017", "2017 Q19-22 [q19_22_usaaao_2017] — Binary Blackbody Spectra (Bucket A + Sol)", "__BUCKET_A__:assets/img/USAAAO_2017/Q19-22_USAAAO_2017.jpeg", "q19_22_usaaao_2017_sol.svg"),
+    ("q28_usaaao_2017", "2017 Q28 [q28_usaaao_2017] — Civil, Nautical & Astronomical Twilight", None, "q28_usaaao_2017_sol.svg"),
+]
+
+ROWS_F4D_POTD = [
+    ("potd_2027_01_04", "Day 78 [potd_2027_01_04] — Eccentric Exoplanet Transits (Matei, T9)", "potd_2027_01_04_desc.svg", "potd_2027_01_04_sol.svg"),
+    ("potd_2027_01_05", "Day 79 [potd_2027_01_05] — Type Ia Ni-56/Co-56 Light Curve (Matei, T7)", "potd_2027_01_05_desc.svg", "potd_2027_01_05_sol.svg"),
+    ("potd_2027_01_06", "Day 80 [potd_2027_01_06] — Epicycles & Lindblad Resonances (Matei, T10)", "potd_2027_01_06_desc.svg", "potd_2027_01_06_sol.svg"),
+    ("potd_2027_01_07", "Day 81 [potd_2027_01_07] — Lost Beneath the Stars (Albert, T1)", "potd_2027_01_07_desc.svg", "potd_2027_01_07_sol.svg"),
+    ("potd_2027_01_08", "Day 82 [potd_2027_01_08] — Project JANUS (Albert, T4)", "potd_2027_01_08_desc.svg", "potd_2027_01_08_sol.svg"),
+    ("potd_2027_01_09", "Day 83 [potd_2027_01_09] — The Last Chirp (Albert, T8 & T12)", "potd_2027_01_09_desc.svg", "potd_2027_01_09_sol.svg"),
+    ("potd_2027_01_10", "Day 84 [potd_2027_01_10] — Beyond the Cosmic Horizon (Albert, T12)", "potd_2027_01_10_desc.svg", "potd_2027_01_10_sol.svg"),
+    ("potd_2027_01_11", "Day 85 [potd_2027_01_11] — ALMA Interferometry of Betelgeuse (Matei, T3)", "potd_2027_01_11_desc.svg", "potd_2027_01_11_sol.svg"),
+    ("potd_2027_01_12", "Day 86 [potd_2027_01_12] — Bonnor–Ebert & Flux-Freezing (Matei, T6)", "potd_2027_01_12_desc.svg", "potd_2027_01_12_sol.svg"),
+    ("potd_2027_01_13", "Day 87 [potd_2027_01_13] — Blazar Synchrotron & SSC (Matei, T2)", "potd_2027_01_13_desc.svg", "potd_2027_01_13_sol.svg"),
+    ("potd_2027_01_14", "Day 88 [potd_2027_01_14] — Eddington–Barbier Limb Darkening (Matei, T5)", "potd_2027_01_14_desc.svg", "potd_2027_01_14_sol.svg"),
+]
+
+
 def load_fonts():
     try:
         return (
@@ -596,7 +667,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Build Wave F1–F4C visual contact sheet PNG(s).")
     parser.add_argument(
         "--wave",
-        choices=["f1", "f2a", "f2b", "f2c", "f3a", "f3a_p1", "f3a_p2", "f3b", "f3b_p1", "f3b_p2", "f3b_p3", "f4a", "f4a_p1", "f4a_p2", "f4b", "f4b_p1", "f4b_p2", "f4c", "f4c_p1", "f4c_p2"],
+        choices=["f1", "f2a", "f2b", "f2c", "f3a", "f3a_p1", "f3a_p2", "f3b", "f3b_p1", "f3b_p2", "f3b_p3", "f4a", "f4a_p1", "f4a_p2", "f4b", "f4b_p1", "f4b_p2", "f4c", "f4c_p1", "f4c_p2", "f4d", "f4d_p1", "f4d_p2", "f4d_potd"],
         default="f1",
     )
     parser.add_argument("--out", type=Path, default=None)
@@ -694,13 +765,32 @@ def main() -> int:
         render_wave_job("f4c_p2", ROWS_F4C_P2, FR_DIR, args.out or DEFAULT_OUT_F4C_P2,
                         "Wave F4C Contact Sheet (Part 2/2) — USAAAO First Round 2020 (19 SVGs: 5 Statement + 14 Solution; 12 Bucket D Skipped)",
                         (660, 340), 5, args.slices_dir)
-    else:
+    elif args.wave == "f4c":
         render_wave_job("f4c_p1", ROWS_F4C_P1, FR_DIR, DEFAULT_OUT_F4C_P1,
                         "Wave F4C Contact Sheet (Part 1/2) — USAAAO First Round 2018–2019 (36 SVGs: 8 Statement + 28 Solution; 1 Bucket A Untouched + 29 Bucket D Skipped)",
                         (640, 330), 6, args.slices_dir)
         render_wave_job("f4c_p2", ROWS_F4C_P2, FR_DIR, DEFAULT_OUT_F4C_P2,
                         "Wave F4C Contact Sheet (Part 2/2) — USAAAO First Round 2020 (19 SVGs: 5 Statement + 14 Solution; 12 Bucket D Skipped)",
                         (660, 340), 5, args.slices_dir)
+    elif args.wave == "f4d_p1":
+        render_wave_job("f4d_p1", ROWS_F4D_P1, FR_DIR, args.out or DEFAULT_OUT_F4D_P1,
+                        "Wave F4D Contact Sheet (Part 1/2) — USAAAO 2015 Practice & 2015 First Round (28 SVGs: 6 Statement + 22 Solution; 1 Bucket A Untouched + 26 Bucket D Skipped)",
+                        (640, 330), 6, args.slices_dir)
+    elif args.wave == "f4d_p2":
+        render_wave_job("f4d_p2", ROWS_F4D_P2, FR_DIR, args.out or DEFAULT_OUT_F4D_P2,
+                        "Wave F4D Contact Sheet (Part 2/2) — USAAAO 2016 & 2017 First Round (32 SVGs: 7 Statement + 25 Solution; 6 Bucket A Preserved + 30 Bucket D Skipped)",
+                        (640, 330), 6, args.slices_dir)
+    elif args.wave == "f4d_potd":
+        render_wave_job("f4d_potd", ROWS_F4D_POTD, POTD_DIR, args.out or DEFAULT_OUT_F4D_POTD,
+                        "POTD Extension Contact Sheet — Days 78–88 (04.01.2027 – 14.01.2027): 7 Matei + 4 Albert (22 SVGs)",
+                        (700, 380), 4, args.slices_dir)
+    else:
+        render_wave_job("f4d_p1", ROWS_F4D_P1, FR_DIR, DEFAULT_OUT_F4D_P1,
+                        "Wave F4D Contact Sheet (Part 1/2) — USAAAO 2015 Practice & 2015 First Round (28 SVGs: 6 Statement + 22 Solution; 1 Bucket A Untouched + 26 Bucket D Skipped)",
+                        (640, 330), 6, args.slices_dir)
+        render_wave_job("f4d_p2", ROWS_F4D_P2, FR_DIR, DEFAULT_OUT_F4D_P2,
+                        "Wave F4D Contact Sheet (Part 2/2) — USAAAO 2016 & 2017 First Round (32 SVGs: 7 Statement + 25 Solution; 6 Bucket A Preserved + 30 Bucket D Skipped)",
+                        (640, 330), 6, args.slices_dir)
 
     return 0
 

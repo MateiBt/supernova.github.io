@@ -1010,14 +1010,18 @@
             cursor: zoom-in;
             display: block;
         }
-        .user-diagram[src$=".svg"] {
-            background: #FFFFFF;
-            padding: 8px;
-            box-sizing: border-box;
-            width: 100%;
-            max-width: 780px;
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.32);
+        .problem-body img.user-diagram[src$=".svg"],
+        img.user-diagram[src$=".svg"] {
+            background: #FFFFFF !important;
+            padding: 8px !important;
+            box-sizing: border-box !important;
+            width: 100% !important;
+            max-width: 780px !important;
+            height: auto !important;
+            aspect-ratio: auto !important;
+            object-fit: contain !important;
+            border: 1px solid rgba(255, 255, 255, 0.14) !important;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.32) !important;
         }
 
         .task-box {
