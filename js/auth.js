@@ -131,6 +131,14 @@ export const difficultyMap = {
     'potd_2027_01_04': 'easy',
     'potd_2027_01_05': 'medium',
     'potd_2027_01_06': 'hard',
+    'potd_2027_01_07': 'hard',
+    'potd_2027_01_08': 'hard',
+    'potd_2027_01_09': 'hard',
+    'potd_2027_01_10': 'hard',
+    'potd_2027_01_11': 'medium',
+    'potd_2027_01_12': 'medium',
+    'potd_2027_01_13': 'hard',
+    'potd_2027_01_14': 'hard',
 
     // --- POTW & POTM Rotations ---
     'potw_2026_w1': 'medium',
