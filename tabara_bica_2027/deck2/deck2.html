@@ -6,17 +6,61 @@
   <link rel="icon" href="data:,"/>
   <title>Sistemul Soare–Pământ–Lună. Faze și Eclipse — Tabăra Națională „Marin Dacian Bica” 2027 (J2)</title>
 
-  <!-- Clean modern sans-serif typography (exact Deck 1 DNA — zero magazine serifs!) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet"/>
-
-  <!-- Real Vector KaTeX -->
+  <!-- Static (non-variable) TrueType fonts so Chromium PDF embeds real Montserrat-Bold / Montserrat-ExtraBold / Inter-Bold PostScript names for Canva! -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"/>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 
   <style>
+    @font-face {
+      font-family: 'Inter';
+      font-style: italic;
+      font-weight: 400;
+      src: url(https://fonts.gstatic.com/s/inter/v21/UcCM3FwrK3iLTcvneQg7Ca725JhhKnNqk4j1ebLhAm8SrXTc2dthjQ.ttf) format('truetype');
+    }
+    @font-face {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 400;
+      src: url(https://fonts.gstatic.com/s/inter/v21/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfMZg.ttf) format('truetype');
+    }
+    @font-face {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 500;
+      src: url(https://fonts.gstatic.com/s/inter/v21/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuI6fMZg.ttf) format('truetype');
+    }
+    @font-face {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 600;
+      src: url(https://fonts.gstatic.com/s/inter/v21/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYMZg.ttf) format('truetype');
+    }
+    @font-face {
+      font-family: 'Inter';
+      font-style: normal;
+      font-weight: 700;
+      src: url(https://fonts.gstatic.com/s/inter/v21/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuFuYMZg.ttf) format('truetype');
+    }
+    @font-face {
+      font-family: 'Montserrat';
+      font-style: normal;
+      font-weight: 600;
+      src: url(https://fonts.gstatic.com/s/montserrat/v31/JTUHjIg1_i6t8kCHKm4532VJOt5-QNFgpCu170w-.ttf) format('truetype');
+    }
+    @font-face {
+      font-family: 'Montserrat';
+      font-style: normal;
+      font-weight: 700;
+      src: url(https://fonts.gstatic.com/s/montserrat/v31/JTUHjIg1_i6t8kCHKm4532VJOt5-QNFgpCuM70w-.ttf) format('truetype');
+    }
+    @font-face {
+      font-family: 'Montserrat';
+      font-style: normal;
+      font-weight: 800;
+      src: url(https://fonts.gstatic.com/s/montserrat/v31/JTUHjIg1_i6t8kCHKm4532VJOt5-QNFgpCvr70w-.ttf) format('truetype');
+    }
+
     :root {
       --bg: #000000;
       --deep: #050814;
@@ -880,8 +924,7 @@
 <body>
 
   <section class="slide slide-cover" id="slide-01">
-    <img class="cover-bg" src="photos/cover_la_silla_eclipse.jpg" alt="Eclipsă totală de Soare deasupra Observatorului La Silla — ESO"/>
-    <div class="cover-scrim"></div>
+    <img class="cover-bg" src="photos/cover_la_silla_baked.jpg" alt="Eclipsă totală de Soare deasupra Observatorului La Silla — ESO"/>
     <div class="cover-body">
       <div class="cover-context">ASTRONOMIE &middot; TABĂRA NAȚIONALĂ „MARIN DACIAN BICA” (JUNIORI J2)</div>
       <h1 class="cover-h1">Sistemul Soare–Pământ–Lună.<br/>Faze și Eclipse</h1>
@@ -900,9 +943,7 @@
         <p>Traiectoria sa aparentă rămâne întotdeauna aproape de ecliptică, traversând exclusiv <strong>constelațiile zodiacale</strong>.</p>
       </div>
       <figure class="photo-col-blend">
-        <div class="edge-vignette">
-          <img class="photo-fade-edges" src="photos/eso_moonset.jpg" alt="Apusul Lunii Pline deasupra munților Atacama — ESO"/>
-        </div>
+        <img class="photo-fade-edges" src="photos/eso_moonset_baked.jpg" alt="Apusul Lunii Pline deasupra munților Atacama — ESO"/>
         <figcaption>Apusul Lunii Pline văzut de la Observatorul Paranal (Atacama) &middot; Foto: G. Hüdepohl / ESO</figcaption>
       </figure>
     </div>
@@ -2173,7 +2214,7 @@
         <div class="trio-sub">Lună spre perigeu · umbră totală</div>
       </figure></div>
     <div class="trio-explain">
-      <p><strong class="gold">Eclipsa de Soare totală:</strong> Luna (aproape de perigeu) acoperă complet discul solar în banda îngustă a <strong>umbrei totale</strong> (~$100\text{–}250\,\text{km}$ lățime). Totalitatea durează cel mult <strong class="sky">~7,5 minute</strong>, cerul se întunecă și devine vizibilă spectaculoasa <strong>coroană solară</strong>.</p>
+      <p><strong class="gold">Eclipsa de Soare totală:</strong> Luna (aproape de perigeu) acoperă complet discul solar în banda îngustă a <strong>umbrei totale</strong> (~100–250 km lățime). Totalitatea durează cel mult <strong class="sky">~7,5 minute</strong>, cerul se întunecă și devine vizibilă spectaculoasa <strong>coroană solară</strong>.</p>
       <p><strong>Eclipsa hibridă (foarte rară):</strong> din cauza curburii Pământului, pe același traseu vârful conului de umbră atinge suprafața terestră în zona centrală (eclipsă totală), dar nu și la capetele traseului (eclipsă inelară).</p>
     </div>
     <div class="source-quiet">Imagini: NASA Langley (2024) &middot; Wikimedia Commons (CC BY-SA 3.0) &middot; NASA Glenn / J. Salkin (2024)</div>
@@ -2323,7 +2364,7 @@
     </div>
     <div class="bottom-prose-2col">
       <p>Eclipsa de Lună se produce atunci când Pământul se interpune între Soare și Lună, iar Luna pătrunde în umbra terestră — fenomen posibil <strong class="gold">numai la Lună Plină</strong>, în apropierea unui nod lunar.</p>
-      <p>Deoarece umbra Pământului la distanța Lunii este mult mai lată decât discul lunar (diametru ~$9\,400\,\text{km}$), eclipsa durează <strong class="sky">câteva ore</strong> și este vizibilă simultan de pe întreaga emisferă nocturnă, complet sigur cu ochiul liber.</p>
+      <p>Deoarece umbra Pământului la distanța Lunii este mult mai lată decât discul lunar (diametru ~9 400 km), eclipsa durează <strong class="sky">câteva ore</strong> și este vizibilă simultan de pe întreaga emisferă nocturnă, complet sigur cu ochiul liber.</p>
     </div>
   </section>
 
@@ -2496,7 +2537,7 @@
         <div class="eq-white-left eq-sub">$$r_{\text{umbră}} = R_\oplus - \frac{R_\odot - R_\oplus}{D_\oplus} \cdot d_{\text{L}}$$</div>
         <div class="eq-hero-left eq-sub-lg">$$r_{\text{umbră}} = 6371 - \frac{689\,329}{1{,}4721 \times 10^8} \cdot 351\,837 \approx \mathbf{4724\,\text{km}}$$</div>
         <p><strong>(b)</strong> Raportul diametrelor este $\dfrac{r_{\text{umbră}}}{R_{\text{L}}} = \dfrac{4724}{1737} \approx \mathbf{2{,}72}$ (diametrul umbrei $\approx 9\,447\,\text{km}$).</p>
-        <p class="muted" style="font-size: 23px;">Deoarece Luna se mișcă cu doar $\approx 1\,\text{km/s}$ printr-o umbră de aproape $3\times$ mai mare decât ea, o trecere centrală durează până la ~$100$ minute (în 2019 totalitatea reală a durat ~$62$ min).</p>
+        <p class="muted" style="font-size: 23px;">Deoarece Luna se mișcă cu doar $\approx 1\,\text{km/s}$ printr-o umbră de aproape $3\times$ mai mare decât ea, o trecere centrală durează până la ~100 de minute (în 2019 totalitatea reală a durat ~62 min).</p>
       </div>
     </div>
     <div class="source-quiet">Sursă: Supernova Guide &middot; USAAAO NAO 2019, P2 (adaptare J2)</div>
