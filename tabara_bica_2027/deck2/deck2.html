@@ -312,15 +312,18 @@
   }
 
   .big-eq {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
+    font-variant-numeric: tabular-nums;
     font-size: 38px;
     font-weight: 700;
     color: var(--white);
     line-height: 1.25;
   }
   .eq-sub {
-    font-family: var(--font-mono);
-    font-size: 19px;
+    font-family: var(--font-body);
+    font-variant-numeric: tabular-nums;
+    font-size: 20px;
+    font-weight: 500;
     color: var(--sec);
     margin-top: 8px;
   }
@@ -351,8 +354,10 @@
     margin-bottom: 4px;
   }
   .mini-sub {
-    font-family: var(--font-mono);
-    font-size: 17px;
+    font-family: var(--font-body);
+    font-variant-numeric: tabular-nums;
+    font-size: 18px;
+    font-weight: 600;
     color: var(--sec);
   }
 
@@ -413,12 +418,14 @@
   }
   .problem-text strong { color: var(--white); }
   code {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
     color: var(--cyan);
     background: #0D1821;
-    padding: 2px 8px;
+    padding: 2px 9px;
     border-radius: 6px;
-    font-size: 0.92em;
+    font-size: 0.94em;
     white-space: nowrap;
   }
 
@@ -467,8 +474,10 @@
     border: 1px solid var(--border);
     border-radius: 14px;
     padding: 18px 26px;
-    font-family: var(--font-mono);
-    font-size: 20px;
+    font-family: var(--font-body);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    font-size: 21px;
     color: var(--sec);
   }
   .const-strip span { color: var(--cyan); font-weight: 700; }
@@ -518,8 +527,9 @@
   .eq-inline {
     display: inline-block;
     margin-top: 8px;
-    font-family: var(--font-mono);
-    font-size: 24px;
+    font-family: var(--font-body);
+    font-variant-numeric: tabular-nums;
+    font-size: 25px;
     font-weight: 700;
     color: var(--cyan);
   }
@@ -544,8 +554,10 @@
     line-height: 1.15;
   }
   .ans-note {
-    font-family: var(--font-mono);
-    font-size: 19px;
+    font-family: var(--font-body);
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    font-size: 20px;
     color: var(--sec);
   }
   .takeaway-card {
@@ -708,8 +720,10 @@
   }
   .cheat-main strong { color: var(--white); }
   .cheat-note {
-    font-family: var(--font-mono);
-    font-size: 18px;
+    font-family: var(--font-body);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    font-size: 19px;
     color: var(--muted);
     text-align: right;
   }
@@ -897,7 +911,7 @@
       <line x1="370" y1="45" x2="370" y2="95" stroke="#2A3444" stroke-width="2"/>
       <line x1="370" y1="625" x2="370" y2="675" stroke="#2A3444" stroke-width="2"/>
       <line x1="55" y1="360" x2="105" y2="360" stroke="#2A3444" stroke-width="2"/>
-      <text x="370" y="715" text-anchor="middle" fill="#64748B" font-family="Space Mono, monospace" font-size="16" letter-spacing="3">θ☉ ≈ θL ≈ 0,5° · 5,14° · SAROS</text>
+      <text x="370" y="715" text-anchor="middle" fill="#64748B" font-family="Inter, sans-serif" font-size="16" font-weight="600" letter-spacing="3">θS ≈ θL ≈ 0,5° · 5,14° · SAROS</text>
     </svg>
     
         </div>
@@ -925,23 +939,23 @@
         <div class="stack-col">
           <div class="formula-card border-cyan">
             <div class="card-kicker text-cyan">DIAMETRU UNGHIULAR (UNGHIURI MICI)</div>
-            <div class="big-eq" style="font-size:32px; white-space:nowrap;">&theta; &approx; D / d &nbsp;&rArr;&nbsp; 0,5&deg; (30')</div>
+            <div class="big-eq" style="font-size:34px; white-space:nowrap;">&theta; &approx; D / d &nbsp;&rarr;&nbsp; 0,5&deg; (30')</div>
             <div class="eq-sub">În grade: &theta;&deg; &approx; 57,3&deg; &middot; D / d</div>
           </div>
           <div class="info-card border-gold">
             <div class="card-kicker text-gold">COINCIDENȚA 400&times;</div>
-            <p class="card-body">Soarele: <strong>~400&times; mai mare</strong> și <strong>~400&times; mai departe</strong> decât Luna &rArr; același disc pe cer.</p>
+            <p class="card-body">Soarele: <strong>~400&times; mai mare</strong> și <strong>~400&times; mai departe</strong> decât Luna &rarr; același disc pe cer.</p>
           </div>
           <div class="mini-pair">
             <div class="mini-box border-mint">
               <div class="mini-lbl text-mint">PERIGEU (APROAPE)</div>
               <div class="mini-val">363.300 km</div>
-              <div class="mini-sub">&theta;<sub>L</sub> &approx; 32,9' &gt; &theta;<sub>☉</sub></div>
+              <div class="mini-sub">&theta;<sub>L</sub> &approx; 32,9' &gt; &theta;<sub>S</sub></div>
             </div>
             <div class="mini-box border-crimson">
               <div class="mini-lbl text-crimson">APOGEU (DEPARTE)</div>
               <div class="mini-val">405.500 km</div>
-              <div class="mini-sub">&theta;<sub>L</sub> &approx; 29,5' &lt; &theta;<sub>☉</sub></div>
+              <div class="mini-sub">&theta;<sub>L</sub> &approx; 29,5' &lt; &theta;<sub>S</sub></div>
             </div>
           </div>
         </div>
@@ -1039,7 +1053,7 @@
           </div>
           <div class="info-card border-gold">
             <div class="card-kicker text-gold">LIBRAȚIA LUNARĂ</div>
-            <p class="card-body">Orbita eliptică + axa înclinată &rArr; vedem <strong>~59%</strong> din suprafață, nu doar 50%.</p>
+            <p class="card-body">Orbita eliptică + axa înclinată &rarr; vedem <strong>~59%</strong> din suprafață, nu doar 50%.</p>
           </div>
         </div>
       </div>
@@ -1080,12 +1094,12 @@
           </div>
           <div class="formula-card border-cyan">
             <div class="card-kicker text-cyan">RELAȚIA SINODICĂ (SENS DIRECT)</div>
-            <div class="big-eq" style="font-size:34px;">1 / T<sub>sin</sub> = 1 / T<sub>sid</sub> &minus; 1 / T<sub>⊕</sub></div>
+            <div class="big-eq" style="font-size:34px;">1 / T<sub>sin</sub> = 1 / T<sub>sid</sub> &minus; 1 / T<sub>P</sub></div>
             <div class="eq-sub">1 / 29,53 &approx; 1 / 27,32 &minus; 1 / 365,25</div>
           </div>
           <div class="info-card border-gold">
             <div class="card-kicker text-gold">DE CE +2,21 ZILE ÎN PLUS?</div>
-            <p class="card-body">Pământul avansează cu <strong>~27&deg;</strong> pe orbită &rArr; Luna mai parcurge acest arc până la alinierea cu Soarele.</p>
+            <p class="card-body">Pământul avansează cu <strong>~27&deg;</strong> pe orbită &rarr; Luna mai parcurge acest arc până la alinierea cu Soarele.</p>
           </div>
         </div>
       </div>
@@ -1362,7 +1376,7 @@
           </div>
           <div class="step-row">
             <div class="step-num">3</div>
-            <div class="step-txt">Între Primul Pătrar (<code>18:00</code> / <code>90&deg;</code>) și Lună Plină (<code>00:00</code> / <code>180&deg;</code>) &rArr; Luna este în creștere, cu &gt;50% din disc luminat.</div>
+            <div class="step-txt">Între Primul Pătrar (<code>18:00</code> / <code>90&deg;</code>) și Lună Plină (<code>00:00</code> / <code>180&deg;</code>) &rarr; Luna este în creștere, cu &gt;50% din disc luminat.</div>
           </div>
         </div>
         <div class="sol-right">
@@ -1443,7 +1457,7 @@
           </div>
           <div class="type-row border-l-gold">
             <div class="type-title text-gold">Inelară <span class="type-tag">Apogeu · Antiumbră</span></div>
-            <div class="type-desc">&theta;<sub>L</sub> &lt; &theta;<sub>☉</sub> &rArr; vârful umbrei nu atinge Pământul („inel de foc”).</div>
+            <div class="type-desc">&theta;<sub>L</sub> &lt; &theta;<sub>S</sub> &rarr; vârful umbrei nu atinge Pământul („inel de foc”).</div>
           </div>
           <div class="type-row border-l-sec">
             <div class="type-title text-white">Parțială <span class="type-tag">Penumbră</span></div>
@@ -1480,7 +1494,7 @@
         <div class="stack-col">
           <div class="info-card border-cyan">
             <div class="card-kicker text-cyan">3 TIPURI &amp; DURATĂ</div>
-            <p class="card-body"><strong>Totală, parțială, penumbră.</strong> Umbra are <strong>~2,6&times; D<sub>L</sub></strong> &rArr; durează ore întregi.</p>
+            <p class="card-body"><strong>Totală, parțială, penumbră.</strong> Umbra are <strong>~2,6&times; D<sub>L</sub></strong> &rarr; durează ore întregi.</p>
           </div>
           <div class="info-card border-mint">
             <div class="card-kicker text-mint">VIZIBILITATE</div>
@@ -1523,7 +1537,7 @@
           </div>
           <div class="const-strip">
             <div><span>1 UA</span> = 1,496 &times; 10<sup>8</sup> km</div>
-            <div><span>R<sub>☉</sub></span> = 696.000 km</div>
+            <div><span>R<sub>S</sub></span> = 696.000 km</div>
             <div><span>R<sub>L</sub></span> = 1.737 km</div>
           </div>
         </div>
@@ -1535,7 +1549,7 @@
       <!-- Sun circle left -->
       <circle cx="95" cy="210" r="88" fill="#F59E0B" fill-opacity="0.22" stroke="#FFCF5C" stroke-width="3"/>
       <line x1="95" y1="210" x2="95" y2="122" stroke="#FFCF5C" stroke-width="3"/>
-      <text x="84" y="172" text-anchor="end" fill="#FFCF5C" font-family="Space Mono, monospace" font-size="22" font-weight="700">R<tspan dy="5" font-size="15">☉</tspan></text>
+      <text x="84" y="172" text-anchor="end" fill="#FFCF5C" font-family="Inter, sans-serif" font-size="22" font-weight="700">R<tspan dy="5" font-size="15">S</tspan></text>
       <text x="95" y="330" text-anchor="middle" fill="#FFCF5C" font-family="Inter, sans-serif" font-size="20" font-weight="700">Soare</text>
 
       <!-- Tangent rays to apex at Earth center (x=520, y=210) -->
@@ -1588,14 +1602,14 @@
           <div class="step-row">
             <div class="step-num">1</div>
             <div class="step-txt"><strong>Triunghiuri dreptunghice asemenea</strong> (vârful umbrei atinge centrul Pământului):<br>
-              <span class="eq-inline">x<sub>max</sub> / R<sub>L</sub> = 1 UA / R<sub>☉</sub></span>
+              <span class="eq-inline">x<sub>max</sub> / R<sub>L</sub> = 1 UA / R<sub>S</sub></span>
             </div>
           </div>
           <div class="step-row">
             <div class="step-num">2</div>
             <div class="step-txt"><strong>Înlocuim numeric:</strong><br>
               <span class="eq-inline">x<sub>max</sub> = 1,496 &times; 10<sup>8</sup> &middot; (1.737 / 696.000) &approx; 373.400 km</span><br>
-              <span style="color:var(--muted); font-size:20px;">(Până la suprafața Pământului, adunăm R<sub>⊕</sub> = 6.371 km &rArr; <strong>~379.700 km</strong>.)</span>
+              <span style="color:var(--muted); font-size:20px;">(Până la suprafața Pământului, adunăm R<sub>P</sub> = 6.371 km &rarr; <strong>~379.700 km</strong>.)</span>
             </div>
           </div>
           <div class="step-row">
@@ -1609,7 +1623,7 @@
           <div class="ans-card">
             <div class="card-kicker text-mint">REZULTAT</div>
             <div class="ans-big" style="font-size:40px;">x<sub>max</sub> &approx; 373.400 km</div>
-            <div class="ans-note">Perigeu &rArr; Totală · Apogeu &rArr; Inelară</div>
+            <div class="ans-note">Perigeu &rarr; Totală · Apogeu &rarr; Inelară</div>
           </div>
           <div class="takeaway-card">
             <div class="card-kicker text-gold">CE REȚINEM</div>
@@ -1653,7 +1667,7 @@
             <div class="card-kicker text-cyan">DEPLASARE SPRE VEST</div>
             <div class="saros-sub-title">Secretul celor <strong>8 ore</strong></div>
             <p class="card-body" style="margin-top:12px;">
-              <code>8 h &times; 15&deg;/h = 120&deg;</code> rotație Est &rArr; banda se mută cu <strong>~120&deg; Vest</strong>. Revine în aceeași zonă după <strong>3 Saros (~54 ani)</strong>.
+              <code>8 h &times; 15&deg;/h = 120&deg;</code> rotație Est &rarr; banda se mută cu <strong>~120&deg; Vest</strong>. Revine în aceeași zonă după <strong>3 Saros (~54 ani)</strong>.
             </p>
           </div>
           <div class="info-card border-mint" style="padding:30px 34px;">
@@ -1688,7 +1702,7 @@
           <div class="problem-box border-violet" style="padding:28px 32px;">
             <div class="card-kicker text-violet">ENUNȚ · SINTEZĂ DIAMETRU UNGHIULAR &amp; TRANZIT</div>
             <p class="problem-text" style="font-size:25px;">
-              Un satelit din Sistemul Solar fotografiază Luna trecând prin fața Soarelui. În imaginea obținută, diametrul aparent al Soarelui (<code>&theta;<sub>☉</sub> = 32'</code>) este de exact <strong>3 ori mai mare</strong> decât cel al Lunii.
+              Un satelit din Sistemul Solar fotografiază Luna trecând prin fața Soarelui. În imaginea obținută, diametrul aparent al Soarelui (<code>&theta;<sub>S</sub> = 32'</code>) este de exact <strong>3 ori mai mare</strong> decât cel al Lunii.
             </p>
             <p class="problem-text" style="margin-top:16px; color:#FFFFFF; font-weight:600; font-size:25px;">
               Știind diametrul Lunii <code>D<sub>L</sub> &approx; 3.475 km</code>, estimați distanța dintre satelit și Lună:
@@ -1740,18 +1754,18 @@
           </div>
           <div class="step-row border-gold" style="background:rgba(255,207,92,0.06);">
             <div class="step-num" style="background:var(--gold); color:#0D1117; font-size:18px;">M2</div>
-            <div class="step-txt"><strong>Truc de olimpiadă (5 secunde!):</strong> Din Aplicația #3, la <code>373.400 km</code> Luna are exact <code>32'</code>. Ca să pară de <code>3&times;</code> mai mică &rArr; <code>d = 3 &times; 373.400 km = 1,12 &times; 10<sup>6</sup> km</code>!</div>
+            <div class="step-txt"><strong>Truc de olimpiadă (5 secunde!):</strong> Din Aplicația #3, la <code>373.400 km</code> Luna are exact <code>32'</code>. Ca să pară de <code>3&times;</code> mai mică &rarr; <code>d = 3 &times; 373.400 km = 1,12 &times; 10<sup>6</sup> km</code>!</div>
           </div>
         </div>
         <div class="sol-right">
           <div class="ans-card">
             <div class="card-kicker text-mint">RĂSPUNS CORECT</div>
             <div class="ans-big" style="font-size:38px;">(b) 1,12 &times; 10<sup>6</sup> km</div>
-            <div class="ans-note">&approx; 3 &times; distanța Pământ–Lună</div>
+            <div class="ans-note">~3 &times; distanța Pământ–Lună</div>
           </div>
           <div class="takeaway-card">
             <div class="card-kicker text-gold">CE REȚINEM</div>
-            <p class="card-body">Diametrul unghiular este invers proporțional cu distanța (&theta; &prop; 1/d). Verifică întotdeauna calculele în radiani cu o scalare rapidă!</p>
+            <p class="card-body">Diametrul unghiular scade invers proporțional cu distanța (&theta; = D / d). Verifică întotdeauna calculele în radiani cu o scalare rapidă!</p>
           </div>
         </div>
       </div>
@@ -1776,17 +1790,17 @@
       <div class="cheat-list">
         <div class="cheat-row border-l-cyan">
           <div class="cheat-idx text-cyan">01</div>
-          <div class="cheat-main"><strong>Lună Nouă</strong> &rArr; Eclipsă de <strong>Soare</strong> &nbsp;&nbsp;|&nbsp;&nbsp; <strong>Lună Plină</strong> &rArr; Eclipsă de <strong>Lună</strong></div>
+          <div class="cheat-main"><strong>Lună Nouă</strong> &rarr; Eclipsă de <strong>Soare</strong> &nbsp;&nbsp;|&nbsp;&nbsp; <strong>Lună Plină</strong> &rarr; Eclipsă de <strong>Lună</strong></div>
           <div class="cheat-note">Niciodată invers!</div>
         </div>
         <div class="cheat-row border-l-gold">
           <div class="cheat-idx text-gold">02</div>
           <div class="cheat-main"><strong>27,32 zile</strong> (siderală, față de stele) &nbsp;vs.&nbsp; <strong>29,53 zile</strong> (sinodică, între faze identice)</div>
-          <div class="cheat-note">1/T<sub>sin</sub> = 1/T<sub>sid</sub> &minus; 1/T<sub>⊕</sub></div>
+          <div class="cheat-note">1/T<sub>sin</sub> = 1/T<sub>sid</sub> &minus; 1/T<sub>P</sub></div>
         </div>
         <div class="cheat-row border-l-crimson">
           <div class="cheat-idx text-crimson">03</div>
-          <div class="cheat-main">Orbita Lunii e înclinată cu <strong>5,14&deg;</strong> &rArr; eclipse apar doar când <strong>linia nodurilor</strong> indică spre Soare</div>
+          <div class="cheat-main">Orbita Lunii e înclinată cu <strong>5,14&deg;</strong> &rarr; eclipse apar doar când <strong>linia nodurilor</strong> indică spre Soare</div>
           <div class="cheat-note">~2 sezoane / an</div>
         </div>
         <div class="cheat-row border-l-violet">
@@ -1796,7 +1810,7 @@
         </div>
         <div class="cheat-row border-l-mint">
           <div class="cheat-idx text-mint">05</div>
-          <div class="cheat-main"><strong>Coincidența 400&times;</strong> (&theta; &approx; 0,5&deg;): <strong>Perigeu</strong> (&theta;<sub>L</sub> &gt; &theta;<sub>☉</sub>) &rArr; Totală &nbsp;|&nbsp; <strong>Apogeu</strong> (&theta;<sub>L</sub> &lt; &theta;<sub>☉</sub>) &rArr; Inelară</div>
+          <div class="cheat-main"><strong>Coincidența 400&times;</strong> (&theta; &approx; 0,5&deg;): <strong>Perigeu</strong> (&theta;<sub>L</sub> &gt; &theta;<sub>S</sub>) &rarr; Totală &nbsp;|&nbsp; <strong>Apogeu</strong> (&theta;<sub>L</sub> &lt; &theta;<sub>S</sub>) &rarr; Inelară</div>
           <div class="cheat-note">Saros: 18a 11z 8h</div>
         </div>
       </div>
