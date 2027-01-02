@@ -1,0 +1,2492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voyager 1 — Carl Sagan &amp; Ann Druyan (1977)</title>
+  <link rel="stylesheet" href="./vendor/fonts/fonts.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #05070C;
+      -webkit-font-smoothing: antialiased;
+    }
+    #stage {
+      display: block;
+      width: 1080px;
+      height: 1920px;
+      background: #05070C;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" width="1080" height="1920"></canvas>
+  <script>
+  (() => {
+    "use strict";
+
+    const W = 1080;
+    const H = 1920;
+
+    // HARD SAFE-ZONE CONSTANTS (Video: x=90..900, y=320..1460 | Cover: x=110..890, y=470..1320)
+    const SAFE_X0 = 90;
+    const SAFE_X1 = 900;
+    const SAFE_W = SAFE_X1 - SAFE_X0;          // 810px
+    const SAFE_CX = (SAFE_X0 + SAFE_X1) * 0.5; // 495px
+    const SAFE_Y0 = 320;
+    const SAFE_Y1 = 1460;
+
+    const COVER_X0 = 110;
+    const COVER_X1 = 890;
+    const COVER_CX = (COVER_X0 + COVER_X1) * 0.5; // 500px
+
+    const MORSE_EXACT = ".--. . .-. / .- ... .--. . .-. .- / .- -.. / .- ... - .-. .-";
+
+    const FONT_SERIF = "'Cormorant Garamond', 'EB Garamond', Georgia, serif";
+    const FONT_MONO  = "'Space Mono', 'DejaVu Sans Mono', monospace";
+    const FONT_SANS  = "'Inter', 'DejaVu Sans', sans-serif";
+
+    const COL = {
+      bgDark:   "#05070C",
+      bgMid:    "#090D18",
+      gold:     "#E4B653",
+      goldHi:   "#F5D68A",
+      copper:   "#A86D38",
+      bronze:   "#5C3B1C",
+      cyan:     "#7CD4FF",
+      ivory:    "#F4F1EA",
+      soft:     "#C5CEDE",
+      muted:    "#9AA4B8",
+      footer:   "#8A94A6",
+    };
+
+    const canvas = document.getElementById("stage");
+    const ctx = canvas.getContext("2d", { alpha: false });
+
+    // Deterministic PRNG (Mulberry32) — zero Math.random() anywhere
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const invLerp = (a, b, v) => (b === a ? 0 : clamp((v - a) / (b - a), 0, 1));
+    const smoothstep = (e0, e1, x) => {
+      if (e1 <= e0) return x >= e1 ? 1 : 0;
+      const t = clamp((x - e0) / (e1 - e0), 0, 1);
+      return t * t * (3 - 2 * t);
+    };
+    const easeInOutCubic = (t) => {
+      const u = clamp(t, 0, 1);
+      return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+    };
+    const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+
+    // =========================================================================
+    // TYPOGRAPHY HELPERS WITH HARD SAFE-ZONE CLAMPING
+    // =========================================================================
+
+    function measureTracked(c, text, tracking) {
+      if (!text) return 0;
+      const base = c.measureText(text).width;
+      return base + Math.max(0, text.length - 1) * tracking;
+    }
+
+    function drawTrackedText(c, text, cx, y, {
+      font,
+      color = COL.ivory,
+      tracking = 0,
+      align = "center",
+      alpha = 1,
+      maxWidth = SAFE_W - 16,
+      shadowColor = "rgba(4, 6, 12, 0.90)",
+      shadowBlur = 14,
+      shadowOffsetY = 3,
+    }) {
+      if (alpha <= 0.002 || !text) return;
+      c.save();
+      c.globalAlpha *= clamp(alpha, 0, 1);
+      c.font = font;
+      c.fillStyle = color;
+      c.textBaseline = "alphabetic";
+      c.textAlign = "left";
+
+      let totalW = measureTracked(c, text, tracking);
+      let scale = 1.0;
+      if (maxWidth && totalW > maxWidth) {
+        scale = maxWidth / totalW;
+        totalW = maxWidth;
+      }
+
+      if (shadowBlur > 0) {
+        c.shadowColor = shadowColor;
+        c.shadowBlur = shadowBlur;
+        c.shadowOffsetX = 0;
+        c.shadowOffsetY = shadowOffsetY;
+      }
+
+      let startX = cx;
+      if (align === "center") startX = cx - totalW * 0.5;
+      else if (align === "right") startX = cx - totalW;
+
+      c.translate(startX, y);
+      if (scale < 1.0) c.scale(scale, scale);
+
+      if (Math.abs(tracking) < 0.05) {
+        c.fillText(text, 0, 0);
+      } else {
+        let xCur = 0;
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          c.fillText(ch, xCur, 0);
+          xCur += c.measureText(ch).width + tracking;
+        }
+      }
+      c.restore();
+    }
+
+    // =========================================================================
+    // PRE-BAKED DETERMINISTIC TEXTURES (Starfield, 35mm Grain, Golden Record)
+    // =========================================================================
+
+    // 1. Deep Nocturnal Cosmos Starfield (1440 x 2280 for smooth parallax)
+    const SKY_W = 1440;
+    const SKY_H = 2280;
+    const skyCanvas = document.createElement("canvas");
+    skyCanvas.width = SKY_W;
+    skyCanvas.height = SKY_H;
+    const sctx = skyCanvas.getContext("2d");
+
+    const twinkleStars = [];
+
+    function buildStarfield() {
+      const rand = mulberry32(19770905);
+      // Deep space radial depth: #090D18 core -> #05070C edge
+      const rad = sctx.createRadialGradient(
+        SKY_W * 0.48, SKY_H * 0.46, 80,
+        SKY_W * 0.50, SKY_H * 0.50, SKY_H * 0.72
+      );
+      rad.addColorStop(0.0, "#0B101E");
+      rad.addColorStop(0.42, "#080C16");
+      rad.addColorStop(0.80, "#05070C");
+      rad.addColorStop(1.0, "#04060A");
+      sctx.fillStyle = rad;
+      sctx.fillRect(0, 0, SKY_W, SKY_H);
+
+      // Extremely faint cosmic dust veil (no neon purple/pink!)
+      const veil = sctx.createRadialGradient(
+        SKY_W * 0.46, SKY_H * 0.52, 40,
+        SKY_W * 0.46, SKY_H * 0.52, 640
+      );
+      veil.addColorStop(0.0, "rgba(180, 146, 86, 0.045)");
+      veil.addColorStop(0.5, "rgba(92, 128, 176, 0.032)");
+      veil.addColorStop(1.0, "rgba(5, 7, 12, 0)");
+      sctx.fillStyle = veil;
+      sctx.fillRect(0, 0, SKY_W, SKY_H);
+
+      const palettes = [
+        [244, 241, 234], // warm ivory
+        [226, 236, 250], // crisp blue-white
+        [248, 224, 176], // faint gold star
+        [196, 222, 248], // pale B-type
+        [234, 214, 192], // pale K-type
+      ];
+
+      // Multi-scale procedural pinpoint stars
+      for (let i = 0; i < 1650; i++) {
+        const x = rand() * SKY_W;
+        const y = rand() * SKY_H;
+        const mag = Math.pow(rand(), 3.6);
+        const r = 0.38 + mag * 1.85;
+        const a = 0.14 + mag * 0.78;
+        const c = palettes[Math.floor(rand() * palettes.length)];
+
+        if (mag > 0.62) {
+          const g = sctx.createRadialGradient(x, y, 0, x, y, r * 5.2);
+          g.addColorStop(0, `rgba(${c[0]},${c[1]},${c[2]},${(a * 0.60).toFixed(3)})`);
+          g.addColorStop(0.35, `rgba(${c[0]},${c[1]},${c[2]},${(a * 0.14).toFixed(3)})`);
+          g.addColorStop(1, `rgba(${c[0]},${c[1]},${c[2]},0)`);
+          sctx.fillStyle = g;
+          sctx.beginPath();
+          sctx.arc(x, y, r * 5.2, 0, Math.PI * 2);
+          sctx.fill();
+          if (twinkleStars.length < 48) {
+            twinkleStars.push({
+              x, y, r, c,
+              phase: rand() * Math.PI * 2,
+              speed: 0.7 + rand() * 1.4,
+            });
+          }
+        }
+        sctx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${a.toFixed(3)})`;
+        sctx.beginPath();
+        sctx.arc(x, y, r, 0, Math.PI * 2);
+        sctx.fill();
+      }
+    }
+
+    // 2. 35mm Monochrome Film Grain Tile (prevents H.264 banding on dark obsidian!)
+    const GRAIN_W = 360;
+    const GRAIN_H = 360;
+    const grainCanvas = document.createElement("canvas");
+    grainCanvas.width = GRAIN_W;
+    grainCanvas.height = GRAIN_H;
+    const gctx = grainCanvas.getContext("2d");
+
+    function buildGrainTile() {
+      const rand = mulberry32(19961220);
+      const img = gctx.createImageData(GRAIN_W, GRAIN_H);
+      const d = img.data;
+      for (let i = 0; i < d.length; i += 4) {
+        // Subtle bipolar monochrome grain around mid-gray -> soft-light / screen blend at ~1.8%
+        const v = Math.floor(128 + (rand() + rand() - 1.0) * 62);
+        d[i] = v;
+        d[i + 1] = v;
+        d[i + 2] = v;
+        d[i + 3] = 255;
+      }
+      gctx.putImageData(img, 0, 0);
+    }
+
+    // 3. High-Craft Procedural 12-Inch Voyager Golden Record (760 x 760 rotating texture + stationary light sheen)
+    const REC_SZ = 760;
+    const REC_HALF = REC_SZ * 0.5;
+    const REC_R = 352;
+    const recordDiskCanvas = document.createElement("canvas");
+    recordDiskCanvas.width = REC_SZ;
+    recordDiskCanvas.height = REC_SZ;
+
+    function buildGoldenRecordTexture() {
+      const c = recordDiskCanvas.getContext("2d");
+      const rand = mulberry32(19770820);
+      const cx = REC_HALF;
+      const cy = REC_HALF;
+
+      c.save();
+      c.beginPath();
+      c.arc(cx, cy, REC_R, 0, Math.PI * 2);
+      c.clip();
+
+      // Base brushed gold metallic radial body
+      const baseGrad = c.createRadialGradient(cx, cy, 18, cx, cy, REC_R);
+      baseGrad.addColorStop(0.00, "#754E22");
+      baseGrad.addColorStop(0.18, "#B68239");
+      baseGrad.addColorStop(0.32, "#CFA04A");
+      baseGrad.addColorStop(0.58, "#E3B857");
+      baseGrad.addColorStop(0.84, "#C7933D");
+      baseGrad.addColorStop(0.95, "#946427");
+      baseGrad.addColorStop(1.00, "#5A3916");
+      c.fillStyle = baseGrad;
+      c.fillRect(0, 0, REC_SZ, REC_SZ);
+
+      // Fine radial brushed metal micro-grain streaks
+      for (let i = 0; i < 420; i++) {
+        const ang = (i / 420) * Math.PI * 2;
+        const lum = rand() > 0.5 ? "rgba(255,235,175,0.032)" : "rgba(42,24,8,0.042)";
+        c.strokeStyle = lum;
+        c.lineWidth = 1.2 + rand() * 1.4;
+        c.beginPath();
+        c.moveTo(cx + Math.cos(ang) * 44, cy + Math.sin(ang) * 44);
+        c.lineTo(cx + Math.cos(ang) * (REC_R - 4), cy + Math.sin(ang) * (REC_R - 4));
+        c.stroke();
+      }
+
+      // Authentic concentric micro-grooves with subtle track bands (greetings / sounds / Ann's EEG / music)
+      const bandGaps = new Set([155, 196, 232, 268, 304]);
+      for (let r = 114; r <= REC_R - 16; r += 1.35) {
+        const ri = Math.round(r);
+        if (bandGaps.has(ri) || bandGaps.has(ri - 1)) {
+          // Polished land gap between recorded bands
+          c.strokeStyle = "rgba(252, 226, 152, 0.24)";
+          c.lineWidth = 1.2;
+        } else {
+          const jitter = 0.06 + rand() * 0.14;
+          const isHighlight = rand() > 0.45;
+          c.strokeStyle = isHighlight
+            ? `rgba(255, 232, 165, ${(jitter * 0.72).toFixed(3)})`
+            : `rgba(54, 32, 10, ${(jitter * 1.15).toFixed(3)})`;
+          c.lineWidth = 0.85;
+        }
+        c.beginPath();
+        c.arc(cx, cy, r, 0, Math.PI * 2);
+        c.stroke();
+      }
+
+      // Subtle engraved Voyager Golden Record cover diagrams (faint bronze-gold technical etchings)
+      c.save();
+      c.strokeStyle = "rgba(56, 34, 11, 0.46)";
+      c.fillStyle = "rgba(56, 34, 11, 0.46)";
+      c.lineCap = "round";
+
+      // (A) Bottom-left quadrant: 14-Pulsar Radial Map centered on the Sun
+      const px = cx - 122;
+      const py = cy + 108;
+      const pulsarAngles = [
+        -2.75, -2.35, -1.92, -1.48, -1.05, -0.62, -0.20,
+         0.24,  0.65,  1.12,  1.58,  2.05,  2.48,  2.92,
+      ];
+      const pulsarLens = [68, 96, 52, 84, 110, 62, 88, 74, 58, 92, 66, 80, 50, 76];
+      pulsarAngles.forEach((a, idx) => {
+        const len = pulsarLens[idx];
+        const ex = px + Math.cos(a) * len;
+        const ey = py + Math.sin(a) * len;
+        c.lineWidth = 1.4;
+        c.beginPath();
+        c.moveTo(px, py);
+        c.lineTo(ex, ey);
+        c.stroke();
+        // Tiny binary tick marks perpendicular to ray
+        const nx = -Math.sin(a);
+        const ny = Math.cos(a);
+        for (let k = 0; k < 5; k++) {
+          const frac = 0.34 + k * 0.11;
+          const bx = px + Math.cos(a) * len * frac;
+          const by = py + Math.sin(a) * len * frac;
+          if ((idx + k) % 2 === 0) {
+            c.lineWidth = 1.1;
+            c.beginPath();
+            c.moveTo(bx - nx * 4, by - ny * 4);
+            c.lineTo(bx + nx * 4, by + ny * 4);
+            c.stroke();
+          }
+        }
+      });
+
+      // (B) Top-left quadrant: Playback cartridge & binary revolution timing ticks
+      const tx = cx - 118;
+      const ty = cy - 114;
+      c.lineWidth = 1.6;
+      c.beginPath();
+      c.arc(tx, ty, 58, 0, Math.PI * 2);
+      c.stroke();
+      c.beginPath();
+      c.arc(tx, ty, 12, 0, Math.PI * 2);
+      c.stroke();
+      // Stylus arm line
+      c.beginPath();
+      c.moveTo(tx + 34, ty - 52);
+      c.lineTo(tx + 56, ty + 18);
+      c.stroke();
+      // Binary dashes along top arc
+      for (let k = 0; k < 14; k++) {
+        const ang = -Math.PI * 0.88 + k * 0.14;
+        const isOne = (k * 5 + 3) % 3 !== 0;
+        const rIn = 66;
+        const rOut = isOne ? 74 : 70;
+        c.lineWidth = 1.3;
+        c.beginPath();
+        c.moveTo(tx + Math.cos(ang) * rIn, ty + Math.sin(ang) * rIn);
+        c.lineTo(tx + Math.cos(ang) * rOut, ty + Math.sin(ang) * rOut);
+        c.stroke();
+      }
+
+      // (C) Top-right quadrant: Video scan calibration wave & circle
+      const vx = cx + 114;
+      const vy = cy - 110;
+      c.lineWidth = 1.4;
+      c.strokeRect(vx - 44, vy - 28, 88, 56);
+      c.beginPath();
+      c.arc(vx, vy, 22, 0, Math.PI * 2);
+      c.stroke();
+      c.beginPath();
+      for (let s = 0; s <= 40; s++) {
+        const sx = vx - 44 + (s / 40) * 88;
+        const sy = vy - 46 + Math.sin(s * 0.65) * 6 + Math.cos(s * 1.3) * 3;
+        if (s === 0) c.moveTo(sx, sy);
+        else c.lineTo(sx, sy);
+      }
+      c.stroke();
+
+      // (D) Bottom-right quadrant: Hydrogen-1 (1420 MHz) hyperfine spin-flip transition
+      const hx = cx + 112;
+      const hy = cy + 112;
+      c.lineWidth = 1.6;
+      c.beginPath();
+      c.arc(hx - 34, hy, 22, 0, Math.PI * 2);
+      c.arc(hx + 34, hy, 22, 0, Math.PI * 2);
+      c.stroke();
+      c.beginPath();
+      c.moveTo(hx - 12, hy);
+      c.lineTo(hx + 12, hy);
+      c.stroke();
+      // Vertical spin state ticks & binary '1' bar underneath
+      c.beginPath();
+      c.moveTo(hx - 34, hy - 32); c.lineTo(hx - 34, hy - 14);
+      c.moveTo(hx + 34, hy + 14); c.lineTo(hx + 34, hy + 32);
+      c.moveTo(hx, hy + 30); c.lineTo(hx, hy + 46);
+      c.stroke();
+      c.restore();
+
+      // Inner label ring & brushed copper-gold spindle boss
+      const bossGrad = c.createRadialGradient(cx, cy, 12, cx, cy, 108);
+      bossGrad.addColorStop(0.00, "#4B2E12");
+      bossGrad.addColorStop(0.28, "#A67330");
+      bossGrad.addColorStop(0.62, "#DFB252");
+      bossGrad.addColorStop(0.92, "#98682A");
+      bossGrad.addColorStop(1.00, "#6E481A");
+      c.fillStyle = bossGrad;
+      c.beginPath();
+      c.arc(cx, cy, 106, 0, Math.PI * 2);
+      c.fill();
+
+      c.strokeStyle = "rgba(255, 232, 170, 0.55)";
+      c.lineWidth = 1.6;
+      c.beginPath();
+      c.arc(cx, cy, 106, 0, Math.PI * 2);
+      c.stroke();
+
+      c.strokeStyle = "rgba(56, 33, 12, 0.55)";
+      c.lineWidth = 1.2;
+      c.beginPath();
+      c.arc(cx, cy, 86, 0, Math.PI * 2);
+      c.stroke();
+
+      // Engraved micro-ring text marks around inner collar
+      for (let i = 0; i < 48; i++) {
+        const a = (i / 48) * Math.PI * 2;
+        c.strokeStyle = "rgba(62, 36, 12, 0.42)";
+        c.lineWidth = 1.2;
+        c.beginPath();
+        c.moveTo(cx + Math.cos(a) * 92, cy + Math.sin(a) * 92);
+        c.lineTo(cx + Math.cos(a) * 98, cy + Math.sin(a) * 98);
+        c.stroke();
+      }
+
+      // Outer beveled edge highlight & rim
+      c.strokeStyle = "rgba(245, 214, 138, 0.72)";
+      c.lineWidth = 3.2;
+      c.beginPath();
+      c.arc(cx, cy, REC_R - 2, 0, Math.PI * 2);
+      c.stroke();
+
+      // Center spindle hole
+      c.fillStyle = "#06080E";
+      c.beginPath();
+      c.arc(cx, cy, 20, 0, Math.PI * 2);
+      c.fill();
+      c.strokeStyle = "rgba(245, 214, 138, 0.65)";
+      c.lineWidth = 2.0;
+      c.beginPath();
+      c.arc(cx, cy, 20.5, 0, Math.PI * 2);
+      c.stroke();
+
+      c.restore();
+    }
+
+    // Draw the Golden Record with stationary directional metallic anisotropy & warm rim bloom
+    function drawGoldenRecord(cx, cy, radius, angleRad, alpha = 1, activeGrooveNorm = -1, lightSweepRad = 0) {
+      if (alpha <= 0.002) return;
+      ctx.save();
+      ctx.globalAlpha *= clamp(alpha, 0, 1);
+
+      // Warm golden atmospheric rim halo behind record
+      const halo = ctx.createRadialGradient(cx, cy, radius * 0.72, cx, cy, radius * 1.48);
+      halo.addColorStop(0.0, "rgba(228, 182, 83, 0.30)");
+      halo.addColorStop(0.45, "rgba(168, 109, 56, 0.14)");
+      halo.addColorStop(0.78, "rgba(168, 109, 56, 0.03)");
+      halo.addColorStop(1.0, "rgba(5, 7, 12, 0)");
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius * 1.48, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Rotating engraved metallic disc
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angleRad);
+      const scale = radius / REC_R;
+      ctx.drawImage(recordDiskCanvas, -REC_HALF * scale, -REC_HALF * scale, REC_SZ * scale, REC_SZ * scale);
+      ctx.restore();
+
+      // Stationary anisotropic brushed-gold sheen (realistic conic light reflection!)
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.clip();
+
+      const sheenAngle = -0.68 + Math.sin(lightSweepRad) * 0.16;
+      for (const offset of [0, Math.PI]) {
+        const a0 = sheenAngle + offset;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(a0);
+        const cone = ctx.createLinearGradient(0, -radius * 0.44, 0, radius * 0.44);
+        cone.addColorStop(0.0, "rgba(255, 240, 192, 0)");
+        cone.addColorStop(0.42, "rgba(255, 240, 192, 0.16)");
+        cone.addColorStop(0.50, "rgba(255, 248, 224, 0.34)");
+        cone.addColorStop(0.58, "rgba(255, 240, 192, 0.16)");
+        cone.addColorStop(1.0, "rgba(255, 240, 192, 0)");
+        ctx.fillStyle = cone;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, radius * 1.05, -0.44, 0.44);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Soft opposing dark satin shadow lobes for 3D depth
+      for (const offset of [Math.PI * 0.5, Math.PI * 1.5]) {
+        const a0 = sheenAngle + offset;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(a0);
+        const dark = ctx.createLinearGradient(0, -radius * 0.52, 0, radius * 0.52);
+        dark.addColorStop(0.0, "rgba(18, 10, 4, 0)");
+        dark.addColorStop(0.5, "rgba(18, 10, 4, 0.30)");
+        dark.addColorStop(1.0, "rgba(18, 10, 4, 0)");
+        ctx.fillStyle = dark;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, radius * 1.05, -0.52, 0.52);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Optional illuminated encoded groove track highlight (used in Scene 4!)
+      if (activeGrooveNorm > 0) {
+        const gr = radius * lerp(0.46, 0.80, activeGrooveNorm);
+        ctx.strokeStyle = "rgba(255, 244, 205, 0.90)";
+        ctx.shadowColor = "rgba(245, 214, 138, 0.95)";
+        ctx.shadowBlur = 18;
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, gr, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Directional top-left rim specular arc
+      ctx.strokeStyle = "rgba(255, 244, 212, 0.65)";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius - 1.5, -2.55, -0.75);
+      ctx.stroke();
+
+      ctx.restore();
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // AUDIO RMS HELPER & SYNTHETIC EEG/ECG WAVEFORM GENERATORS
+    // =========================================================================
+
+    function getVoiceRms(t, timeline) {
+      if (!timeline || !timeline.rms_30hz || timeline.rms_30hz.length === 0) {
+        return 0.52 + 0.18 * Math.sin(t * 5.2);
+      }
+      const arr = timeline.rms_30hz;
+      const f = clamp(t * 30.0, 0, arr.length - 1);
+      const i0 = Math.floor(f);
+      const i1 = Math.min(arr.length - 1, i0 + 1);
+      return lerp(arr[i0], arr[i1], f - i0);
+    }
+
+    // Authentic P-QRS-T heartbeat waveform function (period = 1.0s at 60 BPM)
+    function ecgSample(phaseSec) {
+      const p = ((phaseSec % 1.0) + 1.0) % 1.0;
+      let v = 0;
+      // P wave (atrial)
+      v += 0.14 * Math.exp(-Math.pow((p - 0.16) / 0.028, 2));
+      // Q dip
+      v -= 0.16 * Math.exp(-Math.pow((p - 0.255) / 0.010, 2));
+      // R sharp spike
+      v += 1.00 * Math.exp(-Math.pow((p - 0.280) / 0.011, 2));
+      // S dip
+      v -= 0.28 * Math.exp(-Math.pow((p - 0.305) / 0.012, 2));
+      // T recovery wave
+      v += 0.26 * Math.exp(-Math.pow((p - 0.455) / 0.048, 2));
+      return v;
+    }
+
+    // Organic EEG alpha/theta blend + heartbeat signature across the Golden Record (Scene 1 & Cover)
+    function drawHeroEegWaveform(x0, x1, cy, t, energy, alpha = 1, peakScale = 1.0) {
+      if (alpha <= 0.002) return;
+      ctx.save();
+      ctx.globalAlpha *= clamp(alpha, 0, 1);
+
+      const width = x1 - x0;
+      const steps = 260;
+      const pts = [];
+
+      for (let i = 0; i <= steps; i++) {
+        const u = i / steps;
+        const x = x0 + u * width;
+        // Taper gracefully near left & right margins so line never hits a hard edge
+        const env = Math.sin(u * Math.PI);
+        const taper = Math.pow(env, 0.72);
+        const scroll = u * 3.4 - t * 0.92;
+
+        // Combine authentic alpha/theta EEG modulation with 2 clear cardiac QRS peaks
+        const eeg =
+          0.26 * Math.sin(scroll * 19.0 + 0.4) +
+          0.17 * Math.sin(scroll * 31.0 - 1.1) +
+          0.11 * Math.cos(scroll * 47.0 + 2.0);
+        const cardiac = ecgSample(scroll * 0.85 + 0.58) * (0.72 + 0.48 * energy);
+        const amp = (42 + 26 * energy) * peakScale * taper;
+        const y = cy - (cardiac * 0.82 + eeg * 0.36) * amp;
+        pts.push([x, y]);
+      }
+
+      // Soft feathered elliptical backing veil along waveform axis (ZERO rectangular seam!)
+      ctx.save();
+      ctx.translate((x0 + x1) * 0.5, cy);
+      ctx.scale(width * 0.54, 86);
+      const scrim = ctx.createRadialGradient(0, 0, 0.05, 0, 0, 1.0);
+      scrim.addColorStop(0.0, "rgba(5, 7, 12, 0.54)");
+      scrim.addColorStop(0.65, "rgba(5, 7, 12, 0.24)");
+      scrim.addColorStop(1.0, "rgba(5, 7, 12, 0)");
+      ctx.fillStyle = scrim;
+      ctx.beginPath();
+      ctx.arc(0, 0, 1.0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Subtle hairline calibration baseline
+      ctx.strokeStyle = "rgba(245, 214, 138, 0.22)";
+      ctx.lineWidth = 1.0;
+      ctx.beginPath();
+      ctx.moveTo(x0, cy);
+      ctx.lineTo(x1, cy);
+      ctx.stroke();
+
+      // Layer 1: Wide warm golden optical bloom
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = "rgba(228, 182, 83, 0.42)";
+      ctx.shadowColor = "rgba(245, 214, 138, 0.90)";
+      ctx.shadowBlur = 22;
+      ctx.lineWidth = 6.5;
+      ctx.beginPath();
+      pts.forEach(([x, y], idx) => (idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+      ctx.stroke();
+
+      // Layer 2: Crisp luminous gold-ivory core filament
+      ctx.shadowColor = "rgba(255, 245, 210, 0.85)";
+      ctx.shadowBlur = 8;
+      ctx.strokeStyle = "#FFF9EC";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      pts.forEach(([x, y], idx) => (idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+      ctx.stroke();
+
+      // Traveling soft light cursor bead gliding smoothly across the trace
+      const headU = ((t * 0.24 + 0.62) % 0.82) + 0.09;
+      const headIdx = Math.min(steps, Math.round(headU * steps));
+      const [hx, hy] = pts[headIdx];
+      const glow = ctx.createRadialGradient(hx, hy, 0, hx, hy, 22);
+      glow.addColorStop(0.0, "rgba(255, 252, 238, 0.95)");
+      glow.addColorStop(0.35, "rgba(245, 214, 138, 0.45)");
+      glow.addColorStop(1.0, "rgba(245, 214, 138, 0)");
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(hx, hy, 22, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // VOYAGER 1 GEOMETRIC SPACECRAFT SILHOUETTE (Directional Tungsten Rim Light)
+    // =========================================================================
+
+    function drawVoyagerSpacecraft(cx, cy, scale, rotRad, alpha = 1, highlightRecord = 1.0, pulsePhase = 0) {
+      if (alpha <= 0.002) return;
+      ctx.save();
+      ctx.globalAlpha *= clamp(alpha, 0, 1);
+      ctx.translate(cx, cy);
+      ctx.rotate(rotRad);
+      ctx.scale(scale, scale);
+
+      // Warm subtle solar/ambient glow around the spacecraft
+      const aura = ctx.createRadialGradient(-20, -40, 12, 0, 0, 290);
+      aura.addColorStop(0.0, "rgba(245, 214, 138, 0.14)");
+      aura.addColorStop(0.55, "rgba(124, 212, 255, 0.05)");
+      aura.addColorStop(1.0, "rgba(5, 7, 12, 0)");
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(0, 0, 290, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 1. Long delicate Magnetometer Truss extending upper-right
+      ctx.save();
+      ctx.strokeStyle = "rgba(176, 194, 218, 0.56)";
+      ctx.lineWidth = 1.4;
+      const magLen = 285;
+      const magAng = -0.58;
+      ctx.rotate(magAng);
+      ctx.beginPath();
+      ctx.moveTo(45, -5);
+      ctx.lineTo(magLen, -2.5);
+      ctx.moveTo(45, 5);
+      ctx.lineTo(magLen, 2.5);
+      // Cross lattice struts
+      for (let x = 58; x < magLen - 8; x += 18) {
+        ctx.moveTo(x, -4.4);
+        ctx.lineTo(x + 9, 4.0);
+        ctx.lineTo(x + 18, -3.8);
+      }
+      ctx.stroke();
+      // Magnetometer sensor canisters
+      ctx.fillStyle = "#C5CEDE";
+      ctx.fillRect(magLen * 0.68, -4.5, 10, 9);
+      ctx.fillRect(magLen - 5, -4, 11, 8);
+      ctx.restore();
+
+      // 2. Twin Plasma Wave (PWS) / PRA Whip Antennas extending lower-right
+      ctx.strokeStyle = "rgba(218, 226, 238, 0.42)";
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(42, 40);
+      ctx.lineTo(240, 128);
+      ctx.moveTo(32, 52);
+      ctx.lineTo(155, 225);
+      ctx.stroke();
+
+      // 3. 3-RTG Nuclear Power Boom extending lower-left
+      ctx.save();
+      ctx.rotate(2.42);
+      ctx.strokeStyle = "rgba(196, 206, 220, 0.65)";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(44, 0);
+      ctx.lineTo(192, 0);
+      ctx.stroke();
+      // Three dark cylindrical RTG fins catching warm top edge highlight
+      for (let k = 0; k < 3; k++) {
+        const rx = 86 + k * 34;
+        ctx.fillStyle = "#182030";
+        ctx.strokeStyle = "rgba(228, 182, 83, 0.55)";
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(rx, -9, 28, 18);
+        ctx.strokeRect(rx, -9, 28, 18);
+      }
+      ctx.restore();
+
+      // 4. Science Scan Platform Boom extending left
+      ctx.save();
+      ctx.strokeStyle = "rgba(182, 196, 214, 0.65)";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-42, 24);
+      ctx.lineTo(-148, 36);
+      ctx.stroke();
+      ctx.fillStyle = "#1B2334";
+      ctx.strokeStyle = "rgba(245, 214, 138, 0.50)";
+      ctx.lineWidth = 1.3;
+      ctx.fillRect(-168, 18, 28, 34);
+      ctx.strokeRect(-168, 18, 28, 34);
+      // Camera lens aperture
+      ctx.fillStyle = "#7CD4FF";
+      ctx.beginPath();
+      ctx.arc(-162, 30, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // 5. Decagonal Spacecraft Bus (underneath parabolic dish)
+      ctx.save();
+      ctx.translate(0, 48);
+      const busGrad = ctx.createLinearGradient(-56, -34, 56, 40);
+      busGrad.addColorStop(0.0, "#38342E");
+      busGrad.addColorStop(0.45, "#1E2432");
+      busGrad.addColorStop(1.0, "#0D111A");
+      ctx.fillStyle = busGrad;
+      ctx.strokeStyle = "rgba(245, 214, 138, 0.45)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-54, -22);
+      ctx.lineTo(54, -22);
+      ctx.lineTo(62, 10);
+      ctx.lineTo(38, 36);
+      ctx.lineTo(-38, 36);
+      ctx.lineTo(-62, 10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Thermal louver ribs on bus
+      ctx.strokeStyle = "rgba(244, 241, 234, 0.16)";
+      ctx.lineWidth = 1.1;
+      for (let bx = -38; bx <= 38; bx += 14) {
+        ctx.beginPath();
+        ctx.moveTo(bx, -14);
+        ctx.lineTo(bx, 28);
+        ctx.stroke();
+      }
+
+      // THE GOLDEN RECORD PLATE mounted prominently on the side of the bus!
+      const grX = 18;
+      const grY = 6;
+      const grR = 20;
+      if (highlightRecord > 0.02) {
+        const pulse = 0.65 + 0.35 * Math.sin(pulsePhase);
+        const recHalo = ctx.createRadialGradient(grX, grY, 4, grX, grY, grR * 2.5);
+        recHalo.addColorStop(0.0, `rgba(245, 214, 138, ${(0.55 * highlightRecord * pulse).toFixed(3)})`);
+        recHalo.addColorStop(0.5, `rgba(228, 182, 83, ${(0.18 * highlightRecord * pulse).toFixed(3)})`);
+        recHalo.addColorStop(1.0, "rgba(228, 182, 83, 0)");
+        ctx.fillStyle = recHalo;
+        ctx.beginPath();
+        ctx.arc(grX, grY, grR * 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      const plateGrad = ctx.createRadialGradient(grX - 5, grY - 5, 2, grX, grY, grR);
+      plateGrad.addColorStop(0.0, "#FFF2C2");
+      plateGrad.addColorStop(0.45, "#E4B653");
+      plateGrad.addColorStop(1.0, "#8B5C24");
+      ctx.fillStyle = plateGrad;
+      ctx.beginPath();
+      ctx.arc(grX, grY, grR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#FFF7DC";
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      // Tiny center spindle on mounted record
+      ctx.fillStyle = "#3E260C";
+      ctx.beginPath();
+      ctx.arc(grX, grY, 3.0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // 6. Iconic 3.7 m Parabolic High-Gain Antenna Dish catching directional warm gold sunlight
+      ctx.save();
+      ctx.translate(0, -28);
+      // Outer dish rear shadow silhouette
+      const dishGrad = ctx.createLinearGradient(-158, -55, 152, 48);
+      dishGrad.addColorStop(0.00, "#F5D68A");
+      dishGrad.addColorStop(0.18, "#B89B6E");
+      dishGrad.addColorStop(0.46, "#323A4B");
+      dishGrad.addColorStop(0.78, "#151B28");
+      dishGrad.addColorStop(1.00, "#0A0E17");
+      ctx.fillStyle = dishGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 158, 56, -0.14, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Concave inner dish bowl
+      const innerGrad = ctx.createRadialGradient(-58, -16, 12, 10, 6, 150);
+      innerGrad.addColorStop(0.00, "rgba(255, 240, 198, 0.42)");
+      innerGrad.addColorStop(0.35, "rgba(182, 168, 148, 0.18)");
+      innerGrad.addColorStop(0.75, "rgba(18, 24, 38, 0.72)");
+      innerGrad.addColorStop(1.00, "rgba(8, 11, 18, 0.92)");
+      ctx.fillStyle = innerGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 148, 48, -0.14, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Crisp warm sunlit rim along upper-left edge of parabolic dish
+      ctx.strokeStyle = "rgba(245, 214, 138, 0.88)";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 158, 56, -0.14, Math.PI * 0.92, Math.PI * 1.92);
+      ctx.stroke();
+
+      // Sub-reflector tripod struts & feed horn
+      ctx.strokeStyle = "rgba(232, 224, 206, 0.72)";
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(-78, 8); ctx.lineTo(-10, -76);
+      ctx.moveTo(82, -10); ctx.lineTo(-10, -76);
+      ctx.moveTo(4, 34); ctx.lineTo(-10, -76);
+      ctx.stroke();
+      ctx.fillStyle = "#E4B653";
+      ctx.beginPath();
+      ctx.ellipse(-10, -78, 16, 6.5, -0.14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // BACKGROUND & FILM FINISH
+    // =========================================================================
+
+    function drawCosmosBackground(t, panX = 0, panY = 0, dim = 1.0) {
+      const ox = (SKY_W - W) * 0.5 + panX;
+      const oy = (SKY_H - H) * 0.5 + panY;
+      ctx.drawImage(skyCanvas, ox, oy, W, H, 0, 0, W, H);
+
+      // Gentle stellar scintillation on brightest stars
+      ctx.save();
+      for (const st of twinkleStars) {
+        const sx = st.x - ox;
+        const sy = st.y - oy;
+        if (sx < -20 || sx > W + 20 || sy < -20 || sy > H + 20) continue;
+        const pulse = 0.22 * (0.5 + 0.5 * Math.sin(t * st.speed + st.phase));
+        ctx.fillStyle = `rgba(${st.c[0]},${st.c[1]},${st.c[2]},${(pulse * dim).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, st.r * 1.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      if (dim < 0.999) {
+        ctx.fillStyle = `rgba(4, 6, 11, ${(1.0 - dim).toFixed(3)})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+    }
+
+    function drawFilmFinish(frameIdx) {
+      // Subtle optical edge vignette (keeps center bright and luminous)
+      const vig = ctx.createRadialGradient(W * 0.48, H * 0.47, 360, W * 0.5, H * 0.5, 1180);
+      vig.addColorStop(0.0, "rgba(4, 6, 11, 0)");
+      vig.addColorStop(0.68, "rgba(4, 6, 11, 0.16)");
+      vig.addColorStop(1.0, "rgba(4, 6, 11, 0.52)");
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, W, H);
+
+      // Ultra-subtle 1.7% 35mm monochrome grain so obsidian blacks never band on H.264
+      ctx.save();
+      ctx.globalAlpha = 0.022;
+      ctx.globalCompositeOperation = "overlay";
+      const gx = (frameIdx * 73) % GRAIN_W;
+      const gy = (frameIdx * 131) % GRAIN_H;
+      for (let x = -gx; x < W; x += GRAIN_W) {
+        for (let y = -gy; y < H; y += GRAIN_H) {
+          ctx.drawImage(grainCanvas, x, y);
+        }
+      }
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // SCENE 1: FRAME 0 HOOK (t = 0.000s -> scene2_start)
+    // =========================================================================
+
+    function drawScene1(t, cues, timeline, weight) {
+      ctx.save();
+      ctx.globalAlpha = weight;
+
+      const sEnd = cues.scene2_start;
+      const prog = invLerp(0, sEnd, t);
+      const energy = getVoiceRms(t, timeline);
+
+      // Subtle slow parallax push-in (already alive at t=0!)
+      const recScale = lerp(1.0, 1.055, easeInOutCubic(prog));
+      const recY = lerp(1095, 1020, smoothstep(2.2, 4.6, t));
+      const recR = 266 * recScale;
+      const spinAngle = 0.42 + t * 0.24; // Non-zero photogenic angle on Frame 0!
+
+      drawGoldenRecord(SAFE_CX, recY, recR, spinAngle, 1.0, -1, t * 0.55);
+
+      // Live warm gold-ivory EEG + heartbeat waveform cutting horizontally across record
+      // At t=0.000s ensure rich lively waveform energy even before first phoneme onset
+      const heroEnergy = Math.max(energy, 0.56);
+      drawHeroEegWaveform(SAFE_X0 + 6, SAFE_X1 - 6, recY, t, heroEnergy, 1.0, 1.0);
+
+      // FRAME 0 HOOK HEADLINE: opacity = 1.0 at t = 0.000s (ZERO fade-in!),
+      // clears smoothly right before first subtitle enters around hook_clear (~2.52s)
+      const hookClear = cues.hook_clear || 2.52;
+      const hookAlpha = 1.0 - smoothstep(hookClear - 0.36, hookClear + 0.02, t);
+      if (hookAlpha > 0.005) {
+        ctx.save();
+        ctx.globalAlpha *= hookAlpha;
+        // Delicate gold hairline rule
+        ctx.strokeStyle = "rgba(245, 214, 138, 0.52)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(SAFE_CX - 34, 412);
+        ctx.lineTo(SAFE_CX + 34, 412);
+        ctx.stroke();
+
+        // Line 1: tracked mono 22px #F5D68A
+        drawTrackedText(ctx, "VOYAGER 1 · JUNE 1977", SAFE_CX, 456, {
+          font: `700 22px ${FONT_MONO}`,
+          color: COL.goldHi,
+          tracking: 2.6,
+          shadowBlur: 14,
+        });
+
+        // Line 2: bold editorial serif 62px #F4F1EA
+        drawTrackedText(ctx, "She Recorded", SAFE_CX, 536, {
+          font: `700 64px ${FONT_SERIF}`,
+          color: COL.ivory,
+          tracking: 0.5,
+          shadowBlur: 22,
+          shadowOffsetY: 4,
+        });
+        drawTrackedText(ctx, "Falling in Love.", SAFE_CX, 608, {
+          font: `700 64px ${FONT_SERIF}`,
+          color: COL.ivory,
+          tracking: 0.5,
+          shadowBlur: 22,
+          shadowOffsetY: 4,
+        });
+        ctx.restore();
+      }
+
+      // After hook clears, quiet restrained telemetry eyebrow holds space cleanly above record
+      const postHookAlpha = smoothstep(hookClear + 0.15, hookClear + 0.65, t);
+      if (postHookAlpha > 0.005) {
+        drawTrackedText(ctx, "GOLDEN RECORD · 1977", SAFE_CX, 368, {
+          font: `400 20px ${FONT_MONO}`,
+          color: COL.muted,
+          tracking: 2.4,
+          alpha: 0.78 * postHookAlpha,
+        });
+      }
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // SCENE 2: THE PHONE CALL (JUNE 1, 1977 — Ithaca, NY <-> New York City)
+    // =========================================================================
+
+    function drawWindowCluster(cx, cy, glowPulse, seed, isTallCity) {
+      const rand = mulberry32(seed);
+      // Warm tungsten glow halo
+      const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, 118);
+      g.addColorStop(0.0, `rgba(255, 224, 148, ${(0.44 + 0.14 * glowPulse).toFixed(3)})`);
+      g.addColorStop(0.35, `rgba(228, 174, 82, ${(0.18 + 0.06 * glowPulse).toFixed(3)})`);
+      g.addColorStop(1.0, "rgba(228, 174, 82, 0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 118, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Subtle architectural warm tungsten window grid (minimalist, refined!)
+      ctx.save();
+      if (isTallCity) {
+        // Distant Manhattan late-night warm window specks
+        const wins = [
+          [-18, -32, 5, 7], [-6, -32, 5, 7], [10, -24, 5, 7],
+          [-20, -14, 5, 7], [4, -10, 6, 8], [18, -6, 5, 7],
+          [-10, 4, 6, 8], [12, 8, 5, 7], [-24, 12, 4, 6],
+        ];
+        wins.forEach(([wx, wy, ww, wh], i) => {
+          const b = 0.25 + (i === 4 ? 0.72 : rand() * 0.42);
+          ctx.fillStyle = `rgba(255, 222, 148, ${b.toFixed(2)})`;
+          ctx.fillRect(cx + wx, cy + wy, ww, wh);
+        });
+      } else {
+        // Warm Ithaca study window glow
+        ctx.fillStyle = "rgba(255, 226, 154, 0.88)";
+        ctx.fillRect(cx - 11, cy - 12, 9, 11);
+        ctx.fillRect(cx + 2, cy - 12, 9, 11);
+        ctx.fillStyle = "rgba(245, 206, 128, 0.56)";
+        ctx.fillRect(cx - 11, cy + 2, 9, 10);
+        ctx.fillRect(cx + 2, cy + 2, 9, 10);
+      }
+
+      // Crisp warm center pinpoint
+      ctx.fillStyle = "#FFF8E4";
+      ctx.beginPath();
+      ctx.arc(cx, cy, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawScene2(t, cues, timeline, weight) {
+      ctx.save();
+      ctx.globalAlpha = weight;
+
+      const s0 = cues.scene2_start;
+      const s1 = cues.scene3_start;
+      const localT = Math.max(0, t - s0);
+      const prog = invLerp(s0, s1, t);
+      const energy = getVoiceRms(t, timeline);
+
+      // Slow intimate push-in (1.00 -> 1.07) centered on focal composition
+      const zoom = lerp(1.00, 1.07, easeInOutCubic(prog));
+
+      // Header date (stays crisp and fixed in safe top zone)
+      drawTrackedText(ctx, "JUNE 1, 1977", SAFE_CX, 366, {
+        font: `700 22px ${FONT_MONO}`,
+        color: COL.goldHi,
+        tracking: 2.8,
+        alpha: 0.84,
+      });
+
+      ctx.save();
+      ctx.translate(SAFE_CX, 860);
+      ctx.scale(zoom, zoom);
+      ctx.translate(-SAFE_CX, -860);
+
+      // Subtle nocturnal dark-slate horizon glow band
+      const hor = ctx.createLinearGradient(0, 740, 0, 1160);
+      hor.addColorStop(0.0, "rgba(14, 21, 38, 0)");
+      hor.addColorStop(0.45, "rgba(19, 28, 48, 0.42)");
+      hor.addColorStop(1.0, "rgba(5, 7, 12, 0)");
+      ctx.fillStyle = hor;
+      ctx.fillRect(0, 740, W, 420);
+
+      // Faint horizon baseline connecting the night landscape
+      ctx.strokeStyle = "rgba(154, 164, 184, 0.14)";
+      ctx.lineWidth = 1.0;
+      ctx.beginPath();
+      ctx.moveTo(SAFE_X0 + 18, 922);
+      ctx.lineTo(SAFE_X1 - 18, 922);
+      ctx.stroke();
+
+      const pA = { x: 244, y: 895 }; // Ithaca, NY
+      const pB = { x: 746, y: 876 }; // New York City
+      const ctrl = { x: SAFE_CX, y: 615 };
+
+      function quadPt(u) {
+        const mu = 1 - u;
+        return {
+          x: mu * mu * pA.x + 2 * mu * u * ctrl.x + u * u * pB.x,
+          y: mu * mu * pA.y + 2 * mu * u * ctrl.y + u * u * pB.y,
+        };
+      }
+      function quadNormal(u) {
+        const tx = 2 * (1 - u) * (ctrl.x - pA.x) + 2 * u * (pB.x - ctrl.x);
+        const ty = 2 * (1 - u) * (ctrl.y - pA.y) + 2 * u * (pB.y - ctrl.y);
+        const len = Math.hypot(tx, ty) || 1;
+        return { x: -ty / len, y: tx / len };
+      }
+
+      // Draw progressive sweeping amber signal arc
+      const arcReveal = easeOutCubic(invLerp(s0, s0 + 1.15, t));
+
+      // Delicate dashed reference arc
+      ctx.save();
+      ctx.setLineDash([4, 8]);
+      ctx.strokeStyle = "rgba(228, 182, 83, 0.22)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(pA.x, pA.y);
+      ctx.quadraticCurveTo(ctrl.x, ctrl.y, pB.x, pB.y);
+      ctx.stroke();
+      ctx.restore();
+
+      // Main warm amber phone-line signal arc with faint rotary-phone voice modulation!
+      const N = 160;
+      const calmDown = 1.0 - 0.65 * smoothstep(cues.pause1_start - 0.3, cues.pause1_start + 0.5, t);
+      const waveAmp = (4.5 + 14.0 * energy) * calmDown;
+
+      ctx.save();
+      ctx.strokeStyle = "rgba(228, 182, 83, 0.48)";
+      ctx.shadowColor = "rgba(245, 214, 138, 0.75)";
+      ctx.shadowBlur = 14;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      for (let i = 0; i <= N; i++) {
+        const u = (i / N) * arcReveal;
+        const pt = quadPt(u);
+        const n = quadNormal(u);
+        const env = Math.sin(u * Math.PI);
+        const osc =
+          Math.sin(u * 44 - localT * 10.5) * 0.65 +
+          Math.sin(u * 71 + localT * 7.2) * 0.35;
+        const ox = pt.x + n.x * osc * waveAmp * env;
+        const oy = pt.y + n.y * osc * waveAmp * env;
+        if (i === 0) ctx.moveTo(ox, oy);
+        else ctx.lineTo(ox, oy);
+      }
+      ctx.stroke();
+
+      // Razor-sharp inner warm filament
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "rgba(255, 244, 212, 0.78)";
+      ctx.lineWidth = 1.15;
+      ctx.stroke();
+      ctx.restore();
+
+      // Traveling warm amber light beams gliding gently between Ithaca & NYC
+      for (let k = 0; k < 2; k++) {
+        const dir = k === 0 ? 1 : -1;
+        const rawU = (localT * 0.28 + k * 0.52) % 1.0;
+        const u = dir > 0 ? rawU : 1.0 - rawU;
+        if (u <= arcReveal) {
+          const pt = quadPt(u);
+          const bGlow = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, 26);
+          bGlow.addColorStop(0.0, "rgba(255, 250, 232, 0.96)");
+          bGlow.addColorStop(0.32, "rgba(245, 214, 138, 0.48)");
+          bGlow.addColorStop(1.0, "rgba(245, 214, 138, 0)");
+          ctx.fillStyle = bGlow;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 26, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Subtle expanding engagement resonance ripples on "one phone call to get married"
+      const engAlpha = smoothstep(cues.cue_phone_call - 0.15, cues.cue_phone_call + 0.45, t);
+      if (engAlpha > 0.01) {
+        const ringT = (localT * 0.42) % 1.0;
+        for (const p of [pA, pB]) {
+          ctx.strokeStyle = `rgba(245, 214, 138, ${((1 - ringT) * 0.34 * engAlpha).toFixed(3)})`;
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 16 + ringT * 62, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      // Warm tungsten window points
+      const pulse = 0.5 + 0.5 * Math.sin(localT * 2.2);
+      drawWindowCluster(pA.x, pA.y, pulse, 19771, false);
+      drawWindowCluster(pB.x, pB.y, 1.0 - pulse * 0.5, 19772, true);
+
+      // City & person labels (clean mono, strictly inside safe x=90..900 even at 1.07x zoom)
+      drawTrackedText(ctx, "ITHACA, NY", pA.x, pA.y + 72, {
+        font: `700 20px ${FONT_MONO}`,
+        color: COL.ivory,
+        tracking: 1.8,
+        maxWidth: 230,
+      });
+      drawTrackedText(ctx, "CARL SAGAN", pA.x, pA.y + 102, {
+        font: `400 17px ${FONT_MONO}`,
+        color: COL.muted,
+        tracking: 1.6,
+        alpha: 0.84,
+        maxWidth: 230,
+      });
+
+      drawTrackedText(ctx, "NEW YORK CITY", pB.x, pB.y + 72, {
+        font: `700 20px ${FONT_MONO}`,
+        color: COL.ivory,
+        tracking: 1.8,
+        maxWidth: 230,
+      });
+      drawTrackedText(ctx, "ANN DRUYAN", pB.x, pB.y + 102, {
+        font: `400 17px ${FONT_MONO}`,
+        color: COL.muted,
+        tracking: 1.6,
+        alpha: 0.84,
+        maxWidth: 230,
+      });
+
+      // Quiet mono engagement tag gently revealed above the arc
+      if (engAlpha > 0.005) {
+        drawTrackedText(ctx, "ONE PHONE CALL · ENGAGED", SAFE_CX, 578, {
+          font: `700 21px ${FONT_MONO}`,
+          color: COL.goldHi,
+          tracking: 2.4,
+          alpha: 0.92 * engAlpha,
+        });
+      }
+
+      ctx.restore();
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // SCENE 3: BELLEVUE HOSPITAL EEG OSCILLOSCOPE (JUNE 3, 1977)
+    // =========================================================================
+
+    function drawScene3(t, cues, timeline, weight) {
+      ctx.save();
+      ctx.globalAlpha = weight;
+
+      const s0 = cues.scene3_start;
+      const s1 = cues.scene4_start;
+      const localT = Math.max(0, t - s0);
+      const prog = invLerp(s0, s1, t);
+
+      // Minimal timestamp header strictly inside safe zone
+      drawTrackedText(ctx, "JUNE 3, 1977 · BELLEVUE HOSPITAL, NY", SAFE_CX, 366, {
+        font: `700 20px ${FONT_MONO}`,
+        color: COL.goldHi,
+        tracking: 2.0,
+        alpha: 0.85,
+      });
+
+      // Retro-scientific dark CRT strip-chart bounds: x=106..884 (width=778), y=418..1198 (height=780)
+      const bx = 106;
+      const by = 418;
+      const bw = 778;
+      const bh = 780;
+
+      // Subtle dark CRT backing glass (low-key obsidian-navy, NO harsh box feel!)
+      const crtBg = ctx.createRadialGradient(SAFE_CX, by + bh * 0.5, 40, SAFE_CX, by + bh * 0.5, 520);
+      crtBg.addColorStop(0.0, "rgba(12, 18, 30, 0.72)");
+      crtBg.addColorStop(1.0, "rgba(6, 9, 16, 0.42)");
+      ctx.fillStyle = crtBg;
+      ctx.fillRect(bx, by, bw, bh);
+
+      // Subtle hairline calibration grid rgba(124,212,255,0.10)
+      ctx.save();
+      ctx.strokeStyle = "rgba(124, 212, 255, 0.10)";
+      ctx.lineWidth = 1.0;
+      const cols = 12;
+      const rows = 12;
+      for (let i = 0; i <= cols; i++) {
+        const gx = bx + (i / cols) * bw;
+        ctx.beginPath();
+        ctx.moveTo(gx, by);
+        ctx.lineTo(gx, by + bh);
+        ctx.stroke();
+      }
+      for (let j = 0; j <= rows; j++) {
+        const gy = by + (j / rows) * bh;
+        ctx.beginPath();
+        ctx.moveTo(bx, gy);
+        ctx.lineTo(bx + bw, gy);
+        ctx.stroke();
+      }
+      // Subtle frame hairline border & corner reticles
+      ctx.strokeStyle = "rgba(124, 212, 255, 0.24)";
+      ctx.lineWidth = 1.3;
+      ctx.strokeRect(bx, by, bw, bh);
+      ctx.restore();
+
+      // Love bloom factor on "thinking about what love feels like"
+      const bloom = smoothstep(cues.cue_love_bloom - 0.15, cues.cue_love_peak + 0.45, t);
+      const hbPhase = Math.max(0, t - (cues.cue_love_bloom - 0.35));
+      const hbBeat = Math.exp(-Math.pow((((hbPhase % 1.0) + 1.0) % 1.0) / 0.18, 2));
+
+      // Warm golden optical bloom behind traces during emotional peak + concentric 60 BPM pulse ring!
+      if (bloom > 0.01) {
+        const haloR = 320 + hbBeat * 34;
+        const gHalo = ctx.createRadialGradient(SAFE_CX, by + bh * 0.56, 15, SAFE_CX, by + bh * 0.56, haloR);
+        gHalo.addColorStop(0.0, `rgba(245, 214, 138, ${(0.20 * bloom + 0.08 * bloom * hbBeat).toFixed(3)})`);
+        gHalo.addColorStop(0.5, `rgba(228, 182, 83, ${(0.08 * bloom).toFixed(3)})`);
+        gHalo.addColorStop(1.0, "rgba(228, 182, 83, 0)");
+        ctx.fillStyle = gHalo;
+        ctx.fillRect(bx, by, bw, bh);
+
+        // Delicate concentric analog pulse ring synced to 60 BPM heartbeat DSP thump
+        const ringU = ((hbPhase % 1.0) + 1.0) % 1.0;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(bx, by, bw, bh);
+        ctx.clip();
+        ctx.strokeStyle = `rgba(245, 214, 138, ${((1.0 - ringU) * 0.36 * bloom).toFixed(3)})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(SAFE_CX, by + bh * 0.58, 36 + ringU * 270, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Live elapsed strip-chart timer (00:00 -> 60:00) top-right of chart
+      const mins = Math.min(60, Math.floor(prog * 60));
+      const secs = Math.floor((prog * 60 - mins) * 60);
+      const timerStr = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")} / 60:00`;
+      drawTrackedText(ctx, timerStr, bx + bw - 14, by + 30, {
+        font: `400 17px ${FONT_MONO}`,
+        color: COL.cyan,
+        tracking: 1.5,
+        align: "right",
+        alpha: 0.72,
+        shadowBlur: 6,
+      });
+
+      // 3 Synchronized Luminous Traces: EEG ALPHA, EEG THETA, ECG HEARTBEAT
+      const lanes = [
+        {
+          label: "EEG · ALPHA",
+          sub: "8–12 Hz",
+          y: by + 160,
+          color: COL.ivory,
+          glow: "rgba(244, 241, 234, 0.70)",
+          fn: (u, tt) => {
+            const x = u * 8.2 - tt * 2.15;
+            return (
+              0.52 * Math.sin(x * 7.8) +
+              0.30 * Math.sin(x * 11.4 + 1.2) +
+              0.18 * Math.cos(x * 16.5 - 0.6)
+            ) * (0.68 + 0.32 * Math.sin(u * 6.0 - tt * 0.7));
+          },
+          baseAmp: 40,
+        },
+        {
+          label: "EEG · THETA",
+          sub: "4–7 Hz",
+          y: by + 408,
+          color: COL.goldHi,
+          glow: "rgba(245, 214, 138, 0.80)",
+          fn: (u, tt) => {
+            const x = u * 6.4 - tt * 1.65;
+            return (
+              0.62 * Math.sin(x * 4.5 + 0.3) +
+              0.28 * Math.sin(x * 6.9 - 1.4) +
+              0.14 * Math.sin(x * 11.2 + 0.9)
+            ) * (0.74 + 0.26 * Math.cos(u * 4.5 - tt * 0.5));
+          },
+          baseAmp: 44,
+        },
+        {
+          label: "ECG · HEARTBEAT",
+          sub: "60 BPM",
+          y: by + 654,
+          color: COL.gold,
+          glow: "rgba(228, 182, 83, 0.88)",
+          fn: (u, tt) => {
+            // 3.5 seconds across chart width, scrolling steadily at 1.0 sec/sec (exact 60 BPM!)
+            const phase = (1.0 - u) * 3.5 + tt;
+            return ecgSample(phase);
+          },
+          baseAmp: 66,
+        },
+      ];
+
+      lanes.forEach((lane, lIdx) => {
+        // Horizontal separator hairline
+        if (lIdx > 0) {
+          ctx.strokeStyle = "rgba(124, 212, 255, 0.14)";
+          ctx.lineWidth = 1.0;
+          ctx.beginPath();
+          ctx.moveTo(bx + 12, lane.y - 122);
+          ctx.lineTo(bx + bw - 12, lane.y - 122);
+          ctx.stroke();
+        }
+
+        // Crisp mono channel label
+        drawTrackedText(ctx, `${lane.label}  ·  ${lane.sub}`, bx + 16, lane.y - 92, {
+          font: `700 19px ${FONT_MONO}`,
+          color: lIdx === 0 ? COL.ivory : COL.goldHi,
+          tracking: 1.5,
+          align: "left",
+          alpha: 0.88,
+          shadowBlur: 8,
+        });
+
+        // Trace baseline
+        ctx.strokeStyle = "rgba(244, 241, 234, 0.10)";
+        ctx.lineWidth = 1.0;
+        ctx.beginPath();
+        ctx.moveTo(bx + 14, lane.y);
+        ctx.lineTo(bx + bw - 14, lane.y);
+        ctx.stroke();
+
+        // Draw luminous scrolling trace
+        const ampScale = 1.0 + bloom * (lIdx === 2 ? 0.36 : 0.52);
+        const steps = 220;
+        const xStart = bx + 14;
+        const xW = bw - 28;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(bx + 2, by + 2, bw - 4, bh - 4);
+        ctx.clip();
+
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.strokeStyle = lane.color;
+        ctx.shadowColor = lane.glow;
+        ctx.shadowBlur = 12 + bloom * 10;
+        ctx.lineWidth = 2.6 + bloom * 0.7;
+        ctx.beginPath();
+        let lastX = xStart;
+        let lastY = lane.y;
+        for (let i = 0; i <= steps; i++) {
+          const u = i / steps;
+          const x = xStart + u * xW;
+          const val = lane.fn(u, localT);
+          const y = lane.y - val * lane.baseAmp * ampScale;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+          lastX = x;
+          lastY = y;
+        }
+        ctx.stroke();
+
+        // Bright phosphor write-head bead at right edge
+        const headGlow = ctx.createRadialGradient(lastX, lastY, 0, lastX, lastY, 14);
+        headGlow.addColorStop(0.0, "rgba(255, 252, 242, 0.96)");
+        headGlow.addColorStop(0.45, lane.glow);
+        headGlow.addColorStop(1.0, "rgba(255, 252, 242, 0)");
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = headGlow;
+        ctx.beginPath();
+        ctx.arc(lastX, lastY, 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // SCENE 4: COMPRESSION (60:00 -> 01:00) & VOYAGER 1 LAUNCH
+    // =========================================================================
+
+    function drawScene4(t, cues, timeline, weight) {
+      ctx.save();
+      ctx.globalAlpha = weight;
+
+      const s0 = cues.scene4_start;
+      const tCompStart = cues.cue_compress_start;
+      const tOneMin = cues.cue_one_minute;
+      const tGoldDisk = cues.cue_gold_disk;
+      const tVoyager = cues.cue_voyager_reveal;
+
+      // Compression progress: 0.0 -> 1.0 between cue_compress_start and cue_gold_disk
+      const compP = easeInOutCubic(invLerp(tCompStart, tGoldDisk + 0.35, t));
+      // Phase blend from compression/record (4a) -> Voyager 1 pullback (4b)
+      const voyP = easeInOutCubic(invLerp(tVoyager - 0.35, tVoyager + 1.05, t));
+
+      // --- PHASE 4A: 60:00 EEG Strip Compressing into 01:00 Golden Burst -> Golden Record ---
+      const alpha4a = 1.0 - smoothstep(tVoyager - 0.15, tVoyager + 0.55, t);
+      if (alpha4a > 0.005) {
+        ctx.save();
+        ctx.globalAlpha *= alpha4a;
+
+        // Top mono telemetry label
+        const phaseLabel = compP < 0.72 ? "SIGNAL COMPRESSION · 60:1" : "~1 MINUTE ENCODED";
+        drawTrackedText(ctx, phaseLabel, SAFE_CX, 366, {
+          font: `700 22px ${FONT_MONO}`,
+          color: COL.goldHi,
+          tracking: 2.4,
+          alpha: 0.92,
+        });
+
+        // Calibrated horizontal timeline bar (x = 120..870, y = 555)
+        const barX0 = 120;
+        const barX1 = 870;
+        const barW = barX1 - barX0;
+        const barY = 555;
+
+        // Full 60:00 reference scale
+        ctx.strokeStyle = "rgba(124, 212, 255, 0.32)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(barX0, barY);
+        ctx.lineTo(barX1, barY);
+        ctx.stroke();
+
+        for (let k = 0; k <= 12; k++) {
+          const tx = barX0 + (k / 12) * barW;
+          const major = k % 3 === 0;
+          ctx.beginPath();
+          ctx.moveTo(tx, barY - (major ? 12 : 6));
+          ctx.lineTo(tx, barY + (major ? 12 : 6));
+          ctx.stroke();
+        }
+        drawTrackedText(ctx, "00:00", barX0, barY - 24, {
+          font: `400 16px ${FONT_MONO}`,
+          color: COL.cyan,
+          tracking: 1.2,
+          align: "left",
+          alpha: 0.76,
+        });
+        drawTrackedText(ctx, "60:00 EEG", barX1, barY - 24, {
+          font: `400 16px ${FONT_MONO}`,
+          color: COL.cyan,
+          tracking: 1.2,
+          align: "right",
+          alpha: 0.76,
+        });
+
+        // Compressing active window (shrinks smoothly from 750px -> 82px!)
+        const curW = lerp(barW, 82, compP);
+        const curX0 = SAFE_CX - curW * 0.5;
+        const curX1 = SAFE_CX + curW * 0.5;
+
+        // Luminous compressed golden EEG burst inside shrinking bracket
+        const burstGlow = ctx.createRadialGradient(SAFE_CX, barY, 8, SAFE_CX, barY, curW * 0.65 + 48);
+        burstGlow.addColorStop(0.0, `rgba(245, 214, 138, ${(0.22 + 0.36 * compP).toFixed(3)})`);
+        burstGlow.addColorStop(0.6, `rgba(228, 182, 83, ${(0.08 + 0.14 * compP).toFixed(3)})`);
+        burstGlow.addColorStop(1.0, "rgba(228, 182, 83, 0)");
+        ctx.fillStyle = burstGlow;
+        ctx.fillRect(barX0 - 20, barY - 95, barW + 40, 190);
+
+        // Dense waveform condensing as width shrinks
+        ctx.save();
+        ctx.strokeStyle = "#FFF7E2";
+        ctx.shadowColor = "rgba(245, 214, 138, 0.92)";
+        ctx.shadowBlur = 12 + compP * 10;
+        ctx.lineWidth = lerp(2.2, 2.8, compP);
+        ctx.beginPath();
+        const wSteps = 180;
+        for (let i = 0; i <= wSteps; i++) {
+          const u = i / wSteps;
+          const x = curX0 + u * curW;
+          const env = Math.sin(u * Math.PI);
+          const freq = lerp(26, 84, compP);
+          const y = barY + (Math.sin(u * freq - t * 6) * 0.62 + Math.cos(u * freq * 1.7) * 0.38) * (46 + 18 * compP) * env;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Crisp closing compression brackets on left & right of active window
+        ctx.strokeStyle = COL.goldHi;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(curX0 + 12, barY - 62); ctx.lineTo(curX0, barY - 62);
+        ctx.lineTo(curX0, barY + 62); ctx.lineTo(curX0 + 12, barY + 62);
+        ctx.moveTo(curX1 - 12, barY - 62); ctx.lineTo(curX1, barY - 62);
+        ctx.lineTo(curX1, barY + 62); ctx.lineTo(curX1 - 12, barY + 62);
+        ctx.stroke();
+
+        // Animated timecode label (60:00 -> 01:00)
+        const dispMin = Math.max(1, Math.round(lerp(60, 1, compP)));
+        const timeText = dispMin > 1 ? `${String(dispMin).padStart(2, "0")}:00  →  01:00` : "01:00  ·  ~1 MINUTE ENCODED";
+        drawTrackedText(ctx, timeText, SAFE_CX, 668, {
+          font: `700 22px ${FONT_MONO}`,
+          color: dispMin === 1 ? COL.goldHi : COL.ivory,
+          tracking: 2.0,
+        });
+
+        // Curved golden data stream sweeping from the 01:00 burst directly onto the Golden Record grooves!
+        const sweepP = smoothstep(tOneMin - 0.15, tGoldDisk + 0.6, t);
+        const recY = 995;
+        const recR = 232;
+        if (sweepP > 0.01) {
+          ctx.save();
+          ctx.strokeStyle = `rgba(245, 214, 138, ${(0.82 * sweepP).toFixed(3)})`;
+          ctx.shadowColor = "rgba(245, 214, 138, 0.95)";
+          ctx.shadowBlur = 14;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(SAFE_CX, 692);
+          ctx.quadraticCurveTo(SAFE_CX + 56, 775, SAFE_CX + recR * 0.62, recY - recR * 0.18);
+          ctx.stroke();
+          // Traveling energy pulse dot landing on the groove
+          const pu = (t * 1.15) % 1.0;
+          const mu = 1 - pu;
+          const px = mu * mu * SAFE_CX + 2 * mu * pu * (SAFE_CX + 56) + pu * pu * (SAFE_CX + recR * 0.62);
+          const py = mu * mu * 692 + 2 * mu * pu * 775 + pu * pu * (recY - recR * 0.18);
+          ctx.fillStyle = "#FFF8E4";
+          ctx.beginPath();
+          ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Spinning Golden Record receiving the encoded groove!
+        drawGoldenRecord(SAFE_CX, recY, recR, 1.2 + t * 0.36, 1.0, sweepP > 0.1 ? 0.62 : -1, t * 0.7);
+        ctx.restore();
+      }
+
+      // --- PHASE 4B: Pullback Revealing Lit Voyager 1 Silhouette + U-238 Spec Badge + Departure Arc ---
+      if (voyP > 0.005) {
+        ctx.save();
+        ctx.globalAlpha *= voyP;
+
+        // Crisp mono spec badge strictly inside x=90..900!
+        drawTrackedText(ctx, "Au-PLATED Cu · 30 cm · U-238 COVER (t½ = 4.468 Gyr)", SAFE_CX, 366, {
+          font: `700 19px ${FONT_MONO}`,
+          color: COL.goldHi,
+          tracking: 1.0,
+          maxWidth: SAFE_W - 20,
+          alpha: 0.94,
+        });
+
+        // Distant crescent Earth in lower-left + subtle departure trajectory arc
+        const eX = 168;
+        const eY = 1138;
+        const eGrad = ctx.createRadialGradient(eX - 10, eY - 10, 4, eX, eY, 44);
+        eGrad.addColorStop(0.0, "#A9E4FF");
+        eGrad.addColorStop(0.45, "#2C6A9E");
+        eGrad.addColorStop(0.85, "#0B1B30");
+        eGrad.addColorStop(1.0, "rgba(5, 7, 12, 0)");
+        ctx.fillStyle = eGrad;
+        ctx.beginPath();
+        ctx.arc(eX, eY, 42, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Departure curve from Earth up-right through Voyager 1
+        ctx.save();
+        ctx.strokeStyle = "rgba(124, 212, 255, 0.48)";
+        ctx.setLineDash([6, 7]);
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(eX + 26, eY - 22);
+        ctx.quadraticCurveTo(320, 960, 512, 795);
+        ctx.stroke();
+        ctx.restore();
+
+        // Subtle launch telemetry tag
+        drawTrackedText(ctx, "LAUNCH · SEP 5, 1977 · 16.9 km/s", SAFE_CX, 1236, {
+          font: `700 20px ${FONT_MONO}`,
+          color: COL.cyan,
+          tracking: 2.0,
+          alpha: 0.90,
+        });
+
+        // Voyager 1 spacecraft gliding smoothly upward-right with Golden Record highlighted
+        const drift = invLerp(tVoyager, cues.scene5a_start, t);
+        const vx = lerp(475, 518, drift);
+        const vy = lerp(815, 770, drift);
+        const vScale = lerp(1.24, 1.06, voyP);
+        drawVoyagerSpacecraft(vx, vy, vScale, -0.14 + drift * 0.05, 1.0, 1.0, t * 4.5);
+
+        // Subtle hairline callout pointing straight to the mounted Golden Record plate
+        const plateScreenX = vx + 18 * vScale;
+        const plateScreenY = vy + 54 * vScale;
+        ctx.save();
+        ctx.strokeStyle = "rgba(245, 214, 138, 0.78)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(plateScreenX + 22, plateScreenY + 8);
+        ctx.lineTo(plateScreenX + 95, plateScreenY + 58);
+        ctx.lineTo(plateScreenX + 235, plateScreenY + 58);
+        ctx.stroke();
+        drawTrackedText(ctx, "GOLDEN RECORD", plateScreenX + 232, plateScreenY + 46, {
+          font: `700 18px ${FONT_MONO}`,
+          color: COL.goldHi,
+          tracking: 1.8,
+          align: "right",
+          maxWidth: 220,
+        });
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // SCENE 5A: CARL DIED IN 1996 -> AUTHENTIC PALE BLUE DOT (FEB 14, 1990)
+    // =========================================================================
+
+    function drawScene5a(t, cues, timeline, weight) {
+      ctx.save();
+      ctx.globalAlpha = weight;
+
+      const s0 = cues.scene5a_start;
+      const s1 = cues.scene5b_start;
+      const p = invLerp(s0, s1, t);
+
+      // Quiet respectful stillness: dim starfield slightly behind Pale Blue Dot
+      ctx.fillStyle = "rgba(4, 6, 10, 0.42)";
+      ctx.fillRect(0, 0, W, H);
+
+      // Iconic Voyager 1 Pale Blue Dot diagonal scattered sunlight bands (warm copper-ochre optical ray!)
+      const pbdAlpha = smoothstep(s0 + 0.12, s0 + 0.95, t);
+      if (pbdAlpha > 0.005) {
+        ctx.save();
+        ctx.globalAlpha *= pbdAlpha;
+
+        // Subtle zoom drift on the scattered light frame (visual rays only)
+        const z = lerp(1.00, 1.045, easeInOutCubic(p));
+        const dotX = 526;
+        const dotY = 892;
+
+        ctx.save();
+        ctx.translate(dotX, dotY);
+        ctx.scale(z, z);
+        ctx.translate(-dotX, -dotY);
+
+        // Diagonal optical scatter bands (~13 degrees off vertical, authentic NASA Voyager 1 geometry)
+        const rays = [
+          { x: 205, w: 112, col: "rgba(94, 128, 168, 0.09)" },   // faint cool left scatter band
+          { x: 365, w: 94,  col: "rgba(176, 118, 72, 0.12)" },   // subtle warm mid scatter
+          { x: 526, w: 132, col: "rgba(218, 146, 86, 0.26)" },   // PRIMARY right sunbeam holding Earth!
+          { x: 526, w: 44,  col: "rgba(248, 194, 132, 0.16)" },  // warm core of primary sunbeam
+        ];
+
+        ctx.save();
+        ctx.translate(dotX, dotY);
+        ctx.rotate(-0.20);
+        ctx.translate(-dotX, -dotY);
+        for (const ray of rays) {
+          const rg = ctx.createLinearGradient(ray.x - ray.w, 0, ray.x + ray.w, 0);
+          rg.addColorStop(0.0, "rgba(0,0,0,0)");
+          rg.addColorStop(0.5, ray.col);
+          rg.addColorStop(1.0, "rgba(0,0,0,0)");
+          ctx.fillStyle = rg;
+          ctx.fillRect(ray.x - ray.w, -420, ray.w * 2, H + 840);
+        }
+        ctx.restore();
+        ctx.restore(); // End zoom so dot reticle & text NEVER drift past x=900!
+
+        // THE PALE BLUE DOT: suspended delicately inside the primary warm sunbeam!
+        const dotHalo = ctx.createRadialGradient(dotX, dotY, 0, dotX, dotY, 20);
+        dotHalo.addColorStop(0.0, "rgba(220, 246, 255, 0.98)");
+        dotHalo.addColorStop(0.20, "rgba(124, 212, 255, 0.56)");
+        dotHalo.addColorStop(0.55, "rgba(124, 212, 255, 0.12)");
+        dotHalo.addColorStop(1.0, "rgba(124, 212, 255, 0)");
+        ctx.fillStyle = dotHalo;
+        ctx.beginPath();
+        ctx.arc(dotX, dotY, 20, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Crisp tiny speck core (~2.3px visible pinprick representing 0.12-pixel Earth!)
+        ctx.fillStyle = "#E8F9FF";
+        ctx.beginPath();
+        ctx.arc(dotX, dotY, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Delicate hairline targeting ring circling the Pale Blue Dot
+        ctx.strokeStyle = "rgba(124, 212, 255, 0.64)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(dotX, dotY, 34, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Crisp horizontal callout tag STRICTLY inside x = 596..870 (30px margin inside x <= 900!)
+        ctx.strokeStyle = "rgba(124, 212, 255, 0.48)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(dotX + 34, dotY);
+        ctx.lineTo(dotX + 62, dotY);
+        ctx.stroke();
+
+        const lblX = dotX + 72; // 598 -> maxWidth 276 -> ends strictly <= 874!
+        drawTrackedText(ctx, "EARTH", lblX, dotY - 6, {
+          font: `700 20px ${FONT_MONO}`,
+          color: COL.cyan,
+          tracking: 2.0,
+          align: "left",
+          maxWidth: 274,
+        });
+        drawTrackedText(ctx, "FEB 14, 1990 · 40.5 AU", lblX, dotY + 24, {
+          font: `700 17px ${FONT_MONO}`,
+          color: COL.ivory,
+          tracking: 1.0,
+          align: "left",
+          alpha: 0.88,
+          maxWidth: 274,
+        });
+
+        ctx.restore();
+      }
+
+      // Quiet respectful memorial date tag in upper safe zone
+      drawTrackedText(ctx, "CARL SAGAN", SAFE_CX, 405, {
+        font: `400 20px ${FONT_MONO}`,
+        color: COL.muted,
+        tracking: 3.0,
+        alpha: 0.78,
+      });
+      drawTrackedText(ctx, "1934 – 1996", SAFE_CX, 466, {
+        font: `500 44px ${FONT_SERIF}`,
+        color: COL.ivory,
+        tracking: 2.2,
+        alpha: 0.92,
+      });
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // SCENE 5B: LOGARITHMIC COSMIC DISTANCE RULER (ONE LIGHT-DAY / 25.96B km)
+    // =========================================================================
+
+    function drawScene5b(t, cues, timeline, weight) {
+      ctx.save();
+      ctx.globalAlpha = weight;
+
+      const s0 = cues.scene5b_start;
+      const s1 = cues.scene6_start;
+      const tLightDay = cues.cue_one_light_day;
+      const t26B = cues.cue_26_billion;
+
+      const expandP = easeOutCubic(invLerp(s0, t26B + 0.85, t));
+      const lightDayFlare = smoothstep(tLightDay - 0.12, tLightDay + 0.40, t);
+
+      // Live climbing distance counter (0.00B km -> 25.96B km)
+      const distP = easeInOutCubic(invLerp(s0 + 0.15, t26B + 1.15, t));
+      const distB = distP * 25.96;
+      const distStr = `${distB.toFixed(2)}B km`;
+
+      drawTrackedText(ctx, "VOYAGER 1 · DISTANCE FROM EARTH", SAFE_CX, 360, {
+        font: `400 19px ${FONT_MONO}`,
+        color: COL.cyan,
+        tracking: 2.2,
+        alpha: 0.82,
+      });
+      drawTrackedText(ctx, distStr, SAFE_CX, 424, {
+        font: `700 46px ${FONT_MONO}`,
+        color: COL.goldHi,
+        tracking: 1.4,
+        shadowBlur: 18,
+      });
+
+      // Vertical bottom-to-top logarithmic distance spine at x = 188, spanning y = 1165 (EARTH) -> y = 515 (JAN 2027)
+      const axisX = 188;
+      const yEarth = 1165;
+      const yTop = 515;
+      const curTopY = lerp(yEarth - 40, yTop, expandP);
+
+      // Faint background logarithmic ruler track
+      ctx.strokeStyle = "rgba(124, 212, 255, 0.22)";
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(axisX, yEarth);
+      ctx.lineTo(axisX, curTopY);
+      ctx.stroke();
+
+      // Subtle logarithmic sub-ticks along the left of the spine
+      ctx.strokeStyle = "rgba(124, 212, 255, 0.26)";
+      ctx.lineWidth = 1.0;
+      for (let k = 0; k <= 26; k++) {
+        const ty = lerp(yEarth, yTop, k / 26);
+        if (ty < curTopY) continue;
+        ctx.beginPath();
+        ctx.moveTo(axisX - (k % 5 === 0 ? 12 : 6), ty);
+        ctx.lineTo(axisX, ty);
+        ctx.stroke();
+      }
+
+      // Active illuminated gold-cyan beam climbing up the spine
+      const spineGrad = ctx.createLinearGradient(0, yEarth, 0, curTopY);
+      spineGrad.addColorStop(0.0, "rgba(124, 212, 255, 0.78)");
+      spineGrad.addColorStop(0.65, "rgba(228, 182, 83, 0.84)");
+      spineGrad.addColorStop(1.0, "rgba(245, 214, 138, 0.96)");
+      ctx.strokeStyle = spineGrad;
+      ctx.shadowColor = "rgba(245, 214, 138, 0.55)";
+      ctx.shadowBlur = 10;
+      ctx.lineWidth = 3.0;
+      ctx.beginPath();
+      ctx.moveTo(axisX, yEarth);
+      ctx.lineTo(axisX, curTopY);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Animated pale-cyan radio pulse traveling steadily outward from EARTH -> Voyager 1
+      const radioU = ((t - s0) * 0.42) % 1.0;
+      const radioY = lerp(yEarth, curTopY, radioU);
+      const rGlow = ctx.createRadialGradient(axisX, radioY, 0, axisX, radioY, 26);
+      rGlow.addColorStop(0.0, "rgba(224, 248, 255, 0.95)");
+      rGlow.addColorStop(0.38, "rgba(124, 212, 255, 0.50)");
+      rGlow.addColorStop(1.0, "rgba(124, 212, 255, 0)");
+      ctx.fillStyle = rGlow;
+      ctx.beginPath();
+      ctx.arc(axisX, radioY, 26, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Logarithmic Cosmic Milestones (all strictly x = 225..880, well inside x = 90..900!)
+      const milestones = [
+        {
+          y: yEarth,
+          revealAt: 0.0,
+          dotCol: COL.cyan,
+          title: "EARTH",
+          sub: "ORIGIN · 0 AU",
+          isHero: false,
+          isLive: false,
+        },
+        {
+          y: 1025,
+          revealAt: 0.18,
+          dotCol: COL.muted,
+          title: "NEPTUNE (30 AU)",
+          sub: "OUTER PLANETARY EDGE",
+          isHero: false,
+          isLive: false,
+        },
+        {
+          y: 855,
+          revealAt: 0.44,
+          dotCol: COL.cyan,
+          title: "HELIOPAUSE · AUG 2012",
+          sub: "121.6 AU · INTERSTELLAR ENTRY",
+          isHero: false,
+          isLive: false,
+        },
+        {
+          y: 668,
+          revealAt: 0.72,
+          dotCol: COL.goldHi,
+          title: "1.00 LIGHT-DAY · NOV 18, 2026",
+          sub: "25.9B km FROM EARTH",
+          isHero: true,
+          isLive: false,
+        },
+        {
+          y: 525,
+          revealAt: 0.88,
+          dotCol: COL.cyan,
+          title: "JAN 2027 · 173.6 AU",
+          sub: "48h ROUND-TRIP RADIO",
+          isHero: false,
+          isLive: true,
+        },
+      ];
+
+      milestones.forEach((m) => {
+        const mAlpha = smoothstep(m.revealAt - 0.05, m.revealAt + 0.14, expandP);
+        if (mAlpha <= 0.005) return;
+
+        ctx.save();
+        ctx.globalAlpha *= mAlpha;
+
+        // Horizontal connector hairline tick
+        ctx.strokeStyle = m.isHero
+          ? `rgba(245, 214, 138, ${(0.55 + 0.40 * lightDayFlare).toFixed(3)})`
+          : "rgba(154, 164, 184, 0.34)";
+        ctx.lineWidth = m.isHero ? 2.0 : 1.1;
+        ctx.beginPath();
+        ctx.moveTo(axisX + 10, m.y);
+        ctx.lineTo(axisX + (m.isHero ? 42 : 30), m.y);
+        ctx.stroke();
+
+        // Special glowing milestone halo & radio ring at 1.00 LIGHT-DAY!
+        if (m.isHero) {
+          const fl = 0.45 + 0.55 * lightDayFlare;
+          const mg = ctx.createRadialGradient(axisX, m.y, 2, axisX, m.y, 52);
+          mg.addColorStop(0.0, `rgba(255, 244, 202, ${(0.85 * fl).toFixed(3)})`);
+          mg.addColorStop(0.35, `rgba(228, 182, 83, ${(0.34 * fl).toFixed(3)})`);
+          mg.addColorStop(1.0, "rgba(228, 182, 83, 0)");
+          ctx.fillStyle = mg;
+          ctx.beginPath();
+          ctx.arc(axisX, m.y, 52, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (lightDayFlare > 0.05) {
+            const pingU = clamp((t - tLightDay) * 0.65, 0, 1);
+            if (pingU > 0 && pingU < 1) {
+              ctx.strokeStyle = `rgba(245, 214, 138, ${((1 - pingU) * 0.72).toFixed(3)})`;
+              ctx.lineWidth = 1.8;
+              ctx.beginPath();
+              ctx.arc(axisX, m.y, 12 + pingU * 88, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+          }
+        }
+
+        // Milestone node dot
+        ctx.fillStyle = m.dotCol;
+        ctx.beginPath();
+        ctx.arc(axisX, m.y, m.isHero ? 7.5 : (m.isLive ? 6.2 : 4.8), 0, Math.PI * 2);
+        ctx.fill();
+
+        if (m.isLive) {
+          const pLive = 0.5 + 0.5 * Math.sin(t * 4.2);
+          ctx.strokeStyle = `rgba(124, 212, 255, ${(0.30 + 0.45 * pLive).toFixed(3)})`;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(axisX, m.y, 13 + pLive * 5, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Label text (left-aligned from x = 238, strictly clamped maxWidth = 646 -> x <= 884!)
+        const tx = axisX + (m.isHero ? 54 : 42);
+        const maxW = SAFE_X1 - tx - 14;
+        drawTrackedText(ctx, m.title, tx, m.y - 4, {
+          font: `${m.isHero ? 700 : 700} ${m.isHero ? 23 : 20}px ${FONT_MONO}`,
+          color: m.isHero ? COL.goldHi : (m.isLive ? COL.cyan : COL.ivory),
+          tracking: m.isHero ? 1.5 : 1.4,
+          align: "left",
+          maxWidth: maxW,
+        });
+        drawTrackedText(ctx, m.sub, tx, m.y + 24, {
+          font: `400 17px ${FONT_MONO}`,
+          color: m.isHero ? COL.ivory : COL.muted,
+          tracking: 1.3,
+          align: "left",
+          alpha: m.isHero ? 0.90 : 0.76,
+          maxWidth: maxW,
+        });
+
+        ctx.restore();
+      });
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // SCENE 6: INTERSTELLAR DRIFT & CLOSING MORSE EASTER EGG + 2.40s HOLD
+    // =========================================================================
+
+    function drawScene6(t, cues, timeline, weight) {
+      ctx.save();
+      ctx.globalAlpha = weight;
+
+      const s0 = cues.scene6_start;
+      const tEnd = cues.total_duration;
+      const tCard = cues.closing_card_start;
+      const prog = invLerp(s0, tEnd, t);
+
+      // Far-behind Solar System shrinking into a single faint warm speck in upper-left
+      const sunX = lerp(245, 195, easeInOutCubic(prog));
+      const sunY = lerp(520, 445, easeInOutCubic(prog));
+      const sunFade = lerp(0.92, 0.28, easeInOutCubic(prog));
+      const sunR = lerp(34, 12, easeInOutCubic(prog));
+
+      const sunHalo = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, sunR * 2.2);
+      sunHalo.addColorStop(0.0, `rgba(255, 240, 200, ${(0.88 * sunFade).toFixed(3)})`);
+      sunHalo.addColorStop(0.28, `rgba(228, 182, 83, ${(0.34 * sunFade).toFixed(3)})`);
+      sunHalo.addColorStop(1.0, "rgba(228, 182, 83, 0)");
+      ctx.fillStyle = sunHalo;
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, sunR * 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = `rgba(255, 250, 236, ${sunFade.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, lerp(4.2, 1.8, prog), 0, Math.PI * 2);
+      ctx.fill();
+
+      // Faint receding dust path connecting distant Sun to Voyager 1
+      const vX = lerp(495, 650, easeInOutCubic(prog));
+      const vY = lerp(740, 520, easeInOutCubic(prog));
+      const vScale = lerp(0.46, 0.24, easeInOutCubic(prog));
+
+      const trailGrad = ctx.createLinearGradient(sunX, sunY, vX, vY);
+      trailGrad.addColorStop(0.0, "rgba(228, 182, 83, 0.04)");
+      trailGrad.addColorStop(0.7, "rgba(245, 214, 138, 0.14)");
+      trailGrad.addColorStop(1.0, "rgba(245, 214, 138, 0.34)");
+      ctx.strokeStyle = trailGrad;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(sunX, sunY);
+      ctx.lineTo(vX, vY);
+      ctx.stroke();
+
+      // Tiny glowing Voyager 1 silhouette drifting peacefully onward into deep interstellar space
+      drawVoyagerSpacecraft(vX, vY, vScale, -0.22, 0.92, 1.0, t * 2.6);
+
+      // Single warm golden heartbeat pulse dot riding with Voyager 1
+      const hb = 0.55 + 0.45 * Math.sin(t * 2.8);
+      const pulseG = ctx.createRadialGradient(vX, vY, 0, vX, vY, 34 + hb * 14);
+      pulseG.addColorStop(0.0, `rgba(255, 246, 216, ${(0.88 * hb).toFixed(3)})`);
+      pulseG.addColorStop(0.32, `rgba(245, 214, 138, ${(0.34 * hb).toFixed(3)})`);
+      pulseG.addColorStop(1.0, "rgba(245, 214, 138, 0)");
+      ctx.fillStyle = pulseG;
+      ctx.beginPath();
+      ctx.arc(vX, vY, 34 + hb * 14, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Quiet closing card fading gently into middle safe zone (y = 700..1180) after final spoken word
+      const cardAlpha = easeOutCubic(invLerp(tCard, tCard + 0.72, t));
+      if (cardAlpha > 0.005) {
+        ctx.save();
+        ctx.globalAlpha *= cardAlpha;
+
+        // Subtle feathered radial backdrop behind closing typography so stars never compete
+        const cBg = ctx.createRadialGradient(SAFE_CX, 875, 40, SAFE_CX, 875, 380);
+        cBg.addColorStop(0.0, "rgba(5, 7, 12, 0.62)");
+        cBg.addColorStop(1.0, "rgba(5, 7, 12, 0)");
+        ctx.fillStyle = cBg;
+        ctx.fillRect(SAFE_X0, 620, SAFE_W, 520);
+
+        // Minimal hairline gold divider
+        ctx.strokeStyle = "rgba(245, 214, 138, 0.48)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(SAFE_CX - 30, 748);
+        ctx.lineTo(SAFE_CX + 30, 748);
+        ctx.stroke();
+
+        // Serif quiet line (52px, #F4F1EA): "still flying."
+        drawTrackedText(ctx, "still flying.", SAFE_CX, 824, {
+          font: `500 52px ${FONT_SERIF}`,
+          color: COL.ivory,
+          tracking: 1.2,
+          shadowBlur: 18,
+        });
+
+        // Verified authentic Golden Record Morse code line (mono 20px, #F5D68A, letter-spacing 1.8px)
+        drawTrackedText(ctx, MORSE_EXACT, SAFE_CX, 916, {
+          font: `700 20px ${FONT_MONO}`,
+          color: COL.goldHi,
+          tracking: 1.8,
+          maxWidth: SAFE_W - 18,
+          shadowColor: "rgba(228, 182, 83, 0.50)",
+          shadowBlur: 16,
+          shadowOffsetY: 0,
+        });
+
+        // Tiny serif italic subtitle (30px, #C5CEDE): "per aspera ad astra"
+        drawTrackedText(ctx, "per aspera ad astra", SAFE_CX, 978, {
+          font: `italic 400 30px ${FONT_SERIF}`,
+          color: COL.soft,
+          tracking: 1.4,
+          alpha: 0.94,
+          shadowBlur: 12,
+        });
+
+        // Quiet understated bottom footer (21px, #9AA4B8, tracked +2px, y = 1410px — strictly <= 1460!)
+        drawTrackedText(ctx, "supernovaguide.com", SAFE_CX, 1410, {
+          font: `400 21px ${FONT_MONO}`,
+          color: COL.muted,
+          tracking: 2.2,
+          alpha: 0.90,
+          shadowBlur: 8,
+        });
+
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // LUMINANCE-AWARE CINEMA SUBTITLES (Zero Black Boxes, Strictly x=90..900, y<=1452)
+    // =========================================================================
+
+    function splitAccentSegments(line, accents) {
+      if (!accents || accents.length === 0) return [{ text: line, gold: false }];
+      const spans = [];
+      for (const acc of accents) {
+        let pos = 0;
+        while (pos < line.length) {
+          const idx = line.indexOf(acc, pos);
+          if (idx < 0) break;
+          spans.push([idx, idx + acc.length]);
+          pos = idx + acc.length;
+        }
+      }
+      if (spans.length === 0) return [{ text: line, gold: false }];
+      spans.sort((a, b) => a[0] - b[0] || (b[1] - b[0]) - (a[1] - a[0]));
+      const merged = [];
+      let lastEnd = -1;
+      for (const [s, e] of spans) {
+        if (s >= lastEnd) {
+          merged.push([s, e]);
+          lastEnd = e;
+        }
+      }
+      const out = [];
+      let cur = 0;
+      for (const [s, e] of merged) {
+        if (s > cur) out.push({ text: line.slice(cur, s), gold: false });
+        out.push({ text: line.slice(s, e), gold: true });
+        cur = e;
+      }
+      if (cur < line.length) out.push({ text: line.slice(cur), gold: false });
+      return out;
+    }
+
+    function drawSubtitles(t, timeline) {
+      if (!timeline || !timeline.subtitles) return;
+      let active = null;
+      for (const sub of timeline.subtitles) {
+        if (t >= sub.start && t <= sub.end) {
+          active = sub;
+          break;
+        }
+      }
+      if (!active) return;
+
+      const fadeIn = smoothstep(active.start, active.start + 0.08, t);
+      const fadeOut = 1.0 - smoothstep(active.end - 0.10, active.end, t);
+      const alpha = fadeIn * fadeOut;
+      if (alpha <= 0.004) return;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      // Subtle feathered vertical bottom vignette (ZERO black rectangle box!)
+      const scrim = ctx.createLinearGradient(0, 1270, 0, 1520);
+      scrim.addColorStop(0.0, "rgba(5, 7, 12, 0)");
+      scrim.addColorStop(0.42, "rgba(5, 7, 12, 0.36)");
+      scrim.addColorStop(0.76, "rgba(5, 7, 12, 0.44)");
+      scrim.addColorStop(1.0, "rgba(5, 7, 12, 0)");
+      ctx.fillStyle = scrim;
+      ctx.fillRect(0, 1270, W, 250);
+
+      const fontSize = 45;
+      const lineH = 56;
+      const lines = active.lines;
+      // Anchor baselines strictly inside y = 1340..1444 (descenders stay <= 1455, strictly <= SAFE_Y1=1460!)
+      const baseYs = lines.length === 1 ? [1406] : [1380, 1380 + lineH];
+      const maxLineW = SAFE_W - 24; // 786px strictly inside x=90..900!
+
+      ctx.font = `600 ${fontSize}px ${FONT_SANS}`;
+      ctx.textBaseline = "alphabetic";
+      ctx.textAlign = "left";
+
+      lines.forEach((line, lIdx) => {
+        const segs = splitAccentSegments(line, active.accents);
+        let totalW = 0;
+        segs.forEach((s) => { totalW += ctx.measureText(s.text).width; });
+        const scale = totalW > maxLineW ? maxLineW / totalW : 1.0;
+        const drawnW = totalW * scale;
+        const startX = SAFE_CX - drawnW * 0.5;
+        const y = baseYs[lIdx];
+
+        ctx.save();
+        ctx.translate(startX, y);
+        if (scale < 1.0) ctx.scale(scale, scale);
+
+        let xCur = 0;
+        for (const seg of segs) {
+          // Luminance-aware soft optical drop shadow + razor-clean fill
+          ctx.shadowColor = "rgba(3, 5, 10, 0.96)";
+          ctx.shadowBlur = 16;
+          ctx.shadowOffsetX = 0;
+          ctx.shadowOffsetY = 3;
+          ctx.fillStyle = seg.gold ? COL.goldHi : COL.ivory;
+          ctx.fillText(seg.text, xCur, 0);
+
+          // Second tight crisp pass for legibility on bright phone screens
+          ctx.shadowBlur = 5;
+          ctx.shadowOffsetY = 1;
+          ctx.fillText(seg.text, xCur, 0);
+
+          xCur += ctx.measureText(seg.text).width;
+        }
+        ctx.restore();
+      });
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // MAIN DETERMINISTIC FRAME RENDERER
+    // =========================================================================
+
+    const DEFAULT_CUES = {
+      voice_onset: 0.05,
+      hook_clear: 2.52,
+      scene1_start: 0.0,
+      scene2_start: 7.655,
+      cue_phone_call: 11.78,
+      pause1_start: 15.48,
+      scene3_start: 16.20,
+      cue_love_bloom: 21.75,
+      cue_love_peak: 22.27,
+      scene4_start: 24.17,
+      cue_compress_start: 24.47,
+      cue_one_minute: 26.47,
+      cue_gold_disk: 27.55,
+      cue_voyager_reveal: 29.67,
+      scene5a_start: 32.24,
+      scene5b_start: 34.63,
+      cue_one_light_day: 38.19,
+      cue_26_billion: 40.91,
+      scene6_start: 43.635,
+      closing_card_start: 49.63,
+      total_duration: 52.22,
+    };
+
+    window.renderFrame = function renderFrame(timeSec, timeline) {
+      const t = Math.max(0, Number(timeSec) || 0);
+      const cues = (timeline && timeline.cues) ? timeline.cues : DEFAULT_CUES;
+      const frameIdx = Math.round(t * 30);
+
+      // Smooth continuous deep-space camera parallax drift across the full film
+      const panX = Math.sin(t * 0.075) * 46 + t * 1.1;
+      const panY = -t * 1.65;
+      drawCosmosBackground(t, panX, panY, 1.0);
+
+      // Soft luminous optical cross-dissolves (0.42s) between consecutive scenes — ZERO abrupt jumps!
+      const xf = 0.42;
+      const h = xf * 0.5;
+      const s2 = cues.scene2_start;
+      const s3 = cues.scene3_start;
+      const s4 = cues.scene4_start;
+      const s5a = cues.scene5a_start;
+      const s5b = cues.scene5b_start;
+      const s6 = cues.scene6_start;
+
+      const w1  = 1.0 - smoothstep(s2 - h, s2 + h, t);
+      const w2  = smoothstep(s2 - h, s2 + h, t) * (1.0 - smoothstep(s3 - h, s3 + h, t));
+      const w3  = smoothstep(s3 - h, s3 + h, t) * (1.0 - smoothstep(s4 - h, s4 + h, t));
+      const w4  = smoothstep(s4 - h, s4 + h, t) * (1.0 - smoothstep(s5a - h, s5a + h, t));
+      const w5a = smoothstep(s5a - h, s5a + h, t) * (1.0 - smoothstep(s5b - h, s5b + h, t));
+      const w5b = smoothstep(s5b - h, s5b + h, t) * (1.0 - smoothstep(s6 - h, s6 + h, t));
+      const w6  = smoothstep(s6 - h, s6 + h, t);
+
+      if (w1 > 0.002)  drawScene1(t, cues, timeline, w1);
+      if (w2 > 0.002)  drawScene2(t, cues, timeline, w2);
+      if (w3 > 0.002)  drawScene3(t, cues, timeline, w3);
+      if (w4 > 0.002)  drawScene4(t, cues, timeline, w4);
+      if (w5a > 0.002) drawScene5a(t, cues, timeline, w5a);
+      if (w5b > 0.002) drawScene5b(t, cues, timeline, w5b);
+      if (w6 > 0.002)  drawScene6(t, cues, timeline, w6);
+
+      // Subtitles rendered cleanly in safe zone (automatically clear of Frame 0 hook and closing card)
+      drawSubtitles(t, timeline);
+
+      // 35mm optical vignette + monochrome grain (ZERO black fade-in on Frame 0!)
+      drawFilmFinish(frameIdx);
+    };
+
+    // =========================================================================
+    // DEDICATED PHOTOGENIC COVER (1080 x 1920, ALL TYPOGRAPHY IN x=110..890, y=470..1320)
+    // =========================================================================
+
+    window.renderCover = function renderCover() {
+      drawCosmosBackground(1.2, 18, -14, 1.0);
+
+      // Warm subtle spotlight glow behind focal Golden Record
+      const spot = ctx.createRadialGradient(COVER_CX, 1020, 40, COVER_CX, 1020, 520);
+      spot.addColorStop(0.0, "rgba(228, 182, 83, 0.16)");
+      spot.addColorStop(0.55, "rgba(168, 109, 56, 0.05)");
+      spot.addColorStop(1.0, "rgba(5, 7, 12, 0)");
+      ctx.fillStyle = spot;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle radial star-clear cushion behind cover serif headline so every letter is razor-crisp
+      ctx.save();
+      ctx.translate(COVER_CX, 610);
+      ctx.scale(390, 165);
+      const hVeil = ctx.createRadialGradient(0, 0, 0.15, 0, 0, 1.0);
+      hVeil.addColorStop(0.0, "rgba(5, 7, 12, 0.72)");
+      hVeil.addColorStop(0.7, "rgba(5, 7, 12, 0.34)");
+      hVeil.addColorStop(1.0, "rgba(5, 7, 12, 0)");
+      ctx.fillStyle = hVeil;
+      ctx.beginPath();
+      ctx.arc(0, 0, 1.0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Focal Golden Record + vivid golden EEG waveform strictly centered in 4:5 grid crop!
+      drawGoldenRecord(COVER_CX, 1024, 266, 0.56, 1.0, -1, 0.25);
+      drawHeroEegWaveform(COVER_X0 + 6, COVER_X1 - 6, 1024, 0.92, 0.78, 1.0, 1.12);
+
+      // Cover Typography — strictly inside x = 110..890, y = 470..1320 (zero clutter, zero stickers!)
+      ctx.strokeStyle = "rgba(245, 214, 138, 0.58)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(COVER_CX - 36, 498);
+      ctx.lineTo(COVER_CX + 36, 498);
+      ctx.stroke();
+
+      drawTrackedText(ctx, "CARL SAGAN & ANN DRUYAN · 1977", COVER_CX, 536, {
+        font: `700 20px ${FONT_MONO}`,
+        color: COL.goldHi,
+        tracking: 2.2,
+        maxWidth: COVER_X1 - COVER_X0 - 16,
+        shadowBlur: 14,
+      });
+
+      drawTrackedText(ctx, "She Recorded", COVER_CX, 618, {
+        font: `700 68px ${FONT_SERIF}`,
+        color: COL.ivory,
+        tracking: 0.5,
+        maxWidth: COVER_X1 - COVER_X0 - 16,
+        shadowBlur: 24,
+        shadowOffsetY: 4,
+      });
+
+      drawTrackedText(ctx, "Falling in Love.", COVER_CX, 694, {
+        font: `700 68px ${FONT_SERIF}`,
+        color: COL.ivory,
+        tracking: 0.5,
+        maxWidth: COVER_X1 - COVER_X0 - 16,
+        shadowBlur: 24,
+        shadowOffsetY: 4,
+      });
+
+      drawFilmFinish(7);
+    };
+
+    // =========================================================================
+    // INIT: PRE-BAKE TEXTURES & WAIT FOR VENDORED FONTS
+    // =========================================================================
+
+    buildStarfield();
+    buildGrainTile();
+    buildGoldenRecordTexture();
+
+    async function init() {
+      if (document.fonts) {
+        const loads = [
+          document.fonts.load(`700 64px ${FONT_SERIF}`),
+          document.fonts.load(`500 46px ${FONT_SERIF}`),
+          document.fonts.load(`italic 400 28px ${FONT_SERIF}`),
+          document.fonts.load(`600 45px ${FONT_SANS}`),
+          document.fonts.load(`700 22px ${FONT_MONO}`),
+          document.fonts.load(`400 19px ${FONT_MONO}`),
+        ];
+        await Promise.allSettled(loads);
+        await document.fonts.ready;
+      }
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("mode") === "cover") {
+        window.renderCover();
+      } else {
+        window.renderFrame(0.0, { cues: DEFAULT_CUES });
+      }
+      window.__SCENE_READY__ = true;
+    }
+
+    init();
+  })();
+  </script>
+</body>
+</html>
