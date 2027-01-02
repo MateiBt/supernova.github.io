@@ -67,6 +67,7 @@ export const usaaao_2021 = [
 (c) 94.2 m/s <br>
 (d) 120.8 m/s`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Circular edge-on Doppler reflex semi-amplitude \\(K = (2\\pi G / P)^{1/3} M_p / (M_* + M_p)^{2/3}\\).</p>
+<img src="assets/img/figures/usaaao_fr/q3_usaaao_2021_sol.svg" alt="USAAAO 2021 Q3 Solution — HD 209458b Edge-On Reflex Orbit &amp; RV Curve" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>Convert to SI units: \\(P = 3.53 \\times 86{,}400 = 3.0499 \\times 10^5\\text{ s}\\), \\(M_p = 0.71(1.898 \\times 10^{27}) = 1.348 \\times 10^{27}\\text{ kg}\\), and \\(M_* = 1.15(1.989 \\times 10^{30}) = 2.287 \\times 10^{30}\\text{ kg}\\).</p>
 <p>Applying the radial velocity semi-amplitude equation for \\(i = 90^\\circ, e = 0\\):</p>
@@ -171,6 +172,7 @@ export const usaaao_2021 = [
 (c) 2.69 AU <br>
 (d) 26.8 AU`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Determining semi-major axis from Kepler's Third Law and computing perihelion \\(r_p = a(1-e)\\) for a high-eccentricity long-period comet.</p>
+<img src="assets/img/figures/usaaao_fr/q7_usaaao_2021_sol.svg" alt="USAAAO 2021 Q7 Solution — Comet NEOWISE Orbit &amp; Perihelion Inset" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>From Kepler's Third Law in Solar System units:</p>
 <p>$$ a = P^{2/3} = (4400)^{2/3} = 268.51\\text{ AU} $$</p>
@@ -227,6 +229,7 @@ Choose the alternative that correctly completes the sentences above.<br><br>
 (d) 1021 m/s <br>
 (e) 771 m/s`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Estimating cluster stellar RMS speed via the virial theorem \\(2K + U = 0\\).</p>
+<img src="assets/img/figures/usaaao_fr/q9_usaaao_2021_sol.svg" alt="USAAAO 2021 Q9 Solution — Open Cluster Angular Projection &amp; Virial Speed" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>By the virial theorem for a gravitationally relaxed star cluster, \\(2\\langle K \\rangle = -\\langle U \\rangle\\), where \\(K = \\frac{1}{2} M \\langle v^2 \\rangle\\) and \\(U = -\\frac{3}{5}\\frac{GM^2}{r}\\):</p>
 <p>$$ M \\langle v^2 \\rangle = \\frac{3}{5}\\frac{G M^2}{r} \\implies v_{\\text{rms}} = \\sqrt{\\frac{3 G M}{5 r}} $$</p>
@@ -257,6 +260,7 @@ Choose the alternative that correctly completes the sentences above.<br><br>
 (d) The analemma would look like a circle. <br>
 (e) The analemma would be a spherical triangle.`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Decomposing the solar analemma into its obliquity (north–south declination) and orbital-eccentricity (east–west Equation of Time) components.</p>
+<img src="assets/img/figures/usaaao_fr/q10_usaaao_2021_sol.svg" alt="USAAAO 2021 Q10 Solution — Solar Analemma at ε = 23.44° vs. Zero Obliquity (ε = 0°)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>The solar analemma plots the Sun's position on the sky at the same mean solar time each day over a year:</p>
 <ul>
@@ -285,6 +289,7 @@ Choose the alternative that correctly completes the sentences above.<br><br>
 (d) \\(\\frac{T_{S,C}}{T_{S,S}} < \\frac{T_{\\odot,C}}{T_{\\odot,S}} < \\frac{T_{A,C}}{T_{A,S}}\\) <br>
 (e) \\(\\frac{T_{S,C}}{T_{S,S}} < \\frac{T_{A,C}}{T_{A,S}} < \\frac{T_{\\odot,C}}{T_{\\odot,S}}\\)`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Comparing core and photospheric temperatures across white dwarfs, main-sequence stars, and red giants.</p>
+<img src="assets/img/figures/usaaao_fr/q11_usaaao_2021_sol.svg" alt="USAAAO 2021 Q11 Solution — Core-to-Surface Temperature Ratios (Sirius B &lt; Sun &lt; Arcturus)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>Estimate the core-to-surface temperature ratio \\(T_C / T_S\\) for each star:</p>
 <ul>
@@ -316,6 +321,7 @@ Choose the alternative that correctly completes the sentences above.<br><br>
 (c) 21.15 days <br>
 (d) 34.39 days`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Measuring equatorial rotational speed from Doppler line-wing displacement and computing \\(P_{\\text{rot}} = 2\\pi R / v_{\\text{eq}}\\).</p>
+<img src="assets/img/figures/usaaao_fr/q12_usaaao_2021_sol.svg" alt="USAAAO 2021 Q12 Solution — Stellar Rotational Doppler Shift &amp; Period (29.6 d)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>Observed from the star's equatorial plane (\\(\\sin i = 1\\)), the equatorial limb velocity corresponding to wavelength displacement \\(\\Delta\\lambda = 4.3 \\times 10^{-12}\\text{ m}\\) is:</p>
 <p>$$ v_{\\text{eq}} = c \\frac{\\Delta\\lambda}{\\lambda_0} = (2.9979 \\times 10^8\\text{ m/s}) \\frac{4.3 \\times 10^{-12}\\text{ m}}{6.563 \\times 10^{-7}\\text{ m}} = 1964.2\\text{ m/s} $$</p>
@@ -396,6 +402,7 @@ Choose the alternative that correctly completes the sentences above.<br><br>
 (d) 105.4 km/s <br>
 (e) 19.6 km/s`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Zero-energy (parabolic) gravitational capture speed \\(v_p = \\sqrt{2GM_\\odot / r_p}\\).</p>
+<img src="assets/img/figures/usaaao_fr/q15_usaaao_2021_sol.svg" alt="USAAAO 2021 Q15 Solution — Parabolic Interstellar Comet Capture (v_p = 19.6 km/s)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>Because the comet starts at infinity (\\(r \\to \\infty\\)) with nearly zero velocity (\\(v_\\infty \\approx 0\\)), its specific mechanical energy is \\(\\mathcal{E} \\approx 0\\) (a parabolic orbit). By conservation of energy at perihelion \\(r_p = 4.64\\text{ AU} = 6.941 \\times 10^{11}\\text{ m}\\):</p>
 <p>$$ \\frac{1}{2}v_p^2 - \\frac{G M_\\odot}{r_p} = 0 \\implies v_p = \\sqrt{\\frac{2 G M_\\odot}{r_p}} $$</p>
@@ -421,6 +428,7 @@ Choose the alternative that correctly completes the sentences above.<br><br>
 (d) 14h 0min 43s <br>
 (e) 13h 51min 11s`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Relating Local Sidereal Time (LST), Greenwich Mean Sidereal Time (GMST), Universal Time (UT), and civil zone time using the sidereal-to-solar rate factor.</p>
+<img src="assets/img/figures/usaaao_fr/q16_usaaao_2021_sol.svg" alt="USAAAO 2021 Q16 Solution — Sidereal Meridian Clock (Chicago LST → Civil Time)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p><strong>Step 1: Convert Chicago LST to Greenwich Sidereal Time (GMST)</strong></p>
 <p>Chicago's west longitude in hours is \\(\\lambda_W = \\frac{87.65004722^\\circ}{15^\\circ/\\text{h}} = 5.8433365^{\\text{h}} = 5^{\\text{h}}50^{\\text{m}}36.0^{\\text{s}}\\). Since \\(\\text{GMST} = \\text{LST} + \\lambda_W\\):</p>
@@ -484,6 +492,7 @@ IV: Runaway greenhouse effect due to extreme temperatures, leading to the Earth 
 (c) \\(2248.488 \\pm 0.0027238\\text{ TESS JD}\\) <br>
 (d) \\(2248.488 \\pm 0.0032298\\text{ TESS JD}\\)`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Linear transit ephemeris propagation \\(T_N = T_0 + N P\\) and conservative (worst-case linear) error bound propagation.</p>
+<img src="assets/img/figures/usaaao_fr/q18_usaaao_2021_sol.svg" alt="USAAAO 2021 Q18 Solution — TESS Transit Ephemeris &amp; Linear Error Growth (N = 23)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>For \\(N = 23\\) orbital cycles after \\(T_0 = 2139.1\\text{ TESS JD}\\):</p>
 <p>$$ T_{23} = T_0 + 23 P = 2139.1 + 23(4.756) = 2139.1 + 109.388 = 2248.488\\text{ TESS JD} $$</p>
@@ -560,6 +569,7 @@ IV: Runaway greenhouse effect due to extreme temperatures, leading to the Earth 
 (d) 1.5 <br>
 (e) 4.0`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: 3D oblique projection of a vertical meridian-plane right triangle onto a horizontal plane using solar altitude and azimuth.</p>
+<img src="assets/img/figures/usaaao_fr/q21_usaaao_2021_sol.svg" alt="USAAAO 2021 Q21 Solution — Horizontal Sundial Oblique Shadow Projection (2.54 m²)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>Let the right-triangular gnomon sit vertically in the north–south meridian plane with horizontal base \\(L\\) and vertical height \\(H\\), so its area is \\(A_g = \\frac{1}{2} L H = 2\\text{ m}^2\\).</p>
 <p>When the Sun is at altitude \\(a_\\odot\\) and azimuth \\(A_\\odot\\) (measured from the meridian), the vertical edge of height \\(H\\) casts a shadow on the horizontal ground of length \\(H\\cot a_\\odot\\) directed at angle \\(A_\\odot\\) to the meridian. Thus the perpendicular (east–west) distance of the shadow tip from the gnomon's north–south base line is \\(x_{\\perp} = H\\cot a_\\odot \\sin A_\\odot\\), giving shadow triangle area:</p>
@@ -588,6 +598,7 @@ IV: Runaway greenhouse effect due to extreme temperatures, leading to the Earth 
 (c) 57.0% <br>
 (d) 89.2%`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Converting eclipse depth in magnitudes directly into fractional component fluxes via Pogson's equation.</p>
+<img src="assets/img/figures/usaaao_fr/q22_usaaao_2021_sol.svg" alt="USAAAO 2021 Q22 Solution — Total Secondary Eclipse Magnitude Drop &amp; Flux Share (43.0%)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>When the second star is totally eclipsed, only the first star's flux \\(F_1\\) is received (\\(m_1 = 6.28\\)), whereas out of eclipse we receive \\(F_{\\text{tot}} = F_1 + F_2\\) (\\(m_{\\text{tot}} = 5.67\\)). Thus:</p>
 <p>$$ \\frac{F_1}{F_{\\text{tot}}} = 10^{-0.4(m_1 - m_{\\text{tot}})} = 10^{-0.4(6.28 - 5.67)} = 10^{-0.244} = 0.5702 \\; (57.0\\%) $$</p>
@@ -614,6 +625,7 @@ IV: Runaway greenhouse effect due to extreme temperatures, leading to the Earth 
 (d) 23.7 pc <br>
 (e) 18.9 pc`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Solving the transcendental distance modulus equation with linear extinction \\(A_V = a_V d\\) via iteration.</p>
+<img src="assets/img/figures/usaaao_fr/q23_usaaao_2021_sol.svg" alt="USAAAO 2021 Q23 Solution — Extinction-Corrected Distance Modulus (23.7 pc)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>A solar-type star has absolute visual magnitude \\(M_V = M_{V,\\odot} = 4.83\\). The extinction-corrected distance modulus is:</p>
 <p>$$ m_V - M_V = 5\\log_{10}\\left(\\frac{d}{10\\text{ pc}}\\right) + a_V d \\implies 6.73 - 4.83 = 1.90 = 5\\log_{10}\\left(\\frac{d}{10}\\right) + \\frac{d}{1000} $$</p>
@@ -718,6 +730,7 @@ When binary systems are really close together, they can execute an accretion pro
 (d) \\(\\frac{2}{3}\\frac{GMm}{R}\\) <em>[corrected to \\(\\frac{1}{3}\\frac{GMm}{R}\\) in solutions]</em> <br>
 (e) \\(\\frac{3}{4}\\frac{GMm}{R}\\)`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Specific orbital mechanical energy of circular Keplerian orbits in an accretion disk (\\(E(r) = -GMm/(2r)\\)).</p>
+<img src="assets/img/figures/usaaao_fr/q27_usaaao_2021_sol.svg" alt="USAAAO 2021 Q27 Solution — Accretion Disk Energy Radiated From 3R to R (Canceled)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>The total mechanical energy (kinetic plus gravitational potential) of a test mass \\(m\\) in a circular Keplerian orbit of radius \\(r\\) is \\(E(r) = -\\frac{GMm}{2r}\\):</p>
 <ul>
@@ -800,6 +813,7 @@ When binary systems are really close together, they can execute an accretion pro
 (d) On one of Jupiter's moons when it is in opposition. <br>
 (e) Somewhere in the farthest points of the Oort cloud when Earth is at its perihelion.`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Combining Schwarzschild diameter, photon energy–wavelength relation, and interferometric baseline resolution \\(D = \\lambda / \\theta\\).</p>
+<img src="assets/img/figures/usaaao_fr/q30_usaaao_2021_sol.svg" alt="USAAAO 2021 Q30 Solution — Space-VLBI Baseline Map (D = 3.03 AU → Jupiter Opposition 4.2 AU)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p><strong>Step 1: Angular diameter of the NGC 253 supermassive black hole</strong></p>
 <p>For \\(M = 5 \\times 10^6\\,M_\\odot\\), the Schwarzschild diameter is:</p>

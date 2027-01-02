@@ -66,6 +66,7 @@ export const usaaao_2019 = [
 <strong>4.</strong> Now, let's assume that the quasar in the previous question is observed to have a companion galaxy which is 5 arcseconds apart. What is the projected linear separation of the companion galaxy from the quasar?<br>
 (a) 107 kpc &nbsp; (b) 29 kpc &nbsp; (c) 74 kpc &nbsp; (d) 43 kpc`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Cosmological distance measures in a flat FLRW universe: luminosity distance \\(d_L = (1+z)\\chi\\) and angular diameter distance \\(d_A = \\chi / (1+z)\\).</p>
+<img src="assets/img/figures/usaaao_fr/q3_4_usaaao_2019_sol.svg" alt="USAAAO 2019 Q3–4 Solution — Flat-FLRW Cosmological Distances at z = 1.5" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p><strong>Part 3 (Bolometric Luminosity via Luminosity Distance):</strong></p>
 <p>In a spatially flat universe, the luminosity distance \\(d_L\\) relates to the comoving radial distance \\(\\chi = 4.4\\text{ Gpc}\\) at \\(z = 1.5\\) by:</p>
@@ -97,8 +98,10 @@ export const usaaao_2019 = [
 (a) 10 m, 1050 m <br>
 (b) 25 m, 950 m <br>
 (c) 35 m, 850 m <br>
-(d) 45 m, 750 m`,
+(d) 45 m, 750 m
+<img src="assets/img/figures/usaaao_fr/q5_usaaao_2019_desc.svg" alt="USAAAO 2019 Q5 Setup — Burj Khalifa Annual Noon Shadows" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Solstice solar meridian zenith distances at a subtropical latitude just north of the Tropic of Cancer.</p>
+<img src="assets/img/figures/usaaao_fr/q5_usaaao_2019_sol.svg" alt="USAAAO 2019 Q5 Solution — Solstice Noon Shadows of the Burj Khalifa" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>At latitude \\(\\phi = 25.2^\\circ\\text{ N}\\) (just north of the Tropic of Cancer, \\(\\varepsilon = 23.44^\\circ\\)), the Sun always culminates south of the zenith, with local noon zenith distance \\(z = \\phi - \\delta_\\odot\\) and ground shadow length \\(L = h\\tan z\\):</p>
 <ul>
@@ -125,8 +128,10 @@ export const usaaao_2019 = [
 (a) 0.1 <br>
 (b) 1 <br>
 (c) 5 <br>
-(d) 10`,
+(d) 10
+<img src="assets/img/figures/usaaao_fr/q6_usaaao_2019_desc.svg" alt="USAAAO 2019 Q6 Setup — Geometric Distance to the Horizon" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Geometric horizon distance \\(d = \\sqrt{2Rh + h^2}\\) on Earth (\\(R_\\oplus = 6371\\text{ km}\\)) and Mars (\\(R_{\\text{Mars}} = 3390\\text{ km}\\)).</p>
+<img src="assets/img/figures/usaaao_fr/q6_usaaao_2019_sol.svg" alt="USAAAO 2019 Q6 Solution — Horizon Distance Ratio: Everest vs. Olympus Mons" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>Using the exact spherical tangent horizon formula \\(d = \\sqrt{2Rh + h^2}\\):</p>
 <p>$$ d_{\\text{Everest}} = \\sqrt{2(6371)(8.8) + 8.8^2} = \\sqrt{112{,}207} \\approx 335\\text{ km} $$</p>
@@ -153,6 +158,7 @@ export const usaaao_2019 = [
 (c) \\(4, 1\\) <br>
 (d) \\(-4, 1\\)`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Long-wavelength (Rayleigh–Jeans) Taylor expansion of Planck's blackbody law \\(B_\\lambda(T)\\).</p>
+<img src="assets/img/figures/usaaao_fr/q7_usaaao_2019_sol.svg" alt="USAAAO 2019 Q7 Solution — Rayleigh–Jeans Power-Law Exponents" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>Planck's spectral radiance per unit wavelength is:</p>
 <p>$$ B_\\lambda(T) = \\frac{2hc^2}{\\lambda^5} \\frac{1}{e^{hc / (\\lambda k_B T)} - 1} $$</p>
@@ -178,8 +184,10 @@ export const usaaao_2019 = [
         description: `<strong>8.</strong> Suppose a spacecraft were orbiting in a low Earth orbit at an altitude of 400 km. The spacecraft makes a single orbital maneuver to place it into a Mars transfer orbit. Delta-v (\\(\\Delta v\\)) refers to the change in velocity during an orbital maneuver. What is the \\(\\Delta v\\) required for this trans-Mars injection? The semimajor axes of the orbits of Earth and Mars are \\(1.496 \\times 10^8\\text{ km}\\) and \\(2.279 \\times 10^8\\text{ km}\\), respectively.<br>
 (a) 2.94 km/s &nbsp; (b) 3.57 km/s &nbsp; (c) 6.12 km/s &nbsp; (d) 10.85 km/s &nbsp; (e) 11.24 km/s<br><br>
 <strong>9.</strong> After entering Mars orbit, the spacecraft finds that over the course of the martian year, the position of Star A varies by 613.7 milliarcseconds (mas) due to the movement of the spacecraft around the sun. Determine the distance to Star A.<br>
-(a) 1.629 pc &nbsp; (b) 2.482 pc &nbsp; (c) 3.259 pc &nbsp; (d) 4.965 pc &nbsp; (e) 6.518 pc`,
+(a) 1.629 pc &nbsp; (b) 2.482 pc &nbsp; (c) 3.259 pc &nbsp; (d) 4.965 pc &nbsp; (e) 6.518 pc
+<img src="assets/img/figures/usaaao_fr/q8_9_usaaao_2019_desc.svg" alt="USAAAO 2019 Q8–9 Setup — Trans-Mars Injection & Martian Parallax" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Patched-conics interplanetary Hohmann transfer (Oberth effect / hyperbolic excess speed \\(v_\\infty\\)) and trigonometric parallax from a Martian orbital baseline.</p>
+<img src="assets/img/figures/usaaao_fr/q8_9_usaaao_2019_sol.svg" alt="USAAAO 2019 Q8–9 Solution — Patched-Conics TMI & Martian Parallax" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p><strong>Part 8 (Patched-Conics Trans-Mars Injection \\(\\Delta v\\)):</strong></p>
 <p>First find the heliocentric Hohmann transfer semi-major axis \\(a_t = \\frac{1.496 + 2.279}{2} \\times 10^{11}\\text{ m} = 1.8875 \\times 10^{11}\\text{ m}\\). Earth's circular orbital speed and the heliocentric perihelion speed of the transfer ellipse are:</p>
@@ -213,6 +221,7 @@ export const usaaao_2019 = [
 (d) \\(9.9\\,M_J\\) <br>
 (e) \\(13.2\\,M_J\\)`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Radial velocity semi-amplitude formula for an edge-on circular orbit (\\(M_p \\ll M_*\\)).</p>
+<img src="assets/img/figures/usaaao_fr/q10_usaaao_2019_sol.svg" alt="USAAAO 2019 Q10 Solution — Exoplanet Mass from Stellar Radial Velocity" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>For a circular, edge-on (\\(\\sin i = 1\\)) orbit with \\(M_p \\ll M_*\\), combining Kepler's Third Law with barycentric momentum conservation yields:</p>
 <p>$$ M_p = K \\left(\\frac{P}{2\\pi G}\\right)^{1/3} M_*^{2/3} $$</p>
@@ -242,6 +251,7 @@ export const usaaao_2019 = [
 (d) 1.438 m <br>
 (e) 1.755 m`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Angular separation in AU/pc units and Rayleigh criterion \\(D = 1.22\\lambda / \\theta\\).</p>
+<img src="assets/img/figures/usaaao_fr/q11_usaaao_2019_sol.svg" alt="USAAAO 2019 Q11 Solution — Minimum Aperture to Resolve β Pictoris b" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>The maximum projected angular separation between \\(\\beta\\) Pictoris and \\(\\beta\\) Pictoris b is:</p>
 <p>$$ \\theta = \\frac{9.2\\text{ AU}}{19.44\\text{ pc}} = 0.47325'' = \\frac{0.47325}{206{,}264.8}\\text{ rad} = 2.2944 \\times 10^{-6}\\text{ rad} $$</p>
@@ -268,6 +278,7 @@ export const usaaao_2019 = [
 (d) 01:38 AM <br>
 (e) 03:20 AM`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Computing Local Solar Time of upper culmination from Right Ascension difference relative to the Sun.</p>
+<img src="assets/img/figures/usaaao_fr/q12_usaaao_2019_sol.svg" alt="USAAAO 2019 Q12 Solution — Orion Nebula Meridian Transit on February 1" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>February 1 is 47 days before the vernal equinox (March 20, when \\(\\text{RA}_\\odot = 0^{\\text{h}} = 24^{\\text{h}}\\)). Since the Sun advances eastward by \\(24^{\\text{h}} / 365.25\\text{ d} = 3.9425\\text{ min/day}\\):</p>
 <p>$$ \\text{RA}_\\odot(\\text{Feb 1}) \\approx 24^{\\text{h}} - 47(3.9425^{\\text{m}}) = 24^{\\text{h}} - 3^{\\text{h}}05^{\\text{m}} = 20^{\\text{h}}55^{\\text{m}} $$</p>
@@ -294,6 +305,7 @@ export const usaaao_2019 = [
 (d) \\(-8.3\\) <br>
 (e) \\(-7.7\\)`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Interstellar dust reddening \\(A_V = R_V E(B-V)\\) and the extinction-corrected distance modulus.</p>
+<img src="assets/img/figures/usaaao_fr/q13_usaaao_2019_sol.svg" alt="USAAAO 2019 Q13 Solution — Interstellar Extinction & Absolute Magnitude" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>First compute the visual-band interstellar extinction \\(A_V\\):</p>
 <p>$$ A_V = R_V E(B - V) = (3.1)(0.29) = 0.899\\text{ mag} $$</p>
@@ -395,8 +407,10 @@ export const usaaao_2019 = [
 (b) 202 <br>
 (c) 262 <br>
 (d) 312 <br>
-(e) 372`,
+(e) 372
+<img src="assets/img/figures/usaaao_fr/q17_usaaao_2019_desc.svg" alt="USAAAO 2019 Q17 Setup — Sunspots Under Solar Differential Rotation" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Synodic lapping period between two latitudes rotating differentially on the solar photosphere.</p>
+<img src="assets/img/figures/usaaao_fr/q17_usaaao_2019_sol.svg" alt="USAAAO 2019 Q17 Solution — Solar Differential Rotation & Realignment Period" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>At the equator (\\(\\phi = 0^\\circ\\)), \\(\\omega(0^\\circ) = 15^\\circ/\\text{day}\\). At latitude \\(\\phi = 40^\\circ\\) (where \\(\\sin 40^\\circ = 0.64279\\), \\(\\sin^2 40^\\circ = 0.41318\\), \\(\\sin^4 40^\\circ = 0.17071\\)):</p>
 <p>$$ \\omega(40^\\circ) = 15 - 2.5(0.41318) - 2(0.17071) = 15 - 1.0329 - 0.3414 = 13.6256^\\circ/\\text{day} $$</p>
@@ -425,6 +439,7 @@ export const usaaao_2019 = [
 (d) 56 <br>
 (e) 112`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Relating the primary-to-secondary eclipse interval (\\(P/2\\) for a circular eclipsing binary) to total system mass via Kepler's Third Law.</p>
+<img src="assets/img/figures/usaaao_fr/q18_usaaao_2019_sol.svg" alt="USAAAO 2019 Q18 Solution — Eclipsing Binary Period & Total Mass" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>In a circular eclipsing binary, primary and secondary eclipses occur half an orbital period apart. Thus the full orbital period is:</p>
 <p>$$ P = 2 \\times 285.7\\text{ days} = 571.4\\text{ days} = \\frac{571.4}{365.25}\\text{ yr} = 1.5644\\text{ yr} $$</p>
@@ -451,6 +466,7 @@ export const usaaao_2019 = [
 (d) 89 <br>
 (e) The star is below the horizon`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Equatorial-to-horizontal coordinate transformation using the spherical law of cosines.</p>
+<img src="assets/img/figures/usaaao_fr/q19_usaaao_2019_sol.svg" alt="USAAAO 2019 Q19 Solution — Altitude of Eltanin via Spherical Trigonometry" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>First calculate Eltanin's Hour Angle \\(H = \\text{LST} - \\alpha\\):</p>
 <p>$$ H = 14^{\\text{h}}00^{\\text{m}} - 17^{\\text{h}}56^{\\text{m}} = -3^{\\text{h}}56^{\\text{m}} = -3.9333^{\\text{h}} \\times 15^\\circ/\\text{h} = -59.0^\\circ $$</p>
@@ -531,6 +547,7 @@ export const usaaao_2019 = [
 (d) Gibbous <br>
 (e) Full`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Reciprocal Sun–Earth–Mars right-triangle geometry at quadrature (equivalent to Earth's greatest elongation from Mars).</p>
+<img src="assets/img/figures/usaaao_fr/q22_usaaao_2019_sol.svg" alt="USAAAO 2019 Q22 Solution — Earth Phase Viewed from Mars at Quadrature" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>When Mars is at quadrature as viewed from Earth, the angle \\(\\angle\\text{Sun–Earth–Mars} = 90^\\circ\\). Notice that \\(\\angle\\text{Sun–Earth–Mars}\\) is simultaneously the <strong>phase angle \\(\\alpha\\) of Earth as seen from Mars</strong> (i.e., Earth is at its greatest elongation as an inferior planet in the Martian sky!). With phase angle \\(\\alpha = 90^\\circ\\), the illuminated fraction of Earth's disk is \\(k = (1 + \\cos 90^\\circ)/2 = 1/2\\), which is a <strong>Quarter</strong> phase.</p>
 <p><strong>Answer: (c)</strong></p>`
@@ -580,8 +597,10 @@ export const usaaao_2019 = [
 (a) Difference in altitudes: 15, Difference in zenith distances: 13. <br>
 (b) Difference in altitudes: 13, Difference in zenith distances: 13. <br>
 (c) Difference in altitudes: 13, Difference in zenith distances: 15. <br>
-(d) Difference in altitudes: 11, Difference in zenith distances: 13.`,
+(d) Difference in altitudes: 11, Difference in zenith distances: 13.
+<img src="assets/img/figures/usaaao_fr/q24_usaaao_2019_desc.svg" alt="USAAAO 2019 Q24 Setup — Galapagos vs. Volcán Cayambe at Equinox Noon" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Longitude hour-angle separation along the Equator at the Vernal Equinox and geometric dip of the visible horizon at high elevation.</p>
+<img src="assets/img/figures/usaaao_fr/q24_usaaao_2019_sol.svg" alt="USAAAO 2019 Q24 Solution — Zenith Distance & Horizon Dip Geometry" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p><strong>Step 1: Difference in Zenith Distances</strong></p>
 <p>On the Vernal Equinox (March 20, \\(\\delta_\\odot = 0^\\circ\\)), the Sun moves along the celestial equator directly over Earth's Equator. At local noon for Observer B (\\(78^\\circ\\text{ W}\\)), the Sun is at B's zenith (\\(z_B = 0^\\circ\\)). Observer A sits \\(\\Delta\\lambda = 91^\\circ - 78^\\circ = 13^\\circ\\) west of B along the Equator, so the Sun is \\(13^\\circ\\) east of A's zenith (\\(z_A = 13^\\circ\\)). Thus:</p>
@@ -639,8 +658,10 @@ export const usaaao_2019 = [
 (a) 1:1 <br>
 (b) 2:1 <br>
 (c) 4:1 <br>
-(d) 8:1`,
+(d) 8:1
+<img src="assets/img/figures/usaaao_fr/q26_usaaao_2019_desc.svg" alt="USAAAO 2019 Q26 Setup — Mercury Perihelion vs. Aphelion Transits" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Kepler's Second Law (angular momentum conservation at apsides) applied to central solar transits viewed from a distant observer.</p>
+<img src="assets/img/figures/usaaao_fr/q26_usaaao_2019_sol.svg" alt="USAAAO 2019 Q26 Solution — Mercury Aphelion vs. Perihelion Transit Duration" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>Because the observers are at \\(D = 100\\text{ AU} \\gg a_{\\text{Mercury}} = 0.387\\text{ AU}\\), rays from the solar disk are nearly parallel and Mercury traverses a chord of length \\(2 R_\\odot\\) at both apsides. The transit duration is therefore inversely proportional to Mercury's instantaneous transverse orbital speed \\(t \\approx 2 R_\\odot / v\\).</p>
 <p>By conservation of specific angular momentum \\(h = r_p v_p = r_a v_a\\) at perihelion and aphelion:</p>
@@ -690,6 +711,7 @@ export const usaaao_2019 = [
 (c) 83.3 Kelvin <br>
 (d) 117.9 Kelvin`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Subsolar blackbody equilibrium temperature (no lateral heat redistribution) vs. global isothermal equilibrium temperature.</p>
+<img src="assets/img/figures/usaaao_fr/q28_usaaao_2019_sol.svg" alt="USAAAO 2019 Q28 Solution — Maximum Subsolar Temperature of 2014 MU69 (Arrokoth)" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>The maximum surface temperature occurs at the subsolar point where sunlight strikes perpendicularly and is re-emitted locally with zero heat redistribution to the night side (for albedo \\(A = 0\\)):</p>
 <p>$$ \\sigma T_{\\max}^4 = F_\\odot(a) = \\sigma T_\\odot^4 \\left(\\frac{R_\\odot}{a}\\right)^2 \\implies T_{\\max} = T_\\odot \\sqrt{\\frac{R_\\odot}{a}} $$</p>
@@ -716,6 +738,7 @@ export const usaaao_2019 = [
 (c) \\(10^5\\text{ bars}\\) <br>
 (d) \\(10^3\\text{ bars}\\)`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Integrating the equation of hydrostatic equilibrium for a self-gravitating sphere of uniform density.</p>
+<img src="assets/img/figures/usaaao_fr/q29_usaaao_2019_sol.svg" alt="USAAAO 2019 Q29 Solution — Central Hydrostatic Pressure of HD 209458b" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>For a uniform-density sphere of mass \\(M\\) and radius \\(R\\), integrating \\(\\frac{dP}{dr} = -\\frac{GM(r)\\rho}{r^2} = -\\frac{4\\pi}{3}G\\rho^2 r\\) from \\(r = 0\\) to \\(R\\) yields the exact central pressure:</p>
 <p>$$ P_c = \\frac{3 G M^2}{8\\pi R^4} $$</p>

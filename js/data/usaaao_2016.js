@@ -41,8 +41,10 @@ export const usaaao_2016 = [
 (b) \\(3.50\\pi\\) <br>
 (c) \\(1.50\\pi\\) <br>
 (d) \\(6.75\\pi\\) <br>
-(e) \\(4.50\\pi\\)`,
+(e) \\(4.50\\pi\\)
+<img src="assets/img/figures/usaaao_fr/q2_usaaao_2016_desc.svg" alt="USAAAO 2016 Q2 Setup — Area Swept by an Elliptical Planetary Orbit" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Geometry of an elliptical orbit; semi-major axis \\(a = (r_p + r_a)/2\\), semi-minor axis \\(b = \\sqrt{r_p r_a}\\), and area \\(A = \\pi a b\\).</p>
+<img src="assets/img/figures/usaaao_fr/q2_usaaao_2016_sol.svg" alt="USAAAO 2016 Q2 Solution — Area Swept by an Elliptical Planetary Orbit" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>Given perihelion \\(r_p = a(1-e) = 1.50\\text{ AU}\\) and aphelion \\(r_a = a(1+e) = 4.50\\text{ AU}\\):</p>
 <p>$$ a = \\frac{r_p + r_a}{2} = \\frac{1.50 + 4.50}{2} = 3.00\\text{ AU} $$</p>
@@ -71,6 +73,7 @@ export const usaaao_2016 = [
 (d) 0.974 stellar radii <br>
 (e) 0.982 stellar radii`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Fractional photometric transit depth \\(\\Delta F / F = (R_p / R_*)^2\\) for a dark transiting body across a uniformly bright stellar disk.</p>
+<img src="assets/img/figures/usaaao_fr/q3_usaaao_2016_sol.svg" alt="USAAAO 2016 Q3 Solution — Companion Radius from Transit Depth" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>The fractional drop in flux during full transit is:</p>
 <p>$$ \\frac{\\Delta F}{F} = 1 - 0.982 = 0.018 = \\left(\\frac{R_p}{R_*}\\right)^2 $$</p>
@@ -95,8 +98,10 @@ export const usaaao_2016 = [
 (b) 2.06 km/s <br>
 (c) 2.23 km/s <br>
 (d) 3.38 km/s <br>
-(e) 4.67 km/s`,
+(e) 4.67 km/s
+<img src="assets/img/figures/usaaao_fr/q4_usaaao_2016_desc.svg" alt="USAAAO 2016 Q4 Setup — Lunar Launch Velocity into an Elliptical Orbit" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Applying the vis-viva equation at perilune for a surface-launched elliptical transfer orbit.</p>
+<img src="assets/img/figures/usaaao_fr/q4_usaaao_2016_sol.svg" alt="USAAAO 2016 Q4 Solution — Lunar Launch Velocity into an Elliptical Orbit" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>The semi-major axis of an ellipse with perilune \\(r_p = R_M\\) and apolune \\(r_a = 7 R_M\\) is:</p>
 <p>$$ a = \\frac{r_p + r_a}{2} = \\frac{R_M + 7 R_M}{2} = 4 R_M $$</p>
@@ -125,6 +130,7 @@ export const usaaao_2016 = [
 (d) \\(9.69 \\times 10^{12}\\) <br>
 (e) \\(4.37 \\times 10^{13}\\)`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Gravitational binding criterion—the minimum enclosed mass required to keep stars moving at speed \\(v\\) at radius \\(R\\) gravitationally bound (\\(v \\le v_{\\text{esc}}\\)).</p>
+<img src="assets/img/figures/usaaao_fr/q5_usaaao_2016_sol.svg" alt="USAAAO 2016 Q5 Solution — Minimum Bound Mass of a Galaxy" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>For stars at radius \\(R = 40{,}000\\text{ ly} = 40{,}000 \\times 9.4607 \\times 10^{15}\\text{ m} = 3.7843 \\times 10^{20}\\text{ m}\\) moving at speed \\(v = 50\\text{ km/s} = 5.0 \\times 10^4\\text{ m/s}\\) to remain gravitationally bound to the galaxy, their speed cannot exceed the local escape velocity:</p>
 <p>$$ v \\le v_{\\text{esc}} = \\sqrt{\\frac{2 G M}{R}} \\implies M_{\\min} = \\frac{v^2 R}{2 G} $$</p>
@@ -179,8 +185,10 @@ export const usaaao_2016 = [
 (b) 2441 m/s <br>
 (c) 2543 m/s <br>
 (d) 2778 m/s <br>
-(e) 2846 m/s`,
+(e) 2846 m/s
+<img src="assets/img/figures/usaaao_fr/q7_usaaao_2016_desc.svg" alt="USAAAO 2016 Q7 Setup — Geostationary Transfer Orbit Injection Delta-V" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: First impulsive burn \\(\\Delta v_1\\) of a Hohmann transfer from a circular low-Earth parking orbit to a geostationary transfer orbit (GTO).</p>
+<img src="assets/img/figures/usaaao_fr/q7_usaaao_2016_sol.svg" alt="USAAAO 2016 Q7 Solution — Geostationary Transfer Orbit Injection Delta-V" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p><strong>Step 1: Compute orbital radii and transfer semi-major axis</strong></p>
 <ul>
@@ -215,6 +223,7 @@ export const usaaao_2016 = [
 (d) All of the above <br>
 (e) None of the above`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Comparing local orbital speed against local solar escape velocity to classify a conic-section trajectory.</p>
+<img src="assets/img/figures/usaaao_fr/q8_usaaao_2016_sol.svg" alt="USAAAO 2016 Q8 Solution — Conic Section Orbit Classification at 100 AU" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>At heliocentric distance \\(r = 100\\text{ AU} = 1.496 \\times 10^{13}\\text{ m}\\), the solar escape velocity is:</p>
 <p>$$ v_{\\text{esc}} = \\sqrt{\\frac{2 G M_\\odot}{r}} = \\sqrt{\\frac{2(6.6743 \\times 10^{-11})(1.99 \\times 10^{30})}{1.496 \\times 10^{13}}} = 4214\\text{ m/s} \\approx 4.21\\text{ km/s} $$</p>
@@ -266,6 +275,7 @@ export const usaaao_2016 = [
 (d) 63 km/s <br>
 (e) 71 km/s`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Instantaneous orbital velocity on an ellipse using the vis-viva equation.</p>
+<img src="assets/img/figures/usaaao_fr/q10_usaaao_2016_sol.svg" alt="USAAAO 2016 Q10 Solution — Mercury&#x27;s Orbital Speed via Vis-Viva Equation" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>Applying the vis-viva equation with \\(a = 0.387\\text{ AU}\\), \\(r = 0.34\\text{ AU}\\), and \\(1\\text{ AU} = 1.496 \\times 10^{11}\\text{ m}\\):</p>
 <p>$$ v = \\sqrt{G M_\\odot \\left(\\frac{2}{r} - \\frac{1}{a}\\right)} = \\sqrt{\\frac{(6.6743 \\times 10^{-11})(1.99 \\times 10^{30})}{1.496 \\times 10^{11}}\\left(\\frac{2}{0.34} - \\frac{1}{0.387}\\right)} $$</p>
@@ -289,8 +299,10 @@ export const usaaao_2016 = [
 (b) \\(28.2^\\circ\\) <br>
 (c) \\(32.6^\\circ\\) <br>
 (d) \\(42.9^\\circ\\) <br>
-(e) \\(57.4^\\circ\\)`,
+(e) \\(57.4^\\circ\\)
+<img src="assets/img/figures/usaaao_fr/q11_usaaao_2016_desc.svg" alt="USAAAO 2016 Q11 Setup — Greatest Elongation of Mercury Viewed from Venus" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Right-triangle tangent geometry at greatest elongation of an inferior planet.</p>
+<img src="assets/img/figures/usaaao_fr/q11_usaaao_2016_sol.svg" alt="USAAAO 2016 Q11 Solution — Greatest Elongation of Mercury Viewed from Venus" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>At greatest elongation, the line of sight from Venus to Mercury is tangent to Mercury's circular orbit, forming a right triangle with the Sun–Mercury–Venus angle equal to \\(90^\\circ\\). Therefore:</p>
 <p>$$ \\sin\\theta_{\\max} = \\frac{a_{\\text{Mercury}}}{a_{\\text{Venus}}} = \\frac{0.387\\text{ AU}}{0.719\\text{ AU}} = 0.53825 $$</p>
@@ -315,6 +327,7 @@ export const usaaao_2016 = [
 (c) The satellite moves to the West along the celestial equator, traversing it once every sidereal day. <br>
 (d) The satellite remains stationary at one of the celestial poles.`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Equatorial coordinates of the zenith and Earth's eastward sidereal rotation.</p>
+<img src="assets/img/figures/usaaao_fr/q12_usaaao_2016_sol.svg" alt="USAAAO 2016 Q12 Solution — Apparent Motion of a Geostationary Satellite on the Celestial Sphere" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>Because the satellite remains fixed over a point on Earth's equator (\\(\\phi = 0^\\circ\\)), its declination is always \\(\\delta = \\phi = 0^\\circ\\), so it stays on the <strong>celestial equator</strong>. Meanwhile, as Earth rotates eastward once every <strong>sidereal day</strong> (\\(23^{\\text{h}}56^{\\text{m}}\\)), the local zenith—and therefore the satellite—advances in Right Ascension from \\(0^{\\text{h}}\\) to \\(24^{\\text{h}}\\), moving <strong>to the East</strong> against the fixed background stars once every sidereal day.</p>
 <p><strong>Answer: (a)</strong></p>`
@@ -364,6 +377,7 @@ export const usaaao_2016 = [
 (c) The answer will change throughout the year <br>
 (d) Stars at Declination \\(0^\\circ\\)`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Intersection of the celestial equator with the observer's horizon at the cardinal East and West points.</p>
+<img src="assets/img/figures/usaaao_fr/q14_usaaao_2016_sol.svg" alt="USAAAO 2016 Q14 Solution — Declination of Stars Rising Due East" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>From the spherical law of cosines at rising (altitude \\(h = 0^\\circ\\)) and due East (azimuth \\(A = 90^\\circ\\)):</p>
 <p>$$ \\sin\\delta = \\sin\\phi \\sin h + \\cos\\phi \\cos h \\cos A = \\cos\\phi \\cos(90^\\circ) = 0 \\implies \\delta = 0^\\circ $$</p>
@@ -388,6 +402,7 @@ export const usaaao_2016 = [
 (c) April 22, 2014 <br>
 (d) June 13, 2015`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Synodic period between Earth and a superior planet (Mars) governing oppositions and apparent retrograde loops.</p>
+<img src="assets/img/figures/usaaao_fr/q15_usaaao_2016_sol.svg" alt="USAAAO 2016 Q15 Solution — Predicting Mars Retrograde Opposition via Synodic Period" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>Apparent retrograde motion of Mars occurs around opposition, which repeats every synodic period \\(S\\):</p>
 <p>$$ \\frac{1}{S} = \\frac{1}{P_\\oplus} - \\frac{1}{P_{\\text{Mars}}} = 1 - \\frac{1}{1.88} = \\frac{0.88}{1.88}\\text{ yr}^{-1} $$</p>
@@ -440,6 +455,7 @@ export const usaaao_2016 = [
 (d) \\(2.82 \\times 10^5\\text{ km/s}\\) <br>
 (e) \\(3.00 \\times 10^5\\text{ km/s}\\)`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Special-relativistic longitudinal Doppler shift formula for large redshifts (\\(z > 1\\)).</p>
+<img src="assets/img/figures/usaaao_fr/q17_usaaao_2016_sol.svg" alt="USAAAO 2016 Q17 Solution — Relativistic Doppler Velocity of a High-Redshift AGN" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>First compute \\(1 + z\\) from the Lyman-alpha line (\\(\\lambda_0 = 121.6\\text{ nm}\\), \\(\\lambda_{\\text{obs}} = 687.2\\text{ nm}\\)):</p>
 <p>$$ 1 + z = \\frac{\\lambda_{\\text{obs}}}{\\lambda_0} = \\frac{687.2}{121.6} = 5.6513 $$</p>

@@ -67,6 +67,7 @@ export const usaaao_2015 = [
 (d) Taurus <br>
 (e) Cancer`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Prograde heliocentric ecliptic motion across the zodiac constellations.</p>
+<img src="assets/img/figures/usaaao_fr/q3_usaaao_2015_sol.svg" alt="USAAAO 2015 Q3 Solution — Mars Zodiac Constellation After One Earth Year" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>In one Earth year (\\(\\Delta t = 365.25\\text{ days}\\)), Mars advances eastward along its orbit by a fraction of a revolution:</p>
 <p>$$ \\Delta\\lambda_{\\text{Mars}} = 360^\\circ \\times \\frac{365.25\\text{ d}}{687\\text{ d}} \\approx 191.4^\\circ $$</p>
@@ -92,8 +93,10 @@ export const usaaao_2015 = [
 (b) \\(26.5'\\) <br>
 (c) \\(37.5'\\) <br>
 (d) \\(52.5'\\) <br>
-(e) \\(66.8\\)`,
+(e) \\(66.8\\)
+<img src="assets/img/figures/usaaao_fr/q4_usaaao_2015_desc.svg" alt="USAAAO 2015 Q4 Setup — Telescope Field of View via Star-Drift Timing" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Diurnal drift method for determining a telescope's true field of view, including the \\(\\cos\\delta\\) declination projection factor.</p>
+<img src="assets/img/figures/usaaao_fr/q4_usaaao_2015_sol.svg" alt="USAAAO 2015 Q4 Solution — Telescope Field of View via Star-Drift Timing" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>With the telescope tracking turned off, a star at declination \\(\\delta\\) drifts across the sky along a small circle of radius \\(\\cos\\delta\\) at Earth's sidereal rotation rate \\(\\omega_\\oplus = 15.041''/\\text{s} \\approx 15''/\\text{s}\\). Over a transit duration \\(\\Delta t = 2\\text{ min } 30\\text{ s} = 150\\text{ s}\\), the angular diameter of the field of view is:</p>
 <p>$$ \\text{TFOV} = \\omega_\\oplus \\,\\Delta t \\cos\\delta = (15.041''/\\text{s})(150\\text{ s})\\cos(45.98^\\circ) $$</p>
@@ -117,8 +120,10 @@ export const usaaao_2015 = [
 <strong>5.</strong> Which is closest to the field of view of the telescope?<br>
 (a) \\(1^\\circ\\) &nbsp; (b) \\(5^\\circ\\) &nbsp; (c) \\(10^\\circ\\) &nbsp; (d) \\(15^\\circ\\) &nbsp; (e) \\(20^\\circ\\)<br><br>
 <strong>6.</strong> What is its resolution in arcseconds per pixel?<br>
-(a) \\(10''/\\text{pixel}\\) &nbsp; (b) \\(40''/\\text{pixel}\\) &nbsp; (c) \\(120''/\\text{pixel}\\) &nbsp; (d) \\(1200''/\\text{pixel}\\) &nbsp; (e) \\(3600'/\\text{pixel}\\)`,
+(a) \\(10''/\\text{pixel}\\) &nbsp; (b) \\(40''/\\text{pixel}\\) &nbsp; (c) \\(120''/\\text{pixel}\\) &nbsp; (d) \\(1200''/\\text{pixel}\\) &nbsp; (e) \\(3600'/\\text{pixel}\\)
+<img src="assets/img/figures/usaaao_fr/q5_6_usaaao_2015_desc.svg" alt="USAAAO 2015 Q5-6 Setup — Smartphone CCD Field of View &amp; Pixel Plate Scale" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Focal-plane geometry, angular field of view \\(\\text{FOV} = 2\\arctan(L / 2f) \\approx L/f\\), and CCD angular plate scale.</p>
+<img src="assets/img/figures/usaaao_fr/q5_6_usaaao_2015_sol.svg" alt="USAAAO 2015 Q5-6 Solution — Smartphone CCD Field of View &amp; Pixel Plate Scale" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p><strong>Part 5 (Field of View):</strong></p>
 <p>For a detector of linear width \\(L = 4.0\\text{ mm}\\) at the focal plane of a lens with focal length \\(f = 20\\text{ mm}\\):</p>
@@ -222,6 +227,7 @@ export const usaaao_2015 = [
 (d) 10 <br>
 (e) 25`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Definition of the barycenter (center of mass) of a binary star system.</p>
+<img src="assets/img/figures/usaaao_fr/q10_usaaao_2015_sol.svg" alt="USAAAO 2015 Q10 Solution — Binary Star Barycenter Distance Ratio" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>By definition of the center of mass of a two-body system:</p>
 <p>$$ M_A r_A = M_B r_B \\implies \\frac{r_B}{r_A} = \\frac{M_A}{M_B} = \\frac{5\\,M_\\odot}{1\\,M_\\odot} = 5 $$</p>
@@ -395,6 +401,7 @@ export const usaaao_2015 = [
 (d) 2.5 <br>
 (e) 0.5`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Equation of state of a cosmological constant / vacuum energy (\\(w = -1 \\implies \\rho_\\Lambda = \\text{const}\\)).</p>
+<img src="assets/img/figures/usaaao_fr/q17_usaaao_2015_sol.svg" alt="USAAAO 2015 Q17 Solution — Cosmological Evolution of Vacuum Dark Energy Density" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>From the fluid equation in FLRW cosmology with equation-of-state parameter \\(w = P / (\\rho c^2)\\), energy density evolves with the scale factor \\(a\\) as:</p>
 <p>$$ \\rho(a) \\propto a^{-3(1+w)} $$</p>
@@ -473,6 +480,7 @@ export const usaaao_2015 = [
 (d) \\(-0.00945\\text{ m/s}\\) <br>
 (e) \\(-2.83 \\times 10^3\\text{ m/s}\\)`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Non-relativistic optical Doppler shift \\(|v_r|/c = |\\Delta\\lambda|/\\lambda_0\\) and radial-velocity sign conventions.</p>
+<img src="assets/img/figures/usaaao_fr/q20_usaaao_2015_sol.svg" alt="USAAAO 2015 Q20 Solution — Radial Velocity from H-Alpha Doppler Shift" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>The wavelength shift is:</p>
 <p>$$ \\Delta\\lambda = \\lambda_{\\text{obs}} - \\lambda_0 = 662.5\\text{ nm} - 656.3\\text{ nm} = +6.2\\text{ nm} $$</p>
@@ -524,6 +532,7 @@ export const usaaao_2015 = [
 (d) \\(5.1 \\times 10^{15}\\text{ kg}\\) <br>
 (e) \\(3.3 \\times 10^{27}\\text{ kg}\\)`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Deriving the minimum planetary mass \\(m_p \\sin i\\) from Kepler's Third Law and barycentric momentum conservation for a circular orbit.</p>
+<img src="assets/img/figures/usaaao_fr/q22_usaaao_2015_sol.svg" alt="USAAAO 2015 Q22 Solution — Minimum Exoplanet Mass from Radial Velocity Amplitude" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p><strong>Step 1: Find the companion's orbital semi-major axis \\(a\\) and orbital speed \\(v_p\\)</strong></p>
 <p>Assuming \\(m_p \\ll M_* = 1.2\\,M_\\odot = 2.386 \\times 10^{30}\\text{ kg}\\) and period \\(P = 9.2\\text{ d} = 7.9488 \\times 10^5\\text{ s}\\):</p>
@@ -553,8 +562,10 @@ export const usaaao_2015 = [
 (b) 17.5 degrees <br>
 (c) 121 degrees <br>
 (d) 241 degrees <br>
-(e) 343 degrees`,
+(e) 343 degrees
+<img src="assets/img/figures/usaaao_fr/q23_usaaao_2015_desc.svg" alt="USAAAO 2015 Q23 Setup — Hohmann Transfer Phase Angle from Earth to Venus" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Hohmann transfer orbit transit time and target-planet angular sweep via Kepler's Third Law.</p>
+<img src="assets/img/figures/usaaao_fr/q23_usaaao_2015_sol.svg" alt="USAAAO 2015 Q23 Solution — Hohmann Transfer Phase Angle from Earth to Venus" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p><strong>Step 1: Compute the Hohmann transfer half-period</strong></p>
 <p>The transfer ellipse has aphelion \\(r_a = 1.0\\text{ AU}\\) (Earth) and perihelion \\(r_p = 0.7\\text{ AU}\\) (Venus), giving semi-major axis:</p>
@@ -587,6 +598,7 @@ export const usaaao_2015 = [
 (d) 228 K <br>
 (e) 260 K`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Planetary radiative equilibrium for a rapidly rotating spherical blackbody with Bond albedo \\(A\\).</p>
+<img src="assets/img/figures/usaaao_fr/q24_usaaao_2015_sol.svg" alt="USAAAO 2015 Q24 Solution — Blackbody Equilibrium Temperature of Mars" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>Equating absorbed solar power \\((1-A)\\pi R_M^2 \\frac{L_\\odot}{4\\pi a^2}\\) to isotropically re-emitted thermal power \\(4\\pi R_M^2 \\sigma T_{\\text{eq}}^4\\):</p>
 <p>$$ T_{\\text{eq}} = \\left(\\frac{(1 - A) L_\\odot}{16\\pi \\sigma a^2}\\right)^{1/4} = T_\\odot \\sqrt{\\frac{R_\\odot}{2a}} (1 - A)^{1/4} $$</p>
@@ -613,6 +625,7 @@ export const usaaao_2015 = [
 (d) 7900 km <br>
 (e) 3950 km`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Determining the orbital semi-major axis from instantaneous radius and speed using the vis-viva equation.</p>
+<img src="assets/img/figures/usaaao_fr/q25_usaaao_2015_sol.svg" alt="USAAAO 2015 Q25 Solution — Earth Satellite Semi-Major Axis via Vis-Viva Equation" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>The geocentric orbital radius is \\(r = R_\\oplus + h = 6371\\text{ km} + 300\\text{ km} = 6.671 \\times 10^6\\text{ m}\\), and Earth's standard gravitational parameter is \\(GM_\\oplus = (6.6743 \\times 10^{-11})(5.9722 \\times 10^{24}) = 3.986 \\times 10^{14}\\text{ m}^3/\\text{s}^2\\).</p>
 <p>Rearranging the vis-viva equation \\(v^2 = GM_\\oplus\\left(\\frac{2}{r} - \\frac{1}{a}\\right)\\) for \\(a\\):</p>
@@ -640,6 +653,7 @@ export const usaaao_2015 = [
 (d) Spica (RA \\(13^{\\text{h}}\\,25^{\\text{m}}\\), Dec \\(-11^\\circ\\,14'\\)) <br>
 (e) Antares (RA \\(16^{\\text{h}}\\,29^{\\text{m}}\\), Dec \\(-26^\\circ\\,26'\\))`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Estimating the Moon's equatorial coordinates from its phase relative to the winter solstice Sun and its sidereal eastward motion.</p>
+<img src="assets/img/figures/usaaao_fr/q26_usaaao_2015_sol.svg" alt="USAAAO 2015 Q26 Solution — Lunar Occultation of a Bright Star Near December Full Moon" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p><strong>Step 1: Find the Sun's and Full Moon's coordinates on December 25</strong></p>
 <p>At the winter solstice (December 21), the Sun is at \\(\\text{RA}_\\odot = 18^{\\text{h}}00^{\\text{m}},\\ \\delta_\\odot = -23.4^\\circ\\). By December 25 (4 days later), the Sun has moved slightly eastward to \\(\\text{RA}_\\odot \\approx 18^{\\text{h}}16^{\\text{m}}\\). Because the Moon is Full (opposite the Sun) on December 25, its coordinates at Full Moon are:</p>
@@ -720,8 +734,10 @@ export const usaaao_2015 = [
 (b) \\(0.8''\\) <br>
 (c) \\(1.6''\\) <br>
 (d) \\(2.5''\\) <br>
-(e) \\(1.2''\\)`,
+(e) \\(1.2''\\)
+<img src="assets/img/figures/usaaao_fr/q29_usaaao_2015_desc.svg" alt="USAAAO 2015 Q29 Setup — Projected Angular Diameter of an Exoplanet Orbit" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Combining Kepler's Third Law with the parsec–AU–arcsecond angular size relation.</p>
+<img src="assets/img/figures/usaaao_fr/q29_usaaao_2015_sol.svg" alt="USAAAO 2015 Q29 Solution — Projected Angular Diameter of an Exoplanet Orbit" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p><strong>Step 1: Compute the orbital semi-major axis via Kepler's Third Law</strong></p>
 <p>With \\(M = 5\\,M_\\odot\\) and \\(P = 14\\text{ yr}\\):</p>
@@ -751,6 +767,7 @@ export const usaaao_2015 = [
 (d) 3.10 m <br>
 (e) 2.04 m`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Rayleigh diffraction limit \\(\\theta = 1.22\\lambda/D\\) applied to the projected angular diameter of an orbit.</p>
+<img src="assets/img/figures/usaaao_fr/q30_usaaao_2015_sol.svg" alt="USAAAO 2015 Q30 Solution — Telescope Aperture to Resolve an Exoplanet Orbit" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>An orbit with projected semi-major axis \\(a_{\\text{ang}} = 0.24''\\) has a full projected angular diameter across opposite elongations of:</p>
 <p>$$ \\theta = 2 a_{\\text{ang}} = 0.48'' = \\frac{0.48}{206264.8}\\text{ rad} = 2.327 \\times 10^{-6}\\text{ rad} $$</p>

@@ -42,6 +42,7 @@ export const usaaao_2017 = [
 <strong>3.</strong> What is the perihelion of comet “SMukherjee2017”?<br>
 (a) 3.0 AU &nbsp; (b) 3.5 AU &nbsp; (c) 4.0 AU &nbsp; (d) 4.5 AU &nbsp; (e) 5.0 AU`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Kepler's Third Law in Solar System units and elliptical perihelion distance \\(r_p = a(1-e)\\).</p>
+<img src="assets/img/figures/usaaao_fr/q2_3_usaaao_2017_sol.svg" alt="USAAAO 2017 Q2-3 Solution — Return Year &amp; Perihelion of Comet SMukherjee2017" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p><strong>Part 2 (Orbital Period &amp; Return Year):</strong></p>
 <p>By Kepler's Third Law around the Sun (\\(P_{\\text{yr}}^2 = a_{\\text{AU}}^3\\)):</p>
@@ -70,6 +71,7 @@ export const usaaao_2017 = [
 (d) 2130 <br>
 (e) The comet is not visible again.`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Classification of gravitational conic sections by eccentricity \\(e\\).</p>
+<img src="assets/img/figures/usaaao_fr/q4_usaaao_2017_sol.svg" alt="USAAAO 2017 Q4 Solution — Unbound Hyperbolic Comet Trajectory" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>Conic sections are classified by eccentricity \\(e\\): circle (\\(e = 0\\)), bound ellipse (\\(0 < e < 1\\)), escape parabola (\\(e = 1\\)), and unbound hyperbola (\\(e > 1\\)). Because \\(e = 1.2 > 1\\), comet LQi2017 is on an unbound <strong>hyperbolic</strong> escape trajectory and will leave the Solar System permanently without returning.</p>
 <p><strong>Answer: (e)</strong></p>`
@@ -93,6 +95,7 @@ export const usaaao_2017 = [
 (d) 48 km <br>
 (e) 240 km`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Tangent-line right triangle geometry on a spherical Earth.</p>
+<img src="assets/img/figures/usaaao_fr/q5_usaaao_2017_sol.svg" alt="USAAAO 2017 Q5 Solution — Geometric Distance to the Horizon" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>The line of sight of length \\(d\\) from eye height \\(h = 1.8\\text{ m}\\) to the geometric horizon is tangent to Earth's sphere of radius \\(R_\\oplus = 6.371 \\times 10^6\\text{ m}\\), forming a right triangle with hypotenuse \\(R_\\oplus + h\\):</p>
 <p>$$ d^2 + R_\\oplus^2 = (R_\\oplus + h)^2 \\implies d = \\sqrt{h(2R_\\oplus + h)} \\approx \\sqrt{2 R_\\oplus h} $$</p>
@@ -119,6 +122,7 @@ export const usaaao_2017 = [
 (d) \\(m = m_0 - \\frac{2.5}{N}\\) <br>
 (e) \\(m = m_0 - 2.5N\\)`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Surface-area-to-volume scaling under constant density and Pogson's magnitude relation.</p>
+<img src="assets/img/figures/usaaao_fr/q6_usaaao_2017_sol.svg" alt="USAAAO 2017 Q6 Solution — Combined Magnitude of a Star Split into N Identical Stars" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>Let \\(R\\) be the initial star's radius and \\(r\\) be the radius of each of the \\(N\\) smaller stars. Because both total mass and average density \\(\\rho\\) are conserved, total volume is conserved:</p>
 <p>$$ \\frac{4}{3}\\pi R^3 = N \\left(\\frac{4}{3}\\pi r^3\\right) \\implies r = R N^{-1/3} $$</p>
@@ -145,6 +149,7 @@ export const usaaao_2017 = [
 <strong>8.</strong> In 1974, Stephen Hawking proved that black holes emit blackbody radiation according to the Stefan–Boltzmann law (due to quantum effects near the event horizon). This radiation is called Hawking radiation and through this process, black holes slowly evaporate their mass away in the absence of new material to accrete. Assume that the Hawking temperature of a black hole is inversely proportional to its mass (i.e., \\(T_H = \\text{const.} / M\\)) and that our initial black hole of mass \\(M\\) gets split into \\(N\\) smaller black holes, each with a mass \\(M/N\\). Using the results above, what is the relation between the final combined luminosity of the smaller black holes (\\(L\\)) and the luminosity of the initial black hole (\\(L_0\\))?<br>
 (a) \\(L = L_0\\) &nbsp; (b) \\(L = L_0 / N\\) &nbsp; (c) \\(L = N L_0\\) &nbsp; (d) \\(L = N^2 L_0\\) &nbsp; (e) \\(L = N^3 L_0\\)`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Schwarzschild horizon area scaling \\(A \\propto M^2\\) and Hawking blackbody luminosity scaling \\(L_H = A\\sigma T_H^4 \\propto M^{-2}\\).</p>
+<img src="assets/img/figures/usaaao_fr/q7_8_usaaao_2017_sol.svg" alt="USAAAO 2017 Q7-8 Solution — Black Hole Event Horizon Area &amp; Split Hawking Luminosity" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p><strong>Part 7 (Event Horizon Surface Area):</strong></p>
 <p>With Schwarzschild radius \\(R_s = \\frac{2GM}{c^2}\\), the horizon surface area is:</p>
@@ -175,6 +180,7 @@ export const usaaao_2017 = [
 (d) 3 Sun Radii <br>
 (e) 1 pc`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Relativistic light-travel-time causality constraint on coherent AGN variability (\\(D \\lesssim c\\,\\Delta t\\)).</p>
+<img src="assets/img/figures/usaaao_fr/q9_usaaao_2017_sol.svg" alt="USAAAO 2017 Q9 Solution — Causality Size Upper Bound of a Variable Quasar" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>For a non-relativistically-beamed emitting region to vary coherently on a timescale \\(\\Delta t = 1\\text{ day} = 86{,}400\\text{ s}\\), light must be able to cross the region within \\(\\Delta t\\) (otherwise light-travel delays smear out the pulse):</p>
 <p>$$ D \\le c\\,\\Delta t = (2.9979 \\times 10^8\\text{ m/s})(86{,}400\\text{ s}) = 2.590 \\times 10^{13}\\text{ m} $$</p>
@@ -201,8 +207,10 @@ export const usaaao_2017 = [
 (b) 4160 km <br>
 (c) 4780 km <br>
 (d) 4910 km <br>
-(e) 5290 km`,
+(e) 5290 km
+<img src="assets/img/figures/usaaao_fr/q10_usaaao_2017_desc.svg" alt="USAAAO 2017 Q10 Setup — Great-Circle Distance from Caltech to MIT" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Spherical law of cosines for great-circle geodesic distance on a sphere.</p>
+<img src="assets/img/figures/usaaao_fr/q10_usaaao_2017_sol.svg" alt="USAAAO 2017 Q10 Solution — Great-Circle Distance from Caltech to MIT" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>Let \\(\\phi_1 = 42.3601^\\circ\\), \\(\\phi_2 = 34.1377^\\circ\\), and longitude difference \\(\\Delta\\lambda = 118.1253^\\circ - 71.0942^\\circ = 47.0311^\\circ\\). By the spherical law of cosines on the triangle formed by the North Pole and the two campuses:</p>
 <p>$$ \\cos\\theta = \\sin\\phi_1\\sin\\phi_2 + \\cos\\phi_1\\cos\\phi_2\\cos(\\Delta\\lambda) $$</p>
@@ -230,8 +238,10 @@ export const usaaao_2017 = [
 (b) \\(\\frac{GMm}{3a^2}\\) <br>
 (c) \\(\\frac{GMm}{2a}\\) <br>
 (d) \\(\\frac{GMm}{a}\\) <br>
-(e) \\(\\frac{GMm}{a^2}\\)`,
+(e) \\(\\frac{GMm}{a^2}\\)
+<img src="assets/img/figures/usaaao_fr/q11_usaaao_2017_desc.svg" alt="USAAAO 2017 Q11 Setup — Minimum Energy to Deflect an Elliptical Rocket to Escape" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Total mechanical energy of a Keplerian elliptical orbit (\\(E = -GMm/(2a)\\)) vs. minimum escape (parabolic) trajectory (\\(E = 0\\)).</p>
+<img src="assets/img/figures/usaaao_fr/q11_usaaao_2017_sol.svg" alt="USAAAO 2017 Q11 Solution — Minimum Energy to Deflect an Elliptical Rocket to Escape" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>Any bound Keplerian ellipse with semi-major axis \\(a\\) has total mechanical energy:</p>
 <p>$$ E_i = -\\frac{GMm}{2a} $$</p>
@@ -283,8 +293,10 @@ export const usaaao_2017 = [
 (b) you have no shadow at noon when the Sun is over your head, but you can see your shadow the rest of the day <br>
 (c) the Sun will be up all day but it will be straight over your head, so you will have no shadow all day <br>
 (d) the Sun will be up all day and your shadow will trace out a \\(360^\\circ\\) circle during one day <br>
-(e) your shadow will point towards the North Pole`,
+(e) your shadow will point towards the North Pole
+<img src="assets/img/figures/usaaao_fr/q13_usaaao_2017_desc.svg" alt="USAAAO 2017 Q13 Setup — Diurnal Shadow Motion at the South Pole on December 21" class="user-diagram" onclick="window.openImageModal(this)">`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Diurnal path of the Sun at the geographic South Pole (\\(\\phi = -90^\\circ\\)) on the December solstice (\\(\\delta_\\odot = -23.44^\\circ\\)).</p>
+<img src="assets/img/figures/usaaao_fr/q13_usaaao_2017_sol.svg" alt="USAAAO 2017 Q13 Solution — Diurnal Shadow Motion at the South Pole on December 21" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>At the South Pole (\\(\\phi = -90^\\circ\\)), the celestial equator coincides with the horizon and the South Celestial Pole is directly at the zenith. The Sun's altitude equals \\(h = -\\delta_\\odot\\). On December 21 (the southern summer solstice), \\(\\delta_\\odot = -23.44^\\circ\\), so the Sun circles parallel to the horizon at a nearly constant altitude of \\(h \\approx 23.44^\\circ\\) for all 24 hours—never setting and never reaching the zenith.</p>
 <p>Consequently, your shadow remains a constant length all day while rotating steadily through a full <strong>\\(360^\\circ\\) circle</strong> around your feet over 24 hours. <em>(Note on choice (e): from the South Pole, every horizontal direction points north—toward the North Pole—so technically your shadow always points north, but (d) uniquely and completely describes the solstice polar-day phenomenon.)</em></p>
@@ -310,6 +322,7 @@ export const usaaao_2017 = [
 (d) \\(1.12 \\times 10^7\\text{ km}\\) <br>
 (e) \\(2.24 \\times 10^7\\text{ km}\\)`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Measuring angular diameter ratios directly from an image and converting to physical distance using the Moon's radius \\(R_{\\text{Moon}} = 1737.4\\text{ km}\\).</p>
+<img src="assets/img/figures/usaaao_fr/q14_usaaao_2017_sol.svg" alt="USAAAO 2017 Q14 Solution — Satellite-to-Moon Distance from a Lunar Solar Transit Image" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p><strong>Step 1: Measure the apparent diameter ratio from the image</strong></p>
 <p>Measuring the diameters of the bright solar disk and dark lunar silhouette in the image gives an apparent ratio of:</p>
@@ -340,6 +353,7 @@ export const usaaao_2017 = [
 (d) Waning Gibbous <br>
 (e) Waxing Crescent`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Constructive superposition of lunar and solar tidal potentials at syzygy (spring tides).</p>
+<img src="assets/img/figures/usaaao_fr/q15_usaaao_2017_sol.svg" alt="USAAAO 2017 Q15 Solution — Lunar Phase Producing Maximum Spring Tides" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>Earth's total tidal bulge is the vector/quadrupole sum of the lunar tidal bulge and the solar tidal bulge (which has \\(\\approx 46\\%\\) of the Moon's amplitude). Because the tidal force is symmetric along the Earth–body axis (quadrupolar, varying as \\(\\cos 2\\theta\\)), the solar and lunar tidal bulges add constructively to produce maximum <strong>spring tides</strong> at syzygy—both <strong>New Moon</strong> and <strong>Full Moon</strong>. Among the given choices, <strong>Full</strong> produces the largest tidal bulge.</p>
 <p><strong>Answer: (a)</strong></p>`
@@ -437,6 +451,7 @@ export const usaaao_2017 = [
 <strong>22.</strong> Assuming that the radius of the smaller star is 2 solar radii, what is the distance to the system?<br>
 (a) 75 parsecs &nbsp; (b) 85 parsecs &nbsp; (c) 100 parsecs &nbsp; (d) 115 parsecs &nbsp; (e) 150 parsecs`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Wavelength calibration using the hydrogen Balmer series, Wien's Law, peak spectral flux scaling (\\(F_{\\lambda,\\max} \\propto R^2 T^5\\)), composite binary magnitudes, and bolometric distance modulus.</p>
+<img src="assets/img/figures/usaaao_fr/q19_22_usaaao_2017_sol.svg" alt="USAAAO 2017 Q19-22 Solution — Binary Star Blackbody Spectra: Temperatures, Radii, Magnitudes &amp; Distance" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p><strong>Part 19 (Surface Temperatures via Balmer Calibration &amp; Wien's Law):</strong></p>
 <p>The sharp absorption series converging toward the left is the hydrogen Balmer series (Balmer limit at \\(364.6\\text{ nm}\\)), with the strong isolated rightmost Balmer line being \\(\\text{H}\\alpha\\) at \\(\\lambda = 656.3\\text{ nm}\\), \\(\\text{H}\\beta\\) at \\(486.1\\text{ nm}\\), \\(\\text{H}\\gamma\\) at \\(434.0\\text{ nm}\\), and \\(\\text{H}\\delta\\) at \\(410.2\\text{ nm}\\). Measuring from the left origin along the horizontal grid:</p>
@@ -618,6 +633,7 @@ iii) astronomical twilight, when the Sun is \\(z^\\circ\\) below the horizon. Sc
 (d) Civil twilight - \\(12^\\circ\\), nautical twilight - \\(6^\\circ\\), astronomical twilight - \\(18^\\circ\\) <br>
 (e) Civil twilight - \\(10^\\circ\\), nautical twilight - \\(20^\\circ\\), astronomical twilight - \\(30^\\circ\\)`,
         solutionHtml: `<p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Concept: Standard astronomical definitions of twilight thresholds by solar altitude below the geometric horizon.</p>
+<img src="assets/img/figures/usaaao_fr/q28_usaaao_2017_sol.svg" alt="USAAAO 2017 Q28 Solution — Solar Depression Angles for Civil, Nautical &amp; Astronomical Twilight" class="user-diagram" onclick="window.openImageModal(this)">
 <p><strong>Solution:</strong></p>
 <p>By universal astronomical convention, the three twilight regimes correspond to increments of \\(6^\\circ\\) of solar depression below the horizon:</p>
 <ul>
